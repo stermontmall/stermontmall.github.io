@@ -18,6 +18,14 @@ export const SAFE_BLOG_META = Object.freeze({
   'washing-machine-buying-guide-kenya.html': {
     canonical: 'https://stermontarcade.co.ke/blog/washing-machine-buying-guide-kenya.html',
     description: 'Choose a washing machine in Kenya: compare twin tub vs automatic, load size, water use and how it handles rationing or power cuts.'
+  },
+  'how-to-choose-a-fridge-in-kenya.html': {
+    canonical: 'https://stermontarcade.co.ke/blog/how-to-choose-a-fridge-in-kenya.html',
+    description: 'Choose a fridge in Kenya: compare capacity, direct-cool and frost-free models, power use and protection against blackouts and voltage changes.'
+  },
+  'kenya-online-shopping-checklist.html': {
+    canonical: 'https://stermontarcade.co.ke/blog/kenya-online-shopping-checklist.html',
+    description: 'Before buying online in Kenya, verify the seller, exact product, total cost, traceable payment, receipt, delivery and returns policy.'
   }
 });
 
@@ -28,21 +36,21 @@ export function applySafeBlogMeta(html, canonical, description) {
   if (!actual || actual !== canonical || !description || description.length < 70 || description.length > 155) return html;
   const d = esc(description);
   return html
-    .replace(/(<meta\s+name=['"]description['"]\s+content=['"])[^'"]*(['"])/i, `$1${d}$2`)
-    .replace(/(<meta\s+property=['"]og:description['"]\s+content=['"])[^'"]*(['"])/i, `$1${d}$2`);
+    .replace(/(<meta\s+name=['"]description['"]\s+content=['"])[^'"]*(['"])/i, '$1' + d + '$2')
+    .replace(/(<meta\s+property=['"]og:description['"]\s+content=['"])[^'"]*(['"])/i, '$1' + d + '$2');
 }
 
 export function runSafeBlogMeta({ dir = 'blog' } = {}) {
   let changed = 0, skipped = 0;
   for (const [file, item] of Object.entries(SAFE_BLOG_META)) {
-    const path = `${dir}/${file}`;
+    const path = dir + '/' + file;
     if (!existsSync(path)) { skipped++; continue; }
     const before = readFileSync(path, 'utf8');
     const after = applySafeBlogMeta(before, item.canonical, item.description);
-    if (after === before) { skipped++; console.log(`safe-blog-meta: canonical/description check failed for ${file}; left unchanged.`); continue; }
+    if (after === before) { skipped++; console.log('safe-blog-meta: canonical/description check failed for ' + file + '; left unchanged.'); continue; }
     writeFileSync(path, after); changed++;
   }
-  console.log(`safe-blog-meta: updated ${changed} allowlisted ordinary buying guide(s); skipped ${skipped}.`);
+  console.log('safe-blog-meta: updated ' + changed + ' allowlisted ordinary buying guide(s); skipped ' + skipped + '.');
 }
 
 if (process.argv[1] && process.argv[1].endsWith('seo-safe-blog-meta.mjs')) runSafeBlogMeta();
