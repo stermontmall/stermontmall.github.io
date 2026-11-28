@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'seo-extras.mjs'
+      - 'seo-extras-namespace.test.mjs'
       - 'p/**'
       - '.github/workflows/seo-extras.yml'
   workflow_dispatch:
@@ -31,6 +32,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Verify Google image sitemap namespace
+        run: node seo-extras-namespace.test.mjs
       - name: Build image sitemap and llms.txt
         run: node seo-extras.mjs
       - name: Commit if changed
