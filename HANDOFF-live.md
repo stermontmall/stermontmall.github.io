@@ -1,19 +1,3 @@
-## 2026-11-29 - Additional product-level crawl audit
-- Done: latest Neon per-active-product inspection grouping: 573/683 indexed; 76 discovered - currently not indexed; 16 URL is unknown to Google; 11 crawled - currently not indexed; 6 not found (404); 1 page with redirect.
-- Done: all 16 unknown-to-Google product HTML files exist on main; all 16 carry their exact self-referencing `https://stermontarcade.co.ke/p/<slug>.html` canonical and `index, follow, max-image-preview:large` robots directive. All 16 have the malformed doctype order described above.
-- Done: all six former-404 HTML files exist in main. Prior Search Console reinspection handoff says four are already indexed; GMLuminos Pro Glue Board and Grinbelt Vermin Powder still returned 404 in the latest manual inspection. GitHub file existence is not proof of deployed HTTP 200; verify after rebuild/deploy.
-- Done: PR #1305 opened: https://github.com/stermontmall/stermontmall.github.io/pull/1305. GitHub reports mergeable=true. Shell routing regression tests passed; SEO quality gate and full mobile-shell browser regression were still in progress at last check. Do not merge until all required checks complete successfully.
-- Not done: no deploy, no GSC request-indexing action, and no workflow dispatch. The approved 42cc description is saved in Neon but the generated main HTML has not yet picked it up.
-
-## 2026-11-29 - Google indexing repair follow-up (branch `wip-seo-document-order-2026-11-29`)
-- Done: compared all 683 active Neon product slugs against `sitemap-products.xml` on main: 683/683 present, no extras. Sitemap completeness does not itself guarantee indexing.
-- Done: confirmed main `products.html` had no direct `/p/<slug>.html` links at audit time. PR #1260 adds the A-Z direct-link index; it is diverged from main (6 ahead, 72 behind) and still requires rebase, CI and deployment. Do not merge until checks pass.
-- Done: confirmed `seo-related-fill.mjs` imports `seo-crawl-links.mjs` on main, so category crawl-link injection is already wired into the build. The actual Node dry run is still required to prove generated category coverage and zero customer-link regressions.
-- Done: confirmed a generated product file begins with a full `<head>...</head>` block before `<!doctype html>`. Added an idempotent normalizer to `seo-shell-redirect.mjs` and a regression test imported by `seo-indexing-guard.test.mjs`; this reorders the existing head without changing its contents, canonical or body.
-- In progress: `seo-document-order.test.mjs` and the existing SEO indexing guard have not been executed in a local Node checkout in this environment. PR CI must validate them before merge.
-- Not changed: noindex on `c/disinfectants-hygiene` or `c/fish-farming`, Essie Mugo 200g to 300g redirect, product prices, stock, customer-facing `?product=` links, workflows or live DB schema.
-- Next: open PR from this branch; run `node seo-document-order.test.mjs && node seo-indexing-guard.test.mjs` in CI/local checkout; then verify a fresh generated product page starts `<!doctype html>\n<html...><head>`. Separately rebase PR #1260 and confirm its A-Z index links all 683 sitemap-eligible products.
-
 ## 2026-11-29 19:47 (Africa/Nairobi) - Google indexing fixes resumed (branch `wip-index-fix`, commit a0655c5)
 - Done: read HANDOFF-index-fix.md, CLAUDE.md, PUBLISHING_RULES.md, then HANDOFF-live.md and HANDOFF.md. Live Neon publishing rule and repository mirror are Version 8, not Version 6.
 - Done: checked main/p/aquawet-15sl-1l.html; generated HTML still contains literal `{name}`. No generated file edited.
