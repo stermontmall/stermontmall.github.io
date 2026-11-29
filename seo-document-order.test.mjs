@@ -11,4 +11,10 @@ assert.ok(fixed.indexOf('<!doctype html>') < fixed.indexOf('<html') && fixed.ind
 assert.equal(normalizeDocumentOrder(fixed), fixed, 'normalization must be idempotent');
 const valid = '<!doctype html><html lang="en"><head><title>Valid</title></head><body>OK</body></html>';
 assert.equal(normalizeDocumentOrder(valid), valid, 'valid document remains unchanged');
+
+// The production post-processing step must normalize root-level pages as well as /p/ and /c/.
+const routeSource = readFileSync('seo-shell-redirect.mjs', 'utf8');
+assert.match(routeSource, /export function normalizeRootHtmlDocuments\(\)/);
+assert.match(routeSource, /normalizeRootHtmlDocuments\(\);/);
+
 console.log('SEO document-order normalization tests passed.');
