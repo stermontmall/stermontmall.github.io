@@ -21,7 +21,7 @@ assert.match(routeSource, /normalizeRootHtmlDocuments\(\);/);
 if (process.env.STM_CHECK_ROOT_DOCUMENT_ORDER === '1') {
   for (const file of ['index.html', 'products.html', 'cars-for-sale.html', 'fashion.html']) {
     const html = readFileSync(file, 'utf8');
-    assert.match(html, /^<!doctype html>\\s*<html\\b[^>]*><head\\b/i, file + ' must begin with doctype, html and head in order');
+    assert.match(html, /^<!doctype html>\s*<html\b[^>]*><head\b/i, file + ' must begin with doctype, html and head in order');
   }
 }
 
