@@ -11,10 +11,10 @@ const LEGACY_ROUTE_RE = /<!--stm-(?:shell|shell-cat|shell-route|early)--><script
 // Move that existing head inside <html> without changing its contents, metadata, canonical or body.
 export function normalizeDocumentOrder(html) {
   const source = String(html ?? '');
-  const match = source.match(/^\\uFEFF?\\s*(<head\\b[^>]*>[\\s\\S]*?<\\/head>)\\s*(<!doctype\\s+html\\s*>)\\s*(<html\\b[^>]*>)([\\s\\S]*)$/i);
+  const match = source.match(/^\uFEFF?\s*(<head\b[^>]*>[\s\S]*?<\/head>)\s*(<!doctype\s+html\s*>)\s*(<html\b[^>]*>)([\s\S]*)$/i);
   if (!match) return source;
   const [, head, doctype, htmlTag, rest] = match;
-  return doctype + '\\n' + htmlTag + head + rest;
+  return doctype + '\n' + htmlTag + head + rest;
 }
 
 function stripRoute(html) {
