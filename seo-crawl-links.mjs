@@ -72,11 +72,15 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
         : '';
       const block = HOME_START + list + HOME_END;
       const start = home.indexOf(HOME_START), end = home.indexOf(HOME_END);
-      let updated;
+      let updated = home;
       if (start >= 0 && end > start) updated = home.slice(0, start) + block + home.slice(end + HOME_END.length);
-      else updated = home.replace('<!-- seo-links:end -->', block + '\\n<!-- seo-links:end -->');
+      else {
+        const endMarker = home.indexOf('<!-- seo-links:end -->');
+        const closeSection = endMarker >= 0 ? home.lastIndexOf('</section>', endMarker) : -1;
+        if (closeSection >= 0) updated = home.slice(0, closeSection) + block + '\n' + home.slice(closeSection);
+      }
       if (updated !== home) writeFileSync(HOME, updated);
-      homepageLinked = items.length;
+      if (updated.includes(HOME_START) && updated.includes(HOME_END)) homepageLinked = items.length;
     }
   }
   console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages found; ${homepageLinked} otherwise-unassigned product page(s) linked from homepage SEO links.`);
