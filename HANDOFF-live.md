@@ -1,3 +1,12 @@
+## 2026-11-30 00:20 (Africa/Nairobi) - Link and SEO audit fixes (branch `wip-seo-links-audit`, NOT merged)
+- Audit of main (6b964eb): 956 sitemap URLs all resolve to files; 0 broken internal links; 0 duplicate titles or descriptions; 683 full product pages in sitemap, 0 indexable product pages missing from it.
+- Fixed: 8 service pages (hotel, school, warehouse, hospital, restaurant, office, church, bar) printed "undefined" as FAQ questions and answers and in FAQPage JSON-LD. Cause: faqs stored as [q, a] pairs in services-data.json. Fix is in services/build-services.mjs (normFaq); 8 pages regenerated from it.
+- Fixed: 62 pest-control/ pages and 3 services pages had no og:image or twitter tags. No generator for pest-control/ exists in the repo, so tags were added to the pages directly (logo image).
+- Fixed: mombasa.html had no internal link; added to the footer link row of 10 static pages.
+- Tests run and passing: no-classic-hop, sitemap-indexable, seo-indexing-guard, no-static-share-links, seo-crawl-links, check-product-pages, seo-description-check. Full suite and live site NOT run.
+- Open for owner: 61 page titles over 65 chars (34 product, 15 guides, 11 services); 28 old guides/cheapest-*.html pages are indexable but not in the sitemap (categories no longer built by seo-kenya.mjs); "SterMont Arcade" spelling in 62 pest-control pages; CLAUDE.md says do not use /?product= for human links but product-link-normalizer.mjs deliberately does, with /p/ kept in crawl blocks.
+- Next: PR checks, merge, then Search Console URL Inspection for the 34 affected slugs (max about 10 per day).
+
 ## 2026-11-29 19:47 (Africa/Nairobi) - Google indexing fixes resumed (branch `wip-index-fix`, commit a0655c5)
 - Done: read HANDOFF-index-fix.md, CLAUDE.md, PUBLISHING_RULES.md, then HANDOFF-live.md and HANDOFF.md. Live Neon publishing rule and repository mirror are Version 8, not Version 6.
 - Done: checked main/p/aquawet-15sl-1l.html; generated HTML still contains literal `{name}`. No generated file edited.

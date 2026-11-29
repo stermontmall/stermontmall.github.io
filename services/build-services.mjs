@@ -46,6 +46,10 @@ for (const g of data.guides) {
   if (e.sections) g.sections = g.sections.concat(e.sections);
   if (e.faqs) g.faqs = g.faqs.concat(e.faqs);
 }
+// Some data entries store a FAQ as a [question, answer] pair instead of {q, a}. Rendering those as objects
+// printed "undefined" in the page and in the FAQPage structured data, so normalise every FAQ here, once.
+const normFaq = f => Array.isArray(f) ? { q: f[0], a: f[1] } : f;
+for (const list of [data.services, data.guides, data.pests || []]) for (const item of list) if (Array.isArray(item.faqs)) item.faqs = item.faqs.map(normFaq);
 const SITE = 'https://stermontarcade.co.ke';
 const WA = '254789514060';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
