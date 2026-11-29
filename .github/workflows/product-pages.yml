@@ -53,6 +53,7 @@ on:
       - 'seo-titles.test.mjs'
       - 'seo-shell-redirect.mjs'
       - 'seo-shell-redirect.test.mjs'
+      - 'seo-document-order.test.mjs'
       - 'seo-shell-chrome.mjs'
       - 'seo-shell-chrome.test.mjs'
       - 'shell-chrome.js'
@@ -195,6 +196,10 @@ jobs:
 
       - name: Route product and category pages into the full mobile shell
         run: node seo-shell-redirect.mjs
+      - name: Verify root HTML document order after SEO post-processing
+        env:
+          STM_CHECK_ROOT_DOCUMENT_ORDER: '1'
+        run: node seo-document-order.test.mjs
 
       - name: Speed - connect to the shop database early (preconnect)
         run: |
