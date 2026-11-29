@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { normalizeDocumentOrder } from './seo-shell-redirect.mjs';
+
+const head = '<head><meta charset="utf-8"><title>Product title</title><link rel="canonical" href="https://stermontarcade.co.ke/p/example.html"><meta name="robots" content="index, follow"></head>';
+const malformed = head + '<!doctype html>\n<html lang="en-KE"><body><main>Product body</main></body></html>';
+const fixed = normalizeDocumentOrder(malformed);
+assert.ok(fixed.startsWith('<!doctype html>\n<html lang="en-KE"><head>'), 'doctype and html must precede head');
+assert.ok(fixed.includes(head), 'existing head and all metadata must be preserved byte-for-byte');
+assert.ok(fixed.endsWith('<body><main>Product body</main></body></html>'), 'body content must be preserved');
+assert.ok(fixed.indexOf('<!doctype html>') < fixed.indexOf('<html') && fixed.indexOf('<html') < fixed.indexOf('<head>') && fixed.indexOf('<head>') < fixed.indexOf('<body>'));
+assert.equal(normalizeDocumentOrder(fixed), fixed, 'normalization must be idempotent');
+const valid = '<!doctype html><html lang="en"><head><title>Valid</title></head><body>OK</body></html>';
+assert.equal(normalizeDocumentOrder(valid), valid, 'valid document remains unchanged');
+console.log('SEO document-order normalization tests passed.');
