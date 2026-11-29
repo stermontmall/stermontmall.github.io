@@ -297,3 +297,12 @@ PR #1067 merged but the home page still showed no Neon products. Suspected cause
 - Updated the assertion to compare the canonical URL pathname, preserving the requirement that the deep link resolves to `/p/garden-set-250ml.html` while allowing the test server's local hostname.
 - Commit: `1e5cc399b9ce00a08f9129656c17fd26450a407a`.
 - Re-run route and SEO workflows on the new HEAD; PR #1182 remains open/unmerged and changes are not live.
+
+
+## 2026-11-29 20:02 (Africa/Nairobi) - Crawl-links tests blocked by unavailable clone/network (branch wip-index-fix)
+- Done: read HANDOFF-index-fix.md and CLAUDE.md first; then read HANDOFF-live.md and HANDOFF.md as required by CLAUDE.md.
+- Attempted clone for local Node execution: `git clone --branch wip-index-fix --single-branch https://github.com/stermontmall/stermontmall.github.io.git /tmp/stermontmall.github.io` failed: `fatal: unable to access 'https://github.com/stermontmall/stermontmall.github.io.git/': Could not resolve host: github.com`.
+- Blocked: no local checkout, so checkout/test/dry-run commands were not run. No tests passed or failed; do not merge until they are run.
+- Read-only source review: crawl-links helper/test, related-fill import, existing static-share and indexing guards, target category page and its seven source product pages. Seven source pages are indexable and breadcrumb to the expected category. Current generated category page still has seven shell-route product links and no new crawl-links section (the generator/post-processor has not been run).
+- No source or generated files edited; no workflow edits; no titles changed; no merge. `HANDOFF-index-fix.md` was updated with full command output and exact next commands (commit 58299d083e9a3ca7d0ff29c19626a05c1de2c561).
+- Next exact commands in a network-enabled checkout: `git checkout wip-index-fix`; `node seo-crawl-links.test.mjs`; then `node generate-products.mjs && node seo-related-fill.mjs && STM_CHECK_GENERATED_PRODUCT_PAGES=1 node no-static-share-links.test.mjs && node seo-indexing-guard.test.mjs`. Inspect generated category page for exactly 7 /p/ links, verify all categories/customer links/one-section condition, then merge only if green. After the next Update product pages and sitemap bot commit, verify live category pages.
