@@ -39,11 +39,11 @@ assert.ok(existsSync('no-classic-hop.test.mjs'));
 if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
   // Every sitemap product must also have one direct, crawlable link in the explicit SEO index.
   const productsPage = readFileSync('products.html', 'utf8');
-  const indexSection = (productsPage.match(/<section class="seo-links"[\\s\\S]*?<\\/section>/i) || [])[0] || '';
+  const indexSection = (productsPage.match(/<section class="seo-links"[\s\S]*?<\/section>/i) || [])[0] || '';
   assert.ok(indexSection.includes('Complete product index (A to Z)'), 'products.html must contain the complete A-Z crawl index');
-  const indexPaths = [...indexSection.matchAll(/href="(\\/p\\/[a-z0-9-]+\\.html)"/gi)].map(match => match[1]);
+  const indexPaths = [...indexSection.matchAll(/href="(\/p\/[a-z0-9-]+\.html)"/gi)].map(match => match[1]);
   const sitemap = readFileSync('sitemap-products.xml', 'utf8');
-  const sitemapPaths = [...sitemap.matchAll(/<loc>https:\\/\\/stermontarcade\\.co\\.ke(\\/p\\/[a-z0-9-]+\\.html)<\\/loc>/gi)].map(match => match[1]);
+  const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/stermontarcade\.co\.ke(\/p\/[a-z0-9-]+\.html)<\/loc>/gi)].map(match => match[1]);
   assert.ok(sitemapPaths.length > 0, 'product sitemap must contain product URLs');
   assert.equal(new Set(indexPaths).size, indexPaths.length, 'A-Z index must not contain duplicate product links');
   assert.deepEqual([...indexPaths].sort(), [...sitemapPaths].sort(), 'A-Z index links must match every sitemap product URL exactly');
