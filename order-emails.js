@@ -2,8 +2,9 @@
  * order-emails.js (Stermont Arcade)
  * EmailJS emails for orders (service_zoho, sent from support@stermontarcade.co.ke).
  *   STMOrderEmails.send(payload, data)  after checkout saves an order: customer confirmation + staff alert
- *   STMOrderEmails.status(order, state) from the admin orders page: customer status email
- *       state = confirmed | packed | delivered | declined
+ *   STMOrderEmails.status(order, state, extra) from the admin orders page: customer status email
+ *       state = confirmed | packed | dispatched | delivered | declined
+ *       extra = optional { note, courier, tracking_code, eta } shown in the email (note is the reason when declined)
  * Never throws: a failed email must not break an order or an admin action. Promises resolve to true/false.
  */
 (function () {
@@ -86,21 +87,38 @@
     return Promise.all(jobs);
   }
 
-  /* Customer status email, sent when staff move an order along (orders row from the Neon Data API) */
-  function statusMail(o, state) {
+  /* Customer status email, sent when staff move an order along (orders row from the Neon Data API).
+     x (optional) = { note, courier, tracking_code, eta } entered by staff in the admin tracking box. */
+  function statusMail(o, state, x) {
     if (!o || !o.email) return Promise.resolve(false);
+    x = x || {};
     var pick = o.method === 'pickup', ref = o.ref, track = CFG.site + '/track.html?ref=' + encodeURIComponent(ref);
     var T = {
       confirmed: ['Payment verified', 'Your order is confirmed', 'We have verified your payment and confirmed your order. We are now preparing it.'],
       packed: ['Order packed', 'Your order is packed', pick ? 'Your order is packed and ready for collection at Stermont Arcade, Sarit Centre, Westlands (open daily 8:00 AM to 8:00 PM).' : 'Your order is packed and will be dispatched for delivery shortly. We will contact you on WhatsApp.'],
+      dispatched: ['Out for delivery', 'Your order is on its way', 'Your order is out for delivery. Please keep your phone on so the rider can reach you.'],
       delivered: [pick ? 'Collected' : 'Delivered', pick ? 'Order collected' : 'Your order has been delivered', pick ? 'Thank you for collecting your order. We hope you are happy with it.' : 'Your order has been delivered. Thank you for shopping with us. If anything is wrong, message us on WhatsApp.'],
       declined: ['Payment not verified', 'We could not verify your payment', 'We could not match your M-Pesa payment to this order. Please message us on WhatsApp with your M-Pesa SMS and we will sort it out quickly.']
     }[state];
     if (!T) return Promise.resolve(false);
+    var det = [];
+    if (state === 'declined') {
+      if (x.note) det.push(['Reason', x.note]);
+    } else {
+      if (x.courier) det.push([pick ? 'Collection' : 'Courier / rider', x.courier]);
+      if (x.tracking_code) det.push(['Tracking no. / rider phone', x.tracking_code]);
+      if (x.eta) det.push([pick ? 'Ready for collection' : 'Expected delivery', x.eta]);
+      if (x.note) det.push(['Message from us', x.note]);
+    }
+    var detHtml = det.length
+      ? '<tr><td style="padding:6px 24px 0;"><div style="background:#f8f5ff;border:1px solid #e6dcfb;border-radius:12px;padding:12px 14px;' + F + 'font-size:14px;line-height:1.7;color:#1b1230;">' +
+        det.map(function (d) { return '<b>' + esc(d[0]) + ':</b> ' + esc(d[1]); }).join('<br>') + '</div></td></tr>'
+      : '';
+    var detText = det.map(function (d) { return d[0] + ': ' + d[1]; }).join('. ');
     var items = o.items || [], itemText = items.map(function (i, k) { return (k + 1) + '. ' + i.name + ' x' + i.qty + ' = ' + money(i.total); }).join('\n');
     var inner =
       '<tr><td style="padding:24px 24px 6px;"><div style="' + F + 'font-size:18px;font-weight:800;color:#1b1230;">Hi ' + esc(o.customer_name) + ',</div>' +
-      '<p style="' + F + 'font-size:15px;line-height:1.65;color:#4a4163;margin:10px 0 0;">' + esc(T[2]) + '</p></td></tr>' +
+      '<p style="' + F + 'font-size:15px;line-height:1.65;color:#4a4163;margin:10px 0 0;">' + esc(T[2]) + '</p></td></tr>' + detHtml +
       '<tr><td style="padding:14px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f5ff;border:1px solid #e6dcfb;border-radius:16px;"><tr><td style="padding:14px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows(items) + '</table></td></tr>' +
       '<tr><td style="padding:6px 16px 16px;"><table role="presentation" width="100%"><tr><td style="' + F + 'font-size:16px;font-weight:700;color:#1b1230;">Total</td><td align="right" style="' + F + 'font-size:22px;font-weight:900;color:#5b21b6;">' + esc(money(o.subtotal)) + '</td></tr></table></td></tr></table></td></tr>' +
       '<tr><td align="center" style="padding:14px 24px 24px;">' + btn(track, 'Track your order', '#7c3aed', '#ffffff') + btn('https://wa.me/' + CFG.wa, 'Message us on WhatsApp', '#c8f31d', '#2a0e5c') + '</td></tr>';
@@ -108,7 +126,7 @@
       to_email: o.email, reply_to: CFG.staff, subject: T[1] + ' - order ' + ref, business: 'Stermont Arcade', order_ref: ref, name: o.customer_name,
       headline: T[1], items: itemText, total: money(o.subtotal), order_items: itemText, order_total: money(o.subtotal), customer_name: o.customer_name,
       customer_phone: o.phone, delivery: pick ? 'Collection' : 'Delivery to ' + (o.address || '') + ', ' + (o.county || ''), mpesa_code: o.pay_code || '',
-      message: T[2] + ' Track it here: ' + track, buttons: '', phone: '+254 789 514 060', web: 'stermontarcade.co.ke',
+      message: T[2] + (detText ? ' ' + detText + '.' : '') + ' Track it here: ' + track, buttons: '', phone: '+254 789 514 060', web: 'stermontarcade.co.ke',
       html_body: shell(T[1], 'Order <b style="color:#c8f31d;">' + esc(ref) + '</b> &middot; ' + esc(T[0]), inner)
     });
   }
@@ -117,8 +135,8 @@
     send: function (payload, data) {
       try { return sendAll(payload || {}, data || {}).catch(function () { return []; }); } catch (e) { return Promise.resolve([]); }
     },
-    status: function (order, state) {
-      try { return statusMail(order, state).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
+    status: function (order, state, extra) {
+      try { return statusMail(order, state, extra).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
     }
   };
 })();
