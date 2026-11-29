@@ -21,6 +21,7 @@ writeFileSync(join(dir, 'c', 'cat-moved.html'), stubPage);
 writeFileSync(join(dir, 'p', 'd-lost.html'), product('D Lost', 'cat-lost'));
 writeFileSync(join(dir, 'c', 'cat-lost.html'), stubPage);
 writeFileSync(join(dir, 'category-parent-map.json'), JSON.stringify({ 'cat-moved': 'cat-a' }));
+writeFileSync(join(dir, 'index.html'), '<!-- seo-links:start --><section class="seo-links"><h2>Shop</h2></section><!-- seo-links:end -->');
 
 const run = () => spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' });
 const first = run();
@@ -33,8 +34,16 @@ assert.ok(!html.includes('hidden.html') && !html.includes('stub.html'), 'noindex
 assert.ok(html.indexOf('</section>') < html.indexOf('</main>'), 'section sits inside <main>');
 assert.ok(html.includes('<a href="/p/c-moved.html">C Moved</a>'), 'product in a moved category is listed on its parent page');
 assert.ok(!readFileSync(join(dir, 'c', 'cat-moved.html'), 'utf8').includes('seo-links'), 'redirect stub pages are never edited');
-assert.ok(!html.includes('d-lost.html'), 'product with no usable page is not listed anywhere');
-assert.ok(first.stdout.includes('WARNING 1 product(s)') && first.stdout.includes('/p/d-lost.html'), 'orphan product is named in a warning');
+assert.ok(!html.includes('d-lost.html'), 'orphan product is not incorrectly added to another category');
+const home = readFileSync(join(dir, 'index.html'), 'utf8');
+const homeStart = home.indexOf('<section class="seo-links">');
+const homeEnd = home.indexOf('</section>', homeStart);
+const homeSection = homeStart >= 0 && homeEnd > homeStart ? home.slice(homeStart, homeEnd) : '';
+assert.ok(homeSection.includes('<h2>Shop</h2>'), 'existing homepage SEO section is preserved');
+assert.ok(homeSection.includes('<a href="/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked inside homepage SEO links');
+assert.equal(homeSection.split('href="/p/d-lost.html"').length - 1, 1, 'orphan link appears once');
+assert.ok(first.stdout.includes('1 otherwise-unassigned product page(s) linked from homepage SEO links'), 'homepage fallback is reported');
 run();
-assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run changes nothing');
-console.log('OK: seo-crawl-links adds one /p/ link list per category page and is safe to run twice');
+assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run leaves category output unchanged');
+assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), home, 'second run leaves homepage output unchanged');
+console.log('OK: seo-crawl-links adds category and homepage SEO links, avoids duplicates, and is safe to run twice');
