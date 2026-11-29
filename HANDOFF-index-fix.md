@@ -10,13 +10,15 @@ Updated: 2026-11-29
 ## Done
 - Bug found: 34 active products had a literal `{name}` placeholder in the description FAQ ("Is {name} suitable for every crop?"). 24 of those 34 were not indexed (71%, vs 16% for all products).
 - Fixed in Neon: `{name}` replaced with the product name in `products.description`. Original text saved first in `products.description_backup` (was empty for all 34). 0 placeholders left.
+- Source of the bug: all 34 were created on 2026-11-26 in one batch (2 categories). The same FAQ text is correct on the other 71 products that use it, and no other leftover tokens exist in active descriptions. It looks like a one-off in that batch's script, not a generator bug. Nothing in `publishing_rules` or the repo search contained the placeholder text. No code change needed.
+- `product-pages.yml` rebuilds every 30 minutes and commits only when pages changed, so the fixed text should reach `p/*.html` on its own (last page commit before the fix: 2026-11-29 00:10 UTC).
 
 ## Next
-1. Rebuild product pages so `p/*.html` pick up the fixed text (never edit `p/` by hand):
+1. After the next bot commit "Update product pages and sitemap" on main, confirm no `{name}` remains in `p/*.html`, e.g. open `p/aquawet-15sl-1l.html`. If it does not rebuild within a couple of hours, trigger it:
    `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`
-2. After the rebuild, confirm no `{name}` remains in `p/*.html`.
-3. Request indexing in Search Console for the 7 stale pages and the 34 fixed pages (about 10 per day).
-4. Find where the `{name}` placeholder is introduced in the description generator so new products do not get it (check `generate-products.mjs` and `product-description-html.mjs`).
+2. Request indexing in Search Console for the 7 stale pages and the 34 fixed pages (about 10 per day).
+3. Re-run `seo-index-status.mjs` in a few days to see whether the 34 move to indexed.
+4. Nothing on this branch needs merging to main (no code changes); keep this note or delete the branch once step 3 is done.
 
 ## Revert
 `UPDATE public.products SET description = description_backup WHERE description_backup LIKE '%{name}%';`
