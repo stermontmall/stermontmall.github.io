@@ -16,8 +16,8 @@ const homepage = readFileSync('index.html', 'utf8');
 assert.ok(homepage.includes('<link rel="canonical" href="https://stermontarcade.co.ke/">'));
 assert.ok(!homepage.includes("location.replace('/?product='"), 'product pages must not redirect away from /p/ URLs');
 const homeGridRenderer = readFileSync('home-grid-ssr.mjs', 'utf8');
-assert.ok(homeGridRenderer.includes('\\?product='), 'homepage SSR cards must accept /p/ product URLs');
-assert.ok(!homeGridRenderer.includes('\\/p\\/'), 'homepage SSR cards must not generate query product URLs');
+assert.ok(homeGridRenderer.includes('\\?product='), 'homepage SSR cards must use query product links');
+assert.ok(!homeGridRenderer.includes('\\/p\\/'), 'homepage SSR cards must not use static SEO product links');
 assert.ok(homepage.includes('<!-- seo-links:start -->') && homepage.includes('<!-- seo-links:end -->'));
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
@@ -72,7 +72,7 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
       if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
-          if (/[?&]product=/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a query product URL');
+          if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a static SEO product URL');
         } catch {}
       }
     }
