@@ -1,3 +1,12 @@
+## 2026-11-29 - Google indexing repair follow-up (branch `wip-seo-document-order-2026-11-29`)
+- Done: compared all 683 active Neon product slugs against `sitemap-products.xml` on main: 683/683 present, no extras. Sitemap completeness does not itself guarantee indexing.
+- Done: confirmed main `products.html` had no direct `/p/<slug>.html` links at audit time. PR #1260 adds the A-Z direct-link index; it is diverged from main (6 ahead, 72 behind) and still requires rebase, CI and deployment. Do not merge until checks pass.
+- Done: confirmed `seo-related-fill.mjs` imports `seo-crawl-links.mjs` on main, so category crawl-link injection is already wired into the build. The actual Node dry run is still required to prove generated category coverage and zero customer-link regressions.
+- Done: confirmed a generated product file begins with a full `<head>...</head>` block before `<!doctype html>`. Added an idempotent normalizer to `seo-shell-redirect.mjs` and a regression test imported by `seo-indexing-guard.test.mjs`; this reorders the existing head without changing its contents, canonical or body.
+- In progress: `seo-document-order.test.mjs` and the existing SEO indexing guard have not been executed in a local Node checkout in this environment. PR CI must validate them before merge.
+- Not changed: noindex on `c/disinfectants-hygiene` or `c/fish-farming`, Essie Mugo 200g to 300g redirect, product prices, stock, customer-facing `?product=` links, workflows or live DB schema.
+- Next: open PR from this branch; run `node seo-document-order.test.mjs && node seo-indexing-guard.test.mjs` in CI/local checkout; then verify a fresh generated product page starts `<!doctype html>\n<html...><head>`. Separately rebase PR #1260 and confirm its A-Z index links all 683 sitemap-eligible products.
+
 ## 2026-11-29 19:47 (Africa/Nairobi) - Google indexing fixes resumed (branch `wip-index-fix`, commit a0655c5)
 - Done: read HANDOFF-index-fix.md, CLAUDE.md, PUBLISHING_RULES.md, then HANDOFF-live.md and HANDOFF.md. Live Neon publishing rule and repository mirror are Version 8, not Version 6.
 - Done: checked main/p/aquawet-15sl-1l.html; generated HTML still contains literal `{name}`. No generated file edited.
