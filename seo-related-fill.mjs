@@ -6,6 +6,7 @@
 // home, fashion), and rotates the choice so every product also RECEIVES links from other pages. Pure HTML post-processing, no network.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import './seo-crawl-links.mjs';   // plain /p/ link list on every category page (customer links elsewhere stay on the shell route)
 const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 
 const DIR = 'p', TARGET = 6, MARK = '<!--stm-also-->', BRAND = 'Stermont Arcade';
