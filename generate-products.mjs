@@ -915,6 +915,29 @@ ${list.map(g => `<h2>${g.slug ? `<a href="/c/${encodeURIComponent(g.slug)}.html"
   const ld = jsonLd({ '@context': 'https://schema.org', '@type': 'ItemList', name: `All products at ${BRAND}`, itemListElement: products.slice(0, 100).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${encodeURIComponent(sl(p.id))}.html`, name: p.name })) });
   writeFileSync('products.html', shell({ title: `All Products | Buy Online in Kenya | ${BRAND}`, desc: `Browse every product at ${BRAND}: pest control, agrovet, appliances and more. Pay by M-Pesa, delivery to all 47 counties.`, path: '/products.html', body,
     ld: ld + crumbLd([['Home', SITE + '/'], ['All products', SITE + '/products.html']]) }));
+  // Add direct, crawlable links to every product page listed in sitemap-products.xml.
+  // This section is appended after shell() so human-facing product links elsewhere keep using ?product=.
+  {
+    const eligible = products
+      .filter(p => sitemapEligibleProductPaths.has(`/p/${encodeURIComponent(sl(p.id))}.html`))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'en'));
+    const byLetter = Object.create(null);
+    for (const p of eligible) {
+      const first = (String(p.name || '').trim()[0] || '#').toUpperCase();
+      const key = /[A-Z]/.test(first) ? first : '0-9';
+      (byLetter[key] ||= []).push(p);
+    }
+    const letters = Object.keys(byLetter).sort((a, b) => a === '0-9' ? -1 : b === '0-9' ? 1 : a.localeCompare(b));
+    const section = `<section class="seo-links" aria-labelledby="all-product-index"><h2 id="all-product-index">Complete product index (A to Z)</h2>
+<p>${eligible.length} in-stock product pages. Browse the individual product pages for product details, pack sizes and availability.</p>
+${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => `<li><a href="/p/${encodeURIComponent(sl(p.id))}.html">${esc(p.name)}</a></li>`).join('')}</ul>`).join('\n')}
+</section>`;
+    const marker = '<p><a href="/c/">Browse all categories</a></p>';
+    const html = readFileSync('products.html', 'utf8');
+    if (!html.includes(marker)) throw new Error('Could not insert the complete product crawl index: products.html marker missing');
+    writeFileSync('products.html', html.replace(marker, () => section + '\n' + marker));
+    console.log(`[products-index] ${eligible.length} direct /p/ crawl links added to products.html`);
+  }
   urls.push('/products.html');
 }
 
