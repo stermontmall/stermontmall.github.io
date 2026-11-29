@@ -98,6 +98,8 @@ jobs:
         run: node no-classic-hop.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02-no-classic-hop.log"
       - name: Canonical static product links guard
         run: node no-static-share-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02b-no-static-share-links.log"
+      - name: Test category and homepage product crawl links
+        run: node seo-crawl-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02c-seo-crawl-links.log"
       - name: Test server-rendered homepage product cards
         run: node home-grid-ssr.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03-home-grid-ssr.log"
       - name: Test legacy product URL fallback behaviour
@@ -131,6 +133,8 @@ jobs:
             node --check product-link-normalizer.mjs
             node --check home-grid-ssr.mjs
             node --check no-static-share-links.test.mjs
+            node --check seo-crawl-links.mjs
+            node --check seo-crawl-links.test.mjs
             node --check not-found-fallback.test.mjs
             node --check generate-products.mjs
             node --check product-content.test.mjs
