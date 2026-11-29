@@ -31,19 +31,34 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     products++;
   }
 
-  let changed = 0, already = 0, missing = 0;
+  // A category page can be a "Category moved" redirect stub (no <main>); its products would get no link at all. Fall back to the
+  // parent category from category-parent-map.json, and name any product that still has no page to carry its link.
+  let parentOf = {};
+  try { parentOf = JSON.parse(readFileSync('category-parent-map.json', 'utf8')); } catch { /* no map: no fallback */ }
+  const usable = c => existsSync(`${CDIR}/${c}.html`) && readFileSync(`${CDIR}/${c}.html`, 'utf8').includes('</main>');
+  const target = c => { for (let i = 0, x = c; x && i < 5; i++, x = parentOf[x]) if (usable(x)) return x; return null; };
+  const byTarget = new Map();
+  let missing = 0;
+  const orphans = [];
   for (const [cat, items] of byCat) {
+    const t = target(cat);
+    if (!t) { if (!existsSync(`${CDIR}/${cat}.html`)) missing++; orphans.push(...items.map(i => `${i.href} (${cat})`)); continue; }
+    if (!byTarget.has(t)) byTarget.set(t, []);
+    byTarget.get(t).push(...items);
+  }
+
+  let changed = 0, already = 0;
+  for (const [cat, items] of byTarget) {
     const file = `${CDIR}/${cat}.html`;
-    if (!existsSync(file)) { missing++; continue; }
     const html = readFileSync(file, 'utf8');
     if (html.includes(MARK)) { already++; continue; }
     const end = html.lastIndexOf('</main>');
-    if (end < 0) continue;
     items.sort((a, b) => a.name.localeCompare(b.name));
     const section = `${MARK}<section class="seo-links" aria-label="All products in this category"><h2>All products in this category</h2>` +
       `<ul style="columns:2 260px;padding-left:1.2rem;line-height:1.9">${items.map(i => `<li><a href="${i.href}">${i.name}</a></li>`).join('')}</ul></section>\n`;
     writeFileSync(file, html.slice(0, end) + section + html.slice(end));
     changed++;
   }
-  console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages listed.`);
+  console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages found.`);
+  if (orphans.length) console.log(`crawl-links: WARNING ${orphans.length} product(s) have no usable category page (or parent) for their link: ${orphans.join(', ')}`);
 }
