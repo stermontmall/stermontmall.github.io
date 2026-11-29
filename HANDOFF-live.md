@@ -1,3 +1,10 @@
+## 2026-11-29 - Additional product-level crawl audit
+- Done: latest Neon per-active-product inspection grouping: 573/683 indexed; 76 discovered - currently not indexed; 16 URL is unknown to Google; 11 crawled - currently not indexed; 6 not found (404); 1 page with redirect.
+- Done: all 16 unknown-to-Google product HTML files exist on main; all 16 carry their exact self-referencing `https://stermontarcade.co.ke/p/<slug>.html` canonical and `index, follow, max-image-preview:large` robots directive. All 16 have the malformed doctype order described above.
+- Done: all six former-404 HTML files exist in main. Prior Search Console reinspection handoff says four are already indexed; GMLuminos Pro Glue Board and Grinbelt Vermin Powder still returned 404 in the latest manual inspection. GitHub file existence is not proof of deployed HTTP 200; verify after rebuild/deploy.
+- Done: PR #1305 opened: https://github.com/stermontmall/stermontmall.github.io/pull/1305. GitHub reports mergeable=true. Shell routing regression tests passed; SEO quality gate and full mobile-shell browser regression were still in progress at last check. Do not merge until all required checks complete successfully.
+- Not done: no deploy, no GSC request-indexing action, and no workflow dispatch. The approved 42cc description is saved in Neon but the generated main HTML has not yet picked it up.
+
 ## 2026-11-29 - Google indexing repair follow-up (branch `wip-seo-document-order-2026-11-29`)
 - Done: compared all 683 active Neon product slugs against `sitemap-products.xml` on main: 683/683 present, no extras. Sitemap completeness does not itself guarantee indexing.
 - Done: confirmed main `products.html` had no direct `/p/<slug>.html` links at audit time. PR #1260 adds the A-Z direct-link index; it is diverged from main (6 ahead, 72 behind) and still requires rebase, CI and deployment. Do not merge until checks pass.
