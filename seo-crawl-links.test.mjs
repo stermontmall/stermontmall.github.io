@@ -36,9 +36,10 @@ assert.ok(html.includes('<a href="/p/c-moved.html">C Moved</a>'), 'product in a 
 assert.ok(!readFileSync(join(dir, 'c', 'cat-moved.html'), 'utf8').includes('seo-links'), 'redirect stub pages are never edited');
 assert.ok(!html.includes('d-lost.html'), 'orphan product is not incorrectly added to another category');
 const home = readFileSync(join(dir, 'index.html'), 'utf8');
-assert.ok(home.includes('<section class="seo-links"><h2>Shop</h2></section>'), 'existing homepage SEO section is preserved');
-assert.ok(home.includes('<a href="/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked from homepage SEO links');
-assert.equal((home.match(/href="\\/p\\/d-lost\\.html"/g) || []).length, 1, 'orphan link appears once');
+const homeSection = (home.match(/<section class="seo-links">[\\s\\S]*?<\\/section>/) || [])[0] || '';
+assert.ok(homeSection.includes('<h2>Shop</h2>'), 'existing homepage SEO section is preserved');
+assert.ok(homeSection.includes('<a href="/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked inside homepage SEO links');
+assert.equal(homeSection.split('href="/p/d-lost.html"').length - 1, 1, 'orphan link appears once');
 assert.ok(first.stdout.includes('1 otherwise-unassigned product page(s) linked from homepage SEO links'), 'homepage fallback is reported');
 run();
 assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run leaves category output unchanged');
