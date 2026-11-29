@@ -930,12 +930,12 @@ ${list.map(g => `<h2>${g.slug ? `<a href="/c/${encodeURIComponent(g.slug)}.html"
     const letters = Object.keys(byLetter).sort((a, b) => a === '0-9' ? -1 : b === '0-9' ? 1 : a.localeCompare(b));
     const section = `<section class="seo-links" aria-labelledby="all-product-index"><h2 id="all-product-index">Complete product index (A to Z)</h2>
 <p>${eligible.length} in-stock product pages. Browse the individual product pages for product details, pack sizes and availability.</p>
-${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => `<li><a href="/p/${encodeURIComponent(sl(p.id))}.html">${esc(p.name)}</a></li>`).join('')}</ul>`).join('\\n')}
+    \${letters.map(letter => \`<h3>\${esc(letter)}</h3><ul>\${byLetter[letter].map(p => \`<li><a href="/p/\${encodeURIComponent(sl(p.id))}.html">\${esc(p.name)}</a></li>\`).join('')}</ul>\`).join('\n')}
 </section>`;
     const marker = '<p><a href="/c/">Browse all categories</a></p>';
     const html = readFileSync('products.html', 'utf8');
     if (!html.includes(marker)) throw new Error('Could not insert the complete product crawl index: products.html marker missing');
-    writeFileSync('products.html', html.replace(marker, () => section + '\\n' + marker));
+    writeFileSync('products.html', html.replace(marker, () => section + '\n' + marker));
     console.log(`[products-index] ${eligible.length} direct /p/ crawl links added to products.html`);
   }
   urls.push('/products.html');
