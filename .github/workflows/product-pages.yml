@@ -36,6 +36,7 @@ on:
       - 'product-page-design.test.mjs'
       - 'seo-description-layout.mjs'
       - 'seo-indexing-guard.test.mjs'
+      - 'seo-duplicate-titles.test.mjs'
       - 'category-hubs.mjs'
       - 'category-hubs.test.mjs'
       - 'seo-catalog-guard.mjs'
@@ -99,6 +100,8 @@ jobs:
 
       - name: Test Google indexing safeguards (canonical, robots and sitemap)
         run: node seo-indexing-guard.test.mjs
+      - name: Test unique SEO metadata for distinct Raid refill packs
+        run: node seo-duplicate-titles.test.mjs
 
       - name: Test validated optional GTIN/MPN Product schema fields
         run: node seo-product-identifiers.test.mjs
