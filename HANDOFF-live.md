@@ -1,3 +1,15 @@
+## 2026-11-29 19:47 (Africa/Nairobi) - Google indexing fixes resumed (branch `wip-index-fix`, commit a0655c5)
+- Done: read HANDOFF-index-fix.md, CLAUDE.md, PUBLISHING_RULES.md, then HANDOFF-live.md and HANDOFF.md. Live Neon publishing rule and repository mirror are Version 8, not Version 6.
+- Done: checked main/p/aquawet-15sl-1l.html; generated HTML still contains literal `{name}`. No generated file edited.
+- Blocked: prior handoff's 2-hour fallback checkpoint is 21:50 Africa/Nairobi (handoff timestamp 16:50 UTC); at 19:47 the fallback threshold has not elapsed. Recheck after 21:50. If still present, run exactly: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`. The available GitHub connection here is read-only for workflow runs/dispatch; no dispatch was sent.
+- Done: current Search Console inspection of the seven named URLs shows four already indexed (cytomone-biostimulant-1l, introsol-p-25kg, plantone-45-sl-100ml, sure-grow-high-potassium-1kg), two still 404 (gmluminos-pro-glue-board-fly-catcher, grinbelt-vermin-powder-100g), and one redirects (essie-mugo-cockroach-paste-200g -> 300g). No request-indexing action was submitted.
+- Done: aquarium-test-strips and haraka-wh301-maize-seeds-2kg still show Crawled - currently not indexed.
+- Blocked: the aquarium-test-strips listing's only source in product attributes is a retailer page, not a manufacturer or label; no manufacturer identity or label specs available. Do not invent product claims or pad to 800+ words.
+- In progress: Haraka WH301 official manufacturer source confirms low/mid altitudes 0-1200 masl, potential yield 6.5-7 MT/ha under good agronomy, 90-120 day maturity, rainfall regime 2-2.5 months, tolerance to MSV/GLS/blight, drought and low nitrogen, semi-flint heavy grains. This does not support 800+ distinct product-specific words without padding; seek official seed-bag/technical sheet before writing.
+- Blocked: Search Console Request indexing is not exposed by connected OpenSEO (inspect_urls is read-only); use the URL Inspection UI manually, max about 10/day. The 34 affected slugs are listed in HANDOFF-index-fix.md / Neon query results.
+- No Neon descriptions changed. No titles changed. No generated files changed. No merge.
+- Next: after 21:50 recheck the Aquawet generated page; obtain Aquarium Test Strips manufacturer/label and Haraka WH301 seed-label/technical data to support accurate 800+ word descriptions; use Search Console UI for request indexing; after 3-5 days run `node seo-index-status.mjs` (or the repository's documented invocation) and compare with baseline 573/683.
+
 ## 2026-11-28 12:47 (Africa/Nairobi) - Search performance sync finished; Livergen text built
 - Merged to main: daily and per-page totals sync (main run 46131819133 passed). Supermetrics disconnected by the owner.
 - Livergen: build for 7e6806d passed; the page on main has the new title, description and FAQ. Live URL not fetched (sandbox blocks it).
@@ -285,3 +297,12 @@ PR #1067 merged but the home page still showed no Neon products. Suspected cause
 - Updated the assertion to compare the canonical URL pathname, preserving the requirement that the deep link resolves to `/p/garden-set-250ml.html` while allowing the test server's local hostname.
 - Commit: `1e5cc399b9ce00a08f9129656c17fd26450a407a`.
 - Re-run route and SEO workflows on the new HEAD; PR #1182 remains open/unmerged and changes are not live.
+
+
+## 2026-11-29 20:02 (Africa/Nairobi) - Crawl-links tests blocked by unavailable clone/network (branch wip-index-fix)
+- Done: read HANDOFF-index-fix.md and CLAUDE.md first; then read HANDOFF-live.md and HANDOFF.md as required by CLAUDE.md.
+- Attempted clone for local Node execution: `git clone --branch wip-index-fix --single-branch https://github.com/stermontmall/stermontmall.github.io.git /tmp/stermontmall.github.io` failed: `fatal: unable to access 'https://github.com/stermontmall/stermontmall.github.io.git/': Could not resolve host: github.com`.
+- Blocked: no local checkout, so checkout/test/dry-run commands were not run. No tests passed or failed; do not merge until they are run.
+- Read-only source review: crawl-links helper/test, related-fill import, existing static-share and indexing guards, target category page and its seven source product pages. Seven source pages are indexable and breadcrumb to the expected category. Current generated category page still has seven shell-route product links and no new crawl-links section (the generator/post-processor has not been run).
+- No source or generated files edited; no workflow edits; no titles changed; no merge. `HANDOFF-index-fix.md` was updated with full command output and exact next commands (commit 58299d083e9a3ca7d0ff29c19626a05c1de2c561).
+- Next exact commands in a network-enabled checkout: `git checkout wip-index-fix`; `node seo-crawl-links.test.mjs`; then `node generate-products.mjs && node seo-related-fill.mjs && STM_CHECK_GENERATED_PRODUCT_PAGES=1 node no-static-share-links.test.mjs && node seo-indexing-guard.test.mjs`. Inspect generated category page for exactly 7 /p/ links, verify all categories/customer links/one-section condition, then merge only if green. After the next Update product pages and sitemap bot commit, verify live category pages.
