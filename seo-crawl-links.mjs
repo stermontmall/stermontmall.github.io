@@ -42,7 +42,7 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
   const orphans = [];
   for (const [cat, items] of byCat) {
     const t = target(cat);
-    if (!t) { if (!existsSync(`${CDIR}/${cat}.html`)) missing++; orphans.push(...items.map(i => `${i.href} (${cat})`)); continue; }
+    if (!t) { if (!existsSync(`${CDIR}/${cat}.html`)) missing++; orphans.push(...items.map(i => ({ ...i, category: cat }))); continue; }
     if (!byTarget.has(t)) byTarget.set(t, []);
     byTarget.get(t).push(...items);
   }
@@ -59,6 +59,27 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     writeFileSync(file, html.slice(0, end) + section + html.slice(end));
     changed++;
   }
-  console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages found.`);
-  if (orphans.length) console.log(`crawl-links: WARNING ${orphans.length} product(s) have no usable category page (or parent) for their link: ${orphans.join(', ')}`);
+  // Products whose category and every parent are redirect stubs still need a crawlable path.
+  // Put those exceptional links inside the homepage's existing SEO-only link section; never change customer-facing links.
+  const HOME = 'index.html', HOME_START = '<!--stm-crawl-links-orphans:start-->', HOME_END = '<!--stm-crawl-links-orphans:end-->';
+  let homepageLinked = 0;
+  if (existsSync(HOME)) {
+    const home = readFileSync(HOME, 'utf8');
+    if (home.includes('<!-- seo-links:start -->') && home.includes('<!-- seo-links:end -->')) {
+      const items = [...orphans].sort((a, b) => a.name.localeCompare(b.name));
+      const list = items.length
+        ? '<h2>More product pages</h2><ul>' + items.map(i => `<li><a href="${i.href}">${i.name}</a></li>`).join('') + '</ul>'
+        : '';
+      const block = HOME_START + list + HOME_END;
+      const start = home.indexOf(HOME_START), end = home.indexOf(HOME_END);
+      let updated;
+      if (start >= 0 && end > start) updated = home.slice(0, start) + block + home.slice(end + HOME_END.length);
+      else updated = home.replace('<!-- seo-links:end -->', block + '\\n<!-- seo-links:end -->');
+      if (updated !== home) writeFileSync(HOME, updated);
+      homepageLinked = items.length;
+    }
+  }
+  console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages found; ${homepageLinked} otherwise-unassigned product page(s) linked from homepage SEO links.`);
+  const stillOrphaned = orphans.length - homepageLinked;
+  if (stillOrphaned > 0) console.log(`crawl-links: WARNING ${stillOrphaned} product(s) still have no crawlable category or homepage link: ${orphans.slice(homepageLinked).map(i => i.href + ' (' + i.category + ')').join(', ')}`);
 }
