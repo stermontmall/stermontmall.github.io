@@ -7,6 +7,16 @@ export const MARK = '<!--stm-full-shell-route-->';
 // Remove every historical route bootstrap that sent /p/ or /c/ visitors to the homepage app.
 const LEGACY_ROUTE_RE = /<!--stm-(?:shell|shell-cat|shell-route|early)--><script[\s\S]*?<\/script>/gi;
 
+// A legacy post-processing pass left some generated pages with a complete <head> before <!doctype html>.
+// Move that existing head inside <html> without changing its contents, metadata, canonical or body.
+export function normalizeDocumentOrder(html) {
+  const source = String(html ?? '');
+  const match = source.match(/^\\uFEFF?\\s*(<head\\b[^>]*>[\\s\\S]*?<\\/head>)\\s*(<!doctype\\s+html\\s*>)\\s*(<html\\b[^>]*>)([\\s\\S]*)$/i);
+  if (!match) return source;
+  const [, head, doctype, htmlTag, rest] = match;
+  return doctype + '\\n' + htmlTag + head + rest;
+}
+
 function stripRoute(html) {
   if (/http-equiv=["']refresh["']/i.test(html)) return html; // keep intentional extra-pack alias stubs unchanged
   return html.replace(LEGACY_ROUTE_RE, '');
@@ -15,7 +25,8 @@ function stripRoute(html) {
 const ROUTE_SCRIPT = '<script src="/shell-route-loader.js?v=2" defer></script>';
 
 function addFullShell(html) {
-  const clean = stripRoute(html);
+  const ordered = normalizeDocumentOrder(html);
+  const clean = stripRoute(ordered);
   if (/http-equiv=["']refresh["']/i.test(clean) || clean.includes(MARK)) return clean;
   if (!/<\/body>/i.test(clean)) return clean;
   return clean.replace(/<\/body>/i, MARK + ROUTE_SCRIPT + '</body>');
