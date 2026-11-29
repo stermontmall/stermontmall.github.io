@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { normalizeDocumentOrder } from './seo-shell-redirect.mjs';
 
 const head = '<head><meta charset="utf-8"><title>Product title</title><link rel="canonical" href="https://stermontarcade.co.ke/p/example.html"><meta name="robots" content="index, follow"></head>';
