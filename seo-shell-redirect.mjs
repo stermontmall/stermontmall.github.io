@@ -35,6 +35,22 @@ function addFullShell(html) {
 export function inject(html, _slug) { return addFullShell(html); }
 export function injectCat(html, _slug) { return addFullShell(html); }
 
+// Root-level entry pages (notably index.html and generated products.html) also pass through
+// legacy HTML post-processors. Normalize every root HTML document after generation so
+// the homepage and catalogue index obey the same doctype/head order as /p/ and /c/ pages.
+export function normalizeRootHtmlDocuments() {
+  let changed = 0;
+  for (const file of readdirSync('.').filter(name => name.endsWith('.html'))) {
+    try {
+      const before = readFileSync(file, 'utf8');
+      const after = normalizeDocumentOrder(before);
+      if (after !== before) { writeFileSync(file, after); changed++; }
+    } catch (e) { console.log('seo-shell-redirect: skipped root document ' + file + ': ' + e.message); }
+  }
+  console.log('seo-shell-redirect: normalized document order in ' + changed + ' root HTML pages');
+  return changed;
+}
+
 function run(dir, fn, label) {
   let n = 0, total = 0, files = [];
   try { files = readdirSync(dir).filter(f => f.endsWith('.html')); }
@@ -53,6 +69,7 @@ function run(dir, fn, label) {
 if (process.argv[1] && process.argv[1].endsWith('seo-shell-redirect.mjs')) {
   run(DIR, inject, 'product');
   run(process.env.C_DIR || 'c', injectCat, 'category');
+  normalizeRootHtmlDocuments();
   try { (await import('./seo-shell-chrome.mjs')).runAll(); }
   catch (e) { console.log('seo-shell-chrome skipped:', e.message); }
 }
