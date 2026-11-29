@@ -12,6 +12,6 @@ assert.equal((html.match(/ssr-product-card/g) || []).length, 2);
 assert.ok(html.includes('href="https://stermontarcade.co.ke/p/spray-1.html"'));
 assert.match(html, /Sprayer &amp; &lt;Nozzle&gt;/);
 assert.match(html, /KSh 1,250/);
-assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link);
+assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, /p/ product URLs, escaping and KES prices');
