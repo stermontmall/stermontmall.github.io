@@ -316,10 +316,12 @@ const FALLBACK=[['Nairobi',300,'Nairobi & surroundings','Same or next day'],['Ki
 ['Kitui',800,'Eastern & North','1-3 days'],['Makueni',800,'Eastern & North','1-3 days'],['Isiolo',800,'Eastern & North','1-3 days'],['Garissa',800,'Eastern & North','1-3 days'],['Marsabit',1000,'Eastern & North','3-5 days'],['Wajir',1900,'Eastern & North','3-5 days'],['Mandera',3200,'Eastern & North','3-5 days']];
 let table=FALLBACK.map(r=>({county:r[0],fee:r[1],region:r[2],eta:r[3]}));
 const $=id=>document.getElementById(id), money=n=>'KSh '+Number(n).toLocaleString('en-KE');
+const trackGA4=(name,params)=>{try{if(typeof window.gtag==='function')window.gtag('event',name,params||{})}catch{}};
 const rowOf=c=>table.find(x=>x.county===c)||null;
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem('stm_handoff')||'[]')}catch{}
 const clean=cart.filter(x=>x&&typeof x.rowId==='string'&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).slice(0,59);
+window.addEventListener('load',()=>{if(clean.length)trackGA4('begin_checkout',{currency:'KES',value:sub(),items:clean.map(i=>({item_id:i.rowId,item_name:i.name,item_variant:i.size,price:Number(i.price)||0,quantity:Number(i.qty)||1}))})},{once:true});
 function fillCounties(){
  const sel=$('county'),keep=sel.value;
  sel.replaceChildren();
@@ -430,6 +432,7 @@ $('form').addEventListener('submit',async e=>{
   if(!res.ok)throw new Error(data.message||data.reason||('Checkout failed ('+res.status+').'));
   if(!data.ok)throw new Error(data.reason||'We could not create your order.');
   if(Number(data.subtotal)>amount)throw new Error('The database-calculated total is higher than the amount entered. Please contact us before paying again.');
+  trackGA4('order_submitted',{transaction_id:data.ref||orderRef,currency:'KES',value:Number(data.subtotal)||0,items:clean.map(i=>({item_id:i.rowId,item_name:i.name,item_variant:i.size,price:Number(i.price)||0,quantity:Number(i.qty)||1}))});
   try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
   $('form').classList.add('hidden');$('ref').textContent=data.ref||orderRef;$('track').href='/track.html?ref='+encodeURIComponent(data.ref||orderRef);$('success').classList.remove('hidden');
   document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
