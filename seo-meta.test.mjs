@@ -1,6 +1,6 @@
 // Run: node seo-meta.test.mjs   (no dependencies)
 import assert from 'node:assert/strict';
-import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, TITLE_MAX, DESC_MAX } from './seo-meta.mjs';
+import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, TITLE_MAX, DESC_MAX, isOrdinaryRetail } from './seo-meta.mjs';
 
 const names = [
   'Bazooka 18EC Insecticide (1L)', 'Bazooka 18EC', 'Duduthrin 1.75EC Insecticide 1 Litre', 'Roundup Turbo 500ml',
@@ -37,9 +37,24 @@ for (const name of names) for (const ctx of ctxs) {
   // Modifiers: every title and H1 carries Original / a power word (a name that already starts with a lead word carries its own),
   // and Original in the H1 is never claimed for an unknown-brand general product.
   const MOD = /\b(Original|Powerful|Top-Quality|Premium|Reliable|Proven|Effective|High-Potency|Heavy-Duty|Fast-Acting|Long-Lasting|Quality|Top|Best|Genuine)\b/;
-  assert.ok(hasLeadWord(name) || (MOD.test(t) && MOD.test(h)), `title/H1 lacks a modifier: ${t} | ${h}`); n += 2;
+  if (isOrdinaryRetail(ctx.catSlug)) {
+    assert.equal(h, buyName(name), `ordinary retail H1 must not add an unverified modifier: ${h}`);
+  } else {
+    assert.ok(hasLeadWord(name) || (MOD.test(t) && MOD.test(h)), `title/H1 lacks a modifier: ${t} | ${h}`);
+  } n += 2;
   assert.ok(isGenuine(ctx) || !/^Buy Original\b/.test(h) || /^Original\b/i.test(name), `Original claimed where not true: ${h}`);
 }
+// Ordinary consumer pages must not add unverified quality or originality claims.
+assert.equal(isOrdinaryRetail('computing'), true);
+assert.equal(isOrdinaryRetail('fridges-freezers'), true);
+assert.equal(isOrdinaryRetail('unknown'), false);
+const safeCtx = { catSlug: 'computing', brand: 'ASUS' };
+assert.equal(pdpH1('ASUS Zenbook 14 OLED Laptop', safeCtx), 'Buy ASUS Zenbook 14 OLED Laptop');
+assert.ok(!/^(?:Original|Genuine|Premium|Top-Quality|Reliable|Proven|Effective)\\b/i.test(pdpTitle('ASUS Zenbook 14 OLED Laptop', safeCtx)));
+assert.ok(!/\\b(?:Original|Genuine|Premium|Top-Quality|Reliable)\\b/i.test(pdpDescription('ASUS Zenbook 14 OLED Laptop', safeCtx)));
+assert.ok(!/\\b(?:Original|Top-Quality)\\b/i.test(pdpBadges(safeCtx).join(' ')));
+n += 8;
+
 const specific = pdpDescription('Sample Product', { catSlug: 'smartphones' }, 'Designed for use on suitable surfaces. Check the label and follow the supplied instructions.');
 assert.ok(specific.length <= DESC_MAX && specific.includes('Designed for use'), `catalogue detail missing: ${specific}`);
 assert.ok(specific.includes('M-Pesa') && specific.includes('47 counties'), `Kenya purchase context missing: ${specific}`);
