@@ -11358,5 +11358,43 @@
     "image_source": "https://vimandistributors.shop/images/download-29.jpg.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "samsung-s23-ultra-clear-mark-safe-case-v8-retry-20261130",
+    "source": "https://www.accessoriesgalaxy.co.ke/product/s23-ultra-clear-mark-safe-case",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/samsung-s23-ultra-clear-mark-safe-case-v8-retry-20261130_VRTI6U9Yf.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/samsung-s23-ultra-clear-mark-safe-case-v8-retry-20261130_VRTI6U9Yf.jpg",
+    "width": 480,
+    "height": 640,
+    "bytes": 32099,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://res.cloudinary.com/djmvocl1y/image/upload/w_640,h_640,c_fit,q_auto:eco,f_jpg/v1791367126/accessory-galaxy/products/locn3wdvsnoysl8jig34.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "jik-bleach-colours-1-5l-v8-retry-20261130",
+    "source": "https://www.xanalife.com/products/jik-bleach-colors-1-5l",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "velvex-air-freshener-after-rain-300ml-v8-retry-20261130",
+    "source": "https://samwest.tushop.io/products/sam-west-velvex-air-freshener-after-rain-300ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/velvex-air-freshener-after-rain-300ml-v8-retry-20261130_f0RN51ygX.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/velvex-air-freshener-after-rain-300ml-v8-retry-20261130_f0RN51ygX.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 8457,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://firebasestorage.googleapis.com/v0/b/tushop-pamoja.appspot.com/o/SKU%2FProduct%2FImages%2F1780253314158-149766_main.avif?alt=media&token=dca985d6-d338-422e-892c-62e96b2f4baf",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
