@@ -1,3 +1,10 @@
+## 2026-11-30 10:45 (Africa/Nairobi) - Task 5: Search Console request-indexing queue prepared (branch `wip-product-indexing-audit`)
+- Prepared 25 full product URLs in the owner's required priority order: the six Task 2 URLs first, followed by the 19 Task 3 URLs.
+- Task 2 action status: Gmluminos and Grinbelt still show stale 404 in Google inspection and must wait until a fresh live HTTP 200 is verified. Plantone, Cytomone, Sure Grow and Introsol are already indexed; skip those four unless their content changes.
+- Suggested daily queue: Day 1 submit Gmluminos + Grinbelt only after live 200, then the first 8 never-found URLs; Day 2 submit the next 10; Day 3 submit the final URL. If the two 404 URLs remain unverified, hold them and do not submit them.
+- Request-indexing has NOT been submitted. OpenSEO URL Inspection is read-only; Search Console's Request indexing button must be pressed manually in the UI.
+- Next: Task 6 verify the 73 Discovered - currently not indexed URLs remain in sitemap and linked from their category hub; do not alter these URLs.
+
 ## 2026-11-30 10:44 (Africa/Nairobi) - Task 4: ten crawled-not-indexed product content audit (branch `wip-product-indexing-audit`)
 - Done: OpenSEO URL Inspection reconfirmed all ten are `Crawled - currently not indexed`, with successful page fetches and matching Google/user self-canonicals. Last crawl dates range 2026-11-23 to 2026-11-27.
 - Policy discrepancy: `CLAUDE.md` header says Version 6, but root `PUBLISHING_RULES.md` and live Neon `publishing_rules.publish_products` both say Version 8. V8 is the current live source of truth; no Version 6 rule was applied over it.
