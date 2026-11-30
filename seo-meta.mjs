@@ -28,7 +28,7 @@ const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return
 
 // A stored title over the audit limit (75) first loses the store-name ending, so brand and pack size stay intact.
 // If it is still too long the caller's generated title is used.
-export function fitStoredTitle(stored, generated, max = 75) {
+export function fitStoredTitle(stored, generated, max = TITLE_MAX) {
   const t = String(stored || '').replace(/\s+/g, ' ').trim();
   if (!t) return generated;
   if (t.length <= max) return t;
