@@ -8,5 +8,9 @@ function shellProductLink(slug) {
   return 'https://stermontarcade.co.ke/?product=' + encodeURIComponent(value);
 }
 
-module.exports = shellProductLink;
-module.exports.shellProductLink = shellProductLink;
+// Node (build scripts and tests) uses module.exports. In the browser `module` does not exist and the bare
+// assignment threw "module is not defined" on every page that loads this file; guard it.
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = shellProductLink;
+  module.exports.shellProductLink = shellProductLink;
+}
