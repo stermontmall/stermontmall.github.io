@@ -3,40 +3,62 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { SAFE_META, applySafeMeta, runSafeMeta } from './seo-safe-meta.mjs';
+import { SAFE_META, SAFE_VISIBLE_COPY, applySafeMeta, applySafeVisibleCopy, runSafeMeta } from './seo-safe-meta.mjs';
 
 let n = 0;
 for (const [file, item] of Object.entries(SAFE_META)) {
   assert.ok(file.endsWith('.html'));
-  assert.ok(item.id && item.description.length >= 70 && item.description.length <= 155);
+  assert.ok(item.id && item.canonical === 'https://stermontarcade.co.ke/p/' + file);
+  assert.ok(item.description.length >= 70 && item.description.length <= 155);
   assert.match(item.description, /Kenya/i);
   assert.match(item.description, /M-Pesa/i);
   assert.doesNotMatch(item.description, /#1|top-rated|guaranteed|certified|best price/i);
-  n += 5;
+  n += 6;
 }
-const id = SAFE_META['samsung-galaxy-a06-4gb-ram-64gb.html'].id;
-const desc = SAFE_META['samsung-galaxy-a06-4gb-ram-64gb.html'].description;
-const page = '<meta name="stm-id" content="' + id + '">' +
+for (const [file, item] of Object.entries(SAFE_VISIBLE_COPY)) {
+  assert.ok(SAFE_META[file], 'visible-copy page must also be in the metadata allowlist: ' + file);
+  assert.equal(item.id, SAFE_META[file].id);
+  assert.equal(item.canonical, SAFE_META[file].canonical);
+  assert.ok(item.expectedH1 && item.h1.startsWith('Buy '));
+  assert.ok(item.expectedLocationH2 && item.locationH2 === 'Product details and ordering information');
+  assert.doesNotMatch(item.h1, /original|genuine|premium|reliable|top-quality|guaranteed|certified|#1/i);
+  assert.doesNotMatch(item.locationH2, /Nairobi|Kiambu|Nakuru|Kisumu|Eldoret|Mombasa/i);
+  n += 7;
+}
+
+const file = 'samsung-galaxy-a06-4gb-ram-64gb.html';
+const item = SAFE_META[file];
+const visible = SAFE_VISIBLE_COPY[file];
+const fixture = '<meta name="stm-id" content="' + item.id + '">' +
+  '<link rel="canonical" href="' + item.canonical + '">' +
   '<title>Keep title</title><meta name="description" content="old">' +
   '<meta property="og:description" content="old og"><meta name="twitter:description" content="old twitter">' +
-  '<link rel="canonical" href="https://stermontarcade.co.ke/p/example.html">';
-const out = applySafeMeta(page, id, desc);
-assert.ok(out.includes('<meta name="description" content="' + desc + '">')); n++;
-assert.ok(out.includes('<meta property="og:description" content="' + desc + '">')); n++;
-assert.ok(out.includes('<meta name="twitter:description" content="' + desc + '">')); n++;
-assert.ok(out.includes('<title>Keep title</title>')); n++;
-assert.ok(out.includes('rel="canonical" href="https://stermontarcade.co.ke/p/example.html"')); n++;
-assert.equal(applySafeMeta(page, 'wrong-id', desc), page); n++;
-assert.equal(applySafeMeta(page, id, 'too short'), page); n++;
-assert.equal(applySafeMeta(page, id, 'x'.repeat(156)), page); n++;
-assert.equal(Object.keys(SAFE_META).length, 9); n++;
+  '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>';
+const metaOut = applySafeMeta(fixture, item);
+assert.ok(metaOut.includes('<meta name="description" content="' + item.description + '">')); n++;
+assert.ok(metaOut.includes('<meta property="og:description" content="' + item.description + '">')); n++;
+assert.ok(metaOut.includes('<meta name="twitter:description" content="' + item.description + '">')); n++;
+assert.ok(metaOut.includes('<title>Keep title</title>')); n++;
+assert.ok(metaOut.includes('href="' + item.canonical + '"')); n++;
+assert.ok(metaOut.includes('content="' + item.id + '"')); n++;
+const visibleOut = applySafeVisibleCopy(metaOut, visible);
+assert.ok(visibleOut.includes('<h1>' + visible.h1 + '</h1>')); n++;
+assert.ok(visibleOut.includes('<h2>' + visible.locationH2 + '</h2>')); n++;
+assert.ok(!/Original|Premium|Reliable|Top-Quality/.test(visibleOut)); n++;
+assert.equal(applySafeMeta(fixture, { ...item, id: 'wrong-id' }), fixture); n++;
+assert.equal(applySafeMeta(fixture, { ...item, canonical: 'https://stermontarcade.co.ke/p/wrong.html' }), fixture); n++;
+assert.equal(applySafeVisibleCopy(fixture, { ...visible, id: 'wrong-id' }), fixture); n++;
+assert.equal(applySafeVisibleCopy(fixture, { ...visible, canonical: 'https://stermontarcade.co.ke/p/wrong.html' }), fixture); n++;
+assert.equal(applySafeVisibleCopy(fixture, { ...visible, expectedH1: 'not the current H1' }), fixture); n++;
+assert.equal(applySafeVisibleCopy(fixture, { ...visible, expectedLocationH2: 'not the current H2' }), fixture); n++;
 
-// Exercise the actual pass with a fixture and verify it only touches the allowlisted file.
 const dir = mkdtempSync(join(tmpdir(), 'stm-safe-meta-'));
 const pdir = join(dir, 'p'); mkdirSync(pdir);
-writeFileSync(join(pdir, 'samsung-galaxy-a06-4gb-ram-64gb.html'), page);
+writeFileSync(join(pdir, file), fixture);
 runSafeMeta({ dir: pdir });
-const saved = readFileSync(join(pdir, 'samsung-galaxy-a06-4gb-ram-64gb.html'), 'utf8');
-assert.ok(saved.includes('<meta name="description" content="' + desc + '">')); n++;
+const saved = readFileSync(join(pdir, file), 'utf8');
+assert.ok(saved.includes('<meta name="description" content="' + item.description + '">')); n++;
+assert.ok(saved.includes('<h1>' + visible.h1 + '</h1>')); n++;
+assert.ok(saved.includes('<h2>' + visible.locationH2 + '</h2>')); n++;
 assert.ok(saved.includes('<title>Keep title</title>')); n++;
-console.log('OK: ' + n + ' safe-product meta checks, 0 violations');
+console.log('OK: ' + n + ' safe-product metadata and visible-copy checks, 0 violations');
