@@ -11710,5 +11710,53 @@
     "image_source": "https://firebasestorage.googleapis.com/v0/b/tushop-pamoja.appspot.com/o/SKU%2FProduct%2FImages%2F1780208983787-451072252_994024059178346_8747926571313447157_n-Photoroom_606x472.jpg?alt=media&token=eda89107-9b39-40d5-bd36-d4b2390583b6",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/p/200228",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "softcare-gold-large-40pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-diapers/softcare-gold-highcount-maxi-40/p/153574",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "softcare-gold-xlarge-36pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-diapers/softcare-gold-highcount-junior36/p/153573",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "nipnap-premium-hc-maxi-40pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/natural-baby-diapers/nip-nap-high-count-maxi-size-4-40/p/174043",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "nipnap-premium-hc-mini-48pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-diapers/nip-nap-high-count-mini-size-2-48/p/174045",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "nipnap-premium-hc-junior-36pcs-v8-batch4-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-diapers/nip-nap-high-count-jun-size5-36/p/174042",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-batch4-retry-20261130",
+    "source": "https://cleanshelf.online/product/softcare-baby-wipes-80pcs",
+    "ok": false,
+    "error": "https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=3840&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=384&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=640&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=750&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=828&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=1080&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=1200&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=1920&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=2048&q=75: image download HTTP 400 (no content-type) | https://cleanshelf.online/images/logo.png: source image is 279x68; both source sides must be at least 150px | https://cleanshelf.online/_next/image?url=https%3A%2F%2Femmercebucket.us-lax-1.linodeobjects.com%2F420174_2a5938.jpg&w=32&q=75: "
+  },
+  {
+    "name": "nipnap-baby-wipes-80pcs-v8-batch4-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-wipes-single-piece/nip-nap-baby-wipes-80-s/p/174048",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
