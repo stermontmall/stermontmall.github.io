@@ -1,3 +1,9 @@
+## 2026-11-30 (Africa/Nairobi) - Enforce the 60-character generated product title limit
+- Finding: active Neon catalogue has 32 stored meta titles between 61-75 characters and 22 over 75. `fitStoredTitle()` used a default of 75 despite the site's documented 60-character PDP title limit; after trimming a store suffix, some overlength values could still be emitted.
+- Changed: `seo-meta.mjs` now defaults `fitStoredTitle()` to `TITLE_MAX` (60), and `seo-meta.test.mjs` covers stored titles in the 61-75 range and fallback behavior.
+- Not changed: Neon catalogue records, product names, prices, stock, slugs, generated HTML, customer links, checkout or sitemap.
+- Next: run SEO PR quality gate, merge only if green, then the product-pages workflow rebuilds generated product pages.
+
 ## 2026-11-30 20:55 (Africa/Nairobi) - Full Google product-index audit and audit-tool correction (branch `fix/google-index-audit-prioritization`)
 - Done: read the latest-per-URL rows in Neon after a full 683-product Google URL Inspection pass. Latest results: 597 Submitted and indexed; 44 URL is unknown to Google; 29 Discovered - currently not indexed; 10 Crawled - currently not indexed; 2 Not found (404); 1 Page with redirect. Every latest inspection row is from 2026-11-30.
 - Done: confirmed the ten crawled-not-indexed examples were already refreshed in Neon under publishing rule V8 (nine approved safe records; Primagram Gold held for product-identity verification). Product-pages build run 46460335426 succeeded at 16:18 UTC after those Neon updates, including catalogue readiness, product page generation, SEO safeguards and active-page guard.
