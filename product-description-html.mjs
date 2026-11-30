@@ -9,6 +9,8 @@ import { createRequire } from 'node:module';
 const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const normalizeInternalPath = path => {
+  // Repair legacy stored links that contain whitespace before the .html suffix.
+  path = String(path || '').replace(/\\s+\\.html(?=([?#]|$))/i, '.html');
   const legacyProduct = path.match(/^\/p\/([^/?#]+)\.html$/i);
   if (legacyProduct) {
     let slug = legacyProduct[1];
@@ -17,9 +19,19 @@ const normalizeInternalPath = path => {
   }
   return path.replace(/^\/category\/([a-z0-9][a-z0-9-]*)\/?$/i, '/c/$1.html');
 };
-const inline = s => esc(s)
-  .replace(/\[([^\]]+)\]\((?:https?:\/\/stermontarcade\.co\.ke)?(\/[^)\s]*)\)/g, (_match, label, path) => `<a href="${normalizeInternalPath(path)}">${label}</a>`)
-  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+// Product descriptions may contain legacy raw HTML anchors from the admin editor. Convert only
+// same-site/relative links to Markdown before escaping; external or malformed anchors become text.
+function rawInternalAnchorsToMarkdown(source) {
+  return String(source ?? '').replace(/<a\\b[^>]*\\bhref\\s*=\\s*(["'])(.*?)\\1[^>]*>([\\s\\S]*?)<\\/a\\s*>/gi, (_m, _quote, href, label) => {
+    const path = String(href).trim().replace(/\\s+\\.html(?=([?#]|$))/i, '.html');
+    if (!/^(?:https?:\\/\\/stermontarcade\\.co\\.ke)?\\/(?!\\/)/i.test(path)) return label.replace(/<[^>]*>/g, '');
+    const text = label.replace(/<[^>]*>/g, '').trim();
+    return text ? `[${text}](${path})` : '';
+  });
+}
+const inline = s => esc(rawInternalAnchorsToMarkdown(s))
+  .replace(/\\[([^\\]]+)\\]\\((?:https?:\\/\\/stermontarcade\\.co\\.ke)?(\\/[^)\\s]*)\\)/g, (_match, label, path) => `<a href="${normalizeInternalPath(path)}">${label}</a>`)
+  .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
 
 // Only explicit uppercase section labels match. Never ordinary words such as "used", "order" or "safety" inside sentences.
 const LABELS = [
