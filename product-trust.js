@@ -1,10 +1,12 @@
 /* Stermont Arcade · delivery times and customer reviews on every product page and in the storefront product view.
    Loaded from /img-protect.js, which is already on the storefront, every product page and every category page.
    Reviews shown here are only real ones: customers write them from their own orders and you approve them in
-   admin > Customers > Reviews. Nothing is invented. All text is set with textContent. */
+   admin > Customers > Reviews. Nothing is invented. All text is set with textContent.
+   PHASE 1 (Supabase removed): the review source is switched off until the Neon-backed reviews API exists (Phase 2),
+   so no review box is drawn for now. The delivery-times card is unaffected. */
 (function () {
   'use strict';
-  var D = document, SBU = 'https://oewvtbnmyombbtggamor.supabase.co', KEY = 'sb_publishable_CQiZr-INuot9C4fbdJDz1Q_4OiWEQL7', WA = '254748888230';
+  var D = document, WA = '254748888230';
   if (/^\/(admin|account|upload-photos)/.test(location.pathname) || D.getElementById('stt-style')) return;
 
   function mk(t, c, x) { var e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -42,17 +44,13 @@
   }
 
   /* ---------- approved customer reviews ---------- */
-  var by = null, loading = false, waiters = [];
+  var by = null;
   function loadReviews(cb) {
     if (by) return cb(by);
-    waiters.push(cb); if (loading) return; loading = true;
-    fetch(SBU + '/rest/v1/reviews?select=product_name,rating,body,reviewer,created_at&status=eq.approved&order=created_at.desc&limit=1000', { headers: { apikey: KEY } })
-      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
-      .then(function (rows) {
-        by = {};
-        (rows || []).forEach(function (r) { var k = key(r.product_name), n = Number(r.rating); if (!k || !(n >= 1 && n <= 5)) return; r.rating = n; (by[k] = by[k] || []).push(r); });
-        waiters.splice(0).forEach(function (f) { f(by); });
-      });
+    /* Phase 2: fetch approved reviews (product_name, rating, body, reviewer, created_at) from the Neon-backed API
+       and group them by key(product_name), keeping only ratings from 1 to 5. Until then the map stays empty. */
+    by = {};
+    cb(by);
   }
   function match(map, name) {
     var k = key(name), out = []; if (!k) return out;
@@ -60,23 +58,18 @@
     return out;
   }
   function reviewBox(list) {
+    if (!list.length) return null;   /* no "no reviews yet" box while the review source is switched off */
     var c = mk('div', 'stt-card stt-rev'); c.setAttribute('data-stt', 'reviews');
-    if (list.length) {
-      var t = 0; list.forEach(function (r) { t += r.rating; });
-      var h = mk('h3'); h.appendChild(mk('span', 'stt-st', stars(t / list.length)));
-      h.appendChild(D.createTextNode(' ' + (t / list.length).toFixed(1) + ' / 5 from ' + list.length + (list.length === 1 ? ' customer review' : ' customer reviews')));
-      c.appendChild(h);
-      list.slice(0, 3).forEach(function (r) {
-        var it = mk('div', 'stt-it'); it.appendChild(mk('span', 'stt-st', stars(r.rating)));
-        if (r.body) it.appendChild(mk('div', null, r.body));
-        var d = dmy(r.created_at); it.appendChild(mk('small', null, (r.reviewer || 'Verified buyer') + (d ? ' \u00B7 ' + d : '')));
-        c.appendChild(it);
-      });
-    } else {
-      c.appendChild(mk('h3', null, 'Customer reviews'));
-      c.appendChild(mk('p', null, 'No reviews for this product yet. Reviews are written by customers from their own orders and checked by us before they show here.'));
-      var s = mk('small'), a = mk('a', null, 'Bought this? Rate your order in My account'); a.href = '/account.html'; s.appendChild(a); c.appendChild(s);
-    }
+    var t = 0; list.forEach(function (r) { t += r.rating; });
+    var h = mk('h3'); h.appendChild(mk('span', 'stt-st', stars(t / list.length)));
+    h.appendChild(D.createTextNode(' ' + (t / list.length).toFixed(1) + ' / 5 from ' + list.length + (list.length === 1 ? ' customer review' : ' customer reviews')));
+    c.appendChild(h);
+    list.slice(0, 3).forEach(function (r) {
+      var it = mk('div', 'stt-it'); it.appendChild(mk('span', 'stt-st', stars(r.rating)));
+      if (r.body) it.appendChild(mk('div', null, r.body));
+      var d = dmy(r.created_at); it.appendChild(mk('small', null, (r.reviewer || 'Verified buyer') + (d ? ' \u00B7 ' + d : '')));
+      c.appendChild(it);
+    });
     return c;
   }
 
@@ -105,7 +98,8 @@
     loadReviews(function (map) { var sv = serviceCard(map); if (sv && col && !D.querySelector('[data-stt="service"]')) { var d = col.querySelector('[data-stt="delivery"]'); col.insertBefore(sv, d || null); } });
     if (hasRev) return;   /* the page already lists approved reviews */
     loadReviews(function (map) {
-      var box = reviewBox(match(map, name)), more = [].filter.call(main.querySelectorAll('h2'), function (h) { return /^More in /.test(h.textContent); })[0];
+      var box = reviewBox(match(map, name)); if (!box) return;
+      var more = [].filter.call(main.querySelectorAll('h2'), function (h) { return /^More in /.test(h.textContent); })[0];
       if (more) more.parentNode.insertBefore(box, more); else main.appendChild(box);
     });
   }
@@ -122,7 +116,7 @@
       last = name;
       [].forEach.call(info.querySelectorAll('[data-stt]'), function (n) { n.remove(); });
       info.appendChild(delivery(name));
-      loadReviews(function (map) { if (last !== name || info.querySelector('[data-stt="reviews"]')) return; info.appendChild(reviewBox(match(map, name))); });
+      loadReviews(function (map) { if (last !== name || info.querySelector('[data-stt="reviews"]')) return; var box = reviewBox(match(map, name)); if (box) info.appendChild(box); });
     }
     function attach(pd) {
       if (pd._stt) return; pd._stt = 1;
