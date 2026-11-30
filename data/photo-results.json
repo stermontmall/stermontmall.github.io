@@ -11758,5 +11758,93 @@
     "source": "https://www.carrefour.ke/mafken/en/baby-wipes-single-piece/nip-nap-baby-wipes-80-s/p/174048",
     "ok": false,
     "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs-v8-directimg-20261130",
+    "source": "https://businessclaud.co.ke/client/app/uploads/products/1111.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "softcare-gold-large-40pcs-v8-directimg-20261130",
+    "source": "https://vendor.mrembomart.com/wp-content/uploads/2024/02/softcare-L.jpg",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "name": "softcare-gold-xlarge-36pcs-v8-directimg-20261130",
+    "source": "https://juja.keffys.co.ke/uploads/products/aIvJafUklIfd9aPtrw2aQh1771487216.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-xlarge-36pcs-v8-directimg-20261130_0dJmgxgBY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-xlarge-36pcs-v8-directimg-20261130_0dJmgxgBY.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 48616,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://juja.keffys.co.ke/uploads/products/aIvJafUklIfd9aPtrw2aQh1771487216.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "nipnap-premium-hc-maxi-40pcs-v8-directimg-20261130",
+    "source": "https://kiddiekloset.com/wp-content/uploads/2025/03/Nipnap-Premium-Baby-Diapers-High-Count-Maxi-40S.webp",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "nipnap-premium-hc-mini-48pcs-v8-directimg-20261130",
+    "source": "https://healthhub.ke/image/cache/catalog/hh_products/BABY%20AND%20MUM/NIPNAP%20MINI%20DIAPERS%203-6KG%2048%27S-1000x1000.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-premium-hc-mini-48pcs-v8-directimg-20261130_J2al0wMtSl.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-premium-hc-mini-48pcs-v8-directimg-20261130_J2al0wMtSl.jpg",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 47452,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://healthhub.ke/image/cache/catalog/hh_products/BABY%20AND%20MUM/NIPNAP%20MINI%20DIAPERS%203-6KG%2048%27S-1000x1000.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "nipnap-premium-hc-junior-36pcs-v8-directimg-20261130",
+    "source": "https://cdn.mafrservices.com/pim-content/KEN/media/product/174042/1726668003/174042_main.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-premium-hc-junior-36pcs-v8-directimg-20261130_p-9kAuZEWV.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-premium-hc-junior-36pcs-v8-directimg-20261130_p-9kAuZEWV.jpg",
+    "width": 1700,
+    "height": 1700,
+    "bytes": 152632,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://cdn.mafrservices.com/pim-content/KEN/media/product/174042/1726668003/174042_main.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-directimg-20261130",
+    "source": "https://mybigorder.com/public/uploads/products/meta/ddzX7ZvLx2jPxs9LBwNUq04oCna4QCvHTpQiRWPA.jpeg",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nipnap-baby-wipes-80pcs-v8-directimg-20261130",
+    "source": "https://www.nipnap.co.ke/wp-content/uploads/2025/10/NEW-NN-BABY-WIPES-80S-1-1024x540.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-baby-wipes-80pcs-v8-directimg-20261130_bmHSqicJN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/nipnap-baby-wipes-80pcs-v8-directimg-20261130_bmHSqicJN.jpg",
+    "width": 1024,
+    "height": 540,
+    "bytes": 78111,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.nipnap.co.ke/wp-content/uploads/2025/10/NEW-NN-BABY-WIPES-80S-1-1024x540.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
