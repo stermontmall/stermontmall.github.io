@@ -25,7 +25,7 @@ function rawInternalAnchorsToMarkdown(source) {
   return String(source ?? '').replace(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi, (_m, _quote, href, label) => {
     const path = String(href).trim().replace(/\s+\.html(?=([?#]|$))/i, '.html');
     if (!/^(?:https?:\/\/stermontarcade\.co\.ke)?\/(?!\/)/i.test(path)) return label.replace(/<[^>]*>/g, '');
-    const text = label.replace(/<[^>]*>/g, '').trim();
+    const text = label.replace(/<[^>]*>/g, '').replace(/&amp;/gi, '&').trim();
     return text ? '[' + text + '](' + path + ')' : '';
   });
 }
