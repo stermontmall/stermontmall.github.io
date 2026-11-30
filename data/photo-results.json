@@ -10454,5 +10454,65 @@
     "image_source": "https://img.umoja.co.ke/media/24442041/4529755-md.webp",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "softcare-gold-small-48pcs",
+    "source": "https://samwest.co.ke/catalogue/group/diapers",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs",
+    "source": "https://samwest.co.ke/catalogue/group/diapers",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "maya-diaper-large-40pcs",
+    "source": "https://samwest.co.ke/catalogue/group/diapers",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "kisskids-dark-blue-diaper-large-40pcs",
+    "source": "https://samwest.co.ke/catalogue/group/diapers",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs",
+    "source": "https://samwest.co.ke/catalogue/group/wet-wipes",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "bella-baby-wipes-80pcs",
+    "source": "https://samwest.co.ke/catalogue/group/wet-wipes",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "kisskids-baby-wipes-80pcs",
+    "source": "https://samwest.co.ke/catalogue/group/wet-wipes",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "kotex-sanitary-pads-8pcs",
+    "source": "https://samwest.co.ke/catalogue/group/sanitary-pads",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "molped-pure-soft-long-pads-16pcs",
+    "source": "https://samwest.co.ke/catalogue/group/sanitary-pads",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "always-maxi-thick-cotton-soft-pads-16x8",
+    "source": "https://samwest.co.ke/catalogue/group/sanitary-pads",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
