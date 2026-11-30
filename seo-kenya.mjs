@@ -241,7 +241,7 @@ for (const c of cats) {
   try {
     const { slug, label, items, min, max, sw } = c, path = `/guides/cheapest-${slug}-kenya.html`, cheap = items[0];
     const cheapName = unesc(cheap.name), top = items.slice(0, 12);
-    const title = clip(`Cheapest ${label} in Kenya: Bei Nafuu from ${ksh(min)}`, 70);
+    const title = [`Cheapest ${label} in Kenya: Bei Nafuu from ${ksh(min)}`, `Cheapest ${label} in Kenya from ${ksh(min)}`, `Cheapest ${label} in Kenya`].find(x => x.length <= 62) || clip(`Cheapest ${label} in Kenya`, 62);
     const desc = clip(`See the cheapest ${label.toLowerCase()} in Kenya, sorted by price in KSh from ${ksh(min)}. Pay by M-Pesa, delivery to all 47 counties.`, 158);
     const faq = [
       [`What is the cheapest ${label.toLowerCase()} in Kenya?`, `Right now the lowest-priced option at Stermont Arcade is ${cheapName} at ${ksh(min)}. Prices change, so check the product page before you order.`],

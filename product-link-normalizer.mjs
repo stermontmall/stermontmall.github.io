@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
+import { normalizeDocumentOrder } from './seo-shell-redirect.mjs';
 const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 
 const ROOTS = ['p', 'c', 'guides', 'blog', 'services', 'pest-control'];
@@ -48,7 +49,8 @@ const rewriteBody = (html, categories = false, products = false) => {
   if (categories) body = normalizeCategoryLinks(body);
   if (products) body = unlinkMissingProducts(body);
   body = body.replace(/<!-- stm-preserved-(\d+) -->/g, (_m, i) => preserved[Number(i)]);
-  return head.join('') + body;
+  // The head is lifted out above and put back first; keep <!doctype> and <html> in front of it so every page stays a valid document.
+  return normalizeDocumentOrder(head.join('') + body);
 };
 
 const walk = dir => {
