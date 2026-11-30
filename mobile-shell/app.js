@@ -485,11 +485,26 @@ function refreshGrid() {
 async function renderDeals() {
   const el = $('#deals-grid'); if (el.dataset.loaded) return;
   el.innerHTML = skeletons(6);
-  let items;
-  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 12 })); }
-  catch (e) { el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load deals. <button class="underline text-brand" data-retry-deals>Try again</button></li>'; return; }
+  let items = [];
+  try {
+    // Show genuine discounted listings first. When no markdowns exist, fill the Deals tab
+    // with real in-stock pest-control catalogue picks instead of leaving it blank.
+    const offers = await fetchProducts({ sort: 'disc', disc: true, size: 12 });
+    items = offers.items || [];
+    if (items.length < 12) {
+      const picks = await fetchProducts({ cat: 'pest-control-fumigation', sort: 'rec', size: 12 });
+      const seen = new Set(items.map(p => p.id));
+      items = items.concat((picks.items || []).filter(p => !seen.has(p.id)).slice(0, 12 - items.length));
+    }
+  } catch (e) {
+    el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load products. <button class="underline text-brand" data-retry-deals>Try again</button></li>';
+    return;
+  }
   items.forEach(p => feed.items.set(p.id, p));
-  el.innerHTML = items.map(cardHTML).join(''); el.dataset.loaded = '1';
+  el.innerHTML = items.length
+    ? items.map(cardHTML).join('')
+    : '<li class="text-center text-mute py-10" style="grid-column:1/-1">No in-stock pest-control products are available right now.</li>';
+  el.dataset.loaded = '1';
 }
 
 /* ---------- 7. Chips, category view, drawer ---------- */
