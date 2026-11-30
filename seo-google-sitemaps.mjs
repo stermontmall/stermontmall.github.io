@@ -40,3 +40,5 @@ for (const sm of SITEMAPS) {
 }
 writeFileSync('google-sitemap-results.json', JSON.stringify(outcomes, null, 2) + '\n');
 process.exit(failed ? 1 : 0);
+
+// Version 8: force a Google sitemap resubmission after publishing STM-002534 through STM-002564 on 2026-11-30.
