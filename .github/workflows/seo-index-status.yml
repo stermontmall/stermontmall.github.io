@@ -1,6 +1,6 @@
 # Stermont Arcade - asks Google which of your pages are indexed, and why the rest are not.
-# Runs every 3 hours (8 runs a day). Each run checks a DIFFERENT batch of 150 pages (ROTATE_HOURS=3),
-# so 8 x 150 = 1,200 inspections a day - under Google's limit of about 2,000 per property per day - and the whole catalogue gets covered faster.
+# Runs every 3 hours (8 runs a day). Each run checks a DIFFERENT batch of 75 pages (ROTATE_HOURS=3),
+# so 8 x 75 = 600 inspections a day - under Google's limit of about 2,000 per property per day - and the whole catalogue gets covered faster.
 # Every run is saved to Neon, and every run reports how many PRODUCTS are indexed in total (cumulative across all batches):
 #   - Neon: seo_audits.metrics (products_indexed / products_total) and the view public.product_index_summary
 #   - GitHub: the run summary page of every run, plus the title of the daily issue
@@ -46,13 +46,13 @@ jobs:
       - name: Check every page with Google
         id: inspect
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 15
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GSC_PROPERTY: ${{ secrets.GSC_PROPERTY }}
-          MAX_MINUTES: '20'
-          MAX_URLS: '150'
+          MAX_MINUTES: '10'
+          MAX_URLS: '75'
           ROTATE_HOURS: '3'
         run: node seo-index-status.mjs > index-status.md
       - name: Store Google indexing report in Neon
