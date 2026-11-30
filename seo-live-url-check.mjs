@@ -10,7 +10,7 @@ export function extractProductUrls(xml) {
     .filter(u => { try { const x = new URL(u); return x.origin === SITE && x.pathname.startsWith('/p/'); } catch { return false; } });
 }
 function attr(tag, name) {
-  const m = tag.match(new RegExp("\\b" + name + "\\s*=\\s*([\"'])(.*?)\\1", 'i'));
+  const m = tag.match(new RegExp("\b" + name + "\s*=\s*([\"'])(.*?)\1", 'i'));
   return m ? m[2] : '';
 }
 export function parsePage(html) {
@@ -57,7 +57,7 @@ export function formatReport(rows) {
   const bad = rows.filter(r => r.status !== 200 || r.error);
   if (bad.length) {
     lines.push('', '## URLs needing attention', '', '| URL | HTTP | Redirect location | Canonical | Error |', '|---|---:|---|---|---|');
-    for (const r of bad) lines.push('| ' + r.url + ' | ' + (r.status ?? 'ERROR') + ' | ' + r.location + ' | ' + r.canonical + ' | ' + (r.error || '').replace(/\|/g, '\\|') + ' |');
+    for (const r of bad) lines.push('| ' + r.url + ' | ' + (r.status ?? 'ERROR') + ' | ' + r.location + ' | ' + r.canonical + ' | ' + (r.error || '').replace(/\|/g, '\|') + ' |');
   } else lines.push('', 'All inspected product URLs returned HTTP 200.');
   return lines.join('\n');
 }
