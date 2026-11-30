@@ -1,3 +1,63 @@
+## 2026-11-30 10:46 (Africa/Nairobi) - Version 6 comparison source recovered from Git history
+- Retrieved the historical Version 6 `PUBLISHING_RULES.md` from commit `29a1cf2296f97c17112f864a02483481cc03d885`. Its product-description standard is also 600-800 words, bold headings, short paragraphs, verified specs, Kenyan buying/use guidance, pack-size advice, category links, Sarit Centre Westlands pickup, 47-county delivery, M-Pesa, WhatsApp +254 789 514 060 and four buyer FAQs.
+- The current Version 8 rule in Neon and `PUBLISHING_RULES.md` retains the same core description requirements and adds workflow/heading-rendering specifics. Thus the ten-product content audit is valid against the requested V6 standard and the current V8 standard; V8 remains the live publishing authority.
+
+## 2026-11-30 10:45 (Africa/Nairobi) - Audit complete; draft PR opened (branch `wip-product-indexing-audit`)
+- Draft PR: https://github.com/stermontmall/stermontmall.github.io/pull/1329 (do not merge without owner approval).
+- Branch currently contains handoff notes only; no generator, generated page, workflow or Neon product data changes.
+- Latest completed product-pages build: run 46373919736 SUCCESS.
+- Exact next command for a network-enabled shell to finish Task 2 live verification: `for s in gmluminos-pro-glue-board-fly-catcher grinbelt-vermin-powder-100g plantone-45-sl-100ml cytomone-biostimulant-1l sure-grow-high-potassium-1kg introsol-p-25kg; do curl -sSIL --max-redirs 5 -o /dev/null -w "%{http_code} %{url_effective}\\n" "https://stermontarcade.co.ke/p/$s.html"; done`.
+- Then manually use Search Console URL Inspection for the two still-404 pages only after confirming HTTP 200; the other four are already indexed. Request indexing for the 19 never-found URLs in the daily batches prepared in the final report.
+
+## 2026-11-30 10:44 (Africa/Nairobi) - Task 6: 73 discovered URLs checked (branch `wip-product-indexing-audit`)
+- Done: Neon latest-per-URL inspection query returns exactly 73 active products with `Discovered - currently not indexed`.
+- Done: all 73 slugs are present in `sitemap-products.xml`.
+- Done: all 73 have a matching anchor in their assigned live category hub. Verified all 16 distinct category pages used by this group; none was missing.
+- No pages or generators were changed. Per owner instruction, the 73 URLs were left untouched.
+- Next: prepare the final report and open a draft PR containing only the updated handoff notes; no merge.
+
+## 2026-11-30 10:45 (Africa/Nairobi) - Task 5: Search Console request-indexing queue prepared (branch `wip-product-indexing-audit`)
+- Prepared 25 full product URLs in the owner's required priority order: the six Task 2 URLs first, followed by the 19 Task 3 URLs.
+- Task 2 action status: Gmluminos and Grinbelt still show stale 404 in Google inspection and must wait until a fresh live HTTP 200 is verified. Plantone, Cytomone, Sure Grow and Introsol are already indexed; skip those four unless their content changes.
+- Suggested daily queue: Day 1 submit Gmluminos + Grinbelt only after live 200, then the first 8 never-found URLs; Day 2 submit the next 10; Day 3 submit the final URL. If the two 404 URLs remain unverified, hold them and do not submit them.
+- Request-indexing has NOT been submitted. OpenSEO URL Inspection is read-only; Search Console's Request indexing button must be pressed manually in the UI.
+- Next: Task 6 verify the 73 Discovered - currently not indexed URLs remain in sitemap and linked from their category hub; do not alter these URLs.
+
+## 2026-11-30 10:44 (Africa/Nairobi) - Task 4: ten crawled-not-indexed product content audit (branch `wip-product-indexing-audit`)
+- Done: OpenSEO URL Inspection reconfirmed all ten are `Crawled - currently not indexed`, with successful page fetches and matching Google/user self-canonicals. Last crawl dates range 2026-11-23 to 2026-11-27.
+- Policy discrepancy: `CLAUDE.md` header says Version 6, but root `PUBLISHING_RULES.md` and live Neon `publishing_rules.publish_products` both say Version 8. V8 is the current live source of truth; no Version 6 rule was applied over it.
+- Approximate word counts after stripping HTML: aquarium-test-strips 360; panthenon-100cs-62-5ml 576; actellic-300cs-insecticide-833ml 625; esta-kieserit-magnesium-sulphate-fertilizer-50kg 670; haraka-wh301-maize-seeds-2kg 506; moskill-spira-liquid-vaporizer-refill-25ml 687; map-mono-ammonium-phosphate-fertilizer-25kg 665; 42cc-petrol-backpack-sprayer-20l 337; yaramila-java-fertilizer-50kg 527; primagram-gold-500-sc-herbicide-1l 618.
+- Images: all ten have one ImageKit image. Alt text is generally product/pack-specific; aquarium alt is generic ("product photo"), and Panthenon repeats "62.5ml" twice. Haraka image metadata confirms 500x500, HTTP 200, image/jpeg; Panthenon confirms 355x479, HTTP 200, image/jpeg; YaraMila confirms HTTP 200, image/jpeg; aquarium upload marked verified; 42cc photo_verified=true; Primagram image_verified=true. Other records have an ImageKit URL but no explicit HTTP verification fields. Actual pixels could not be visually inspected due DNS/network restrictions.
+- Content gaps: 42cc (337 words) lacks required V8 sections/format and order details; Aquarium (360) has no confirmed manufacturer or test-panel/strip-count facts, so do not pad; Haraka (506) needs source reconciliation; Panthenon (576) lacks a FAQ heading and has weak alt text; YaraMila (527) has a missing answer to its final FAQ and no ordering section. Actellic, ESTA, MAP, Moskill and Primagram meet 600-800 words but are missing one or more V8 details (pickup, 47-county delivery, M-Pesa, contact/WhatsApp, or bold-heading format).
+- Indexed comparison: sampled indexed product pages include 74-101-word descriptions as well as 376-681-word descriptions (e.g. NPK Falcon 523, Agromaster 681, Urea Falcon 652, TSP 666). Therefore description length alone is not a proven Google indexing threshold; these ten are already crawled and self-canonical.
+- Source caution: Western Seed's current WH301 page displays conflicting yield/maturity figures for WH301 (6.5-7 MT/ha and 90-120 days, and also 8-9 MT/ha and 140-160 days) and a 3-4 month rainfall suitability statement. Do not publish a revised WH301 factual claim until the seed-bag label or manufacturer clarifies the correct figures.
+- Proposed edits shown to owner only; **no Neon descriptions, images, alt text, titles, prices, stock or slugs changed**. No description_backup field changed.
+- Proposed shared ordering paragraph for review only: "Stermont Arcade welcomes walk-in customers at Sarit Centre, Westlands, daily from 8:00 a.m. to 8:00 p.m. Confirm the exact product and pack is in stock on WhatsApp at +254 789 514 060 before travelling. Pay using M-Pesa at checkout and select the available collection or delivery option. Delivery can be arranged across Kenya's 47 counties; confirm the delivery charge and timing for your destination before payment."
+- Next: Task 5 prepare the 25-URL Search Console request-indexing list in the requested order and daily batches; then Task 6 verify all 73 Discovered URLs are in the sitemap and category hubs.
+
+## 2026-11-30 10:42 (Africa/Nairobi) - Task 3: 19 never-found products have crawl paths (branch `wip-product-indexing-audit`)
+- Done: all 19 requested product HTML files exist in `p/`, are listed in `sitemap-products.xml`, and are present in `products.html` under the Complete product index (A to Z).
+- Done: every one has two inbound links from its category hub: one customer-facing `/?product=<slug>` link and one crawlable `/p/<slug>.html` link. This leaves the customer-link policy unchanged.
+- Done: GitHub code search of product HTML shows 9-12 unique related-product source pages linking to each of the 19 URLs (per slug counts in the audit notes); no blog article links were found for these 19. A spot-check of easygro-starter-fertilizer-25kg found 13 related-product anchor occurrences across 11 source pages.
+- Result: each URL has at least 11 inbound links from category + related-product pages (and an additional A-Z index link). All exceed the <3 threshold, so no generator changes are needed for this group.
+- No generated pages, workflow files, product data, titles, prices, stock, slugs or links changed.
+- Next: Task 4 compare the ten crawled-not-indexed products with live Neon Version 8 publishing requirements and indexed-product examples; show proposed copy only, do not write Neon.
+
+## 2026-11-30 10:41 (Africa/Nairobi) - Task 2: six stale 404 product URLs audited (branch `wip-product-indexing-audit`)
+- Done: all six requested `p/<slug>.html` files exist on main and all six URLs are present in `sitemap-products.xml`.
+- Done: each repo HTML page declares its exact self-canonical and `<meta name="robots" content="index, follow, max-image-preview:large">`.
+- Search Console URL Inspection (2026-11-30): `plantone-45-sl-100ml`, `cytomone-biostimulant-1l`, `sure-grow-high-potassium-1kg`, and `introsol-p-25kg` are already indexed with successful fetch and matching Google/user canonicals. `gmluminos-pro-glue-board-fly-catcher` still reports 404 (last crawl 2026-11-09); `grinbelt-vermin-powder-100g` still reports 404 (last crawl 2026-11-13). Both are allowed by robots.txt and Google lists the product sitemap as a referring source.
+- Blocked: live HTTP status/canonical/robots verification could not be completed. Web fetch and direct HTTPS requests from this environment fail DNS resolution for `stermontarcade.co.ke`; therefore do not claim that the live pages currently return HTTP 200. Repo source and Search Console evidence are not a substitute for a fresh live HTTP request.
+- No generated pages, workflows, Neon product data or product links changed.
+- Next: Task 3 audit the 19 never-found URLs against sitemap, `products.html` A-Z index and internal link sources; then Task 4 content/image comparison (read-only).
+
+## 2026-11-30 10:36 (Africa/Nairobi) - Task 1: PR #1321 build and product index summary (branch `wip-product-indexing-audit`)
+- Done: confirmed PR #1321 is merged to main at `d40f2956718dfc1f12bac5fe6f6406fcae09b7bb`.
+- Done: after merge, GitHub automatically ran **Build product pages** on main for that commit; run 46373919736 completed `success` at 07:28:55Z. The requested manual `gh api .../dispatches` was not sent because the connected GitHub tool has no workflow-dispatch action; the successful push-triggered build is the available completed build evidence.
+- Done: Neon `SELECT * FROM public.product_index_summary;` returned indexed=574, not_indexed=109, awaiting_recheck=0, in_sitemap=683; last_checked=2026-11-29T23:05:16.030Z.
+- Note: unrelated `Build services pages` run 46373919718 failed; it is not the product-pages workflow.
+- Next: audit the six specified /p/ pages in repo and sitemap, then verify live HTTP status/canonical/robots. Exact next command (when a shell with network and gh auth is available): `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
 ## 2026-11-30 09:55 (Africa/Nairobi) - Merged main into `wip-seo-links-audit` (PR #1321 had conflicts; NOT merged to main)
 - Main now includes PR #1317 and a bot rebuild (5af2045). Conflicts were only blog/buying-veterinary-drugs-and-vaccines-online-kenya.html and blog/what-are-premixes-and-why-farmers-use-them-kenya.html: took main's version and re-applied the footer fix (/returns-warranty.html -> /returns.html, /privacy.html -> /privacy-policy.html).
 - Tests pass after merge, including home-grid-ssr; audit: 958 sitemap URLs, 0 broken internal links, 0 duplicate titles.
