@@ -11636,5 +11636,79 @@
     "image_source": "https://vimandistributors.shop/images/download-28.jpg.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/softcare-gold-diaper-midi-42-pieces-61-9-kg",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-gold-large-40pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/softcare-gold-diaper-maxi-large-40-pieces",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-gold-xlarge-36pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/softcare-gold-diaper-junior-extra-large-36-pieces",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nipnap-premium-hc-maxi-40pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/nipnap-diapers-high-count-maxi-40-pieces",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nipnap-premium-hc-mini-48pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/nipnap-diapers-h-count-mini-48s",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/softcare-baby-wipes-80-pieces",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nipnap-baby-wipes-80pcs-v8-batch4-20261130",
+    "source": "https://v3.naivas.online/nipnap-baby-wipes-80-s",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "molped-ultra-soft-value-pack-16s-v8-batch4-20261130",
+    "source": "https://mydawa.com/products/molped-ultra-soft-value-pack-16s",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/molped-ultra-soft-value-pack-16s-v8-batch4-20261130_cxEyplh0xQ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/molped-ultra-soft-value-pack-16s-v8-batch4-20261130_cxEyplh0xQ.jpg",
+    "width": 780,
+    "height": 519,
+    "bytes": 67350,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://storagemydawadocsprod.blob.core.windows.net/productimages/03938/03938_1.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "softcare-sanitary-pad-extra-long-320mm-x6-v8-batch4-20261130",
+    "source": "https://samwest.tushop.io/products/sam-west-distributors-ltd-softcare-pad-extra-long-320mm-x-6-pack-outer",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-sanitary-pad-extra-long-320mm-x6-v8-batch4-20261130_0vn5rzfqPj.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-sanitary-pad-extra-long-320mm-x6-v8-batch4-20261130_0vn5rzfqPj.jpg",
+    "width": 606,
+    "height": 472,
+    "bytes": 38175,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://firebasestorage.googleapis.com/v0/b/tushop-pamoja.appspot.com/o/SKU%2FProduct%2FImages%2F1780208983787-451072252_994024059178346_8747926571313447157_n-Photoroom_606x472.jpg?alt=media&token=eda89107-9b39-40d5-bd36-d4b2390583b6",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
