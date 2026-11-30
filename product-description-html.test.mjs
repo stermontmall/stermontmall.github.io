@@ -60,7 +60,6 @@ ok(/Keep in original packaging and dispose as directed\.<\/p>/.test(safetyHandli
 const safetyUse = productDescriptionHtml('PRODUCT OVERVIEW\nA public-health product. SAFETY AND RESPONSIBLE USE\nRead the label before handling. STORAGE AND DISPOSAL\nStore securely in original packaging.');
 assert.deepEqual(heads(safetyUse), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 
-console.log(`product-description-html: ${n} checks passed`);
 
 
 // Markdown-formatted catalogue drafts are normalised into the seven storefront sections and four Q&As.
@@ -178,3 +177,5 @@ const rawAnchorLinks = productDescriptionHtml('BUYING GUIDE\nExplore <a href="/c
 ok(/<a href="\/c\/fish-farming\.html">Fish Farming<\/a>/.test(rawAnchorLinks), 'raw internal category anchor renders as a valid category link');
 ok(/<a href="\/c\/agrovet\.html">Agrovet &amp; Farm Supplies<\/a>/.test(rawAnchorLinks), 'raw internal category anchor repairs whitespace before .html and escapes label text');
 ok(!/&lt;a href=/.test(rawAnchorLinks) && !/fish-farming\. html/.test(rawAnchorLinks), 'raw anchor markup is not exposed as escaped text and malformed route spacing is removed');
+
+console.log(`product-description-html: ${n} checks passed`);
