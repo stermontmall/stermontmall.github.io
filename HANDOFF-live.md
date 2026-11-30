@@ -1,3 +1,8 @@
+## 2026-11-30 09:55 (Africa/Nairobi) - Merged main into `wip-seo-links-audit` (PR #1321 had conflicts; NOT merged to main)
+- Main now includes PR #1317 and a bot rebuild (5af2045). Conflicts were only blog/buying-veterinary-drugs-and-vaccines-online-kenya.html and blog/what-are-premixes-and-why-farmers-use-them-kenya.html: took main's version and re-applied the footer fix (/returns-warranty.html -> /returns.html, /privacy.html -> /privacy-policy.html).
+- Tests pass after merge, including home-grid-ssr; audit: 958 sitemap URLs, 0 broken internal links, 0 duplicate titles.
+- Next: wait for the 3 PR checks, merge #1321, then `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
 ## 2026-11-30 09:40 (Africa/Nairobi) - Round 3 (REVISED after PR checks failed): titles and document order only (branch `wip-seo-links-audit`, NOT merged)
 - PR #1321 checks failed. Causes: (1) home-grid-ssr.test.mjs on main has a regex missing its closing `/` (line 15), fixed by open PR #1317; (2) mobile-shell/shell.test.py expects `#grid a[href*="?product="]` on the homepage, and my bulk rewrite of ~21,000 links to /p/ broke that; (3) Services tile photo (#1226) is not mocked in the Playwright run, also fixed by #1317.
 - Reverted my bulk /?product= -> /p/ rewrite of generated pages (restored pages to commit a25733a). Reason: it contradicts the direction in PR #1317, and the generators will rewrite those pages on the next "Build product pages" anyway.
