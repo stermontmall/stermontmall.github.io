@@ -33,6 +33,9 @@ assert.match(generator, /writeFileSync\('sitemap\.xml'/);
 assert.match(generator, /writeFileSync\('robots\.txt'/);
 assert.ok(generator.includes("startsWith(SITE + '/p/')"));
 assert.ok(generator.includes("startsWith(SITE + '/c/')"));
+// Category cards reserve the same square dimensions their CSS renders, preventing image-load layout shifts.
+assert.ok(generator.includes('width="320" height="320" loading="lazy" decoding="async"'));
+assert.ok(generator.includes('ul.g img{display:block;width:100%;height:auto;aspect-ratio:1/1;'));
 // Product hero/card images reserve a square box to reduce layout shift.
 assert.match(generator, /aspect-ratio:1\/1/);
 // Image optimisation now goes through the ImageKit Web Proxy (imagekit-url.js); the
