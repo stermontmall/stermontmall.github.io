@@ -1,3 +1,12 @@
+## 2026-11-30 (Africa/Nairobi) - Activate catalogue indexing-readiness gate in page generator (branch `fix/run-product-readiness-gate`)
+- Done: confirmed `seo-catalog-guard.mjs` and its tests already exist on main, but `generate-products.mjs` did not call `auditProducts(rows)`; the readiness gate was therefore not enforcing anything during generation.
+- Changed: generator now runs the existing fail-closed gate against the same in-stock catalogue snapshot used for page generation, logs warnings, and stops the build on duplicate active IDs/slugs, invalid prices or missing categories.
+- Neon pre-check (read-only): 683 active products; 0 missing category IDs; 0 invalid prices; 0 missing slugs; 0 products without images; 0 duplicate active-slug groups. Existing product-page generation should pass these structural checks.
+- Not changed: Neon rows, descriptions, prices, stock, product IDs/slugs, generated pages, sitemap, checkout or payment.
+- Tests: the existing `seo-catalog-guard.test.mjs` is already included in the product-pages workflow; GitHub Actions must confirm the new generator integration.
+- Next: wait for PR checks and the no-deploy build; merge only when green. Then verify Build product pages and Pages deployment.
+- Base: `71642cf3bd6d20d150a14db128c45dbc4efb7f9c`; implementation commit: `63a63bb610f8d8ddd9749cef4844dd0d558e12c8`.
+
 ## 2026-11-30 (Africa/Nairobi) - V8 product description refresh completed (branch `wip-product-descriptions-v8`)
 - Done: read live Neon Version 8 publishing rule and repository publishing guidance. Nine safe existing product records were updated in Neon: Aquarium Test Strips, Panthenon 100CS 62.5ml, Actellic 300CS 833ml, ESTA Kieserit 50kg, Haraka WH301 2kg, Moskill Spira 25ml, MAP 25kg, 42cc Petrol Backpack Sprayer 20L and YaraMila JAVA 50kg.
 - Done: all nine descriptions now validate at 600-800 words, use standalone section headings, contain four FAQs, Kenyan pickup/delivery/M-Pesa/WhatsApp details and valid category .html links. SEO meta titles/descriptions, six keywords each and descriptive image alt text were updated.
