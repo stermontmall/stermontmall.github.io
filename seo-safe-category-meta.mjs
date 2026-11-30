@@ -44,7 +44,7 @@ export const SAFE_CATEGORY_META = Object.freeze({
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const attrValue = (tag, name) => {
-  const re = new RegExp("\\\\b" + name + "\\\\s*=\\\\s*(['\\"])(.*?)\\\\1", 'i');
+  const re = new RegExp("\\b" + name + "\\s*=\\s*([\"'])(.*?)\\1", "i");
   return tag.match(re)?.[2] ?? null;
 };
 const canonicalOf = html => {
