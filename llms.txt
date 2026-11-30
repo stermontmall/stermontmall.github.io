@@ -28,7 +28,7 @@
 - [Shop Agrochemicals Online in Kenya](https://stermontarcade.co.ke/c/agrochemicals.html): Browse Agrochemicals online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47 counties.
 - [Shop Agrovet Online in Kenya](https://stermontarcade.co.ke/c/agrovet.html): Browse Agrovet online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47 counties.
 - [Home Appliances in Kenya](https://stermontarcade.co.ke/c/appliances.html): Browse home appliances in Kenya at Stermont Arcade. Review listed cooking and household appliance details, prices and availability before checkout.
-- [Kids & Baby Products in Kenya](https://stermontarcade.co.ke/c/baby-products.html): Shop children's toys, learning sets and baby products in Kenya. Check age suitability, included pieces and product details before ordering.
+- [Shop Kids & Baby Products Online in Kenya](https://stermontarcade.co.ke/c/baby-products.html): Browse Kids & Baby Products online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47 counties.
 - [Shop Bed Bug Killers Online in Kenya](https://stermontarcade.co.ke/c/bed-bug-killers.html): Browse Bed Bug Killers online in Kenya. Compare listed product details and current prices. Check each product label and PCPB registration. M-Pesa…
 - [Bird Control Products in Kenya](https://stermontarcade.co.ke/c/bird-control.html): Shop bird control products in Kenya, including pigeon deterrents and bird spikes. Nationwide delivery and Nairobi pickup.
 - [Bluetooth Speakers in Kenya](https://stermontarcade.co.ke/c/bluetooth-speakers.html): Explore Bluetooth speakers in Kenya at Stermont Arcade. Check each listing for connectivity, speaker setup, price and availability before checkout.
@@ -46,6 +46,7 @@
 - [Fridges & Freezers in Kenya](https://stermontarcade.co.ke/c/fridges-freezers.html): Browse fridges and freezers in Kenya at Stermont Arcade. Review listed capacity, layout, features and delivery details before ordering.
 - [Fumigation Chemicals in Kenya](https://stermontarcade.co.ke/c/fumigation-chemicals.html): Buy fumigation chemicals online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
 - [Shop Fungicides Online in Kenya](https://stermontarcade.co.ke/c/fungicides.html): Browse Fungicides online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47 counties.
+- [Health & Beauty Products in Kenya](https://stermontarcade.co.ke/c/health-beauty.html): Browse health, beauty and wellness products in Kenya. Check ingredients, pack size, intended use and product instructions before ordering.
 - [Shop Herbicides Online in Kenya](https://stermontarcade.co.ke/c/herbicides.html): Browse Herbicides online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47 counties.
 - [Home & Kitchen in Kenya](https://stermontarcade.co.ke/c/home-kitchen.html): Browse home and kitchen products in Kenya at Stermont Arcade. Review available product details, included items and prices before checkout.
 - [Shop Home Theatre & Sound Systems in Kenya](https://stermontarcade.co.ke/c/home-theatre.html): Browse Home Theatre & Sound Systems online in Kenya. Compare listed product details and current prices. M-Pesa; Nairobi pickup, delivery to all 47…
@@ -160,6 +161,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 685 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 687 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
