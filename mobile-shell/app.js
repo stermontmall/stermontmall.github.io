@@ -1107,7 +1107,6 @@ $('#cart-list').addEventListener('click', e => {
    under `stm_handoff`; that page adds them through its STM.add once its product cards exist, then opens its cart. */
 $('#checkout').addEventListener('click', () => {
   const cart = store.get().cart; if (!cart.length) return;
-  trackGA4('begin_checkout', { currency: 'KES', value: cartTotal(store.get()), items: cart.map(i => ({ item_id: i.rowId, item_name: i.name, item_variant: i.size, price: i.price, quantity: i.qty })) });
   try { localStorage.setItem('stm_handoff', JSON.stringify(cart.map(i => ({ rowId: i.rowId, qty: i.qty, price: i.price, name: i.name, size: i.size })))); }
   catch { toast('Could not start checkout. Please allow site storage and try again.'); return; }
   openCheckout();   // the shell cart stays until the order is finished (checkout.html clears it) so a cancelled checkout loses nothing
