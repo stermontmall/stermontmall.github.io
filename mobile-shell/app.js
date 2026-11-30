@@ -187,11 +187,11 @@ const thumb = (p, eager = false) => {
 async function fetchProducts({ cat = 'all', sub = '', q = '', sort = 'rec', min = 0, max = 0, disc = false, page = 1, size = 8 }) {
   await loadCatalog();
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const r = PRODUCTS.filter(p => (cat === 'all' || p.cat === cat) && (!sub || p.sub === sub) && (!min || p.price >= min) && (!max || p.price <= max) && (!disc || discOf(p) > 0) &&
+  const r = PRODUCTS.filter(p => (cat === 'all' || p.cat === cat) && (!sub || p.sub === sub) && (!min || p.price >= min) && (!max || p.price <= max) && (!disc || discOf(p) > 0 || p.featured) &&
     (!words.length || words.every(w => (p.name + ' ' + p.catName + ' ' + p.sub).toLowerCase().includes(w))));
   if (sort === 'low') r.sort((a, b) => a.price - b.price);
   else if (sort === 'high') r.sort((a, b) => b.price - a.price);
-  else if (sort === 'disc') r.sort((a, b) => discOf(b) - discOf(a));
+  else if (sort === 'disc') r.sort((a, b) => discOf(b) - discOf(a) || Number(b.featured) - Number(a.featured) || a.price - b.price);
   else {
     // Stable homepage recommendation order: owner-priority departments first, with featured listings first inside each department.
     // This is a merchandising order, not a claim about verified sales volume.
@@ -218,11 +218,10 @@ const store = (() => {
 const cartCount = s => s.cart.reduce((n, i) => n + i.qty, 0);
 const cartTotal = s => s.cart.reduce((n, i) => n + i.qty * i.price, 0);
 
-/* Deals badge = discounted products that are new since the last visit to the Deals tab.
-   "Discounted" is the same rule as the Deals tab (discOf > 0, lowest size). `shell.dealsSeen` holds the count seen at the last visit. */
+/* Deals badge counts genuine markdowns plus owner-curated featured picks. Only a real old_price creates a discount label. */
 let dealsCount = 0;
 function syncDealsBadge() {
-  dealsCount = PRODUCTS.filter(p => discOf(p) > 0).length;
+  dealsCount = PRODUCTS.filter(p => discOf(p) > 0 || p.featured).length;
   const onDeals = store.get().tab === 'deals';
   if (onDeals) ls.set('dealsSeen', dealsCount);
   store.set({ dealsNew: onDeals ? 0 : Math.max(0, dealsCount - ls.get('dealsSeen', 0)) });
@@ -486,7 +485,7 @@ async function renderDeals() {
   const el = $('#deals-grid'); if (el.dataset.loaded) return;
   el.innerHTML = skeletons(6);
   let items;
-  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 12 })); }
+  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 36 })); }
   catch (e) { el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load deals. <button class="underline text-brand" data-retry-deals>Try again</button></li>'; return; }
   items.forEach(p => feed.items.set(p.id, p));
   el.innerHTML = items.map(cardHTML).join(''); el.dataset.loaded = '1';
