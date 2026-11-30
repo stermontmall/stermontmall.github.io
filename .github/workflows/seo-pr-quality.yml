@@ -139,6 +139,7 @@ jobs:
             node --check generate-products.mjs
             node --check product-content.test.mjs
             node --check seo-meta.mjs
+            node --check seo-safe-category-meta.mjs
           } 2>&1 | tee "$RUNNER_TEMP/ci-logs/07-syntax.log"
       - name: Test canonical admin pricing and posting rules
         run: node pricing-rule-defaults.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07b-pricing-rule-defaults.log"
@@ -152,6 +153,8 @@ jobs:
         run: node seo-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/09-seo-meta.log"
       - name: Test allowlisted ordinary-product meta descriptions
         run: node seo-safe-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/10-seo-safe-meta.log"
+      - name: Test allowlisted ordinary-category meta descriptions
+        run: node seo-safe-category-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/10b-safe-category-meta.log"
       - name: Test safe consumer-guide meta descriptions
         run: node seo-safe-blog-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/11-seo-safe-blog-meta.log"
       - name: Test hand-written product content
@@ -193,6 +196,7 @@ jobs:
               echo "seo-titles.mjs is not in the repo; skipping (same as production's continue-on-error)."
             fi
             node seo-safe-meta.mjs
+            node seo-safe-category-meta.mjs
             node seo-shell-redirect.mjs
           } 2>&1 | tee "$RUNNER_TEMP/ci-logs/15-seo-enrichment.log"
       - name: Build service pages for the generated-link guard
