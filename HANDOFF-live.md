@@ -1,3 +1,11 @@
+## 2026-11-30 (Africa/Nairobi) - Product description internal-link rendering fix (branch `wip-product-description-links`)
+- Done: confirmed the Aquarium Test Strips generated page contains an escaped raw HTML anchor in the description; this caused literal `<a href=...>` text and malformed `. html` category paths to appear to customers.
+- Changed: `product-description-html.mjs` now converts only same-site/relative raw HTML anchors into Markdown links before HTML escaping, strips nested markup from link labels, normalizes whitespace before `.html`, and retains the existing internal product/category route normalization. External or malformed anchors are rendered as plain text, not clickable links.
+- Tests added: regression cases for raw Fish Farming and Agrovet anchors, entity escaping and malformed suffix spacing. Test summary moved after the new assertions.
+- Not changed: Neon product data, descriptions, titles, prices, stock, slugs, images, generated HTML and workflow files.
+- In progress: PR and CI validation. No local Node test runner is available through this connector, so rely on the repository PR checks before merge.
+- Next: open draft PR from `wip-product-description-links` to `main`; inspect CI. After merge, run Build product pages and verify Aquarium Test Strips plus the other eight V8 product pages. Do not merge until tests pass and owner approves.
+
 ## 2026-11-30 (Africa/Nairobi) - V8 product description refresh completed (branch `wip-product-descriptions-v8`)
 - Done: read live Neon Version 8 publishing rule and repository publishing guidance. Nine safe existing product records were updated in Neon: Aquarium Test Strips, Panthenon 100CS 62.5ml, Actellic 300CS 833ml, ESTA Kieserit 50kg, Haraka WH301 2kg, Moskill Spira 25ml, MAP 25kg, 42cc Petrol Backpack Sprayer 20L and YaraMila JAVA 50kg.
 - Done: all nine descriptions now validate at 600-800 words, use standalone section headings, contain four FAQs, Kenyan pickup/delivery/M-Pesa/WhatsApp details and valid category .html links. SEO meta titles/descriptions, six keywords each and descriptive image alt text were updated.
