@@ -10,7 +10,7 @@ const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const normalizeInternalPath = path => {
   // Repair legacy stored links that contain whitespace before the .html suffix.
-  path = String(path || '').replace(/\s+\.html(?=([?#]|$))/i, '.html');
+  path = String(path || '').replace(/\.\s+html(?=([?#]|$))/i, '.html').replace(/\s+\.html(?=([?#]|$))/i, '.html');
   const legacyProduct = path.match(/^\/p\/([^/?#]+)\.html$/i);
   if (legacyProduct) {
     let slug = legacyProduct[1];
@@ -23,7 +23,7 @@ const normalizeInternalPath = path => {
 // same-site/relative links to Markdown before escaping; external or malformed anchors become text.
 function rawInternalAnchorsToMarkdown(source) {
   return String(source ?? '').replace(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi, (_m, _quote, href, label) => {
-    const path = String(href).trim().replace(/\s+\.html(?=([?#]|$))/i, '.html');
+    const path = String(href).trim().replace(/\.\s+html(?=([?#]|$))/i, '.html').replace(/\s+\.html(?=([?#]|$))/i, '.html');
     if (!/^(?:https?:\/\/stermontarcade\.co\.ke)?\/(?!\/)/i.test(path)) return label.replace(/<[^>]*>/g, '');
     const text = label.replace(/<[^>]*>/g, '').replace(/&amp;/gi, '&').trim();
     return text ? '[' + text + '](' + path + ')' : '';
