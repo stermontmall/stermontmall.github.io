@@ -156,3 +156,5 @@ out.push('_Google decides what to index. This report shows what is blocking each
 console.log(out.join('\n'));
 // Only fail the job for real problems (more than 1 in 10 checks erroring), not for quota or time limits.
 if (errs.length > Math.max(2, results.length / 10)) process.exitCode = 1;
+
+// Version 8: run live Google Search Console URL inspections after publishing STM-002534 through STM-002564 on 2026-11-30.
