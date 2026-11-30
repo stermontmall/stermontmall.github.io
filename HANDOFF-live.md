@@ -1,3 +1,12 @@
+## 2026-11-30 (Africa/Nairobi) - Add moving pest-control product ticker
+- In progress on branch `wip-home-product-ticker`.
+- Changed: added a red scrolling ticker inside the sticky storefront header; it reads actual pest-related product names, current displayed prices and product URLs from rendered `#grid` cards, updates when the grid changes, pauses on hover/focus, and respects reduced-motion preferences.
+- Files: `index.html`, `top-products-ticker.js`.
+- Commits: `e3b0b220f7b0cb2f52e87854e37420cc1ac9d2ea`, `2fbb9c3a497aa8ffff2fad050f600de68d76019f`, `cddcebac49aec5d76e15875621abffac75dba590`.
+- Not changed: Neon product records, prices, stock, product links, checkout, product/category SEO pages or workflows.
+- Tests: not run locally in this connector environment; PR CI must validate.
+- Next: open PR, inspect SEO/accessibility checks, merge only if green, then verify GitHub Pages deployment and live ticker.
+
 ## 2026-11-30 (Africa/Nairobi) - Product meta-title limit fix merged and deployed
 - Done: PR #1355 merged to main (commit `fa34656206357da67cf8a7b4393e781f57ff25ef`). The SEO PR quality gate passed, including JavaScript syntax, product/category SEO metadata tests, live-catalogue generation and full on-page SEO audit.
 - Done: product-page rebuild run `46481033455` succeeded and committed generated pages/sitemap as `7d3fb0a38d5c12b22987238f49ec0fe2be55f751` (`Update product pages and sitemap`). A representative formerly 75-character stored title now renders as a 57-character `<title>` with its self-canonical `/p/` URL and `index, follow` robots directive.
