@@ -1,14 +1,12 @@
 /* Stermont Arcade - small site-wide additions, loaded from img-protect.js (already on every public store and product page).
    1. Footer links to the About, FAQ, Contact and Terms pages.
    2. On product pages (/p/...): share buttons, a "tell me when it is back in stock" form for sold-out items, and an
-      "alert me if the price drops" form. Requests land in the shop's existing customer messages inbox (public.messages),
-      tagged [ALERT: ...], so no extra database table is needed.
+      "alert me if the price drops" form. Requests are sent to the shop on WhatsApp with the shopper's number and the
+      product link. (A Neon-backed customer messages inbox will replace this in Phase 2.)
    Safe by design: each part does nothing if its target is missing, and never adds anything twice. */
 (function () {
   'use strict';
   var WA = '254748888230';
-  var SB = 'https://oewvtbnmyombbtggamor.supabase.co';
-  var KEY = 'sb_publishable_CQiZr-INuot9C4fbdJDz1Q_4OiWEQL7';   // public (publishable) key, same one the product-page builder uses
   function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text) e.textContent = text; return e; }
 
   function footerLinks() {
@@ -59,7 +57,7 @@
     function notify(label) {
       return 'https://wa.me/' + WA + '?text=' + enc('Hello Stermont Arcade, please tell me when this is back in stock: ' + label + ' ' + url);
     }
-    // Alert form: saves the shopper's phone number to the customer messages inbox.
+    // Alert form: takes the shopper's phone number and opens WhatsApp with the request ready to send.
     function alertForm(kind, blurb, btnLabel) {
       var wrap = el('div');
       wrap.appendChild(el('p', 'margin:.2rem 0 .6rem;font-size:.92rem;color:#5f5b6e', blurb));
@@ -77,21 +75,11 @@
         var phone = inp.value.replace(/[^0-9+]/g, ''), n = phone.replace(/\D/g, '').length;
         if (n < 9 || n > 15) { say('Please enter a valid phone number.', true); return; }
         try { if (localStorage.getItem(key)) { say('You already asked for this alert. We have your number.'); return; } } catch (e) {}
-        btn.disabled = true; btn.textContent = 'Sending\u2026';
         var what = kind === 'restock' ? 'back in stock' : 'price drop';
-        fetch(SB + '/rest/v1/messages', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: KEY, Prefer: 'return=minimal' },
-          body: JSON.stringify({ name: 'Stock alert request', phone: phone.slice(0, 20), body: ('[ALERT: ' + what + '] Please contact me about: ' + title + ' ' + url).slice(0, 1000) })
-        }).then(function (r) {
-          if (!r.ok) throw new Error('status ' + r.status);
-          try { localStorage.setItem(key, '1'); } catch (e) {}
-          say('Thank you. We have your number and will contact you.'); btn.textContent = 'Sent';
-        }).catch(function () {
-          btn.disabled = false; btn.textContent = btnLabel;
-          msg.style.color = '#b91c1c'; msg.textContent = 'Sorry, that did not go through. ';
-          var a = el('a', '', 'Tell us on WhatsApp instead'); a.href = notify(title); a.target = '_blank'; a.rel = 'noopener'; msg.appendChild(a);
-        });
+        var text = 'Hello Stermont Arcade, please alert me about a ' + what + ' for: ' + title + ' ' + url + ' . My phone: ' + phone.slice(0, 20);
+        try { localStorage.setItem(key, '1'); } catch (e) {}
+        window.open('https://wa.me/' + WA + '?text=' + enc(text), '_blank', 'noopener');
+        say('WhatsApp has opened. Tap send and we will contact you.'); btn.textContent = 'Sent';
       });
       f.appendChild(inp); f.appendChild(hp); f.appendChild(btn); wrap.appendChild(f); wrap.appendChild(msg);
       return wrap;
