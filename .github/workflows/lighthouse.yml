@@ -56,6 +56,7 @@ jobs:
       - name: Build the report
         run: node lighthouse-report.mjs lh > lh-report.md
       - name: Publish as an issue
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
