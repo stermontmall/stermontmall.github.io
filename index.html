@@ -126,16 +126,16 @@
 
 <!-- ===== Header / app bar (sticky) ===== -->
 <header id="appbar" class="relative bg-white shadow-sm" style="padding-top:env(safe-area-inset-top);z-index:20;isolation:isolate">
-  <div class="stm-seasonal-greeting" role="note"><span aria-hidden="true">✦</span> Merry Christmas <i aria-hidden="true">•</i> Happy New Year 2027 <span aria-hidden="true">✦</span></div>
+  
   <a href="/" class="sa-brand" aria-label="Stermont Arcade home">
     <svg viewBox="0 0 48 42" role="img" aria-hidden="true"><path d="M4 5h5l4.2 22.5h24L43 12H12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16h21M19 22h17M25 13l-2 14M34 13l-1 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="35" r="3.2" fill="#f58220"/><circle cx="36" cy="35" r="3.2" fill="#f58220"/></svg>
     <span class="sa-brand-copy"><strong><span>Stermont</span> <em>Arcade</em></strong><small>Shop Smart. Live Better.</small></span>
   </a>
   <style>
-    .stm-seasonal-greeting{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px auto 3px;padding:7px 14px;width:fit-content;max-width:calc(100% - 24px);border:1px solid rgba(218,166,76,.72);border-radius:999px;background:linear-gradient(105deg,#fff0f5 0%,#fff8ed 42%,#ffe1e8 72%,#fff4d9 100%);color:#8f1537;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px;text-align:center;box-shadow:0 4px 14px rgba(143,21,55,.13),inset 0 1px 0 rgba(255,255,255,.9)}
-    .stm-seasonal-greeting span{color:#bd8b2f;font-size:17px;text-shadow:0 0 7px rgba(218,166,76,.38)}
-    .stm-seasonal-greeting i{font-style:normal;color:#df5b83}
-    @media(min-width:640px){.stm-seasonal-greeting{font-size:17px;padding:8px 20px;gap:10px}}
+    .stm-christmas-hero{width:100%;max-width:1240px;margin:10px auto 14px;padding:0 10px;}
+    .stm-christmas-hero img{display:block;width:100%;height:auto;aspect-ratio:1600/720;object-fit:contain;border-radius:18px;border:1px solid rgba(214,170,83,.55);box-shadow:0 12px 32px rgba(48,5,15,.18),0 2px 7px rgba(145,89,25,.16);background:#3a0712}
+    @media(max-width:480px){.stm-christmas-hero{padding:0 8px;margin:8px auto 12px}.stm-christmas-hero img{border-radius:12px}}
+    @media(min-width:900px){.stm-christmas-hero{padding:0 18px;margin:14px auto 18px}}
     .sa-brand{display:flex;align-items:center;gap:8px;padding:7px 14px 5px;color:#092c61;text-decoration:none;background:#fff;min-height:54px}
     .sa-brand svg{width:43px;height:39px;flex:none}
     .sa-brand-copy{display:flex;flex-direction:column;line-height:1.02}
@@ -181,6 +181,7 @@
 <main id="views" class="pb-[calc(56px+env(safe-area-inset-bottom)+8px)]">
 
   <section id="view-home" data-view="home">
+    <div class="stm-christmas-hero"><img src="/assets/stermont-christmas-2027.svg" alt="Stermont Arcade wishes you a Merry Christmas and Happy New Year 2027" width="1600" height="720" fetchpriority="high" decoding="async"></div>
     <div class="px-3 pt-2 pb-1"><h1 class="text-sm font-semibold tracking-tight text-gray-900">Stermont Arcade: Pest Control Products, Agrovet Supplies &amp; Online Shopping in Kenya</h1><p class="mt-1 text-xs text-gray-600">Stermont Arcade — shop online and request professional home and business services.</p></div>
     <div class="flex gap-2 overflow-x-auto no-sb px-3 py-2 text-2xs text-brand font-medium">
       <span class="shrink-0 px-2.5 py-1 rounded-full bg-brand-soft">M-Pesa checkout</span>
