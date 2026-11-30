@@ -1,3 +1,12 @@
+## 2026-11-30 (Africa/Nairobi) - Retire broken legacy sales-report automation (branch `wip-retire-obsolete-supabase-report`)
+- Done: confirmed the daily sales/leads workflow ran `node --test sales-leads-report.test.mjs` and `node sales-leads-report.mjs`, but the required report implementation file is absent. The workflow also depends on the retired `SUPABASE_SERVICE_KEY` path while the current catalogue/backend uses Neon.
+- Done: removed `.github/workflows/daily-sales-leads.yml` and its orphaned `sales-leads-report.test.mjs` from this branch. This stops a known failing, obsolete Supabase-dependent automation from continuing to run; it does NOT replace the private daily report with a Neon implementation.
+- Not changed: no customer data, Neon records, product prices, stock, product slugs, product HTML, sitemap, checkout, payment code or SEO metadata.
+- Product 404 investigation: six historical Google inspection URLs have matching generated HTML files on main and self-canonicals in source. The latest handoff audit says four of six are already indexed; two (GMLuminos and Grinbelt) still have stale 404 inspection verdicts. Live HTTP verification remains blocked by DNS/network access in this environment, so no redirects or slug changes were made.
+- Tests: not run in this connector environment. The PR's GitHub Actions checks must validate the changes. After merge, confirm the retired workflow no longer appears in scheduled runs.
+- Next: review and merge only after the PR checks pass. Separately restore a daily report only after a Neon-backed, read-only implementation and its secrets/permissions are deliberately configured.
+- Branch base: `194dca7a631b310526663a6b93e65f5048a8facd`; latest cleanup commit: `3a7e84a1851acc922c8b1e215e865a3280c01625`.
+
 ## 2026-11-30 (Africa/Nairobi) - V8 product description refresh completed (branch `wip-product-descriptions-v8`)
 - Done: read live Neon Version 8 publishing rule and repository publishing guidance. Nine safe existing product records were updated in Neon: Aquarium Test Strips, Panthenon 100CS 62.5ml, Actellic 300CS 833ml, ESTA Kieserit 50kg, Haraka WH301 2kg, Moskill Spira 25ml, MAP 25kg, 42cc Petrol Backpack Sprayer 20L and YaraMila JAVA 50kg.
 - Done: all nine descriptions now validate at 600-800 words, use standalone section headings, contain four FAQs, Kenyan pickup/delivery/M-Pesa/WhatsApp details and valid category .html links. SEO meta titles/descriptions, six keywords each and descriptive image alt text were updated.
