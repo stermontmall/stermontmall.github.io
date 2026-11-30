@@ -9,6 +9,8 @@ import { createRequire } from 'node:module';
 const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const normalizeInternalPath = path => {
+  // Repair legacy stored links that contain whitespace before the .html suffix.
+  path = String(path || '').replace(/\.\s+html(?=([?#]|$))/i, '.html').replace(/\s+\.html(?=([?#]|$))/i, '.html');
   const legacyProduct = path.match(/^\/p\/([^/?#]+)\.html$/i);
   if (legacyProduct) {
     let slug = legacyProduct[1];
@@ -17,7 +19,15 @@ const normalizeInternalPath = path => {
   }
   return path.replace(/^\/category\/([a-z0-9][a-z0-9-]*)\/?$/i, '/c/$1.html');
 };
-const inline = s => esc(s)
+function rawInternalAnchorsToMarkdown(source) {
+  return String(source ?? '').replace(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a\s*>/gi, (_m, _quote, href, label) => {
+    const path = String(href).trim().replace(/\.\s+html(?=([?#]|$))/i, '.html').replace(/\s+\.html(?=([?#]|$))/i, '.html');
+    if (!/^(?:https?:\/\/stermontarcade\.co\.ke)?\/(?!\/)/i.test(path)) return label.replace(/<[^>]*>/g, '');
+    const text = label.replace(/<[^>]*>/g, '').replace(/&amp;/gi, '&').trim();
+    return text ? '[' + text + '](' + path + ')' : '';
+  });
+}
+const inline = s => esc(rawInternalAnchorsToMarkdown(s))
   .replace(/\[([^\]]+)\]\((?:https?:\/\/stermontarcade\.co\.ke)?(\/[^)\s]*)\)/g, (_match, label, path) => `<a href="${normalizeInternalPath(path)}">${label}</a>`)
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
@@ -190,6 +200,8 @@ export function productDescriptionHtml(source) {
     .replace(/\s*PRODUCT BUYING GUIDE:[\s\S]*$/i, '')
     .trim();
   raw = splitInlineMarkdownHeadings(raw);
+  // Convert legacy HTML anchors before paragraph/sentence splitting so dots in .html URLs stay intact.
+  raw = rawInternalAnchorsToMarkdown(raw);
   if (!raw) return '<p>Product information will be updated shortly.</p>';
 
   const hits = [];
