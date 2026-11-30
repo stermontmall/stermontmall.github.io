@@ -170,4 +170,10 @@ const oneHeading = productDescriptionHtml('Opening line of the product.\nOnly on
 ok(!/<h3>Only one heading here<\/h3>/.test(oneHeading), 'a single candidate heading is not enough evidence, so nothing is promoted');
 ok(!/<h3>Label<\/h3>/.test(productDescriptionHtml('Intro line.\nLabel: a value that is long enough to look like a normal paragraph of text.\nBrand: Tatua, a value that is also long enough to be a paragraph.')), '"Label: value" lines are data, not headings');
 ok(/<h3>Where it may be useful<\/h3>/.test(productDescriptionHtml('Opening line.\n**Where it may be useful**\nThis product suits homes, shops and offices where the target pest is present.\n**How to choose a pack**\nCompare the exact pack size shown in the title with the label before ordering.')), 'full-line **bold** headings are recognised too');
-console.log(`product-description-html authored headings: ${n} checks passed in total`);
+// Raw HTML anchors from legacy/admin-entered product descriptions are safely converted to links.
+const rawAnchorLinks = productDescriptionHtml('BUYING GUIDE\nExplore <a href="/c/fish-farming. html">Fish Farming</a> and <a href="/c/agrovet. html">Agrovet &amp; Farm Supplies</a> for related products.');
+ok(/<a href="\/c\/fish-farming\.html">Fish Farming<\/a>/.test(rawAnchorLinks), 'raw internal category anchor renders as a valid category link');
+ok(/<a href="\/c\/agrovet\.html">Agrovet &amp; Farm Supplies<\/a>/.test(rawAnchorLinks), 'raw internal category anchor repairs whitespace before .html and escapes label text');
+ok(!/&lt;a href=/.test(rawAnchorLinks) && !/fish-farming\. html/.test(rawAnchorLinks), 'raw anchor markup is not exposed as escaped text and malformed route spacing is removed');
+
+console.log(`product-description-html: ${n} checks passed`);
