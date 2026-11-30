@@ -195,9 +195,9 @@ jobs:
             else
               echo "seo-titles.mjs is not in the repo; skipping (same as production's continue-on-error)."
             fi
+            node seo-shell-redirect.mjs
             node seo-safe-meta.mjs
             node seo-safe-category-meta.mjs
-            node seo-shell-redirect.mjs
           } 2>&1 | tee "$RUNNER_TEMP/ci-logs/15-seo-enrichment.log"
       - name: Build service pages for the generated-link guard
         if: steps.live_catalogue.outputs.required == 'true'
