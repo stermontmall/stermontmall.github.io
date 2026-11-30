@@ -10514,5 +10514,115 @@
     "source": "https://samwest.co.ke/catalogue/group/sanitary-pads",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-gold-small-48pcs-v8-retry-20261130",
+    "source": "https://viwanda.ke/product/softcare-diaper-gold-high-count-small-48pcs/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-small-48pcs-v8-retry-20261130_AtSOw8x4A.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-small-48pcs-v8-retry-20261130_AtSOw8x4A.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 62545,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ezodkdelortrcfugjmki.supabase.co/functions/v1/legacy-image/2022/01/KK591_2272-26.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs-v8-retry-20261130",
+    "source": "https://jooustonlinemarket.co.ke/products/softcare-gold-diaper-small-48pcs/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-medium-42pcs-v8-retry-20261130_LV12bZrJRm.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-medium-42pcs-v8-retry-20261130_LV12bZrJRm.jpg",
+    "width": 258,
+    "height": 258,
+    "bytes": 9043,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://jooustonlinemarket.co.ke/media/product_display_image/product_display_image/cd70a9c27bf1420aa31a8fa1f313e055.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "maya-diaper-large-40pcs-v8-retry-20261130",
+    "source": "https://www.ngilunihypermarket.co.ke/all-products?category=1",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/maya-diaper-large-40pcs-v8-retry-20261130_T0B2jwP0k.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/maya-diaper-large-40pcs-v8-retry-20261130_T0B2jwP0k.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 47303,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.ngilunihypermarket.co.ke/uploads/products/69a67e8d79deb_1772519053.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "kisskids-dark-blue-diaper-large-40pcs-v8-retry-20261130",
+    "source": "https://www.kisskidsdiapers.com/products/kisskids-diapers-l40",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-dark-blue-diaper-large-40pcs-v8-retry-20261130_mXygif4DD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-dark-blue-diaper-large-40pcs-v8-retry-20261130_mXygif4DD.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 51736,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://ueeshop.ly200-cdn.com/u_file/UPAQ/UPAQ214/2505/products/12/21f34cfdb4.png.500x500.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-retry-20261130",
+    "source": "https://www.jumia.co.ke/softcare-baby-wipes-80pcs-238992976.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "bella-baby-wipes-80pcs-v8-retry-20261130",
+    "source": "https://www.carrefour.ke/mafken/en/baby-wipes-family-pack/bella-wipes-80s/p/160959",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "kisskids-baby-wipes-80pcs-v8-retry-20261130",
+    "source": "https://www.kisskidsdiapers.com/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-baby-wipes-80pcs-v8-retry-20261130_jHL4BcnvD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-baby-wipes-80pcs-v8-retry-20261130_jHL4BcnvD.jpg",
+    "width": 1920,
+    "height": 750,
+    "bytes": 245154,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ueeshop.ly200-cdn.com/u_file/UPAQ/UPAQ214/2611/photo/99cdcae1ce.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "kotex-sanitary-pads-8pcs-v8-retry-20261130",
+    "source": "https://pharmaduka.com/products/kotex-ultra-sanitary-pads-super-long-8s",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "molped-pure-soft-long-pads-16pcs-v8-retry-20261130",
+    "source": "https://www.liquid.co.ke/products/details/ODNoxQuEuOvyxtDDII9E",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "always-maxi-thick-cotton-soft-pads-16x8-v8-retry-20261130",
+    "source": "https://diciistores.co.ke/product-category/personal-hygiene-care/sanitary-pads-tampons/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
