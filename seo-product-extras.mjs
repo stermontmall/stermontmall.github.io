@@ -68,7 +68,7 @@ const GUIDES = {
   'fertilizers': [AGRO], 'veterinary-drugs': [AGRO], 'animal-feeds': [AGRO, ['/blog/poultry-feed-premix-lysine-phosphate-kenya.html', 'Poultry feed, premix and lysine']],
   'televisions': [['/blog/smart-tv-buying-guide-kenya.html', 'Smart TV buying guide for Kenya']], 'fridges-freezers': [['/blog/how-to-choose-a-fridge-in-kenya.html', 'How to choose a fridge in Kenya']],
   'washing-machines': [['/blog/washing-machine-buying-guide-kenya.html', 'Washing machine buying guide']], 'kitchen-dining': [['/blog/air-fryer-buying-guide-kenya.html', 'Air fryer buying guide']],
-  'phones-tablets': [['/blog/how-to-buy-smartphones-online-kenya.html', 'How to buy a smartphone online in Kenya']], 'computing': [['/blog/laptop-buying-guide-kenya.html', 'Laptop buying guide for Kenya']]
+  'phones-tablets': [['/blog/how-to-buy-a-phone-online-kenya.html', 'How to buy a smartphone online in Kenya']], 'computing': [['/blog/laptop-buying-guide-kenya.html', 'Laptop buying guide for Kenya']]
 };
 // Standard CropLife formulation codes (only read from the product NAME of agrochemical categories).
 const FORM = { EC: 'Emulsifiable concentrate (EC)', SL: 'Soluble liquid (SL)', SC: 'Suspension concentrate (SC)', WP: 'Wettable powder (WP)', WG: 'Water-dispersible granules (WG)', WDG: 'Water-dispersible granules (WDG)', EW: 'Emulsion in water (EW)', OD: 'Oil dispersion (OD)', CS: 'Capsule suspension (CS)', DP: 'Dustable powder (DP)' };

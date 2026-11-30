@@ -46,6 +46,10 @@ for (const g of data.guides) {
   if (e.sections) g.sections = g.sections.concat(e.sections);
   if (e.faqs) g.faqs = g.faqs.concat(e.faqs);
 }
+// Some data entries store a FAQ as a [question, answer] pair instead of {q, a}. Rendering those as objects
+// printed "undefined" in the page and in the FAQPage structured data, so normalise every FAQ here, once.
+const normFaq = f => Array.isArray(f) ? { q: f[0], a: f[1] } : f;
+for (const list of [data.services, data.guides, data.pests || []]) for (const item of list) if (Array.isArray(item.faqs)) item.faqs = item.faqs.map(normFaq);
 const SITE = 'https://stermontarcade.co.ke';
 const WA = '254789514060';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -126,13 +130,21 @@ const icon = slug => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[slug] 
 const tile = (o, i) => `<a class="tile" href="/services/${o.slug}.html"><span class="art" style="--g1:${GRADS[i % 4][0]};--g2:${GRADS[i % 4][1]}">${icon(o.slug)}</span><b>${esc(o.name)}</b><small>${kes(o.priceMin)} to ${kes(o.priceMax)}${o.priceOpen ? '+' : ''}</small></a>`;
 const hero = ({ eyebrow, h1, lead, priceHtml = '', cta = '', chips = [] }) => `<header class="hero"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(h1)}</h1><p class="lead">${lead}</p>${priceHtml}${cta ? `<div class="cta">${cta}</div>` : ''}${chips.length ? `<ul class="chips">${chips.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</header>`;
 
-const seoGuideTitle = value => {
-  const brand = ' | Stermont Arcade', max = 70;
+// Search results show about 60 characters of a title. Never cut a title mid-phrase with "…": keep the brand when it fits,
+// otherwise drop the brand, otherwise stop at a natural break (":", "?", "|") so the title still reads as a whole.
+const BRAND_SUFFIX = ' | Stermont Arcade', TITLE_FIT = 62, TITLE_FIT_NO_BRAND = 65;
+const fitTitle = value => {
   let base = String(value || '').replace(/\s+/g, ' ').trim();
-  const room = max - brand.length;
-  if (base.length > room) base = base.slice(0, room - 1).replace(/\s+\S*$/, '').replace(/[|,:;–-]+$/, '').trim() + '…';
-  return base + brand;
+  if (base.endsWith(BRAND_SUFFIX)) base = base.slice(0, -BRAND_SUFFIX.length).trim();
+  if ((base + BRAND_SUFFIX).length <= TITLE_FIT) return base + BRAND_SUFFIX;
+  if (base.length <= TITLE_FIT_NO_BRAND) return base;
+  for (const re of [/^(.+?)[:?]\s/, /^(.+)\s\|\s[^|]+$/]) {
+    const m = base.match(re);
+    if (m && m[1].length >= 20) return (m[1].length + BRAND_SUFFIX.length <= TITLE_FIT ? m[1] + BRAND_SUFFIX : m[1]).replace(/[|,:;–-]+$/, '').trim();
+  }
+  return base.slice(0, TITLE_FIT_NO_BRAND).replace(/\s+\S*$/, '').replace(/[|,:;–-]+$/, '').trim();
 };
+const seoGuideTitle = fitTitle;
 
 function head({ title, desc, url, extra = '' }) {
   return `<!doctype html><html lang="en-KE"><head><meta charset="utf-8">
@@ -206,7 +218,7 @@ for (const s of data.services) {
       { '@type': 'ListItem', position: 3, name: s.name, item: url }] }
   ];
   const priceTxt = `${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}`;
-  let h = head({ title: s.metaTitle, desc: s.metaDesc, url, extra: jsonld.map(ld).join('') });
+  let h = head({ title: fitTitle(s.metaTitle), desc: s.metaDesc, url, extra: jsonld.map(ld).join('') });
   h += `<nav class="crumbs"><a href="/">Home</a> / <a href="/services/">Services</a> / ${esc(s.name)}</nav>
 ${hero({
     eyebrow: 'Stermont Arcade services',

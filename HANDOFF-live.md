@@ -1,3 +1,31 @@
+## 2026-11-30 09:55 (Africa/Nairobi) - Merged main into `wip-seo-links-audit` (PR #1321 had conflicts; NOT merged to main)
+- Main now includes PR #1317 and a bot rebuild (5af2045). Conflicts were only blog/buying-veterinary-drugs-and-vaccines-online-kenya.html and blog/what-are-premixes-and-why-farmers-use-them-kenya.html: took main's version and re-applied the footer fix (/returns-warranty.html -> /returns.html, /privacy.html -> /privacy-policy.html).
+- Tests pass after merge, including home-grid-ssr; audit: 958 sitemap URLs, 0 broken internal links, 0 duplicate titles.
+- Next: wait for the 3 PR checks, merge #1321, then `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
+## 2026-11-30 09:40 (Africa/Nairobi) - Round 3 (REVISED after PR checks failed): titles and document order only (branch `wip-seo-links-audit`, NOT merged)
+- PR #1321 checks failed. Causes: (1) home-grid-ssr.test.mjs on main has a regex missing its closing `/` (line 15), fixed by open PR #1317; (2) mobile-shell/shell.test.py expects `#grid a[href*="?product="]` on the homepage, and my bulk rewrite of ~21,000 links to /p/ broke that; (3) Services tile photo (#1226) is not mocked in the Playwright run, also fixed by #1317.
+- Reverted my bulk /?product= -> /p/ rewrite of generated pages (restored pages to commit a25733a). Reason: it contradicts the direction in PR #1317, and the generators will rewrite those pages on the next "Build product pages" anyway.
+- Kept: normalizeDocumentOrder call in product-link-normalizer.mjs (doctype and html before head, idempotent); fitTitle in services/build-services.mjs and title logic in seo-kenya.mjs; 44 service, service-guide and price-guide titles shortened in the pages.
+- Next: merge #1317 first, then update this branch from main (or ask Claude to), wait for the three PR checks, merge, then `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
+## 2026-11-30 00:50 (Africa/Nairobi) - Link quality fixes round 2 (branch `wip-seo-links-audit`, NOT merged)
+- Audit of where internal links lead: 886 links in 874 pages pointed at duplicate pages (/returns-warranty.html canonical /returns.html; /privacy.html canonical /privacy-policy.html). Now point at the canonical pages. Generators fixed (generate-products.mjs, seo-kenya.mjs, blog-write.mjs, seo-pest/blog-build.mjs, admin-blog.js) and generated pages rewritten (links only) so the repo matches until the next rebuild.
+- Fixed: /c/ index and the Clothing hub listed retired categories mens-fashion and stermont-cars-for-sale (redirect stubs to /). generate-products.mjs now skips them; c/index.html and c/fashion.html patched. c/phones-tablets.html linked a retired blog slug; seo-product-extras.mjs and the page now use /blog/how-to-buy-a-phone-online-kenya.html.
+- Still linking to the retired category stubs (needs owner decision on the retirement): index.html and products.html category lists; breadcrumbs and JSON-LD on p/mens-checked-boxer-shorts-assorted-colours-pack-of-6 and p/mercedes-benz-cla-200-for-sale-kenya.
+- Not changed on purpose: 718 links to noindex categories with fewer than 5 products (e.g. /c/fumigation-chemicals.html, 309 links) - rule in generate-products.mjs; admin tool links.
+- Tests pass: category-hubs, no-classic-hop, sitemap-indexable, seo-indexing-guard, no-static-share-links, seo-crawl-links, check-product-pages, seo-description-check, category-editorial, product-page-design, old-url-redirects. home-grid-ssr.test.mjs fails on main already (regex syntax error in the test file). Full build with live Neon NOT run.
+- Next: PR checks, merge, run "Build product pages" and confirm generated output keeps these fixes.
+
+## 2026-11-30 00:20 (Africa/Nairobi) - Link and SEO audit fixes (branch `wip-seo-links-audit`, NOT merged)
+- Audit of main (6b964eb): 956 sitemap URLs all resolve to files; 0 broken internal links; 0 duplicate titles or descriptions; 683 full product pages in sitemap, 0 indexable product pages missing from it.
+- Fixed: 8 service pages (hotel, school, warehouse, hospital, restaurant, office, church, bar) printed "undefined" as FAQ questions and answers and in FAQPage JSON-LD. Cause: faqs stored as [q, a] pairs in services-data.json. Fix is in services/build-services.mjs (normFaq); 8 pages regenerated from it.
+- Fixed: 62 pest-control/ pages and 3 services pages had no og:image or twitter tags. No generator for pest-control/ exists in the repo, so tags were added to the pages directly (logo image).
+- Fixed: mombasa.html had no internal link; added to the footer link row of 10 static pages.
+- Tests run and passing: no-classic-hop, sitemap-indexable, seo-indexing-guard, no-static-share-links, seo-crawl-links, check-product-pages, seo-description-check. Full suite and live site NOT run.
+- Open for owner: 61 page titles over 65 chars (34 product, 15 guides, 11 services); 28 old guides/cheapest-*.html pages are indexable but not in the sitemap (categories no longer built by seo-kenya.mjs); "SterMont Arcade" spelling in 62 pest-control pages; OPEN DECISION (2026-11-30): which link customers get is contradictory in the repo. CLAUDE.md and commit b4772d0 (#1227) say /p/<slug>.html; open PR #1317 (passing, clean) restores /?product=<slug> as the customer route and keeps /p/ only for the SEO crawl index. product-link-normalizer.mjs follows whatever product-links.js returns. Owner to decide; do not mass-rewrite links until then.
+- Next: PR checks, merge, then Search Console URL Inspection for the 34 affected slugs (max about 10 per day).
+
 ## 2026-11-29 19:47 (Africa/Nairobi) - Google indexing fixes resumed (branch `wip-index-fix`, commit a0655c5)
 - Done: read HANDOFF-index-fix.md, CLAUDE.md, PUBLISHING_RULES.md, then HANDOFF-live.md and HANDOFF.md. Live Neon publishing rule and repository mirror are Version 8, not Version 6.
 - Done: checked main/p/aquawet-15sl-1l.html; generated HTML still contains literal `{name}`. No generated file edited.
