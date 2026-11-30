@@ -1,3 +1,11 @@
+## 2026-11-30 (Africa/Nairobi) - Retire obsolete Supabase sales report automation (branch `fix/retire-legacy-sales-report-mainline`)
+- Done: the scheduled workflow invokes a missing `sales-leads-report.mjs` file and still expects the retired `SUPABASE_SERVICE_KEY` integration. The current backend is Neon.
+- Changed: removed `.github/workflows/daily-sales-leads.yml` and its orphaned `sales-leads-report.test.mjs` so a known-broken, legacy workflow no longer runs on a schedule.
+- Limitation: this retires the private report; it does not replace it with a Neon-backed implementation. Do not restore the schedule until a read-only Neon adapter and protected CI credentials are configured.
+- Not changed: no orders, service quotes, customer data, Neon records, product prices, stock, slugs, generated pages, sitemaps, checkout or payment code.
+- Next: wait for PR checks; merge only when green. Implement a Neon-based private report separately with least-privilege access.
+- Base: `71642cf3bd6d20d150a14db128c45dbc4efb7f9c`; workflow deletion commit `f2ac926e931748c68a17b80e84d1257102aa0025`; test deletion commit `c30fd9ef6f17490890b5c4a50fb7a874a1ee4139`.
+
 ## 2026-11-30 (Africa/Nairobi) - V8 product description refresh completed (branch `wip-product-descriptions-v8`)
 - Done: read live Neon Version 8 publishing rule and repository publishing guidance. Nine safe existing product records were updated in Neon: Aquarium Test Strips, Panthenon 100CS 62.5ml, Actellic 300CS 833ml, ESTA Kieserit 50kg, Haraka WH301 2kg, Moskill Spira 25ml, MAP 25kg, 42cc Petrol Backpack Sprayer 20L and YaraMila JAVA 50kg.
 - Done: all nine descriptions now validate at 600-800 words, use standalone section headings, contain four FAQs, Kenyan pickup/delivery/M-Pesa/WhatsApp details and valid category .html links. SEO meta titles/descriptions, six keywords each and descriptive image alt text were updated.
