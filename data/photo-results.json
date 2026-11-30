@@ -10624,5 +10624,83 @@
     "source": "https://diciistores.co.ke/product-category/personal-hygiene-care/sanitary-pads-tampons/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "maya-diapers-medium-44pcs-v8-20261130",
+    "source": "https://www.jumia.co.ke/maya-baby-diapers-medium-44-count-327250081.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "kisskids-dark-blue-medium-42pcs-v8-20261130",
+    "source": "https://sokela.co.ke/product.php?slug=kisskids-dark-blue-medium-cfb73e",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-dark-blue-medium-42pcs-v8-20261130_dk0wVSWMV.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kisskids-dark-blue-medium-42pcs-v8-20261130_dk0wVSWMV.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 39394,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://sokela.co.ke/uploads/products/product_141_7836b626a0df044d.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "pretty-baby-premium-large-40pcs-v8-20261130",
+    "source": "https://www.jumia.co.ke/pretty-baby-premium-baby-diapers-large-l-9-15-kg-40-pieces-328486907.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "maya-diapers-large-40pcs-v8-20261130",
+    "source": "https://www.jumia.co.ke/maya-baby-diapers-large-40-count-327250082.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-20261130",
+    "source": "https://www.jumia.co.ke/softcare-baby-wipes-80pcs-238992976.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "bella-baby-wipes-80pcs-v8-20261130",
+    "source": "https://globalwavestore.com/product/bella-wipes-80sonly-in-nakuru/",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "name": "kotex-ultra-pads-super-long-8s-v8-20261130",
+    "source": "https://mydawa.com/products/personal-care/sanitary/sanitary-towels/kotex-ultra-sanitary-pads-super-long-8s",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kotex-ultra-pads-super-long-8s-v8-20261130_5Zv1AF-Io.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kotex-ultra-pads-super-long-8s-v8-20261130_5Zv1AF-Io.jpg",
+    "width": 780,
+    "height": 519,
+    "bytes": 51267,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://storagemydawadocsprod.blob.core.windows.net/productimages/01646/01646_1.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "always-soft-maxi-thick-long-16x8-v8-20261130",
+    "source": "https://www.dukawalla.com/categories/feminine-care/5664782000007067086",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/always-soft-maxi-thick-long-16x8-v8-20261130_uKXdXtUEHm.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/always-soft-maxi-thick-long-16x8-v8-20261130_uKXdXtUEHm.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 1376,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.dukawalla.com/zs-common/images/no-preview-image.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
