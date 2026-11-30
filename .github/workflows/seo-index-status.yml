@@ -5,7 +5,7 @@
 #   - Neon: seo_audits.metrics (products_indexed / products_total) and the view public.product_index_summary
 #   - GitHub: the run summary page of every run, plus the title of the daily issue
 # A GitHub Issue (GitHub emails you) is opened once a day (the morning run) or whenever you tap "Run workflow".
-# Do not raise MAX_URLS above 200 or add more runs per day: running after every page rebuild once used up Google's daily URL Inspection quota.
+# Scheduled runs stay at 150 URLs to respect Google's quota. A one-off manual full-catalogue scan can inspect up to 700 URLs; do not repeat it several times in one day.
 # Needs the GSC_SERVICE_ACCOUNT_JSON and GSC_PROPERTY secrets (same ones as the sitemap ping) and NEON_DATABASE_URL.
 name: Google indexing status
 
@@ -49,7 +49,7 @@ jobs:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GSC_PROPERTY: ${{ secrets.GSC_PROPERTY }}
           MAX_MINUTES: '20'
-          MAX_URLS: '150'
+          MAX_URLS: ${{ inputs.full_catalogue && '700' || '150' }}
           ROTATE_HOURS: '3'
         run: node seo-index-status.mjs > index-status.md
       - name: Store Google indexing report in Neon
