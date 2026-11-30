@@ -100,7 +100,7 @@ const csvRows = results.map(r => [
   new Date().toISOString(), r.url, r.verdict, r.state, r.crawled, r.canonical,
   r.robots, r.fetch, r.indexing, r.error
 ].map(csvCell).join(','));
-writeFileSync('google-index-inspections.csv', [csvColumns.join(','), ...csvRows].join('\\n') + '\\n');
+writeFileSync('google-index-inspections.csv', [csvColumns.join(','), ...csvRows].join('\n') + '\n');
 
 
 // A permission problem affects every URL, so say it once and clearly.
