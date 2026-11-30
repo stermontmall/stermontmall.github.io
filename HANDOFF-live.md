@@ -1,3 +1,10 @@
+## 2026-11-30 10:45 (Africa/Nairobi) - Audit complete; draft PR opened (branch `wip-product-indexing-audit`)
+- Draft PR: https://github.com/stermontmall/stermontmall.github.io/pull/1329 (do not merge without owner approval).
+- Branch currently contains handoff notes only; no generator, generated page, workflow or Neon product data changes.
+- Latest completed product-pages build: run 46373919736 SUCCESS.
+- Exact next command for a network-enabled shell to finish Task 2 live verification: `for s in gmluminos-pro-glue-board-fly-catcher grinbelt-vermin-powder-100g plantone-45-sl-100ml cytomone-biostimulant-1l sure-grow-high-potassium-1kg introsol-p-25kg; do curl -sSIL --max-redirs 5 -o /dev/null -w "%{http_code} %{url_effective}\\n" "https://stermontarcade.co.ke/p/$s.html"; done`.
+- Then manually use Search Console URL Inspection for the two still-404 pages only after confirming HTTP 200; the other four are already indexed. Request indexing for the 19 never-found URLs in the daily batches prepared in the final report.
+
 ## 2026-11-30 10:44 (Africa/Nairobi) - Task 6: 73 discovered URLs checked (branch `wip-product-indexing-audit`)
 - Done: Neon latest-per-URL inspection query returns exactly 73 active products with `Discovered - currently not indexed`.
 - Done: all 73 slugs are present in `sitemap-products.xml`.
