@@ -1,6 +1,8 @@
 # Stermont Arcade - uptime monitor. Checks the shop, the product list and the sitemap every 30 minutes.
 # Opens a GitHub Issue ("Site check failed") the moment something is down and closes it automatically when it recovers.
-# The catalogue check reads the live Neon Data API (the old Supabase project was deleted on 2026-11-23, so checking it always failed).
+# The catalogue check pings the live Neon Data API. The API answers 401 to a request without a shopper token and 200 with one;
+# either answer means the database is up. A timeout (000) or a 5xx means it is down. The check sends no token on purpose,
+# so it never creates a session or reads or writes any data in Neon. (The old Supabase project was deleted on 2026-11-23.)
 name: Uptime monitor
 
 on:
@@ -27,8 +29,8 @@ jobs:
           done
           code=$(curl -s -o /dev/null -w '%{http_code}' --retry 2 --retry-delay 5 --max-time 20 \
             "https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/storefront_products?select=id&limit=1" || echo 000)
-          echo "catalog -> $code"
-          [ "$code" = "200" ] || fails="$fails\n- Product catalog (Neon database) returned $code"
+          echo "catalog -> $code (200 or 401 = database is answering)"
+          { [ "$code" = "200" ] || [ "$code" = "401" ]; } || fails="$fails\n- Product catalog (Neon database) returned $code"
           printf '%b\n' "$fails" > fails.txt
           if [ -n "$fails" ]; then echo "down=true" >> "$GITHUB_OUTPUT"; else echo "down=false" >> "$GITHUB_OUTPUT"; fi
       - name: Open an issue if something is down
