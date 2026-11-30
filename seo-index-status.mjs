@@ -7,8 +7,8 @@
 // so this tool shows you exactly what is blocking each page instead of guessing.
 // Uses the same secrets as seo-google-sitemaps.mjs (GitHub > Settings > Secrets and variables > Actions):
 //   GSC_SERVICE_ACCOUNT_JSON, GSC_PROPERTY. The service account must be added as a user on the property in Search Console.
-// Optional: MAX_URLS (default 150 per run; Google allows about 2000 inspections per day per property, so keep runs per day x MAX_URLS under about 1500),
-//           MAX_MINUTES (default 20; the run stops and reports what it has instead of hanging for hours),
+// Optional: MAX_URLS (default 75 per run; Google allows about 2000 inspections per day per property),
+//           MAX_MINUTES (default 10; each inspection request also has a 15-second timeout).
 //           ROTATE_HOURS (default 24; how long one batch of URLs stays the same. The workflow sets 3 so every 3-hour run checks a NEW batch).
 import { createSign } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
@@ -21,8 +21,8 @@ if (!raw || !property) {
   process.exit(1);
 }
 
-const MAX = Number(process.env.MAX_URLS) || 150;
-const deadline = Date.now() + (Number(process.env.MAX_MINUTES) || 20) * 60000;
+const MAX = Number(process.env.MAX_URLS) || 75;
+const deadline = Date.now() + (Number(process.env.MAX_MINUTES) || 10) * 60000;
 
 // ---- Sign in to Google with the service account ----
 const key = JSON.parse(raw);
@@ -61,9 +61,15 @@ if (process.env.NEON_DATABASE_URL) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const inspect = async url => {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
-      method: 'POST', headers: { authorization: `Bearer ${tok.access_token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ inspectionUrl: url, siteUrl: property, languageCode: 'en-US' }) });
+    let r;
+    try {
+      r = await fetch('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', {
+        method: 'POST', headers: { authorization: `Bearer ${tok.access_token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ inspectionUrl: url, siteUrl: property, languageCode: 'en-US' }),
+        signal: AbortSignal.timeout(15000) });
+    } catch (e) {
+      return { url, error: `request failed: ${e.name || 'Error'} ${String(e.message || e).slice(0, 160)}` };
+    }
     if (r.status === 429) { await sleep(5000 * (attempt + 1)); continue; }
     if (!r.ok) return { url, error: `${r.status} ${(await r.text()).slice(0, 160).replace(/\s+/g, ' ')}` };
     const j = await r.json();
@@ -158,3 +164,5 @@ console.log(out.join('\n'));
 if (errs.length > Math.max(2, results.length / 10)) process.exitCode = 1;
 
 // Version 8: run live Google Search Console URL inspections after publishing STM-002534 through STM-002564 on 2026-11-30.
+
+// Version 8 indexing reliability: cap each run at 75 URLs and time out individual Google API calls.
