@@ -11,7 +11,7 @@
 //           MAX_MINUTES (default 20; the run stops and reports what it has instead of hanging for hours),
 //           ROTATE_HOURS (default 24; how long one batch of URLs stays the same. The workflow sets 3 so every 3-hour run checks a NEW batch).
 import { createSign } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { prioritise } from './seo-index-order.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
@@ -89,7 +89,19 @@ for (const u of urls) {
 notChecked = urls.length - results.length;
 
 const limited = results.filter(r => r.rateLimited);
+
 const errs = results.filter(r => r.error && !r.rateLimited);
+
+// Keep a machine-readable, per-URL record from this exact inspection batch.
+// This is the actual Search Console URL Inspection response, not an inferred index count.
+const csvCell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+const csvColumns = ['checked_at','url','verdict','coverage_state','last_crawl','google_canonical','robots_txt_state','page_fetch_state','indexing_state','error'];
+const csvRows = results.map(r => [
+  new Date().toISOString(), r.url, r.verdict, r.state, r.crawled, r.canonical,
+  r.robots, r.fetch, r.indexing, r.error
+].map(csvCell).join(','));
+writeFileSync('google-index-inspections.csv', [csvColumns.join(','), ...csvRows].join('\n') + '\n');
+
 
 // A permission problem affects every URL, so say it once and clearly.
 if (results.length && errs.length === results.length) {

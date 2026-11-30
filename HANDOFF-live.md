@@ -1,3 +1,11 @@
+## 2026-11-30 21:10 (Africa/Nairobi) - Per-URL Google indexing evidence export (branch `fix/google-index-report-artifacts`)
+- Done: upgraded the existing `seo-index-status.mjs` to emit `google-index-inspections.csv` from the actual Search Console URL Inspection responses. Columns include checked time, URL, verdict, coverage state, last crawl, Google canonical, robots.txt state, page fetch state, indexing state and API error.
+- Done: updated the existing `.github/workflows/seo-index-status.yml` to archive each batch CSV as a GitHub Actions artifact for 30 days. No duplicate indexing workflow was added.
+- PR: #1356 https://github.com/stermontmall/stermontmall.github.io/pull/1356
+- Not done: PR validation has not appeared yet; no merge, no successful workflow run, and no fresh all-product inspection is claimed. The exporter reports only URLs inspected in that workflow run (up to 150), not the whole catalogue in one artifact.
+- Safety: no product data, generated product pages, customer links, slugs, canonicals, prices, stock or checkout changed.
+- Next: wait for PR checks, fix any failures, merge only when green, then verify a scheduled/manual indexing run contains the CSV artifact.
+
 ## 2026-11-30 20:55 (Africa/Nairobi) - Full Google product-index audit and audit-tool correction (branch `fix/google-index-audit-prioritization`)
 - Done: read the latest-per-URL rows in Neon after a full 683-product Google URL Inspection pass. Latest results: 597 Submitted and indexed; 44 URL is unknown to Google; 29 Discovered - currently not indexed; 10 Crawled - currently not indexed; 2 Not found (404); 1 Page with redirect. Every latest inspection row is from 2026-11-30.
 - Done: confirmed the ten crawled-not-indexed examples were already refreshed in Neon under publishing rule V8 (nine approved safe records; Primagram Gold held for product-identity verification). Product-pages build run 46460335426 succeeded at 16:18 UTC after those Neon updates, including catalogue readiness, product page generation, SEO safeguards and active-page guard.
