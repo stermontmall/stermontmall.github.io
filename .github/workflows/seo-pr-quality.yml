@@ -109,6 +109,8 @@ jobs:
           node seo-shell-chrome.mjs
           node seo-shell-redirect.mjs
           node seo-shell-redirect.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03-shell-route-fixtures.log"
+      - name: Test GA4 ecommerce funnel instrumentation
+        run: node ecommerce-analytics.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03c-ecommerce-analytics.log"
       - name: Run mobile shell browser regression suite
         run: timeout --signal=TERM --kill-after=30s 12m python3 -u mobile-shell/shell.test.py 2>&1 | tee "$RUNNER_TEMP/ci-logs/04-mobile-shell.log"
       - name: Test permanent product-code display and admin integration
