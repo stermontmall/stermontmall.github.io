@@ -485,11 +485,31 @@ function refreshGrid() {
 async function renderDeals() {
   const el = $('#deals-grid'); if (el.dataset.loaded) return;
   el.innerHTML = skeletons(6);
-  let items;
-  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 12 })); }
-  catch (e) { el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load deals. <button class="underline text-brand" data-retry-deals>Try again</button></li>'; return; }
+  let items = [];
+  try {
+    // Show genuine markdowns first. If none exist, keep the Deals destination useful
+    // with owner-curated featured products, without inventing an old price or discount.
+    const sale = await fetchProducts({ sort: 'disc', disc: true, size: 24 });
+    items = sale.items;
+    const heading = $('#deals-heading'), subtitle = $('#deals-subtitle');
+    if (items.length) {
+      if (heading) heading.textContent = 'Flash deals';
+      if (subtitle) subtitle.textContent = 'Genuine price reductions, biggest savings first';
+    } else {
+      const catalog = await fetchProducts({ sort: 'rec', size: 1000 });
+      items = catalog.items.filter(p => p.featured).slice(0, 24);
+      if (heading) heading.textContent = 'Featured picks';
+      if (subtitle) subtitle.textContent = 'Hand-picked products at their listed prices';
+    }
+  } catch (e) {
+    el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load products. <button class="underline text-brand" data-retry-deals>Try again</button></li>';
+    return;
+  }
   items.forEach(p => feed.items.set(p.id, p));
-  el.innerHTML = items.map(cardHTML).join(''); el.dataset.loaded = '1';
+  el.innerHTML = items.length
+    ? items.map(cardHTML).join('')
+    : '<li class="text-center text-mute py-10" style="grid-column:1/-1">No featured products are available right now.</li>';
+  el.dataset.loaded = '1';
 }
 
 /* ---------- 7. Chips, category view, drawer ---------- */
