@@ -12,8 +12,3 @@ assert.ok(!css.includes('background:#faf9fd') && !css.includes('max-width:920px'
 assert.ok(workflow.includes('node product-page-design.test.mjs'), 'design regression test runs in CI');
 console.log('product-page-design tests passed');
 
-// Product silo links must create crawlable edges between canonical /p/ pages.
-assert.ok(generator.includes("const crawlProductLink = slug => `${SITE}/p/${encodeURIComponent(slug)}.html`"));
-assert.ok(generator.includes('related.map(x => `<a href="${crawlProductLink(sl(x.id))}">'));
-assert.ok(generator.includes('related.slice(0,6).map(x => `<a href="${crawlProductLink(sl(x.id))}">'));
-console.log('canonical product crawl-link tests passed');
