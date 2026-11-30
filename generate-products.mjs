@@ -1302,3 +1302,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild after verified ImageKit-backed pack variants activated: STM-002465–STM-002468.
 // V8 crop-specific Mavuno and Yara fertilizer additions: STM-002469–STM-002473, 2026-11-26.
 // V8 Mavuno Fruits and Garden Vegetables 50kg added after manufacturer photo verification: STM-002474.
+
+// Version 8 catalogue rebuild requested after publishing STM-002520 and STM-002521 on 2026-11-30.
