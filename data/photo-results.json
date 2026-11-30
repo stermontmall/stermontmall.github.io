@@ -11846,5 +11846,59 @@
     "image_source": "https://www.nipnap.co.ke/wp-content/uploads/2025/10/NEW-NN-BABY-WIPES-80S-1-1024x540.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "softcare-gold-medium-42pcs-v8-directimg-retry2-20261130",
+    "source": "https://angiesbabyshop.com/cdn/shop/files/82e9e333-b696-4899-a866-26e23fe333b0_1800x1800.jpg?v=1738918396",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-medium-42pcs-v8-directimg-retry2-20261130__getYA_cR.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-medium-42pcs-v8-directimg-retry2-20261130__getYA_cR.jpg",
+    "width": 780,
+    "height": 519,
+    "bytes": 37310,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://angiesbabyshop.com/cdn/shop/files/82e9e333-b696-4899-a866-26e23fe333b0_1800x1800.jpg?v=1738918396",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "softcare-gold-large-40pcs-v8-directimg-retry2-20261130",
+    "source": "https://lwandys-supermarket3.odoo.com/web/image/product.template/17316/image_1024?unique=2f9dca2",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-large-40pcs-v8-directimg-retry2-20261130_r_Q3yY_Uzu.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-gold-large-40pcs-v8-directimg-retry2-20261130_r_Q3yY_Uzu.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 54278,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://lwandys-supermarket3.odoo.com/web/image/product.template/17316/image_1024?unique=2f9dca2",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "nipnap-premium-hc-maxi-40pcs-v8-directimg-retry2-20261130",
+    "source": "https://cdnprod.mafretailproxy.com/sys-master-root/hf9/hbe/30860256968734/174043_main.jpg_480Wx480H",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "softcare-baby-wipes-80pcs-v8-directimg-retry2-20261130",
+    "source": "https://arukapharmacy.com/wp-content/uploads/2024/07/167857688081739bcf776eb9247468bc364c3ebe67fe3.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-baby-wipes-80pcs-v8-directimg-retry2-20261130_9LW4SHbv-.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/softcare-baby-wipes-80pcs-v8-directimg-retry2-20261130_9LW4SHbv-.jpg",
+    "width": 720,
+    "height": 707,
+    "bytes": 34797,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://arukapharmacy.com/wp-content/uploads/2024/07/167857688081739bcf776eb9247468bc364c3ebe67fe3.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
