@@ -1,3 +1,11 @@
+## 2026-11-30 10:41 (Africa/Nairobi) - Task 2: six stale 404 product URLs audited (branch `wip-product-indexing-audit`)
+- Done: all six requested `p/<slug>.html` files exist on main and all six URLs are present in `sitemap-products.xml`.
+- Done: each repo HTML page declares its exact self-canonical and `<meta name="robots" content="index, follow, max-image-preview:large">`.
+- Search Console URL Inspection (2026-11-30): `plantone-45-sl-100ml`, `cytomone-biostimulant-1l`, `sure-grow-high-potassium-1kg`, and `introsol-p-25kg` are already indexed with successful fetch and matching Google/user canonicals. `gmluminos-pro-glue-board-fly-catcher` still reports 404 (last crawl 2026-11-09); `grinbelt-vermin-powder-100g` still reports 404 (last crawl 2026-11-13). Both are allowed by robots.txt and Google lists the product sitemap as a referring source.
+- Blocked: live HTTP status/canonical/robots verification could not be completed. Web fetch and direct HTTPS requests from this environment fail DNS resolution for `stermontarcade.co.ke`; therefore do not claim that the live pages currently return HTTP 200. Repo source and Search Console evidence are not a substitute for a fresh live HTTP request.
+- No generated pages, workflows, Neon product data or product links changed.
+- Next: Task 3 audit the 19 never-found URLs against sitemap, `products.html` A-Z index and internal link sources; then Task 4 content/image comparison (read-only).
+
 ## 2026-11-30 10:36 (Africa/Nairobi) - Task 1: PR #1321 build and product index summary (branch `wip-product-indexing-audit`)
 - Done: confirmed PR #1321 is merged to main at `d40f2956718dfc1f12bac5fe6f6406fcae09b7bb`.
 - Done: after merge, GitHub automatically ran **Build product pages** on main for that commit; run 46373919736 completed `success` at 07:28:55Z. The requested manual `gh api .../dispatches` was not sent because the connected GitHub tool has no workflow-dispatch action; the successful push-triggered build is the available completed build evidence.
