@@ -143,11 +143,13 @@ assert.equal(pdpVariantUrl('/p/item.html', 'size a', 'item'), 'https://stermonta
 assert.equal(pdpVariantUrl('/p/item.html', 'item-xl', 'item', 'https://shop.example/'), 'https://shop.example/p/item.html#item-xl');
 n += 4;
 
-console.log(`OK: ${n} checks, 0 violations`);
-
 // Stored catalogue titles must obey the actual 60-character PDP title limit.
 const fitFallback = pdpTitle('YaraBela Extran CAN Fertilizer 50kg', { catSlug: 'fertilizers' });
 assert.ok(fitFallback.length <= TITLE_MAX);
 assert.ok(fitStoredTitle('YaraBela Extran CAN Fertilizer 50kg | Stermont Arcade', fitFallback).length <= TITLE_MAX);
 assert.equal(fitStoredTitle('A'.repeat(72), fitFallback), fitFallback, 'an overlong stored title falls back to the safe generated title');
 assert.ok(fitStoredTitle('A'.repeat(61), fitFallback).length <= TITLE_MAX, '61–75 character stored titles must not leak into <title>');
+n += 4;
+
+console.log(`OK: ${n} checks, 0 violations`);
+
