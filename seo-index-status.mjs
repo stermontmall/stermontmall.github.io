@@ -53,7 +53,7 @@ let urls = rotated;
 if (process.env.NEON_DATABASE_URL) {
   try {
     const { neon } = await import('@neondatabase/serverless');
-    const rows = await neon(process.env.NEON_DATABASE_URL)`SELECT url, inspected_at FROM public.google_index_inspections`;
+    const rows = await neon(process.env.NEON_DATABASE_URL)`SELECT url, MAX(inspected_at) AS inspected_at FROM public.google_index_inspections GROUP BY url`;
     urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX);
   } catch (e) { console.error('Could not read saved checks, using the rotating batch:', e.message); }
 }
@@ -110,7 +110,7 @@ for (const r of notIndexed) (byState[r.state] ||= []).push(r);
 const short = u => u.replace(SITE, '');
 const advice = {
   'Discovered - currently not indexed': 'Google knows the page but has not visited it yet. Link to it from the home page, its category and 2 related products, then request indexing.',
-  'Crawled - currently not indexed': 'Google visited and chose not to index it. Make the description clearly unique, add real photos and reviews, and link to it from stronger pages.',
+  'Crawled - currently not indexed': 'Google visited the page but did not select it for indexing. Compare it with near-identical products and pack variants; strengthen factual, product-specific information and genuine imagery, and improve relevant internal links. Never invent reviews or ratings.',
   'URL is unknown to Google': 'Google has not found it yet. Make sure it is in the sitemap and linked from other pages, then request indexing.',
   'Duplicate without user-selected canonical': 'Google thinks it duplicates another page. Make the title and description clearly different from similar products.',
   'Alternate page with proper canonical tag': 'Google treats it as a copy of the canonical page shown. Usually fine for size or colour variants.',

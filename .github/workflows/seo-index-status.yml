@@ -15,6 +15,7 @@ on:
     paths:
       - '.github/workflows/seo-index-status.yml'
       - 'seo-index-order.mjs'
+      - 'seo-index-order.test.mjs'
       - 'seo-index-status.mjs'
       - 'neon-automation-sync.mjs'
   workflow_dispatch:
@@ -38,6 +39,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Test Google inspection prioritisation
+        run: node seo-index-order.test.mjs
       - name: Install Neon driver
         run: npm install --no-save @neondatabase/serverless
       - name: Check every page with Google
