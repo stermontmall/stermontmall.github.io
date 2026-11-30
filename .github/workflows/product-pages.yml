@@ -182,11 +182,6 @@ jobs:
       - name: Apply Google titles, descriptions and FAQs (seo-overrides.json)
         run: node seo-overrides.mjs
 
-      - name: Apply allowlisted ordinary-product meta descriptions only
-        run: node seo-safe-meta.mjs
-
-      - name: Apply allowlisted ordinary-category meta descriptions only
-        run: node seo-safe-category-meta.mjs
 
       - name: Marketplace-style product description layout - tabs, spec table, tick list (seo-description-layout.mjs)
         continue-on-error: true
@@ -207,6 +202,12 @@ jobs:
 
       - name: Route product and category pages into the full mobile shell
         run: node seo-shell-redirect.mjs
+
+      - name: Apply allowlisted ordinary-product metadata and visible-copy corrections
+        run: node seo-safe-meta.mjs
+
+      - name: Apply allowlisted ordinary-category metadata
+        run: node seo-safe-category-meta.mjs
       - name: Verify root HTML document order after SEO post-processing
         env:
           STM_CHECK_ROOT_DOCUMENT_ORDER: '1'
