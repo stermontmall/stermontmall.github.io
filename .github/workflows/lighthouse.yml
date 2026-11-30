@@ -14,6 +14,10 @@ on:
       - '.github/workflows/lighthouse.yml'
   schedule:
     - cron: '0 7 * * 1'
+  pull_request:
+    paths:
+      - '.github/workflows/lighthouse.yml'
+      - 'lighthouse-scope.test.mjs'
   workflow_dispatch:
 
 permissions:
@@ -28,12 +32,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Run Lighthouse on key pages
+      - name: Verify the weekly audit only targets ordinary consumer routes
+        run: node lighthouse-scope.test.mjs
+      - name: Run Lighthouse on ordinary consumer pages
         run: |
           npm install -g lighthouse
           mkdir -p lh
           i=0
-          for u in https://stermontarcade.co.ke/ https://stermontarcade.co.ke/products.html https://stermontarcade.co.ke/c/rodent-control.html https://stermontarcade.co.ke/p/air-chopper-7-5sc-insecticide-100-ml.html https://stermontarcade.co.ke/blog/; do
+          for u in \
+            https://stermontarcade.co.ke/c/phones-tablets.html \
+            https://stermontarcade.co.ke/c/computing.html \
+            https://stermontarcade.co.ke/c/appliances.html \
+            https://stermontarcade.co.ke/c/televisions.html \
+            https://stermontarcade.co.ke/p/hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html \
+            https://stermontarcade.co.ke/p/canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html \
+            https://stermontarcade.co.ke/blog/how-to-buy-a-phone-online-kenya.html \
+            https://stermontarcade.co.ke/blog/how-to-choose-a-fridge-in-kenya.html; do
             i=$((i+1))
             lighthouse "$u" --quiet --output=json --output-path="lh/page$i.json" \
               --only-categories=performance,accessibility,best-practices,seo \
