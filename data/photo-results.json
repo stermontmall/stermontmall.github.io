@@ -11460,5 +11460,21 @@
     "image_source": "https://res.cloudinary.com/djmvocl1y/image/upload/w_640,h_640,c_fit,q_auto:eco,f_jpg/v1791468764/accessory-galaxy/products/r2gwmeqng9mkkdin7fun.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "jik-bleach-regular-1-5l-v8-retry-20261130b",
+    "source": "https://www.dukawalla.com/categories/laundry/5664782000007042077",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jik-bleach-regular-1-5l-v8-retry-20261130b_zln8PvchF.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jik-bleach-regular-1-5l-v8-retry-20261130b_zln8PvchF.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 14771,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://cdn1.zohoecommerce.com/product-images/DW-10699.jpg/5664782000007644663/600x600?storefront_domain=www.dukawalla.com&format=webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
