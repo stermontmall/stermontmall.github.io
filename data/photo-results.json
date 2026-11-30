@@ -10438,5 +10438,21 @@
     "source": "https://jiji.co.ke/nairobi-central/household-chemicals/super-mouse-and-rat-glue-traps-10pcs-3VSrJVtB4nkJQ89lLnIbjCKR.html",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "doom-super-mouse-rat-glue-snare-10pcs",
+    "source": "https://img.umoja.co.ke/media/24442041/4529755-md.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/doom-super-mouse-rat-glue-snare-10pcs_OqT6-Peo-.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/doom-super-mouse-rat-glue-snare-10pcs_OqT6-Peo-.jpg",
+    "width": 620,
+    "height": 827,
+    "bytes": 112245,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://img.umoja.co.ke/media/24442041/4529755-md.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
