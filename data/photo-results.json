@@ -10416,5 +10416,27 @@
     "image_source": "https://firebasestorage.googleapis.com/v0/b/melagri.firebasestorage.app/o/products%2F1769670342666_EX%20KUPE.jpeg?alt=media&token=b145b795-8ec6-47ad-aec2-e4889a025d08",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "stainless-steel-bird-spikes-50cm-nairobi",
+    "source": "https://clearancewarehouse.co.ke/product/stainless-steel-bird-spikes",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/stainless-steel-bird-spikes-50cm-nairobi_eEccIjQu1.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/stainless-steel-bird-spikes-50cm-nairobi_eEccIjQu1.jpg",
+    "width": 1500,
+    "height": 1100,
+    "bytes": 87941,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://clearancewarehouse.co.ke/product-images/for-your-home/stainless-steel-bird-spikes/main-1.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mouse-rat-glue-traps-10pcs",
+    "source": "https://www.jumia.co.ke/generic-10-pcs-mouse-rat-glue-traps-strong-adhesive-pest-catcher-boards-non-toxic-sticky-traps-for-rats-mice-crawling-insects-indoor-outdoor-use-328508869.html",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
