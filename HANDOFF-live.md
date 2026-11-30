@@ -1,3 +1,10 @@
+## 2026-11-30 10:44 (Africa/Nairobi) - Task 6: 73 discovered URLs checked (branch `wip-product-indexing-audit`)
+- Done: Neon latest-per-URL inspection query returns exactly 73 active products with `Discovered - currently not indexed`.
+- Done: all 73 slugs are present in `sitemap-products.xml`.
+- Done: all 73 have a matching anchor in their assigned live category hub. Verified all 16 distinct category pages used by this group; none was missing.
+- No pages or generators were changed. Per owner instruction, the 73 URLs were left untouched.
+- Next: prepare the final report and open a draft PR containing only the updated handoff notes; no merge.
+
 ## 2026-11-30 10:45 (Africa/Nairobi) - Task 5: Search Console request-indexing queue prepared (branch `wip-product-indexing-audit`)
 - Prepared 25 full product URLs in the owner's required priority order: the six Task 2 URLs first, followed by the 19 Task 3 URLs.
 - Task 2 action status: Gmluminos and Grinbelt still show stale 404 in Google inspection and must wait until a fresh live HTTP 200 is verified. Plantone, Cytomone, Sure Grow and Introsol are already indexed; skip those four unless their content changes.
