@@ -109,6 +109,11 @@ def on_neon(route):
     })
 
 def mock_network(ctx):
+    # Safety: checkout regression tests must never send real customer or staff emails.
+    # Intercept all outbound email-provider requests at the browser context boundary.
+    # This covers the checkout iframe as well as the parent storefront page.
+    ctx.route('https://api.emailjs.com/**', lambda r: r.fulfill(status=200, content_type='text/plain', body='TEST EMAIL BLOCKED'))
+    ctx.route('https://api.web3forms.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"success":true,"message":"Test email blocked"}'))
     # Keep shell product URLs on the local fixture origin. Generated SEO pages expose
     # the production-domain helper, which would otherwise send the headless test away
     # from this local shell before it can exercise the in-shell product overlay.
