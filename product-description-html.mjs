@@ -202,6 +202,8 @@ export function productDescriptionHtml(source) {
     .replace(/\s*PRODUCT BUYING GUIDE:[\s\S]*$/i, '')
     .trim();
   raw = splitInlineMarkdownHeadings(raw);
+  // Convert legacy HTML anchors before paragraph/sentence splitting so dots in .html URLs stay intact.
+  raw = rawInternalAnchorsToMarkdown(raw);
   if (!raw) return '<p>Product information will be updated shortly.</p>';
 
   const hits = [];
