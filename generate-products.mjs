@@ -1308,3 +1308,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild requested after publishing STM-002522 and STM-002523 on 2026-11-30.
 
 // Version 8 catalogue rebuild requested after publishing STM-002524 through STM-002533 on 2026-11-30.
+
+// Version 8 catalogue rebuild requested after publishing STM-002534 through STM-002564 on 2026-11-30.
