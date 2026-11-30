@@ -1,3 +1,12 @@
+## 2026-11-30 (Africa/Nairobi) - Full Google product indexing audit and crawl-link fixes
+- Done: queried the latest Google URL Inspection records for all 683 sitemap product URLs. Fresh records dated 2026-11-30 cover all 683: 597 Submitted and indexed; 29 Discovered - currently not indexed; 10 Crawled - currently not indexed; 44 URL is unknown to Google; 2 Not found (404); 1 Page with redirect.
+- Done: verified the two Google-reported 404 product HTML files exist in the current main repository and are still present in the product sitemap; their last Google crawls are 2026-11-09 and 2026-11-13, so the stored 404 status is stale until Google recrawls. Live public HTTP checks could not be run from this environment (DNS/network unavailable).
+- Done: confirmed the full 683-product A-Z crawl index is generated in products.html and the homepage links to /products.html. Found related-product silo links were using the client-side query route instead of the canonical /p/<slug>.html URL.
+- In progress on branch `seo/indexing-crawl-links-title-fix-20261130`: related-product silo links now target canonical crawlable product pages; stored meta titles now use the documented 60-character limit instead of allowing up to 75 characters. Added regression assertions in seo-meta.test.mjs and product-page-design.test.mjs.
+- Not changed: Neon product records, product names, prices, stock, slugs, images, payments, checkout, sitemap inventory, or workflow definitions.
+- Next: open PR, let SEO/product-page CI run, fix any failing checks, merge only if green. After deployment, wait for Google to recrawl the stale 404 and non-indexed URLs; URL Inspection cannot force Google to index a page.
+- Main base commit: f16c101ad3d04a50a6807d7c49313a8e48d5621a. Current branch changes are committed file-by-file; tests not yet run in a repository runner.
+
 ## 2026-11-30 (Africa/Nairobi) - Reapply product-description link fix on current main (branch `fix/product-description-internal-links-mainline`)
 - Done: rebased the reviewed #1331 change onto the latest mainline after #1326 advanced main, avoiding a merge against an 11-commit-behind branch.
 - Changed: `product-description-html.mjs` now repairs whitespace before `.html` in stored internal paths and converts only same-site/relative raw HTML anchors into safe Markdown links before description paragraph splitting. External/malformed anchors remain non-clickable text.
