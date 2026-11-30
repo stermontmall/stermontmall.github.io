@@ -63,7 +63,7 @@ jobs:
           ROTATE_HOURS: '3'
         run: node seo-index-status.mjs > index-status.md
       - name: Verify live HTTP status for all product URLs (manual full scan only)
-        if: \${{ steps.inspect.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.full_catalogue }}
+        if: ${{ steps.inspect.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.full_catalogue }}
         timeout-minutes: 20
         run: |
           node seo-live-url-check.mjs > live-url-status.md
