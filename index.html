@@ -149,6 +149,24 @@
     <button class="icon-btn" data-tab="cart" aria-label="Cart"><svg class="w-6 h-6"><use href="#i-cart"/></svg><span class="badge" data-badge="cart" hidden>0</span></button>
     <button class="icon-btn" data-tab="account" aria-label="Account"><svg class="w-6 h-6"><use href="#i-user"/></svg></button>
   </div>
+  <section id="stm-product-ticker" class="stm-product-ticker" aria-label="Featured pest control products">
+    <span class="stm-ticker-label">POPULAR PEST CONTROL PICKS</span>
+    <div class="stm-ticker-window"><div class="stm-ticker-track" id="stm-ticker-track" aria-live="off"></div></div>
+  </section>
+  <style>
+    .stm-product-ticker{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;background:#e7443c;color:#fff;overflow:hidden;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .stm-ticker-label{flex:none;font-size:10px;font-weight:800;letter-spacing:.045em;white-space:nowrap}
+    .stm-ticker-window{min-width:0;flex:1;overflow:hidden}
+    .stm-ticker-track{display:flex;width:max-content;align-items:center;animation:stm-ticker-scroll 38s linear infinite}
+    .stm-ticker-group{display:flex;flex:none;align-items:center}
+    .stm-ticker-item{display:inline-flex;align-items:center;gap:6px;padding:0 16px;color:#fff;text-decoration:none;white-space:nowrap}
+    .stm-ticker-item:after{content:"•";opacity:.75;margin-left:10px}
+    .stm-ticker-item strong{font-weight:800}
+    .stm-product-ticker:hover .stm-ticker-track,.stm-product-ticker:focus-within .stm-ticker-track{animation-play-state:paused}
+    @keyframes stm-ticker-scroll{to{transform:translateX(-50%)}}
+    @media(prefers-reduced-motion:reduce){.stm-ticker-track{animation:none;transform:none}.stm-ticker-group[aria-hidden="true"]{display:none}}
+    @media(max-width:380px){.stm-product-ticker{gap:7px;padding:0 8px}.stm-ticker-label{font-size:9px}.stm-ticker-item{padding:0 10px}}
+  </style>
   <div id="chips-wrap">
     <nav id="chips" role="tablist" aria-label="Sub-categories" class="flex gap-2 px-3 py-1.5 overflow-x-auto no-sb"></nav>
   </div>
