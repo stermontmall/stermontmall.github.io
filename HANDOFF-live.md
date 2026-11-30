@@ -1,3 +1,10 @@
+## 2026-11-30 10:36 (Africa/Nairobi) - Task 1: PR #1321 build and product index summary (branch `wip-product-indexing-audit`)
+- Done: confirmed PR #1321 is merged to main at `d40f2956718dfc1f12bac5fe6f6406fcae09b7bb`.
+- Done: after merge, GitHub automatically ran **Build product pages** on main for that commit; run 46373919736 completed `success` at 07:28:55Z. The requested manual `gh api .../dispatches` was not sent because the connected GitHub tool has no workflow-dispatch action; the successful push-triggered build is the available completed build evidence.
+- Done: Neon `SELECT * FROM public.product_index_summary;` returned indexed=574, not_indexed=109, awaiting_recheck=0, in_sitemap=683; last_checked=2026-11-29T23:05:16.030Z.
+- Note: unrelated `Build services pages` run 46373919718 failed; it is not the product-pages workflow.
+- Next: audit the six specified /p/ pages in repo and sitemap, then verify live HTTP status/canonical/robots. Exact next command (when a shell with network and gh auth is available): `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
 ## 2026-11-30 09:55 (Africa/Nairobi) - Merged main into `wip-seo-links-audit` (PR #1321 had conflicts; NOT merged to main)
 - Main now includes PR #1317 and a bot rebuild (5af2045). Conflicts were only blog/buying-veterinary-drugs-and-vaccines-online-kenya.html and blog/what-are-premixes-and-why-farmers-use-them-kenya.html: took main's version and re-applied the footer fix (/returns-warranty.html -> /returns.html, /privacy.html -> /privacy-policy.html).
 - Tests pass after merge, including home-grid-ssr; audit: 958 sitemap URLs, 0 broken internal links, 0 duplicate titles.
