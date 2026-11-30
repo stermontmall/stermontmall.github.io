@@ -43,27 +43,30 @@ export const SAFE_CATEGORY_META = Object.freeze({
 });
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const attrMatch = (tag, attr, value) => new RegExp('\\\\b' + attr + '\\\\s*=\\\\s*([\\'"])' + value + '\\\\1', 'i').test(tag);
+const attrValue = (tag, name) => {
+  const re = new RegExp("\\\\b" + name + "\\\\s*=\\\\s*(['\\"])(.*?)\\\\1", 'i');
+  return tag.match(re)?.[2] ?? null;
+};
 const canonicalOf = html => {
-  const tags = (html.match(/<link\\b[^>]*>/gi) || []).filter(tag => attrMatch(tag, 'rel', 'canonical'));
+  const tags = (html.match(/<link\b[^>]*>/gi) || []).filter(tag => (attrValue(tag, 'rel') || '').toLowerCase() === 'canonical');
   if (tags.length !== 1) return null;
-  return tags[0].match(/\\bhref\\s*=\\s*(['"])(.*?)\\1/i)?.[2] || null;
+  return attrValue(tags[0], 'href');
 };
 function replaceMeta(html, attr, name, value, required = true) {
-  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
-  const matches = tags.filter(tag => attrMatch(tag, attr, name));
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  const matches = tags.filter(tag => (attrValue(tag, attr) || '').toLowerCase() === name.toLowerCase());
   if (!matches.length && !required) return html;
-  if (matches.length !== 1 || !/\\bcontent\\s*=\\s*(['"])[\\s\\S]*?\\1/i.test(matches[0])) return null;
+  if (matches.length !== 1 || !/\bcontent\s*=\s*(['"])[\s\S]*?\1/i.test(matches[0])) return null;
   const before = matches[0];
-  const after = before.replace(/\\bcontent\\s*=\\s*(['"])[\\s\\S]*?\\1/i, 'content="' + value + '"');
+  const after = before.replace(/\bcontent\s*=\s*(['"])[\s\S]*?\1/i, 'content="' + value + '"');
   return html.replace(before, after);
 }
 
 export function applySafeCategoryMeta(html, item) {
   if (!html || canonicalOf(html) !== item?.canonical || !item.title || item.title.length > 60 ||
       !item.description || item.description.length < 70 || item.description.length > 155) return html;
-  const titles = [...html.matchAll(/<title>[\\s\\S]*?<\\/title>/gi)];
-  const h1s = [...html.matchAll(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/gi)];
+  const titles = [...html.matchAll(/<title>[\s\S]*?<\/title>/gi)];
+  const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
   if (titles.length !== 1 || h1s.length !== 1) return html;
   if (item.expectedH1 && h1s[0][1] !== item.expectedH1) return html;
   let next = html.replace(titles[0][0], '<title>' + esc(item.title) + '</title>');
@@ -78,9 +81,9 @@ export function applySafeCategoryMeta(html, item) {
     if (next === null) return html;
   }
   if (item.h1) {
-    const tag = (next.match(/<h1\\b[^>]*>[\\s\\S]*?<\\/h1>/i) || [])[0];
+    const tag = (next.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i) || [])[0];
     if (!tag) return html;
-    next = next.replace(tag, tag.replace(/>([\\s\\S]*?)<\\/h1>/i, '>' + esc(item.h1) + '</h1>'));
+    next = next.replace(tag, tag.replace(/>([\s\S]*?)<\/h1>/i, '>' + esc(item.h1) + '</h1>'));
   }
   return next;
 }
