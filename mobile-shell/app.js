@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
-const $ = (s, r = document) => [...r.querySelectorAll(s)];
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const trackGA4 = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch {} };
 // Defer product-card image requests until they are close to the viewport.
 // Native loading="lazy" can fetch images far below the fold on mobile; this observer
