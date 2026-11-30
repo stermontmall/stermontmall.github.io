@@ -1,3 +1,12 @@
+## 2026-11-30 (Africa/Nairobi) - Reapply product-description link fix on current main (branch `fix/product-description-internal-links-mainline`)
+- Done: rebased the reviewed #1331 change onto the latest mainline after #1326 advanced main, avoiding a merge against an 11-commit-behind branch.
+- Changed: `product-description-html.mjs` now repairs whitespace before `.html` in stored internal paths and converts only same-site/relative raw HTML anchors into safe Markdown links before description paragraph splitting. External/malformed anchors remain non-clickable text.
+- Tests added: Fish Farming and Agrovet category links, whitespace normalization, entity escaping and no raw-anchor leakage.
+- Not changed: Neon records, product content, prices, stock, slugs, generated pages, payment or checkout.
+- Tests: not run locally in this connector environment; PR validation required.
+- Next: open PR and wait for SEO quality gate. After merge, the product-pages workflow should rebuild the generated pages.
+- Source reviewed: original PR #1331; new branch is based on main after PR #1326 merge (83aca86fb7106ca41966fab85e7ce13a08f91a0b).
+
 ## 2026-11-30 (Africa/Nairobi) - V8 product description refresh completed (branch `wip-product-descriptions-v8`)
 - Done: read live Neon Version 8 publishing rule and repository publishing guidance. Nine safe existing product records were updated in Neon: Aquarium Test Strips, Panthenon 100CS 62.5ml, Actellic 300CS 833ml, ESTA Kieserit 50kg, Haraka WH301 2kg, Moskill Spira 25ml, MAP 25kg, 42cc Petrol Backpack Sprayer 20L and YaraMila JAVA 50kg.
 - Done: all nine descriptions now validate at 600-800 words, use standalone section headings, contain four FAQs, Kenyan pickup/delivery/M-Pesa/WhatsApp details and valid category .html links. SEO meta titles/descriptions, six keywords each and descriptive image alt text were updated.
