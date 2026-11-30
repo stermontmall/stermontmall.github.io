@@ -1,3 +1,11 @@
+## 2026-11-30 10:42 (Africa/Nairobi) - Task 3: 19 never-found products have crawl paths (branch `wip-product-indexing-audit`)
+- Done: all 19 requested product HTML files exist in `p/`, are listed in `sitemap-products.xml`, and are present in `products.html` under the Complete product index (A to Z).
+- Done: every one has two inbound links from its category hub: one customer-facing `/?product=<slug>` link and one crawlable `/p/<slug>.html` link. This leaves the customer-link policy unchanged.
+- Done: GitHub code search of product HTML shows 9-12 unique related-product source pages linking to each of the 19 URLs (per slug counts in the audit notes); no blog article links were found for these 19. A spot-check of easygro-starter-fertilizer-25kg found 13 related-product anchor occurrences across 11 source pages.
+- Result: each URL has at least 11 inbound links from category + related-product pages (and an additional A-Z index link). All exceed the <3 threshold, so no generator changes are needed for this group.
+- No generated pages, workflow files, product data, titles, prices, stock, slugs or links changed.
+- Next: Task 4 compare the ten crawled-not-indexed products with live Neon Version 8 publishing requirements and indexed-product examples; show proposed copy only, do not write Neon.
+
 ## 2026-11-30 10:41 (Africa/Nairobi) - Task 2: six stale 404 product URLs audited (branch `wip-product-indexing-audit`)
 - Done: all six requested `p/<slug>.html` files exist on main and all six URLs are present in `sitemap-products.xml`.
 - Done: each repo HTML page declares its exact self-canonical and `<meta name="robots" content="index, follow, max-image-preview:large">`.
