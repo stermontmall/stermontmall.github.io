@@ -39,6 +39,7 @@ jobs:
           npm install -g lighthouse
           mkdir -p lh
           i=0
+          failed=0
           for u in \
             https://stermontarcade.co.ke/c/phones-tablets.html \
             https://stermontarcade.co.ke/c/computing.html \
@@ -49,14 +50,37 @@ jobs:
             https://stermontarcade.co.ke/blog/how-to-buy-a-phone-online-kenya.html \
             https://stermontarcade.co.ke/blog/how-to-choose-a-fridge-in-kenya.html; do
             i=$((i+1))
-            lighthouse "$u" --quiet --output=json --output-path="lh/page$i.json" \
+            if ! lighthouse "$u" --quiet --output=json --output-path="lh/page$i.json" \
               --only-categories=performance,accessibility,best-practices,seo \
-              --chrome-flags="--headless=new --no-sandbox" || echo "Lighthouse failed for $u"
+              --chrome-flags="--headless=new --no-sandbox"; then
+              echo "Lighthouse failed for $u"
+              failed=1
+            fi
           done
+          echo "$failed" > lh/lighthouse-failures.txt
       - name: Build the report
+        if: always()
         run: node lighthouse-report.mjs lh > lh-report.md
+      - name: Add report to the workflow summary
+        if: always()
+        run: |
+          if [ -s lh-report.md ]; then
+            cat lh-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No Lighthouse report was generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$(cat lh/lighthouse-failures.txt 2>/dev/null || echo 0)" -ne 0 ]; then
+            echo "One or more ordinary-consumer routes failed Lighthouse." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-ordinary-consumer-report
+          path: lh-report.md
+          if-no-files-found: ignore
       - name: Publish as an issue
-        if: github.event_name != 'pull_request'
+        if: always() && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
