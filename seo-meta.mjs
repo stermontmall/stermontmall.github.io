@@ -24,6 +24,19 @@ export const PEST_CATS = new Set(['pest-control-fumigation', 'bed-bug-killers', 
 // Farm inputs where "original / genuine" is a real buying concern (counterfeit chemicals).
 export const FARM_CATS = new Set([...PCPB_CATS, 'agrovet', 'fertilizers', 'veterinary-drugs', 'animal-feeds', 'disinfectants-hygiene', 'seeds-seedlings']);
 
+// Ordinary consumer categories use neutral product naming unless a product-specific fact is verified.
+// Keep this allowlist explicit so other catalogue categories retain their existing behavior.
+export const ORDINARY_RETAIL_CATS = new Set([
+  'phones-tablets', 'smartphones', 'phones-accessories', 'phone-accessories',
+  'computing', 'computers-accessories', 'printers-office-machines',
+  'televisions', 'tvs-audio', 'tv-audio-video', 'home-theatre', 'bluetooth-speakers',
+  'appliances', 'fridges-freezers', 'washing-machines', 'kitchen-dining', 'home-kitchen',
+  'fashion', 'mens-fashion', 'shoes', 'womens-sneakers', 'bags',
+  'home-office', 'electrical-lighting', 'tv-mounts-accessories', 'watches-jewellery',
+  'baby-products', 'automotive-accessories', 'kitchen'
+]);
+export const isOrdinaryRetail = catSlug => ORDINARY_RETAIL_CATS.has(String(catSlug || ''));
+
 const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/[\s,;:(–-]+\S*$/, '').replace(/[\s,;:(–-]+$/, '') + '…' : s; };
 
 // A stored title over the audit limit (75) first loses the store-name ending, so brand and pack size stay intact.
@@ -88,6 +101,7 @@ export const buyName = n => { const s = String(n || '').replace(/\s+/g, ' ').tri
 // A name that already starts with one of these lead words is left alone, so a word is never repeated.
 export function pdpH1(name, ctx = {}) {
   const base = String(name || '').replace(/\s+/g, ' ').trim();
+  if (isOrdinaryRetail(ctx.catSlug)) return buyName(base);
   if (hasLeadWord(base)) return buyName(base);
   return buyName([isGenuine(ctx) ? 'Original' : '', powerWord(base, ctx), base].filter(Boolean).join(' '));
 }
@@ -106,6 +120,14 @@ export function pdpTagline(ctx = {}) {
 // (Products with an owner-supplied products.seo_title get that exact title afterwards from seo-titles.mjs.)
 export function pdpTitle(name, ctx = {}) {
   const base = String(name || '').replace(/\s+/g, ' ').trim();
+  if (isOrdinaryRetail(ctx.catSlug)) {
+    const neutralTiers = [
+      `${base} Online – Price in Kenya`,
+      `${base} – Price in Kenya`
+    ];
+    const neutralHit = neutralTiers.find(t => t.length <= TITLE_MAX);
+    return neutralHit || `${clip(base, TITLE_MAX - ' – Price in Kenya'.length)} – Price in Kenya`;
+  }
   const lead = hasLeadWord(base) ? '' : (isGenuine(ctx) ? 'Original' : powerWord(base, ctx));
   const led = lead ? `${lead} ${base}` : base;
   // Ordinary retail products: keep the high-intent phrase "Price in Kenya"; add "Online" when the full name fits.
@@ -158,7 +180,16 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     if (candidate.length <= DESC_MAX) return candidate;
   }
 
-  // Short/empty catalogue descriptions fall back to the established Kenya-specific wording.
+  // Ordinary consumer products use a neutral fallback when no complete catalogue fact fits.
+  if (isOrdinaryRetail(ctx.catSlug)) {
+    const neutralTiers = [
+      `Buy ${n} in Kenya at ${STORE}. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.`,
+      `Buy ${n} in Kenya. M-Pesa checkout, Nairobi pickup, delivery to 47 counties.`
+    ];
+    const neutralHit = neutralTiers.find(t => t.length <= DESC_MAX);
+    return neutralHit || clip(`Buy ${n} in Kenya. M-Pesa checkout, pickup or delivery to 47 counties.`, DESC_MAX);
+  }
+  // Short/empty catalogue descriptions fall back to the established category-specific wording.
   const desc = DESCRIPTOR[productType(ctx.catSlug)];
   const gen = isGenuine(ctx) ? `100% genuine & ${desc} ` : `${desc} `;
   const tiers = [
@@ -206,6 +237,9 @@ export function catDescription(catName, catSlug) {
 //   "100% Original & PCPB Approved" only in PCPB-regulated categories, "100% Original" only where isGenuine, nothing otherwise.
 //   "Top-Quality Selection" replaces "Top-Rated Quality" (we have no ratings to back "Top-Rated"; see the rule at the top).
 export function pdpBadges(ctx = {}) {
+  if (isOrdinaryRetail(ctx.catSlug)) {
+    return ['Fast M-Pesa Checkout', 'Sarit Centre Pickup | Delivery to 47 Counties'].map(t => `✓ ${t}`);
+  }
   const first = isPcpb(ctx.catSlug) ? '100% Original & PCPB Approved' : isGenuine(ctx) ? '100% Original' : null;
   return [first, 'Top-Quality Selection', 'Fast M-Pesa Checkout', 'Sarit Centre Pickup | Delivery to 47 Counties'].filter(Boolean).map(t => `✓ ${t}`);
 }
