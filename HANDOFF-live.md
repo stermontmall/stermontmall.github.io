@@ -1,3 +1,8 @@
+## 2026-11-30 (Africa/Nairobi) - Product-title regression validation
+- Done: SEO PR quality gate run 46479810178 completed successfully on the title-limit change. All validation steps passed, including canonical static product-link guards, category/homepage crawl-link tests, JavaScript/SEO metadata tests, live catalogue product/category generation, broken-link checks and full on-page SEO audit.
+- In progress: PR #1354 remains open while the final branch-head validation reruns after the documentation/revert-only follow-up commits. No production merge or deployment has happened yet.
+- Confirmed data: 32 active products have stored meta titles 61-75 characters; another 22 exceed 75. The old `fitStoredTitle()` default could let overlength values through after trimming, while the new 60-character default falls back to the generated title.
+
 ## 2026-11-30 (Africa/Nairobi) - Audit correction after inspecting mainline crawl-link automation
 - Verified: main already contains `seo-crawl-links.mjs`, and `seo-related-fill.mjs` imports it. The product-pages workflow runs `seo-related-fill.mjs`; generated category pages (including c/adjuvants-growth-regulators.html) already contain direct /p/ links. Therefore no additional related-product silo link rewrite is needed; the current PR was narrowed to the genuine 60-character stored-title bug only.
 - Verified: homepage links to /products.html, which has 683 direct A-Z product links. The category crawl-link automation has an orphan fallback to the homepage SEO-links section. Do not duplicate this existing mechanism.
