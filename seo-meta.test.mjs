@@ -1,6 +1,6 @@
 // Run: node seo-meta.test.mjs   (no dependencies)
 import assert from 'node:assert/strict';
-import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, TITLE_MAX, DESC_MAX } from './seo-meta.mjs';
+import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, TITLE_MAX, DESC_MAX } from './seo-meta.mjs';
 
 const names = [
   'Bazooka 18EC Insecticide (1L)', 'Bazooka 18EC', 'Duduthrin 1.75EC Insecticide 1 Litre', 'Roundup Turbo 500ml',
@@ -144,3 +144,10 @@ assert.equal(pdpVariantUrl('/p/item.html', 'item-xl', 'item', 'https://shop.exam
 n += 4;
 
 console.log(`OK: ${n} checks, 0 violations`);
+
+// Stored catalogue titles must obey the actual 60-character PDP title limit.
+const fitFallback = pdpTitle('YaraBela Extran CAN Fertilizer 50kg', { catSlug: 'fertilizers' });
+assert.ok(fitFallback.length <= TITLE_MAX);
+assert.ok(fitStoredTitle('YaraBela Extran CAN Fertilizer 50kg | Stermont Arcade', fitFallback).length <= TITLE_MAX);
+assert.equal(fitStoredTitle('A'.repeat(72), fitFallback), fitFallback, 'an overlong stored title falls back to the safe generated title');
+assert.ok(fitStoredTitle('A'.repeat(61), fitFallback).length <= TITLE_MAX, '61–75 character stored titles must not leak into <title>');
