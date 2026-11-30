@@ -1,3 +1,7 @@
+## 2026-11-30 10:46 (Africa/Nairobi) - Version 6 comparison source recovered from Git history
+- Retrieved the historical Version 6 `PUBLISHING_RULES.md` from commit `29a1cf2296f97c17112f864a02483481cc03d885`. Its product-description standard is also 600-800 words, bold headings, short paragraphs, verified specs, Kenyan buying/use guidance, pack-size advice, category links, Sarit Centre Westlands pickup, 47-county delivery, M-Pesa, WhatsApp +254 789 514 060 and four buyer FAQs.
+- The current Version 8 rule in Neon and `PUBLISHING_RULES.md` retains the same core description requirements and adds workflow/heading-rendering specifics. Thus the ten-product content audit is valid against the requested V6 standard and the current V8 standard; V8 remains the live publishing authority.
+
 ## 2026-11-30 10:45 (Africa/Nairobi) - Audit complete; draft PR opened (branch `wip-product-indexing-audit`)
 - Draft PR: https://github.com/stermontmall/stermontmall.github.io/pull/1329 (do not merge without owner approval).
 - Branch currently contains handoff notes only; no generator, generated page, workflow or Neon product data changes.
