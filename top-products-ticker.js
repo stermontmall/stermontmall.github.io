@@ -28,7 +28,7 @@
     var cards = Array.prototype.slice.call(grid.querySelectorAll('a[href]'));
     var products = cards.map(function (link) {
       var titleNode = link.querySelector('p');
-      var name = titleNode ? titleNode.textContent.trim() : (link.getAttribute('aria-label') || '').replace(/^View\\s+/i, '').trim();
+      var name = titleNode ? titleNode.textContent.trim() : (link.getAttribute('aria-label') || '').replace(/^View\s+/i, '').trim();
       var priceNode = link.querySelector('.text-sale, [class*="sale"], [data-price]');
       var price = priceNode ? priceNode.textContent.trim() : '';
       var rawHref = link.getAttribute('href') || '';
