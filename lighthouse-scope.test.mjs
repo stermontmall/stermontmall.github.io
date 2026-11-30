@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const workflow = readFileSync('.github/workflows/lighthouse.yml', 'utf8');
-const loop = workflow.match(/for u in([\\s\\S]*?); do/);
+const loop = workflow.match(/for u in([\s\S]*?); do/);
 assert.ok(loop, 'Lighthouse URL loop must exist');
-const urls = loop[1].match(/https:\\/\\/stermontarcade\\.co\\.ke\\/[^\\s\\\\]+/g) || [];
+const urls = loop[1].match(/https:\/\/stermontarcade\.co\.ke\/[^\s\\]+/g) || [];
 const expected = [
   'https://stermontarcade.co.ke/c/phones-tablets.html',
   'https://stermontarcade.co.ke/c/computing.html',
