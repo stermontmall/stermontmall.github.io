@@ -10,8 +10,25 @@
  <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
+<style>
+  .snow{fill:#fff8e9;opacity:.82;animation:stm-snowfall 8s linear infinite}
+  .snow.s2{animation-duration:11s;animation-delay:-4s;opacity:.6}
+  .snow.s3{animation-duration:13s;animation-delay:-7s;opacity:.72}
+  .twinkle{transform-box:fill-box;transform-origin:center;animation:stm-twinkle 2.4s ease-in-out infinite}
+  .twinkle.t2{animation-delay:-.8s}.twinkle.t3{animation-delay:-1.6s}
+  .hero-glow{animation:stm-glow 4s ease-in-out infinite}
+  .hero-title{animation:stm-title-glint 5s ease-in-out infinite}
+  .tree-light{animation:stm-light-pulse 2.2s ease-in-out infinite alternate}
+  .tree-light.l2{animation-delay:-.7s}.tree-light.l3{animation-delay:-1.4s}
+  @keyframes stm-snowfall{0%{transform:translate3d(0,-90px,0);opacity:0}12%{opacity:.8}100%{transform:translate3d(24px,800px,0);opacity:0}}
+  @keyframes stm-twinkle{0%,100%{opacity:.3;transform:scale(.65)}50%{opacity:1;transform:scale(1.35)}}
+  @keyframes stm-glow{0%,100%{opacity:.55}50%{opacity:.95}}
+  @keyframes stm-title-glint{0%,100%{filter:drop-shadow(0 0 3px rgba(255,219,140,.12))}50%{filter:drop-shadow(0 0 14px rgba(255,219,140,.65))}}
+  @keyframes stm-light-pulse{from{opacity:.55}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.snow,.twinkle,.hero-glow,.hero-title,.tree-light{animation:none!important}}
+ </style>
 <rect width="1600" height="720" rx="34" fill="url(#bg)"/>
-<circle cx="800" cy="360" r="480" fill="url(#glow)" opacity=".8"/>
+<circle class="hero-glow" cx="800" cy="360" r="480" fill="url(#glow)" opacity=".8"/>
 <g fill="#ffd77a" opacity=".72">
  <circle cx="120" cy="100" r="4"/><circle cx="250" cy="220" r="3"/><circle cx="430" cy="92" r="3"/><circle cx="1170" cy="100" r="4"/><circle cx="1390" cy="210" r="3"/><circle cx="1490" cy="90" r="5"/><circle cx="1280" cy="520" r="3"/><circle cx="320" cy="570" r="4"/>
 </g>
@@ -20,12 +37,12 @@
 <g transform="translate(70 105)">
  <path d="M170 470 40 540h260z" fill="url(#green)"/><path d="M170 375 15 475h310z" fill="#0d563d"/><path d="M170 270 0 390h340z" fill="url(#green)"/><path d="M170 160 25 300h290z" fill="#126344"/>
  <path d="M170 130 148 185h44z" fill="url(#gold)"/><path d="M158 540h24v78h-24z" fill="#71401e"/>
- <g fill="url(#gold)"><circle cx="100" cy="330" r="15"/><circle cx="240" cy="390" r="13"/><circle cx="125" cy="450" r="14"/><circle cx="220" cy="260" r="12"/><circle cx="170" cy="510" r="13"/></g>
+ <g class="tree-light" fill="url(#gold)"><circle cx="100" cy="330" r="15"/><circle cx="240" cy="390" r="13"/><circle cx="125" cy="450" r="14"/><circle cx="220" cy="260" r="12"/><circle cx="170" cy="510" r="13"/></g>
  <g fill="#d91536"><circle cx="205" cy="350" r="13"/><circle cx="75" cy="425" r="12"/><circle cx="260" cy="470" r="14"/><circle cx="150" cy="285" r="11"/></g>
  <g fill="#fff2c6" opacity=".95"><circle cx="70" cy="355" r="5"/><circle cx="280" cy="335" r="5"/><circle cx="160" cy="405" r="5"/><circle cx="205" cy="490" r="5"/><circle cx="115" cy="240" r="5"/></g>
 </g>
 <!-- centre typography -->
-<g text-anchor="middle" filter="url(#shadow)">
+<g class="hero-title" text-anchor="middle" filter="url(#shadow)">
  <text x="820" y="142" fill="#fff6df" font-family="Arial,sans-serif" font-size="36" font-weight="700" letter-spacing="9">STERMONT ARCADE</text>
  <path d="M565 174h510" stroke="url(#gold)" stroke-width="3"/>
  <text x="820" y="300" fill="url(#gold)" font-family="Georgia,serif" font-size="112" font-style="italic" font-weight="bold">Merry Christmas</text>
@@ -38,6 +55,15 @@
 <g transform="translate(1270 405)" filter="url(#shadow)">
  <rect x="0" y="115" width="225" height="145" rx="12" fill="url(#red)" stroke="#f2c76d" stroke-width="5"/><path d="M102 115v145m-102-92h225" stroke="url(#gold)" stroke-width="19"/><path d="M112 115c-90-100-130-5-10 8 20-70 112-85 10-8z" fill="none" stroke="url(#gold)" stroke-width="13"/>
  <rect x="45" y="35" width="170" height="105" rx="10" fill="#f6e6cf" stroke="#d7a94e" stroke-width="5"/><path d="M128 35v105m-83-65h170" stroke="#b30e2b" stroke-width="16"/><path d="M128 35c-70-70-110-10 0 12 55-75 120-60 0-12z" fill="none" stroke="#b30e2b" stroke-width="11"/>
+</g>
+<!-- gentle animated snowfall and festive star glints -->
+<g pointer-events="none">
+ <g class="snow"><circle cx="380" cy="20" r="4"/><circle cx="560" cy="-90" r="3"/><circle cx="900" cy="-40" r="5"/><circle cx="1100" cy="-120" r="3"/><circle cx="1510" cy="-60" r="4"/></g>
+ <g class="snow s2"><circle cx="470" cy="-30" r="3"/><circle cx="760" cy="-110" r="4"/><circle cx="1020" cy="-70" r="3"/><circle cx="1320" cy="-130" r="5"/><circle cx="1560" cy="-10" r="3"/></g>
+ <g class="snow s3"><circle cx="330" cy="-80" r="5"/><circle cx="650" cy="-40" r="3"/><circle cx="970" cy="-150" r="4"/><circle cx="1200" cy="-30" r="3"/><circle cx="1450" cy="-100" r="4"/></g>
+ <g class="twinkle"><path d="M410 165v24m-12-12h24m-20-8 16 16m0-16-16 16" stroke="#ffe7a5" stroke-width="3"/></g>
+ <g class="twinkle t2"><path d="M1160 290v30m-15-15h30m-25-10 20 20m0-20-20 20" stroke="#fff1c4" stroke-width="3"/></g>
+ <g class="twinkle t3"><path d="M1050 570v22m-11-11h22m-18-7 14 14m0-14-14 14" stroke="#ffd77a" stroke-width="3"/></g>
 </g>
 <path d="M30 690H1570" stroke="url(#gold)" stroke-width="3" opacity=".75"/>
 </svg>
