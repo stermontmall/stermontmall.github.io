@@ -13,7 +13,7 @@ for (const [file, item] of Object.entries(SAFE_CATEGORY_META)) {
   assert.ok(item.title.length <= 60);
   assert.ok(item.description.length >= 70 && item.description.length <= 155);
   assert.match(item.description, /Kenya/i);
-  assert.doesNotMatch(item.title + item.description, /top-quality|top\\s+\\w+|guaranteed|certified/i);
+  assert.doesNotMatch(item.title + item.description, /top-quality|top\s+\w+|guaranteed|certified/i);
   n += 6;
 }
 const item = SAFE_CATEGORY_META['appliances.html'];
