@@ -127,6 +127,8 @@ jobs:
             node --check pricing-rule-defaults.test.mjs
             node --check product-codes.test.mjs
             node --check seo-check.mjs
+            node --check seo-live-url-check.mjs
+            node --check seo-live-url-check.test.mjs
             node --check blog-write.mjs
             node --check seo-pest/blog-build.mjs
             node --check seo-product-extras.mjs
@@ -145,6 +147,8 @@ jobs:
         run: node pricing-rule-defaults.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07b-pricing-rule-defaults.log"
       - name: Test category buying introductions and FAQ consistency
         run: node category-editorial.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07-category-editorial.log"
+      - name: Test live product URL health checker
+        run: node seo-live-url-check.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08b-live-url-check.log"
       - name: Test product description rendering and legacy category-link normalization
         run: node product-description-html.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08-product-description-html.log"
       - name: Test product category and safety enrichment
