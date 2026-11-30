@@ -125,15 +125,17 @@
 </svg>
 
 <!-- ===== Header / app bar (sticky) ===== -->
-<header id="appbar" class="sticky top-0 bg-white shadow-sm" style="padding-top:env(safe-area-inset-top);z-index:1000!important;isolation:isolate">
-  <div class="stm-seasonal-greeting" role="note">Merry Christmas &amp; Happy New Year 2027</div>
+<header id="appbar" class="relative bg-white shadow-sm" style="padding-top:env(safe-area-inset-top);z-index:20;isolation:isolate">
+  <div class="stm-seasonal-greeting" role="note"><span aria-hidden="true">✦</span> Merry Christmas <i aria-hidden="true">•</i> Happy New Year 2027 <span aria-hidden="true">✦</span></div>
   <a href="/" class="sa-brand" aria-label="Stermont Arcade home">
     <svg viewBox="0 0 48 42" role="img" aria-hidden="true"><path d="M4 5h5l4.2 22.5h24L43 12H12" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 16h21M19 22h17M25 13l-2 14M34 13l-1 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="18" cy="35" r="3.2" fill="#f58220"/><circle cx="36" cy="35" r="3.2" fill="#f58220"/></svg>
     <span class="sa-brand-copy"><strong><span>Stermont</span> <em>Arcade</em></strong><small>Shop Smart. Live Better.</small></span>
   </a>
   <style>
-    .stm-seasonal-greeting{padding:7px 14px 2px;text-align:center;color:#a32222;font:700 16px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px}
-    @media(min-width:640px){.stm-seasonal-greeting{font-size:17px;padding-top:9px}}
+    .stm-seasonal-greeting{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px auto 3px;padding:7px 14px;width:fit-content;max-width:calc(100% - 24px);border:1px solid #f3c7c7;border-radius:999px;background:linear-gradient(105deg,#fff1f1 0%,#fff 48%,#eefbf1 100%);color:#9b1c2b;font:800 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px;text-align:center;box-shadow:0 3px 10px rgba(120,25,35,.10)}
+    .stm-seasonal-greeting span{color:#16834a;font-size:17px;text-shadow:0 1px 5px rgba(22,131,74,.18)}
+    .stm-seasonal-greeting i{font-style:normal;color:#d04b45}
+    @media(min-width:640px){.stm-seasonal-greeting{font-size:17px;padding:8px 20px;gap:10px}}
     .sa-brand{display:flex;align-items:center;gap:8px;padding:7px 14px 5px;color:#092c61;text-decoration:none;background:#fff;min-height:54px}
     .sa-brand svg{width:43px;height:39px;flex:none}
     .sa-brand-copy{display:flex;flex-direction:column;line-height:1.02}
@@ -153,11 +155,10 @@
     <button class="icon-btn" data-tab="account" aria-label="Account"><svg class="w-6 h-6"><use href="#i-user"/></svg></button>
   </div>
   <section id="stm-product-ticker" class="stm-product-ticker" aria-label="Featured pest control products">
-    <span class="stm-ticker-label">POPULAR PEST CONTROL PICKS</span>
     <div class="stm-ticker-window"><div class="stm-ticker-track" id="stm-ticker-track" aria-live="off"></div></div>
   </section>
   <style>
-    .stm-product-ticker{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;background:#e7443c;color:#fff;overflow:hidden;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .stm-product-ticker{display:flex;align-items:center;min-height:34px;padding:0 8px;background:#e7443c;color:#fff;overflow:hidden;font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
     .stm-ticker-label{flex:none;font-size:10px;font-weight:800;letter-spacing:.045em;white-space:nowrap}
     .stm-ticker-window{min-width:0;flex:1;overflow:hidden}
     .stm-ticker-track{display:flex;width:max-content;align-items:center;animation:stm-ticker-scroll 38s linear infinite}
@@ -168,7 +169,7 @@
     .stm-product-ticker:hover .stm-ticker-track,.stm-product-ticker:focus-within .stm-ticker-track{animation-play-state:paused}
     @keyframes stm-ticker-scroll{to{transform:translateX(-50%)}}
     @media(prefers-reduced-motion:reduce){.stm-ticker-track{animation:none;transform:none}.stm-ticker-group[aria-hidden="true"]{display:none}}
-    @media(max-width:380px){.stm-product-ticker{gap:7px;padding:0 8px}.stm-ticker-label{font-size:9px}.stm-ticker-item{padding:0 10px}}
+    @media(max-width:380px){.stm-product-ticker{min-height:32px;padding:0 4px}.stm-ticker-item{padding:0 10px}}
   </style>
   <div id="chips-wrap">
     <nav id="chips" role="tablist" aria-label="Sub-categories" class="flex gap-2 px-3 py-1.5 overflow-x-auto no-sb"></nav>
