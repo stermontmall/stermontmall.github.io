@@ -26,7 +26,7 @@ assert.ok(generator.includes('const normalizeCustomerProductLinks = html =>'));
 assert.ok(generator.includes('data-crawl-link href="${crawlProductLink(sl(x.id))}"'), 'related-product links must use canonical crawl URLs');
 const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
 assert.ok(linkNormalizer.includes('data-crawl-link'), 'final link normalization must preserve marked crawl links');
-assert.ok(linkNormalizer.includes('canonicalProducts'), 'blog product links must retain canonical /p/ URLs');
+assert.ok(linkNormalizer.includes("top === 'blog' || top === 'p'"), 'blog and product-page product links must retain canonical /p/ URLs');
 assert.ok(generator.includes('$' + '{normalizeCustomerProductLinks(body)}'));
 for (const marker of ['href="' + '$' + '{shellProductLink(sl(p.id))}"', '$' + '{shellProductLink(v.slug || p.slug || p.id)}']) {
   assert.ok(generator.includes(marker), 'product generator must use the mobile-shell helper for: ' + marker);
@@ -80,7 +80,7 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
         if (!/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': marked crawl anchor must use canonical /p/ URL: ' + href);
         continue;
       }
-      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
+      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href) && !file.startsWith('p/')) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
           if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a static SEO product URL');
