@@ -1,3 +1,8 @@
+## 2026-12-01 18:40 (Africa/Nairobi) — Homepage route assertion syntax correction
+- The clean single-pass link guard reached CI but failed at parse time on one missing closing quote in the homepage `location.replace` assertion.
+- Fixed that exact string literal; no runtime application code or generated output changed.
+- Next: rerun the no-deploy build. Prior run confirmed Neon fetch, 698-product page generation, and all earlier tests passed before the link-guard parse failure.
+
 ## 2026-12-01 18:38 (Africa/Nairobi) — Link guard rewritten as a single deterministic test
 - Latest generated-catalogue verification passed product generation, Neon historical-slug fetch, product-description rendering, SEO metadata, and checkout request-guard tests, then exposed duplicate declarations/duplicated blocks in the edited `no-static-share-links.test.mjs`.
 - Replaced the test file with one clean, single-pass regression suite: validates shared helpers, canonical category-card output, preserved product/editorial crawl links, functional mobile-shell checkout/WhatsApp routes, A-Z index/sitemap consistency, and all generated HTML anchors.
