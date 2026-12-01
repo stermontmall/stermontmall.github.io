@@ -12556,5 +12556,43 @@
     "image_source": "https://agroduka.ke/images/thumbnails/570/570/detailed/11/csm_Rollertrap_15cm_yellow_-_Trapping_-_Product_-_Koppert_9797e53a90.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "funnel-traps-bucket-trap-v8-20261201-final",
+    "source": "https://ratpak.co.uk/image/cache/catalog/products/Funnel_Trap_Single-814x570.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/funnel-traps-bucket-trap-v8-20261201-final_bFC1WW6Vm.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/funnel-traps-bucket-trap-v8-20261201-final_bFC1WW6Vm.jpg",
+    "width": 814,
+    "height": 570,
+    "bytes": 16004,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ratpak.co.uk/image/cache/catalog/products/Funnel_Trap_Single-814x570.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "pherodis-b-cucubitae-v8-20261201",
+    "source": "https://www.koppert.co.uk/content/_processed_/8/f/csm_Pherodis_sachet_generic_-_Koppert_9eca42e421.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "ceratitis-block-v8-20261201",
+    "source": "https://www.kenyabiologics.com/wp-content/uploads/2012/07/DSCN0932smallest-300x225.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ceratitis-block-v8-20261201_NpZJPAYQn.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ceratitis-block-v8-20261201_NpZJPAYQn.jpg",
+    "width": 909,
+    "height": 1200,
+    "bytes": 167339,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.elephant-vert.com/wp-content/uploads/2023/01/Le-mot-du-DG-2-martin-montbarbon.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
