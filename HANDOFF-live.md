@@ -1,3 +1,10 @@
+## 2026-12-01 09:25 (Africa/Nairobi) - Deals live in Neon; indexing check and ChatGPT brief
+- Done: 20 deals applied in Neon (old_price = previous price; backup archive.products_deals_backup_20261130; no expiry set). PR #1415 merged (fc66ade): Deals tab shows 20.
+- Test note: local shell.test.py timed out at checkout Pickup label (line 520), same on main before the change; later checks did not run. PR checks validate and route-regression passed.
+- Done: latest-per-URL inspections: 597/692 indexed; 95 not (47 unknown, 35 discovered, 10 crawled, 2 404, 1 redirect). Repo check of the 95: files exist, self-canonical, no noindex meta, no meta refresh, all in sitemap. Live HTTP not checked.
+- Done: indexing brief for ChatGPT given to the owner. No site or catalogue change for indexing.
+- Next: whoever takes the brief re-queries Neon, then checks live HTTP.
+
 ## 2026-11-30 (Africa/Nairobi) - Add moving pest-control product ticker
 - In progress on branch `wip-home-product-ticker`.
 - Changed: added a red scrolling ticker inside the sticky storefront header; it reads actual pest-related product names, current displayed prices and product URLs from rendered `#grid` cards, updates when the grid changes, pauses on hover/focus, and respects reduced-motion preferences.
