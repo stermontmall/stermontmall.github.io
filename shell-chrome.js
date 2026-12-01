@@ -49,6 +49,7 @@
     var go = function () {
       document.body.classList.add('stm-chrome');
       document.body.insertBefore(bar, document.body.firstChild); document.body.appendChild(nav);
+      if(!document.querySelector('link[rel="manifest"]')){var pwaManifest=document.createElement('link');pwaManifest.rel='manifest';pwaManifest.href='/manifest.json';document.head.appendChild(pwaManifest);}
       var pwaScript=document.createElement('script');pwaScript.src='/pwa-install.js';pwaScript.defer=true;document.head.appendChild(pwaScript);
       document.getElementById('stm-back').addEventListener('click', function (e) {
         var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
