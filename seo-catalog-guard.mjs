@@ -2,6 +2,7 @@
 // Stored SEO overrides are optional: generate-products.mjs supplies title/name/description fallbacks.
 import { readFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { DESC_MIN, DESC_MAX } from './seo-meta.mjs';
 const NEON_REST='https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const NEON_AUTH='https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 const PAGE_SIZE=200, pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -24,7 +25,7 @@ export function auditProducts(products=[]) {
   if(!nonblank(p?.seo_name))warnings.push(id+': seo_name absent; generated H1 fallback will be used');
   if(!nonblank(p?.seo_title)&&!nonblank(p?.meta_title))warnings.push(id+': stored SEO title absent; generated title fallback will be used');
   if(!nonblank(p?.meta_description))warnings.push(id+': stored meta description absent; generated description fallback will be used');
-  else if(String(p.meta_description).trim().length<145||String(p.meta_description).trim().length>155)warnings.push(id+': stored meta description outside the 145-155 character standard; generated metadata will be used');
+  else if(String(p.meta_description).trim().length<DESC_MIN||String(p.meta_description).trim().length>DESC_MAX)warnings.push(id+': stored meta description outside the 145-155 character standard; generated metadata will be used');
   if(!nonblank(p?.alt_text))warnings.push(id+': image alt text absent; generated product-name fallback will be used');
  }
  return {count:rows.length,errors,warnings};
