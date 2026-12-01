@@ -641,3 +641,6 @@ ryobi-18v-cordless-fogger-2l-v8-20261201|https://myagrovet.com/product/18v-cordl
 wq-pm10l-10l-pressure-sprayer-v8-20261201|https://myagrovet.com/product/professional-10l-garden-pressure-sprayer-with-adjustable-nozzle
 thermal-fogger-spark-plug-v8-20261201|https://wisdomcontrolenterprise.co.ke/product/thermal-fogging-spark-plug-kenya/
 ryobi-18v-cordless-pressure-sprayer-3-5l-v8-20261201|https://myagrovet.com/product/18v-cordless-pressure-sprayer-3-5-litre
+ryobi-18v-cordless-fogger-2l-v8-20261201-retry|https://myagrovet.com/product/18v-cordless-fogger-2-litre-tank
+ryobi-3l-pressure-sprayer-v8-20261201|https://www.myagrovet.co.ke/product/3-litre-pressure-sprayer-hand-pump
+ryobi-5l-pressure-sprayer-v8-20261201|https://www.myagrovet.co.ke/product/5-litre-pressure-sprayer-hand-pump
