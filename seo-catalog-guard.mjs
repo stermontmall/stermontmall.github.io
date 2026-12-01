@@ -24,6 +24,7 @@ export function auditProducts(products=[]) {
   if(!nonblank(p?.seo_name))warnings.push(id+': seo_name absent; generated H1 fallback will be used');
   if(!nonblank(p?.seo_title)&&!nonblank(p?.meta_title))warnings.push(id+': stored SEO title absent; generated title fallback will be used');
   if(!nonblank(p?.meta_description))warnings.push(id+': stored meta description absent; generated description fallback will be used');
+  else if(String(p.meta_description).trim().length<145||String(p.meta_description).trim().length>155)warnings.push(id+': stored meta description outside the 145-155 character standard; generated metadata will be used');
   if(!nonblank(p?.alt_text))warnings.push(id+': image alt text absent; generated product-name fallback will be used');
  }
  return {count:rows.length,errors,warnings};
