@@ -1,3 +1,12 @@
+## 2026-12-01 18:26 (Africa/Nairobi) — Canonical internal category/product links fixed on working branch
+- Done: category product cards in `generate-products.mjs` now use the absolute canonical `crawlProductLink(slug)` helper and `data-crawl-link` marker.
+- Done: `product-link-normalizer.mjs` now preserves canonical product anchors on category pages as well as product/editorial pages.
+- Done: `no-static-share-links.test.mjs` now checks category card URLs, including a regression that rejects `/?product=` destinations inside category product-card lists. Fixed the assertion itself before verification.
+- Done: aligned `AGENTS.md` and `CLAUDE.md` with the live Neon Version 8 distinction: internal crawl/recommendation links use `/p/<slug>.html`; functional cart, pack-selection and WhatsApp actions retain `/?product=<slug>`.
+- No generated HTML, Neon records, schema, production workflow or deployment changed.
+- Not yet verified: local checkout cannot reach GitHub/Neon; use GitHub Actions branch verification after the current commits.
+- Next: create a `fix/**` verification ref from this branch head (the existing no-deploy workflow listens to `fix/**`), trigger the workflow with a small handoff commit, inspect all job steps and generated artifact, then open a PR only if green.
+- Exact local checks: `node --check generate-products.mjs && node --check product-link-normalizer.mjs && node --check no-static-share-links.test.mjs && node no-static-share-links.test.mjs && node seo-crawl-links.test.mjs && node product-description-html.test.mjs && python3 mobile-shell/shell.test.py`.
 ## 2026-12-01 18:20 (Africa/Nairobi) — Metadata preview review and decimal-name correction
 - Done: downloaded and inspected the non-deployed generated-site preview from verification run #46676382489. Sample product meta descriptions were 151-154 characters, confirming the 145-155 target was reached.
 - Preview review found two content-quality issues: a decimal product name could be clipped into `8 EC is an`, and a Markdown product heading could leak into the snippet. Fixed by stripping complete Markdown heading lines and removing repeated product-name/copula openings before snippet assembly.
