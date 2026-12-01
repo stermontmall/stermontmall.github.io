@@ -79,14 +79,7 @@ button.secondary,.btn.secondary{background:#eee9f6;color:#30234a}button.danger{b
 <div class="row"><h2 class="grow">Product photos</h2><span id="photoCount" class="pill">0 photos</span></div>
 <p class="muted">Move the best image to the first position or detach an incorrect image. For new product photos, use the Version 8 ImageKit queue so source bytes are validated and normalized before publishing. Detaching removes the URL from this product but does not delete the stored original file.</p>
 <div id="photos" class="photos"></div>
-<div class="card" style="background:#faf9fd;margin-top:12px">
-<h3>Upload another photo</h3><div class="grid2">
-<div><label>Image file</label><input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml"></div>
-<div><label>Source page URL (HTTPS)</label><input id="sourcePage" type="url" placeholder="https://manufacturer-or-vendor.example/product"></div>
-<div class="full"><label>Manufacturer / vendor</label><input id="sourceName" maxlength="200" placeholder="Source name"></div></div>
-<p class="muted">Uses the existing secure Neon photo upload function. Maximum 12 MB. The server verifies your admin role and image bytes; upload never changes price, stock, description or live status.</p>
-<button id="uploadPhoto" type="button">Upload and attach photo</button><div id="photoNotice" class="status hidden"></div>
-</div>
+<div class="help" style="margin-top:12px">To add or replace photos, use the <a href="/neon-admin-v8.html">Version 8 ImageKit photo queue</a>. It validates the exact source image and returns the verified ImageKit URL before a product is published.</div></div>
 </div>
 </section>
 </div>
