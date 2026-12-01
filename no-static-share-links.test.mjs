@@ -23,7 +23,7 @@ assert.ok(homepage.includes('<!-- seo-links:start -->') && homepage.includes('<!
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
 assert.ok(generator.includes('const normalizeCustomerProductLinks = html =>'));
-assert.ok(generator.includes('data-crawl-link href="${{crawlProductLink(sl(x.id))}"'), 'related-product links must use canonical crawl URLs');
+assert.ok(generator.includes('data-crawl-link href="${crawlProductLink(sl(x.id))}"'), 'related-product links must use canonical crawl URLs');
 const categoryCardMarker = 'data-crawl-link href="' + '$' + '{crawlProductLink(sl(p.id))}"';
 const variantActionMarker = '$' + '{shellProductLink(v.slug || p.slug || p.id)}';
 assert.ok(generator.includes(categoryCardMarker), 'category product cards must use canonical crawl URLs');
