@@ -11,6 +11,7 @@ const productLinks = createRequire(import.meta.url)('./product-links.js');
 const crawlProductLink = productLinks.crawlProductLink;
 
 const DIR = 'p', TARGET = 6, MARK = '<!--stm-also-->', BRAND = 'Stermont Arcade';
+const PRIORITY_FILES = new Set(['romectin-1-8-ec-250ml.html', 'topcop-50-wp-1kg.html']);
 const FAMILIES = [
   ['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant-killers', 'mosquito-fly-control', 'rodent-control', 'termite-control', 'fumigation-chemicals', 'sprayers-equipment', 'protective-wear-safety'],
   ['agrovet', 'agrochemicals', 'herbicides', 'fungicides', 'crop-insecticides', 'adjuvants-growth-regulators', 'fertilizers', 'seeds-seedlings', 'veterinary-drugs', 'animal-feeds', 'disinfectants-hygiene', 'water-tanks-irrigation', 'garden-outdoors'],
@@ -57,7 +58,7 @@ for (const p of pages) {
   if (need <= 0) continue;
   const self = idx.get(p.file), fam = new Set(familyOf(p.cat));
   const dist = o => (idx.get(o.file) - self + N) % N;                // rotate so links are spread across the whole catalogue
-  const pool = pages.filter(o => o.file !== p.file && o.inStock && !have.has(o.href)).sort((a, b) => (fam.has(b.cat) - fam.has(a.cat)) || (dist(a) - dist(b)));
+  const pool = pages.filter(o => o.file !== p.file && o.inStock && !have.has(o.href)).sort((a, b) => (PRIORITY_FILES.has(b.file) - PRIORITY_FILES.has(a.file)) || (fam.has(b.cat) - fam.has(a.cat)) || (dist(a) - dist(b)));
   const add = pool.slice(0, need);
   if (!add.length) continue;
   const block = `${MARK}<h2>${have.size ? 'You may also like' : 'More from ' + BRAND}</h2><ul class="g">${add.map(card).join('')}</ul>\n`;
