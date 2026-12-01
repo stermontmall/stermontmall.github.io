@@ -1,0 +1,47 @@
+{
+  "packageId": "co.ke.stermontarcade.admin",
+  "host": "stermontarcade.co.ke",
+  "name": "Stermont Arcade Admin",
+  "launcherName": "Stermont Admin",
+  "display": "standalone",
+  "themeColor": "#321064",
+  "themeColorDark": "#321064",
+  "navigationColor": "#321064",
+  "navigationColorDark": "#321064",
+  "navigationDividerColor": "#321064",
+  "navigationDividerColorDark": "#321064",
+  "backgroundColor": "#321064",
+  "orientation": "portrait",
+  "startUrl": "/admin/",
+  "iconUrl": "https://stermontarcade.co.ke/icon-admin-512.png",
+  "maskableIconUrl": "https://stermontarcade.co.ke/icon-admin-512-maskable.png",
+  "splashScreenFadeOutDuration": 300,
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "minSdkVersion": 23,
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": {
+    "path": "./admin-release.keystore",
+    "alias": "stermont-admin"
+  },
+  "webManifestUrl": "https://stermontarcade.co.ke/admin/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "fingerprints": [],
+  "shortcuts": [
+    {
+      "name": "Orders & tracking",
+      "shortName": "Orders",
+      "url": "/admin/?page=orders",
+      "icons": [{"src": "https://stermontarcade.co.ke/icon-admin-192.png", "sizes": "192x192"}]
+    },
+    {
+      "name": "Product Studio",
+      "shortName": "Products",
+      "url": "/admin/?page=products",
+      "icons": [{"src": "https://stermontarcade.co.ke/icon-admin-192.png", "sizes": "192x192"}]
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "generatorApp": "bubblewrap-cli"
+}
