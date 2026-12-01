@@ -26,7 +26,7 @@
 <button data-page="/neon-admin-orders.html">Orders</button>
 <button data-page="/neon-admin-v8.html">Version 8</button>
 <button data-page="/admin-photo-upload.html">Photo Studio</button>
-</nav><button id="install" type="button">Install app</button></header>
+</nav><button id="install" type="button">Install app</button><button id="signout" type="button" style="white-space:nowrap;border:1px solid #ffffff38;border-radius:9px;padding:9px 10px;background:#ffffff12;color:#fff;font:650 12px system-ui;cursor:pointer">Sign out</button></header>
 <iframe id="frame" title="Stermont Arcade admin workspace" src="/neon-admin.html" referrerpolicy="same-origin"></iframe>
 <div id="offline" role="status"><div class="panel"><b>You are offline</b><p>Admin data, orders, inventory and publishing require a secure live connection. No private admin records are stored offline.</p><button id="retry" type="button" style="border:0;border-radius:9px;padding:10px 15px;background:#5b21b6;color:#fff;font-weight:700">Reconnect and retry</button></div></div>
 <script>
@@ -34,7 +34,7 @@
   const frame=document.getElementById('frame'),nav=document.getElementById('nav'),offline=document.getElementById('offline'),install=document.getElementById('install');
   const pages=['/neon-admin.html','/neon-admin-products.html','/neon-admin-orders.html','/neon-admin-v8.html','/admin-photo-upload.html'];
   function setActive(path){nav.querySelectorAll('button[data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===path?'page':'false'))}
-  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;frame.src=b.dataset.page;setActive(b.dataset.page)});
+  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;frame.src=b.dataset.page;setActive(b.dataset.page)});\n  const q=new URLSearchParams(location.search).get('page');const startMap={orders:'/neon-admin-orders.html',products:'/neon-admin-products.html',v8:'/neon-admin-v8.html',photos:'/admin-photo-upload.html'};if(startMap[q]){frame.src=startMap[q];setActive(startMap[q])}\n  document.getElementById('signout').onclick=()=>{try{const d=frame.contentDocument;const b=d&&(d.getElementById('logout')||d.getElementById('signout'));if(b)b.click();else frame.src='/neon-admin.html'}catch(e){frame.src='/neon-admin.html'}};
   frame.addEventListener('load',()=>{
     try{
       const path=frame.contentWindow.location.pathname;
