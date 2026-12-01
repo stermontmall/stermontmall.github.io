@@ -12834,5 +12834,21 @@
     "image_source": "https://www.myagrovet.co.ke/media/products/multipurpose-manual-knapsack-sprayer-20-litres-resistant-tank-livestock-herbicides-on-plants-ultra-comfortable/01-800.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "wq-10l-manual-pressure-sprayer-exact-image-v8-20261201",
+    "source": "https://www.myagrovet.co.ke/media/products/10-litres-sprayer-hand-pump-sprayer-10l-adjustable-jet-graduated/01-800.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-10l-manual-pressure-sprayer-exact-image-v8-20261201_X8qFR4fod.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-10l-manual-pressure-sprayer-exact-image-v8-20261201_X8qFR4fod.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 18808,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/10-litres-sprayer-hand-pump-sprayer-10l-adjustable-jet-graduated/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
