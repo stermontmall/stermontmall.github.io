@@ -27,24 +27,23 @@ if (!existsSync('blog')) { console.log('No blog folder - nothing to do.'); proce
 
 // ---- read every published post ----
 const posts = [];
+const blogCrawlProducts = existsSync('p')
+  ? readdirSync('p').filter(file => file.endsWith('.html')).flatMap(file => {
+      const productHtml = readFileSync('p/' + file, 'utf8');
+      if (!productHtml.includes('<meta name="stm-id"') || !/<meta name="robots" content="index/i.test(productHtml)) return [];
+      const match = productHtml.match(/<h1>([\s\S]*?)<\/h1>/i);
+      if (!match) return [];
+      const name = match[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
+      return name ? [{ slug: file.replace(/\.html$/i, ''), name }] : [];
+    })
+  : [];
 const addBlogProductCrawlLinks = html => {
   const marker = '<!--stm-blog-crawl-products-->';
-  const products = new Map();
-  for (const match of html.matchAll(/href=["'](?:https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:#[^"']*)?["']/gi)) {
-    let slug = match[1];
-    try { slug = decodeURIComponent(slug); } catch {}
-    if (!/^[a-z0-9-]+$/i.test(slug) || products.has(slug)) continue;
-    const file = 'p/' + slug + '.html';
-    if (!existsSync(file)) continue;
-    const productHtml = readFileSync(file, 'utf8');
-    if (!productHtml.includes('<meta name="stm-id"') || !/<meta name="robots" content="index/i.test(productHtml)) continue;
-    const name = (productHtml.match(/<h1>([\s\S]*?)<\/h1>/i) || [])[1];
-    if (name) products.set(slug, name.replace(/<[^>]+>/g, '').trim());
-    if (products.size >= 6) break;
-  }
-  if (!products.size || !html.includes('</main>')) return html;
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').toLowerCase();
+  const products = blogCrawlProducts.filter(product => visible.includes(product.name.toLowerCase())).slice(0, 6);
+  if (!products.length || !html.includes('</main>')) return html;
   const block = marker + '<section class="seo-links" aria-label="Products discussed in this guide"><h2>Products discussed in this guide</h2><ul>' +
-    [...products].map(([slug, name]) => '<li><a href="/p/' + encodeURIComponent(slug) + '.html">' + esc(name) + '</a></li>').join('') +
+    products.map(product => '<li><a href="/p/' + encodeURIComponent(product.slug) + '.html">' + esc(product.name) + '</a></li>').join('') +
     '</ul></section>';
   const start = html.indexOf(marker), end = start >= 0 ? html.indexOf('</section>', start) + 10 : -1;
   if (start >= 0 && end > start) return html.slice(0, start) + block + html.slice(end);
