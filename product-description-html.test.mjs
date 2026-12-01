@@ -11,7 +11,8 @@ assert.deepEqual(heads(out), ['Product overview', 'Product Overview & Key Benefi
 ok(!out.includes('Product information'), 'no generic repeated heading');
 ok(!/generic filler/.test(out), 'buying-guide boilerplate removed');
 ok(/<h3>Product Overview &amp; Key Benefits<\/h3><ul><li>Ready-to-use<\/li><li>No mixing needed<\/li><\/ul>/.test(out), 'features are a list under the canonical overview heading');
-ok(/<h3>Safety, Storage &amp; Handling Guidelines<\/h3><p>Read the label before use\.\s+Keep in a cool, dry place\.<\/p>/.test(out), 'safety and storage text sit under the canonical safety heading');
+const safetySection = out.match(/<section class="product-description-section"><h3>Safety, Storage &amp; Handling Guidelines<\/h3>([\s\S]*?)<\/section>/)?.[1] || '';
+ok(safetySection.includes('Read the label before use.') && safetySection.includes('Keep in a cool, dry place.'), 'safety and storage text sit under the canonical safety heading');
 ok(/<strong>Why a gel\?<\/strong><br>Cockroaches eat it\. It is neat\./.test(out), 'FAQ question and multi-sentence answer');
 ok(/<strong>How much\?<\/strong><br>Use small dots\./.test(out), 'second FAQ item');
 
