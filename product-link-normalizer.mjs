@@ -30,6 +30,7 @@ const rewriteBody = (html, categories = false, products = false, canonicalProduc
   preserve(/<!--\s*seo-links:start\s*-->[\s\S]*?<!--\s*seo-links:end\s*-->/gi);
   preserve(/<section[^>]*class=["'][^"']*\bseo-links\b[^"']*["'][^>]*>[\s\S]*?<\/section>/gi);
   preserve(/<a\b[^>]*\bdata-crawl-link\b[^>]*>[\s\S]*?<\/a>/gi);
+  if (canonicalProducts) preserve(/<a\b[^>]*\bhref=(['"])(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/[^'"]+\.html(?:[?#][^'"]*)?\1[^>]*>[\s\S]*?<\/a>/gi);
   body = body.replace(/<a\b([^>]*?)\bhref=(["'])([^"']+)\2([^>]*)>/gi, (all, before, quote, href, after) => {
     const match = href.match(/^(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^/?#]+)\.html(?:[?#].*)?$/i);
     if (!match) return all;
