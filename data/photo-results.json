@@ -12444,5 +12444,39 @@
     "image_source": "https://sokowise-api.b-cdn.net/media/8153.webp?etag=f68c937460f93a6dcdd7cb67e9948667&height=640&width=640",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "bedlam-200sl-50ml-v8-20261201",
+    "source": "https://imaginecare.co.ke/product/bedlam-200-sl-50ml-for-cockroaches/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nexal-100sc-30ml-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/nexal-100-sc-25ml-for-bedbugs/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "tatua-demand-10cs-62-5ml-v8-20261201",
+    "source": "https://kuzaagrochem.com/products/tatua-demand-10cs-62-5ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tatua-demand-10cs-62-5ml-v8-20261201_xWBpSZZdy.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tatua-demand-10cs-62-5ml-v8-20261201_xWBpSZZdy.jpg",
+    "width": 450,
+    "height": 600,
+    "bytes": 45407,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789060491782-912636863.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "actellic-25ec-1l-v8-20261201",
+    "source": "https://imaginecare.co.ke/product/actellic-25ec-100ml/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
