@@ -48,7 +48,8 @@
       '<a href="/?tab=cart">' + I.cart + 'Cart' + badge + '</a><a href="/account.html"' + (browsing ? '' : ' aria-current="page"') + '>' + I.user + 'Account</a>';
     var go = function () {
       document.body.classList.add('stm-chrome');
-      document.body.insertBefore(bar, document.body.firstChild); document.body.appendChild(nav);\n      var pwaScript=document.createElement('script');pwaScript.src='/pwa-install.js';pwaScript.defer=true;document.head.appendChild(pwaScript);
+      document.body.insertBefore(bar, document.body.firstChild); document.body.appendChild(nav);
+      var pwaScript=document.createElement('script');pwaScript.src='/pwa-install.js';pwaScript.defer=true;document.head.appendChild(pwaScript);
       document.getElementById('stm-back').addEventListener('click', function (e) {
         var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
         if (same && history.length > 1) { e.preventDefault(); history.back(); }
