@@ -1,0 +1,35 @@
+name: Customer PWA and account checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'sw.js'
+      - 'pwa-install.js'
+      - 'app.html'
+      - 'account.html'
+      - 'checkout.html'
+      - 'track.html'
+      - 'sql/customer-accounts-and-guest-tracking.sql'
+      - 'customer-app-pwa.test.mjs'
+      - 'android-customer/**'
+      - '.github/workflows/build-customer-apk.yml'
+      - '.github/workflows/customer-app-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check pwa-install.js
+          node --check sw.js
+          node --check shell-chrome.js
+      - name: Validate customer app configuration and flows
+        run: node customer-app-pwa.test.mjs
