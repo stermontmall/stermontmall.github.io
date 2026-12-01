@@ -33,4 +33,4 @@ const details=[['Placed',d.created_at?new Date(d.created_at).toLocaleString('en-
 const ev=Array.isArray(d.events)?d.events:[];$('timeline').replaceChildren(...ev.map((x,i)=>{const li=document.createElement('li');if(i===ev.length-1)li.className='last';const s=document.createElement('b');s.textContent=x.stage==='pending'?'Order placed':(L[x.stage]||x.stage);li.append(s);const w=document.createElement('div');w.className='when';w.textContent=x.at?new Date(x.at).toLocaleString('en-KE'):'';li.append(w);if(x.note&&x.stage!=='pending'){const n=document.createElement('div');n.textContent=x.note;li.append(n)}return li}));
 $('items').replaceChildren(...(Array.isArray(d.items)?d.items:[]).map(i=>lines([[i.name||'Item','× '+(i.qty||1)]])[0]));$('result').style.display='block'}catch(err){$('error').textContent=err.message||'Tracking is temporarily unavailable.'}finally{b.disabled=false;b.textContent='Find my order'}})
 })();
-</script><script src="/analytics.js" defer></script></body></html>
+</script><script src="/pwa-install.js" defer></script><script src="/analytics.js" defer></script></body></html>
