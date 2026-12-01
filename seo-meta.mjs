@@ -133,44 +133,54 @@ export function pdpTitle(name, ctx = {}) {
 //   "Buy 100% genuine & high-potency <name> in Kenya at Stermont Arcade. Fast M-Pesa checkout, Sarit Centre, Nairobi pickup, or countrywide delivery."
 export function pdpDescription(name, ctx = {}, productDescription = '') {
   const n = String(name || '').replace(/\s+/g, ' ').trim();
-  // Prefer one factual, product-specific sentence from the catalogue over repeating the same generic snippet on every PDP.
-  // Strip markup before extracting; the original description remains visible on the page and in Product JSON-LD.
-  const source = String(productDescription || '').replace(/<script[\s\S]*?<\/script>/gi, ' ')
+  // Prefer compact, product-specific specifications when the authored description contains them.
+  // Otherwise use complete catalogue sentences, then add useful Kenyan buying context.
+  const raw = String(productDescription || '').replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
-    // Older catalogue rows may store escaped newline sequences rather than real line breaks.
-    .replace(/\\r\\n|\\n|\\r/g, ' ')
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
     .replace(/[•▪●]/g, ' ').replace(/^\s*(?:PRODUCT OVERVIEW|PRODUCT SUMMARY)\s*:?\s*/i, '')
     .replace(/\s+/g, ' ').trim();
-  // Skip catalogue sentences that start with "Buy": the description already opens with "Buy <name> in Kenya: ", so using one
-  // produced "Buy X in Kenya: Buy X…" cut off mid-phrase (seen on the NIVEA Sun page). Use the first real product sentence instead.
-  const sentences = (source.match(/[^.!?]+[.!?](?=\s|$)/g) || []).map(s => s.trim());
-  const fact = sentences.find(s => s.length >= 28 && s.length <= 260 && !/^buy\b/i.test(s)) || '';
-  const prefix = `Buy ${n} in Kenya: `;
-  const suffix = ' M-Pesa; Nairobi pickup, delivery to 47 counties.';
+  const bulletFacts = String(productDescription || '').split(/\r?\n/)
+    .map(line => line.trim()).filter(line => /^[-*]\s+/.test(line))
+    .map(line => line.replace(/^[-*]\s+/, '').trim());
+  const compactSpecs = bulletFacts.map(item => {
+    const parts = item.split(/:\s*/, 2);
+    if (parts.length < 2) return '';
+    const label = parts[0].toLowerCase(), value = parts[1].trim();
+    if (/tank capacity/.test(label)) return value.replace(/\s+litres?$/i, '-litre') + ' tank';
+    if (/pump|pressurisation/.test(label)) return value;
+    if (/maximum pressure/.test(label)) return value + ' pressure';
+    if (/spray control/.test(label)) {
+      const match = value.match(/from\s+(.+?)\s+to\s+(.+)$/i);
+      return match ? match[1] + '-to-' + match[2] + ' nozzle' : value;
+    }
+    if (/nozzles/.test(label)) return value;
+    if (/active ingredient|formulation|battery|storage|screen|ram|capacity/.test(label)) return label + ': ' + value;
+    return '';
+  }).filter(Boolean);
+  const sentences = raw.match(/[^.!?]+[.!?](?=\s|$)/g) || [];
+  const factualSentences = sentences.map(sentence => sentence.trim())
+    .filter(sentence => sentence.length >= 20 && !/^buy\b/i.test(sentence));
+  const fact = compactSpecs.length ? compactSpecs.join('; ') : factualSentences.join(' ');
+  const prefix = clip(n, 50) + ' in Kenya. ';
+  const suffix = ' M-Pesa, Nairobi pickup, delivery to 47 counties.';
   const room = DESC_MAX - prefix.length - suffix.length;
-  // Never cut a factual sentence in the middle. A clipped fragment can produce broken snippets
-  // (for example, ending a storage specification with an ellipsis). Use the Kenya-specific fallback
-  // unless the complete first product sentence fits within the meta-description budget.
-  if (fact && room >= 24 && fact.length <= room) {
-    const candidate = prefix + fact + suffix;
-    if (candidate.length <= DESC_MAX) return candidate;
+  const minFact = Math.max(20, 145 - prefix.length - suffix.length);
+  let detail = fact || 'Check pack size and current KSh pricing before ordering.';
+  if (detail.length < minFact) {
+    detail = detail.replace(/[.!?…\s]+$/, '') + '. Check pack size and current KSh pricing before ordering.';
   }
-
-  // Short/empty catalogue descriptions fall back to the established Kenya-specific wording.
-  const desc = DESCRIPTOR[productType(ctx.catSlug)];
-  const gen = isGenuine(ctx) ? `100% genuine & ${desc} ` : `${desc} `;
-  const tiers = [
-    `Buy ${gen}${n} in Kenya at ${STORE}. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.`,
-    `Buy ${gen}${n} in Kenya at ${STORE}. M-Pesa checkout, Sarit Centre, Nairobi pickup, delivery to 47 counties.`,
-    `Buy ${gen}${n} in Kenya at ${STORE}. Fast M-Pesa checkout, Sarit Centre, Nairobi pickup, or countrywide delivery.`,
-    `Buy ${isGenuine(ctx) ? '100% genuine ' : ''}${n} in Kenya at ${STORE}. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.`,
-    `Buy ${n} in Kenya at ${STORE}. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.`,
-    `Buy ${n} in Kenya. M-Pesa checkout, Nairobi pickup, delivery to 47 counties.`
-  ];
-  const hit = tiers.find(t => t.length <= DESC_MAX);
-  return hit || clip(`Buy ${n} in Kenya. M-Pesa checkout, pickup or delivery to 47 counties.`, DESC_MAX);
+  detail = clip(detail, room);
+  if (detail.length < minFact) {
+    detail = clip(detail.replace(/[.!?…\s]+$/, '') + '. Confirm current stock before ordering.', room);
+  }
+  const candidate = prefix + detail + suffix;
+  if (candidate.length >= 145 && candidate.length <= DESC_MAX) return candidate;
+  // Defensive fallback for unusually short names or empty catalogue copy; still keep the Kenya purchase details.
+  const fallback = prefix + clip('Check product details, pack size and current KSh pricing before ordering. Confirm current stock.', room) + suffix;
+  return fallback.length >= 145 && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
 }
 
 // Category meta title.
