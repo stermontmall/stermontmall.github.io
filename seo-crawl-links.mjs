@@ -65,8 +65,8 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
       // The generated section owns its trailing newline. Remove it with the section so
       // refreshing the block cannot accumulate a leading blank line on subsequent runs.
       let afterSection = sectionEnd + '</section>'.length;
-      if (html[afterSection] === '\\n') afterSection++;
-      else if (html[afterSection] === '\\r' && html[afterSection + 1] === '\\n') afterSection += 2;
+      if (html[afterSection] === '\n') afterSection++;
+      else if (html[afterSection] === '\r' && html[afterSection + 1] === '\n') afterSection += 2;
       html = html.slice(0, markerAt) + html.slice(afterSection);
       refreshed++;
     }
