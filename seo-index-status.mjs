@@ -36,10 +36,16 @@ const tok = await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
 if (!tok.access_token) { console.error('Google sign-in failed:', JSON.stringify(tok)); process.exit(1); }
 
 // ---- Collect the URLs to check: products first (they matter most), then the other pages ----
-const locs = f => (existsSync(f) ? [...readFileSync(f, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]) : []);
-const products = locs('sitemap-products.xml').filter(u => u.includes('/p/'));
-const others = [...locs('sitemap.xml'), ...locs('sitemap-products.xml').filter(u => !u.includes('/p/'))];
-const allUrls = [...new Set([...products, ...others])];
+const sitemapEntries = f => (existsSync(f) ? [...readFileSync(f, 'utf8').matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)].map(m => ({ url: m[1], lastmod: m[2] || null })) : []);
+const productEntries = sitemapEntries('sitemap-products.xml').filter(e => e.url.includes('/p/'));
+const otherEntries = [...sitemapEntries('sitemap.xml'), ...sitemapEntries('sitemap-products.xml').filter(e => !e.url.includes('/p/'))];
+const allEntries = [...productEntries, ...otherEntries];
+const allUrls = [...new Set(allEntries.map(e => e.url))];
+const sitemapLastmod = new Map();
+for (const entry of allEntries) if (entry.lastmod) {
+  const previous = sitemapLastmod.get(entry.url);
+  if (!previous || Date.parse(entry.lastmod) > Date.parse(previous)) sitemapLastmod.set(entry.url, entry.lastmod);
+}
 if (!allUrls.length) { console.error('No URLs found in sitemap.xml or sitemap-products.xml.'); process.exit(1); }
 // Rotate the batch so pages beyond the per-run limit are not starved forever.
 // On GitHub each run takes the next MAX_URLS pages in the list. Run by hand, the batch changes every ROTATE_HOURS.
@@ -54,7 +60,7 @@ if (process.env.NEON_DATABASE_URL) {
   try {
     const { neon } = await import('@neondatabase/serverless');
     const rows = await neon(process.env.NEON_DATABASE_URL)`SELECT url, MAX(inspected_at) AS inspected_at FROM public.google_index_inspections GROUP BY url`;
-    urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX);
+    urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX, sitemapLastmod);
   } catch (e) { console.error('Could not read saved checks, using the rotating batch:', e.message); }
 }
 
