@@ -177,3 +177,17 @@ ok(/<a href="\/c\/agrovet\.html">Agrovet &amp; Farm Supplies<\/a>/.test(rawAncho
 ok(!/&lt;a href=/.test(rawAnchorLinks) && !/fish-farming\. html/.test(rawAnchorLinks), 'raw anchor markup is not exposed as escaped text and malformed route spacing is removed');
 
 console.log(`product-description-html: ${n} checks passed`);
+
+// Regression: decimals in product names and pack weights are not sentence boundaries;
+// stored HTML block/inline markup is converted before splitting and is never escaped.
+const decimalNames = productDescriptionHtml('PRODUCT OVERVIEW\nRomectin 1.8 EC is supplied in a 250ml pack. The label identifies the formulation. USES & APPLICATIONS\nUse only for label-approved target pests.');
+ok(/Romectin 1\.8 EC is supplied in a 250ml pack/.test(decimalNames), '1.8 in Romectin name remains intact');
+ok(!/Romectin 1\.<\/p>|<p>8 EC/.test(decimalNames), 'Romectin decimal does not create a split paragraph');
+const decimalWeight = productDescriptionHtml('PRODUCT OVERVIEW\nTopcop 50 WP is available in a 2.5kg pack. Check the product label.');
+ok(/2\.5kg pack/.test(decimalWeight), '2.5kg pack size remains intact');
+ok(!/<p>5kg pack/.test(decimalWeight), '2.5kg does not split at the decimal');
+const htmlSource = productDescriptionHtml('<h2>Product overview</h2><p><strong>Romectin 1.8 EC</strong> is supplied in a 250ml pack.</p><h2>Uses & applications</h2><p>See <a href="/c/pest-control-fumigation.html">Pest Control &amp; Fumigation</a> for related products.</p>');
+ok(/<h3>Product Overview &amp; Key Benefits<\/h3>/.test(htmlSource), 'HTML h2 becomes a real product section');
+ok(/<strong>Romectin 1\.8 EC<\/strong> is supplied/.test(htmlSource), 'HTML strong tags render as semantic emphasis');
+ok(/href="\/c\/pest-control-fumigation\.html">Pest Control &amp; Fumigation<\/a>/.test(htmlSource), 'HTML anchor and entity render as a real internal link');
+ok(!/&lt;h2|&lt;p|&lt;\/strong|\[Pest Control &amp; Fumigation\]/.test(htmlSource), 'raw HTML and Markdown syntax never leak as visible text');
