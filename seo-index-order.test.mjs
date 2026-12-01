@@ -25,4 +25,26 @@ assert.deepEqual(urls, [
   'https://example.test/missing',
   'https://example.test/middle',
 ], 'prioritisation must not mutate the sitemap URL list');
-console.log('seo-index-order: 3 checks passed');
+const lastmod = new Map([
+  ['https://example.test/new', '2026-12-01'],
+  ['https://example.test/old', '2026-11-20'],
+  ['https://example.test/middle', '2026-11-15'],
+  ['https://example.test/missing', '2026-12-01'],
+]);
+assert.deepEqual(prioritise(urls, checked, 4, lastmod), [
+  'https://example.test/new',
+  'https://example.test/missing',
+  'https://example.test/old',
+  'https://example.test/middle',
+], 'newer sitemap lastmod must take priority over older inspection timestamps');
+assert.deepEqual(prioritise(urls, checked, 2, lastmod), [
+  'https://example.test/new',
+  'https://example.test/missing',
+]);
+assert.deepEqual(prioritise(urls, checked, 4), [
+  'https://example.test/missing',
+  'https://example.test/old',
+  'https://example.test/middle',
+  'https://example.test/new',
+], 'legacy calls without lastmod retain unchecked/oldest-first behavior');
+console.log('seo-index-order: 6 checks passed');
