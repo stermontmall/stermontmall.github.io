@@ -6,6 +6,7 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const trackGA4 = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch {} };
 // Defer product-card image requests until they are close to the viewport.
 // Native loading="lazy" can fetch images far below the fold on mobile; this observer
 // keeps the initial homepage/category transfer smaller while preserving real photos.
@@ -870,7 +871,12 @@ async function renderPP() {
   if (!pp.img && imgs[0]) $('#pp-img').innerHTML = thumb({ img: imgs[0], emoji: p.emoji }, true);
   $('#pp-photos').innerHTML = imgs.length > 1 ? imgs.map(u => `<button class="shrink-0" data-pp-photo="${esc(u)}" aria-label="Show photo" style="width:56px;height:56px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff">${thumb({ img: u, emoji: p.emoji })}</button>`).join('') : '';
 }
-function openProductPage() { if (!qb.p) return; editingCartKey = ''; pp.img = ''; renderPP(); $('#pp-body').scrollTop = 0; openOverlay('page-product'); }
+function openProductPage() {
+  if (!qb.p) return;
+  const sz = sizeOf(qb.p, qb.size);
+  trackGA4('view_item', { currency: 'KES', value: sz.price, items: [{ item_id: sz.rowId, item_name: qb.p.name, item_variant: sz.label, price: sz.price, quantity: 1 }] });
+  editingCartKey = ''; pp.img = ''; renderPP(); $('#pp-body').scrollTop = 0; openOverlay('page-product');
+}
 $('#qb-page').addEventListener('click', e => { e.preventDefault(); openProductPage(); });   // the href stays as a fallback (new tab / no script)
 document.addEventListener('click', e => {
   const t = e.target; let el;
@@ -1052,6 +1058,7 @@ function addToCart(p, size, qty) {
   const sz = sizeOf(p, size), key = p.id + '|' + sz.label, cart = store.get().cart.map(i => ({ ...i })), hit = cart.find(i => i.key === key);
   if (hit) hit.qty += qty; else cart.push({ key, id: p.id, rowId: sz.rowId, name: p.name, size: sz.label, qty, price: sz.price, img: p.img, emoji: p.emoji, bg: p.bg });
   store.set({ cart });
+  trackGA4('add_to_cart', { currency: 'KES', value: sz.price * qty, items: [{ item_id: sz.rowId, item_name: p.name, item_variant: sz.label, price: sz.price, quantity: qty }] });
 }
 $('#qb-add').addEventListener('click', () => { addToCart(qb.p, qb.size, qb.qty); toast('Added to cart'); closeTop(); });
 $('#qb-buy').addEventListener('click', () => { addToCart(qb.p, qb.size, qb.qty); goTab('cart'); });
