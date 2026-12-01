@@ -774,7 +774,14 @@ details.pc-q summary::after{content:"+";flex:none;width:22px;height:22px;border-
 details.pc-q[open] summary::after{content:"\\2212"}
 details.pc-q p{margin:0 0 12px;padding-right:6px}
 .product-copy-section.pc-order{background:#faf8ff;box-shadow:none}
-.product-copy-section h4.pc-sub{margin:14px 0 8px;color:#5b21b6;font-size:14.5px;line-height:1.35;font-weight:700;letter-spacing:-.005em}`;
+.product-copy-section h4.pc-sub{margin:14px 0 8px;color:#5b21b6;font-size:14.5px;line-height:1.35;font-weight:700;letter-spacing:-.005em}
+.product-copy-section{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#fcfaff 100%);border-left:3px solid #7c3aed;box-shadow:0 5px 18px rgba(45,27,78,.06)}
+.product-copy-section:first-of-type{background:linear-gradient(145deg,#fff 0%,#f8f5ff 100%)}
+.product-copy-section h3{display:flex;align-items:center;gap:9px;letter-spacing:-.018em}
+.product-copy-section h3:before{content:'';width:7px;height:7px;flex:none;border-radius:2px;background:#7c3aed;transform:rotate(45deg)}
+.product-copy-section p{max-width:76ch}
+.product-copy-section a{color:#5b21b6;text-decoration:underline;text-decoration-color:#c4b5fd;text-underline-offset:2px}
+.product-copy-section li::marker{color:#7c3aed}`;
 function renderProductDescription(target, source) {
   const root = $(target); if (!root) return;
   root.replaceChildren();
