@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 
 const script = resolve('seo-crawl-links.mjs');
 const dir = mkdtempSync(join(tmpdir(), 'crawl-links-'));
@@ -51,3 +52,20 @@ run();
 assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run leaves category output unchanged');
 assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), home, 'second run leaves homepage output unchanged');
 console.log('OK: seo-crawl-links adds category and homepage SEO links, avoids duplicates, and is safe to run twice');
+
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const shellProductLink = productLinks.shellProductLink || productLinks;
+assert.equal(shellProductLink('romectin-1-8-ec-250ml'), 'https://stermontarcade.co.ke/?product=romectin-1-8-ec-250ml', 'customer-action URLs retain the shell route');
+assert.equal(productLinks.crawlProductLink('romectin-1-8-ec-250ml'), 'https://stermontarcade.co.ke/p/romectin-1-8-ec-250ml.html', 'crawl URL uses canonical /p/ path');
+assert.equal(productLinks.crawlProductLink('topcop-50-wp-1kg'), 'https://stermontarcade.co.ke/p/topcop-50-wp-1kg.html', 'second underlinked product uses canonical /p/ path');
+const relatedSource = readFileSync(resolve('seo-related-fill.mjs'), 'utf8');
+const productSource = readFileSync(resolve('generate-products.mjs'), 'utf8');
+const blogSource = readFileSync(resolve('blog-build.mjs'), 'utf8');
+assert.match(relatedSource, /href="\$\{crawlProductLink\(/, 'related-product links use canonical crawl URLs');
+assert.match(relatedSource, /romectin-1-8-ec-250ml\.html/, 'Romectin is prioritized for incoming links');
+assert.match(relatedSource, /topcop-50-wp-1kg\.html/, 'Topcop is prioritized for incoming links');
+assert.match(productSource, /data-crawl-link href="\$\{crawlProductLink\(/, 'product-silo crawl anchors use canonical URLs');
+assert.match(blogSource, /Products discussed in this guide/, 'blog generator creates a contextual crawl-link section');
+assert.match(blogSource, /href="\/p\/'/, 'blog crawl-link section points to canonical /p/ URLs');
+console.log('OK: product, related-product, category and blog crawl links use canonical /p/ URLs while customer-action links retain the shell route');
+
