@@ -17,7 +17,7 @@ writeFileSync(join(dir, 'p', 'topcop-50-wp-1kg.html'), product('Topcop 50 WP 1kg
 writeFileSync(join(dir, 'p', 'wrapped-name.html'), product('<span>Wrapped Name</span>', 'cat-a'));
 writeFileSync(join(dir, 'p', 'hidden.html'), product('Hidden', 'cat-a', 'noindex, follow'));
 writeFileSync(join(dir, 'p', 'stub.html'), '<html><body>redirect stub</body></html>');
-writeFileSync(join(dir, 'c', 'cat-a.html'), '<html><body><main><h1>Cat A</h1></main></body></html>');
+writeFileSync(join(dir, 'c', 'cat-a.html'), '<html><body><main><h1>Cat A</h1><!--stm-crawl-links--><section class="seo-links" aria-label="All products in this category"><h2>All products in this category</h2><ul><li><a href="https://stermontarcade.co.ke/p/removed-old-product.html">Removed old product</a></li></ul></section></main></body></html>');
 // A moved category (redirect stub, no <main>) falls back to its parent; a stub with no parent is reported, never silently dropped.
 const stubPage = '<html><head><meta name="robots" content="noindex, follow"></head><body><p>This category has moved.</p></body></html>';
 writeFileSync(join(dir, 'p', 'c-moved.html'), product('C Moved', 'cat-moved'));
@@ -32,6 +32,8 @@ const first = run();
 assert.equal(first.status, 0, first.stderr);
 const html = readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8');
 assert.ok(html.includes('<section class="seo-links"'), 'category page gets an seo-links section');
+assert.ok(!html.includes('removed-old-product'), 'stale crawl links are replaced from the current active catalogue');
+assert.equal(html.split('<!--stm-crawl-links-->').length - 1, 1, 'category hub has exactly one refreshed crawl-link section');
 assert.ok(html.includes('<a href="https://stermontarcade.co.ke/p/a-one.html">A One</a>') && html.includes('<a href="https://stermontarcade.co.ke/p/b-two.html">B Two &amp; Co</a>'));
 assert.ok(html.includes('<a href="https://stermontarcade.co.ke/p/wrapped-name.html">Wrapped Name</a>'), 'wrapped breadcrumb product name falls back to the generated H1');
 assert.ok(html.indexOf('/p/romectin-1-8-ec-250ml.html') < html.indexOf('/p/topcop-50-wp-1kg.html'), 'priority crawl targets lead the category links in the requested order');
@@ -50,6 +52,7 @@ assert.ok(homeSection.includes('<h2>Shop</h2>'), 'existing homepage SEO section 
 assert.ok(homeSection.includes('<a href="https://stermontarcade.co.ke/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked inside homepage SEO links');
 assert.equal(homeSection.split('href="https://stermontarcade.co.ke/p/d-lost.html"').length - 1, 1, 'orphan link appears once');
 assert.ok(first.stdout.includes('1 otherwise-unassigned product page(s) linked from homepage SEO links'), 'homepage fallback is reported');
+assert.ok(first.stdout.includes('1 stale sections replaced'), 'stale category section refresh is reported');
 run();
 assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run leaves category output unchanged');
 assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), home, 'second run leaves homepage output unchanged');
