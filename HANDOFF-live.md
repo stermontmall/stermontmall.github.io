@@ -1,3 +1,10 @@
+## 2026-12-01 11:15 (Africa/Nairobi) - Open-issue check after #1419 merge (no code changed)
+- #1419 merged (068ef3a), rebuild and Pages deploy succeeded. Static order/cart samples keep their previous style.
+- BUG: seo-related-fill.mjs PRIORITY_FILES sorts ahead of category family, so romectin and topcop appear in "More from / You may also like" across unrelated product pages (each now linked from 693 HTML files; seen on baby wipes and a TV). Next: awaiting owner approval to drop that global priority.
+- Price watch scheduled runs fail (28-30 Nov listed); price-watch.mjs is not in the repo.
+- Site audit failing on colour contrast. ImageKit upload run 46498418896: 1 of 4 images failed.
+- #1418 open, checks pass.
+
 ## 2026-12-01 - 95-product Google indexing audit resumed (branch `wip-product-indexing-95`)
 - Done: connected to Neon project `restless-shape-79120240`, database `stermont`, and GitHub repo. Re-queried latest `google_index_inspections` row per URL, joined against active `public.products`; exact current-active baseline is 597 indexed / 95 not indexed: 47 unknown, 35 discovered, 10 crawled-not-indexed, 2 404, 1 redirect.
 - Done: read `HANDOFF-live.md`, `HANDOFF.md`, `CLAUDE.md`, `PUBLISHING_RULES.md`, and live `publishing_rules.publish_products`. Live Neon rule and mirror are Version 8; `CLAUDE.md` still says Version 6. Follow Version 8 as live source of truth; this indexing task does not publish products.
