@@ -28,7 +28,7 @@ test('product and related-product generators use canonical crawl links, not cust
 test('category and blog crawl generators emit canonical /p/ anchors', () => {
   const category = readFileSync('seo-crawl-links.mjs', 'utf8');
   const blog = readFileSync('blog-build.mjs', 'utf8');
-  assert.match(category, /href="\/p\/\$\{f\}"/);
+  assert.ok(category.includes('href: `/p/${f}`'));
   assert.match(blog, /Products discussed in this guide/);
   assert.match(blog, /href="\/p\/'/);
 });
