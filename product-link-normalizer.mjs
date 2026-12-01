@@ -68,7 +68,7 @@ export function normalizeGeneratedProductPages() {
   for (const file of files) {
     const before = fs.readFileSync(file, 'utf8');
     const top = file.split(path.sep)[0];
-    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog');
+    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog' || top === 'p');
     if (after !== before) { fs.writeFileSync(file, after); changed++; }
   }
   console.log(`Normalized visible product links on ${changed} generated page(s); canonical and SEO crawl URLs preserved.`);
