@@ -12594,5 +12594,37 @@
     "image_source": "https://www.elephant-vert.com/wp-content/uploads/2023/01/Le-mot-du-DG-2-martin-montbarbon.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "termikill-35-sc-25ml-v8-20261201",
+    "source": "https://agroduka.ke/termikill-35-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/termikill-35-sc-25ml-v8-20261201_Oh-sxGS1G.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/termikill-35-sc-25ml-v8-20261201_Oh-sxGS1G.jpg",
+    "width": 615,
+    "height": 615,
+    "bytes": 22916,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://agroduka.ke/images/detailed/11/Termikil-35-SC.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "wisdom-ulv-fogger-7l-v8-20261201",
+    "source": "https://wisdomcontrolenterprise.co.ke/product/ulv-fogger-machine-kenya/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wisdom-ulv-fogger-7l-v8-20261201_Cx-ZssNke.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wisdom-ulv-fogger-7l-v8-20261201_Cx-ZssNke.jpg",
+    "width": 600,
+    "height": 450,
+    "bytes": 36548,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://wisdomcontrolenterprise.co.ke/wp-content/uploads/2026/03/Ulv-fogger-2-600x450.jpeg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
