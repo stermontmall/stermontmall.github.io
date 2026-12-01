@@ -1,3 +1,9 @@
+## 2026-12-01 18:42 (Africa/Nairobi) — Related-link assertion corrected
+- The single-pass guard parsed successfully and reached its first source assertion, which failed because the test's expected template literal accidentally contained a doubled `{` (`${{crawlProductLink...`) after placeholder expansion.
+- Fixed the expected source fragment to exactly match the generator's `data-crawl-link href="${crawlProductLink(sl(x.id))}"` template.
+- The generated catalogue build itself succeeded again; the failure was isolated to the test assertion, not the generated URLs.
+- Next: rerun branch verification and continue through mobile-shell route checks.
+
 ## 2026-12-01 18:40 (Africa/Nairobi) — Homepage route assertion syntax correction
 - The clean single-pass link guard reached CI but failed at parse time on one missing closing quote in the homepage `location.replace` assertion.
 - Fixed that exact string literal; no runtime application code or generated output changed.
