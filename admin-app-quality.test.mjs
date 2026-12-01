@@ -62,6 +62,7 @@ assert.match(emails, /dispatched/);
 assert.equal(twa.packageId, "co.ke.stermontarcade.admin");
 assert.equal(twa.host, "stermontarcade.co.ke");
 assert.equal(twa.startUrl, "/admin/");
+assert.match(androidManifest, /android\.permission\.INTERNET/);
 assert.match(androidManifest, /android\.support\.customtabs\.trusted\.DEFAULT_URL/);
 assert.match(androidManifest, /pathPrefix="\/admin\/"/);
 assert.match(androidGradle, /androidbrowserhelper:2\.8\.0/);
