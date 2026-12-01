@@ -20,7 +20,7 @@ const unlinkMissingProducts = html => html.replace(
     let slug = rawSlug; try { slug = decodeURIComponent(slug); } catch {}
     return fs.existsSync(path.join('p', slug + '.html')) ? all : label;
   });
-const rewriteBody = (html, categories = false, products = false) => {
+const rewriteBody = (html, categories = false, products = false, canonicalProducts = false) => {
   const head = [];
   let body = String(html || '').replace(/<head\b[\s\S]*?<\/head>/gi, block => { head.push(block); return ''; });
   const preserved = [];
@@ -29,6 +29,8 @@ const rewriteBody = (html, categories = false, products = false) => {
   preserve(/<nav[^>]*class=["'][^"']*\bbc\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/gi);
   preserve(/<!--\s*seo-links:start\s*-->[\s\S]*?<!--\s*seo-links:end\s*-->/gi);
   preserve(/<section[^>]*class=["'][^"']*\bseo-links\b[^"']*["'][^>]*>[\s\S]*?<\/section>/gi);
+  preserve(/<a\b[^>]*\bdata-crawl-link\b[^>]*>[\s\S]*?<\/a>/gi);
+  if (canonicalProducts) preserve(/<a\b[^>]*\bhref=(['"])(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/[^'"]+\.html(?:[?#][^'"]*)?\1[^>]*>[\s\S]*?<\/a>/gi);
   body = body.replace(/<a\b([^>]*?)\bhref=(["'])([^"']+)\2([^>]*)>/gi, (all, before, quote, href, after) => {
     const match = href.match(/^(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^/?#]+)\.html(?:[?#].*)?$/i);
     if (!match) return all;
@@ -47,8 +49,8 @@ const rewriteBody = (html, categories = false, products = false) => {
       : label;
   });
   if (categories) body = normalizeCategoryLinks(body);
-  if (products) body = unlinkMissingProducts(body);
   body = body.replace(/<!-- stm-preserved-(\d+) -->/g, (_m, i) => preserved[Number(i)]);
+  if (products) body = unlinkMissingProducts(body);
   // The head is lifted out above and put back first; keep <!doctype> and <html> in front of it so every page stays a valid document.
   return normalizeDocumentOrder(head.join('') + body);
 };
@@ -66,7 +68,7 @@ export function normalizeGeneratedProductPages() {
   for (const file of files) {
     const before = fs.readFileSync(file, 'utf8');
     const top = file.split(path.sep)[0];
-    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c');
+    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog' || top === 'p');
     if (after !== before) { fs.writeFileSync(file, after); changed++; }
   }
   console.log(`Normalized visible product links on ${changed} generated page(s); canonical and SEO crawl URLs preserved.`);

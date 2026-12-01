@@ -6,7 +6,8 @@ import './seo-blog-chrome.mjs';   // 2026-11-05: shell top bar + bottom nav on e
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const shellProductLink = productLinks.shellProductLink || productLinks;
 
 const SITE = 'https://stermontarcade.co.ke';
 const START = '<!--BLOG-POSTS-START-->', END = '<!--BLOG-POSTS-END-->';
@@ -26,6 +27,28 @@ if (!existsSync('blog')) { console.log('No blog folder - nothing to do.'); proce
 
 // ---- read every published post ----
 const posts = [];
+const blogCrawlProducts = existsSync('p')
+  ? readdirSync('p').filter(file => file.endsWith('.html')).flatMap(file => {
+      const productHtml = readFileSync('p/' + file, 'utf8');
+      if (!productHtml.includes('<meta name="stm-id"') || !/<meta name="robots" content="index/i.test(productHtml)) return [];
+      const match = productHtml.match(/<h1>([\s\S]*?)<\/h1>/i);
+      if (!match) return [];
+      const name = match[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
+      return name ? [{ slug: file.replace(/\.html$/i, ''), name }] : [];
+    })
+  : [];
+const addBlogProductCrawlLinks = html => {
+  const marker = '<!--stm-blog-crawl-products-->';
+  const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').toLowerCase();
+  const products = blogCrawlProducts.filter(product => visible.includes(product.name.toLowerCase())).slice(0, 6);
+  if (!products.length || !html.includes('</main>')) return html;
+  const block = marker + '<section class="seo-links" aria-label="Products discussed in this guide"><h2>Products discussed in this guide</h2><ul>' +
+    products.map(product => '<li><a href="/p/' + encodeURIComponent(product.slug) + '.html">' + esc(product.name) + '</a></li>').join('') +
+    '</ul></section>';
+  const start = html.indexOf(marker), end = start >= 0 ? html.indexOf('</section>', start) + 10 : -1;
+  if (start >= 0 && end > start) return html.slice(0, start) + block + html.slice(end);
+  return html.replace('</main>', block + '</main>');
+};
 const normalizePostProductLinks = html => {
   html = normalizeCategoryLinks(html);
   const headEnd = html.indexOf('</head>');
@@ -34,12 +57,8 @@ const normalizePostProductLinks = html => {
   let body = html.slice(headEnd + 7);
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_PRESERVED_' + (preserved.length - 1) + '__'; };
-  body = body.replace(/<script[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, hold)
-    .replace(/<nav[^>]*class=["'][^"']*\bbc\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/gi, hold)
-    .replace(/<!--\s*seo-links:start\s*-->[\s\S]*?<!--\s*seo-links:end\s*-->/gi, hold)
-    .replace(/<section[^>]*class=["'][^"']*\bseo-links\b[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, hold);
-  body = body.replace(/\bhref=(["'])(https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:#[^"']*)?\1/gi,
-    (m, quote, host, productSlug) => 'href=' + quote + shellProductLink(decodeURIComponent(productSlug)) + quote);
+  // Authored canonical /p/ anchors remain unchanged for Google crawl discovery.
+  // Keep authored canonical /p/ product anchors unchanged for Google crawl discovery.
   body = body.replace(/\bhref=(["'])(https:\/\/wa\.me\/[^"']+)\1/gi, (m, quote, value) => {
     try {
       const url = new URL(value), message = url.searchParams.get('text') || '';
@@ -55,7 +74,7 @@ const normalizePostProductLinks = html => {
 for (const f of readdirSync('blog').filter(f => f.endsWith('.html') && f !== 'index.html').sort()) {
   const file = `blog/${f}`;
   const original = readFileSync(file, 'utf8');
-  const h = normalizePostProductLinks(original);
+  const h = addBlogProductCrawlLinks(normalizePostProductLinks(original));
   if (h !== original) writeFileSync(file, h);
   const slug = f.replace(/\.html$/, '');
   if (/<meta name=["']robots["'] content=["'][^"']*noindex/i.test(h)) { console.log(`Skipping ${f} (noindex).`); continue; }

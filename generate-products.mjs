@@ -34,7 +34,9 @@ import { createRequire } from 'node:module';
 import { isIndexablePage } from './sitemap-indexable.mjs';
 import { auditProducts } from './seo-catalog-guard.mjs';
 import { LIST as OLD_REDIRECT_LIST, parseRedirects, writeOldRedirects } from './old-url-redirects.mjs';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const shellProductLink = productLinks.shellProductLink || productLinks;
+const crawlProductLink = productLinks.crawlProductLink;
 const imageKitUrl = createRequire(import.meta.url)('./imagekit-url.js');
 import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
@@ -205,7 +207,7 @@ function productContentHtml(p) {
   if (!Array.isArray(sections) || !sections.length) return '';
   const paragraphHtml = x => {
     if (typeof x !== 'string') return '';
-    const safe = esc(x).replace(/\[([^\]]+)\]\((\/p\/([a-z0-9-]+)\.html)\)/g, (_match, label, _path, slug) => '<a href="' + esc(shellProductLink(slug)) + '">' + label + '</a>');
+    const safe = esc(x).replace(/\[([^\]]+)\]\((\/p\/([a-z0-9-]+)\.html)\)/g, (_match, label, _path, slug) => '<a data-crawl-link href="' + esc(crawlProductLink(slug)) + '">' + label + '</a>');
     return '<p>' + safe + '</p>';
   };
   return '<div class="box product-content"><h2 style="margin-top:0">More about ' + esc(p.name) + '</h2>' +
@@ -235,14 +237,20 @@ footer{max-width:1160px;margin:2rem auto;padding:1.2rem clamp(1rem,3vw,2rem);col
 // Final output guard: imported descriptions and future sections can contain legacy
 // product URLs. Normalize customer-visible anchors at the shared render boundary;
 // canonical, Open Graph and JSON-LD URLs are intentionally outside body.
-const normalizeCustomerProductLinks = html => String(html || '').replace(
-  /(\bhref\s*=\s*)(["'])(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^"'?#\s]+)\.html(?:[?#][^"']*)?\2/gi,
-  (_match, prefix, quote, rawSlug) => {
-    let slug = rawSlug;
-    try { slug = decodeURIComponent(slug); } catch {}
-    return prefix + quote + esc(shellProductLink(slug)) + quote;
-  }
-);
+const normalizeCustomerProductLinks = html => {
+  const preserved = [];
+  const hold = value => { preserved.push(value); return '__STM_CRAWL_LINK_' + (preserved.length - 1) + '__'; };
+  let out = String(html || '').replace(/<a\b[^>]*\bdata-crawl-link\b[^>]*>[\s\S]*?<\/a>/gi, hold);
+  out = out.replace(
+    /(\bhref\s*=\s*)(["'])(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^"'?#\s]+)\.html(?:[?#][^"']*)?\2/gi,
+    (_match, prefix, quote, rawSlug) => {
+      let slug = rawSlug;
+      try { slug = decodeURIComponent(slug); } catch {}
+      return prefix + quote + esc(shellProductLink(slug)) + quote;
+    }
+  );
+  return out.replace(/__STM_CRAWL_LINK_(\d+)__/g, (match, index) => preserved[Number(index)] || match);
+};
 
 const shell = ({ title, desc, path, og, body, ld, ogType = 'website', extra = '', robots = 'index, follow, max-image-preview:large' }) => `<!doctype html>
 <html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -631,7 +639,7 @@ const card = p => `<li data-name="${esc(p.name)}" data-price="${Math.max(0, Numb
 
 // Helpful, category-specific buying checks. Avoid inventing product specifications, certifications or warranty terms.
 function productSiloHtml(p, cat, related) {
-  if (!cat) return related.length ? `<section class="product-silo"><h2>Related products</h2><div class="silo-products">${related.map(x => `<a href="${shellProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div></section>` : '';
+  if (!cat) return related.length ? `<section class="product-silo"><h2>Related products</h2><div class="silo-products">${related.map(x => `<a data-crawl-link href="${crawlProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div></section>` : '';
   const parent = Object.entries(HUBS).find(([hubSlug, hub]) => hubSlug !== cat.slug && hub.kids.includes(cat.slug));
   const hubSlug = parent ? parent[0] : cat.slug;
   const hub = byCat[hubSlug] || byCat[cat.slug] || cat;
@@ -662,7 +670,7 @@ function productSiloHtml(p, cat, related) {
     <h3>Shop the main category</h3>
     <div class="silo-links"><a href="${hubUrl}">${esc(hub.name || cat.name)} in Kenya</a></div>
     ${children.length ? `<h3>Related categories</h3><div class="silo-links">${children.map(slug => `<a href="/c/${encodeURIComponent(slug)}.html">${esc(byCat[slug].name)}</a>`).join('')}</div>` : ''}
-    ${related.length ? `<h3>Related products</h3><div class="silo-products">${related.slice(0,6).map(x => `<a href="${shellProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div>` : ''}
+    ${related.length ? `<h3>Related products</h3><div class="silo-products">${related.slice(0,6).map(x => `<a data-crawl-link href="${crawlProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div>` : ''}
     ${guides.length ? `<h3>Helpful guides</h3><ul class="silo-guides">${guides.map(([url,label]) => `<li><a href="${url}">${esc(label)}</a></li>`).join('')}</ul>` : ''}
   </section>`;
 }

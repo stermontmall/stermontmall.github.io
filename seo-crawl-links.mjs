@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const PDIR = 'p', CDIR = 'c', MARK = '<!--stm-crawl-links-->';
+const PRIORITY_SLUGS = new Set(['romectin-1-8-ec-250ml', 'topcop-50-wp-1kg']);
 const pick = (html, re) => (html.match(re) || [])[1];
 
 if (!existsSync(PDIR) || !existsSync(CDIR)) {
@@ -53,7 +54,11 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     const html = readFileSync(file, 'utf8');
     if (html.includes(MARK)) { already++; continue; }
     const end = html.lastIndexOf('</main>');
-    items.sort((a, b) => a.name.localeCompare(b.name));
+    items.sort((a, b) => {
+      const aPriority = PRIORITY_SLUGS.has(a.href.replace(/^\/p\//, '').replace(/\.html$/, ''));
+      const bPriority = PRIORITY_SLUGS.has(b.href.replace(/^\/p\//, '').replace(/\.html$/, ''));
+      return Number(bPriority) - Number(aPriority) || a.name.localeCompare(b.name);
+    });
     const section = `${MARK}<section class="seo-links" aria-label="All products in this category"><h2>All products in this category</h2>` +
       `<ul style="columns:2 260px;padding-left:1.2rem;line-height:1.9">${items.map(i => `<li><a href="${i.href}">${i.name}</a></li>`).join('')}</ul></section>\n`;
     writeFileSync(file, html.slice(0, end) + section + html.slice(end));

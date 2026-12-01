@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 const shellProductLink = createRequire(import.meta.url)('./product-links.js');
 assert.equal(shellProductLink('premise-200-sc-termiticide-50-ml'), 'https://stermontarcade.co.ke/?product=premise-200-sc-termiticide-50-ml');
 assert.equal(shellProductLink(''), 'https://stermontarcade.co.ke/');
+assert.equal(shellProductLink.crawlProductLink('romectin-1-8-ec-250ml'), 'https://stermontarcade.co.ke/p/romectin-1-8-ec-250ml.html');
 
 const helper = readFileSync('product-links.js', 'utf8');
 assert.ok(helper.includes("return 'https://stermontarcade.co.ke/?product='"));
@@ -22,6 +23,10 @@ assert.ok(homepage.includes('<!-- seo-links:start -->') && homepage.includes('<!
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
 assert.ok(generator.includes('const normalizeCustomerProductLinks = html =>'));
+assert.ok(generator.includes('data-crawl-link href="${crawlProductLink(sl(x.id))}"'), 'related-product links must use canonical crawl URLs');
+const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
+assert.ok(linkNormalizer.includes('data-crawl-link'), 'final link normalization must preserve marked crawl links');
+assert.ok(linkNormalizer.includes("top === 'blog' || top === 'p'"), 'blog and product-page product links must retain canonical /p/ URLs');
 assert.ok(generator.includes('$' + '{normalizeCustomerProductLinks(body)}'));
 for (const marker of ['href="' + '$' + '{shellProductLink(sl(p.id))}"', '$' + '{shellProductLink(v.slug || p.slug || p.id)}']) {
   assert.ok(generator.includes(marker), 'product generator must use the mobile-shell helper for: ' + marker);
@@ -29,7 +34,9 @@ for (const marker of ['href="' + '$' + '{shellProductLink(sl(p.id))}"', '$' + '{
 assert.ok(generator.includes('<a href="' + '$' + '{shellProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward to the current page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
 for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
-  assert.ok(readFileSync(file, 'utf8').includes('shellProductLink'), file + ' must use the shared mobile-shell URL helper');
+  const source = readFileSync(file, 'utf8');
+  const expectedHelper = file === 'seo-related-fill.mjs' ? 'crawlProductLink' : 'shellProductLink';
+  assert.ok(source.includes(expectedHelper), file + ' must use the shared product URL helper');
 }
 const whatsappShell = readFileSync('mobile-shell/pp-whatsapp.js', 'utf8');
 assert.ok(whatsappShell.includes("BASE + '/?product='"));
@@ -68,8 +75,12 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
     body = body.replace(/<section[^>]*class=["'][^"']*seo-links[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, '');
     const anchors = [...body.matchAll(/<a\b([^>]*)href=(['"])(.*?)\2/gi)];
     for (const match of anchors) {
-      const href = match[3];
-      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
+      const attrs = match[1], href = match[3];
+      if (/\bdata-crawl-link\b/i.test(attrs)) {
+        if (!/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': marked crawl anchor must use canonical /p/ URL: ' + href);
+        continue;
+      }
+      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href) && !file.startsWith('p/')) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
           if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a static SEO product URL');

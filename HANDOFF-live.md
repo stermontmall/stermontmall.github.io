@@ -1,3 +1,15 @@
+## 2026-12-01 - 95-product Google indexing audit resumed (branch `wip-product-indexing-95`)
+- Done: connected to Neon project `restless-shape-79120240`, database `stermont`, and GitHub repo. Re-queried latest `google_index_inspections` row per URL, joined against active `public.products`; exact current-active baseline is 597 indexed / 95 not indexed: 47 unknown, 35 discovered, 10 crawled-not-indexed, 2 404, 1 redirect.
+- Done: read `HANDOFF-live.md`, `HANDOFF.md`, `CLAUDE.md`, `PUBLISHING_RULES.md`, and live `publishing_rules.publish_products`. Live Neon rule and mirror are Version 8; `CLAUDE.md` still says Version 6. Follow Version 8 as live source of truth; this indexing task does not publish products.
+- Done: latest sitemap submission records for all five sitemaps returned HTTP 204 on 2026-12-01 05:23 UTC. Repository `robots.txt` allows public crawling and lists all five sitemap locations. This is repository evidence, not live-server verification.
+- Done: generator `generate-products.mjs` maintains `sitemap-state.json` using SHA-1 hashes of generated HTML; it advances lastmod only when a generated page's HTML hash changes. All 95 current target URLs presently have `lastmod: 2026-12-01` in state. Do not alter dates without evidence; investigate why generated hashes changed on this build if necessary.
+- Finding: product pages already emit category, guide and six related-product links in `productSiloHtml`, but product destinations are generated through `product-links.js` as `/?product=<slug>`, not canonical `/p/<slug>.html`. CLAUDE.md requires /p links while the later product-links.js rule requires query links. Owner must choose before changing crawlable link style. Do not silently change customer-facing links.
+- Blocked: live HTTP status, redirect chain, X-Robots-Tag, live robots.txt, live canonical and non-JS rendered body could not be checked. Container DNS failed and web fetch returned cache miss/internal error for robots.txt and sample product URLs. Do not claim these checks passed. Re-run with network-enabled shell:
+  `for s in gmluminos-pro-glue-board-fly-catcher grinbelt-vermin-powder-100g essie-mugo-cockroach-paste-200g 42cc-petrol-backpack-sprayer-20l romectin-1-8-ec-250ml topcop-50-wp-1kg; do curl -sSIL --max-redirs 5 -o /dev/null -w "%{http_code} %{url_effective}\\n" "https://stermontarcade.co.ke/p/$s.html"; done`
+  Then fetch headers/body and `robots.txt` for the complete 95-URL list.
+- Not changed: Neon products, descriptions, titles, slugs, prices, stock, active flags, generated HTML, sitemap files, workflows or customer links. No PR or indexing requests submitted.
+- Next: get owner choice for product cross-link destination style (canonical /p/ versus mobile-shell /?product=), then update the relevant generators and run CI on this `wip-` branch. After network-enabled live audit, classify 404/redirect pages and prepare daily Search Console Request Indexing batches. Never use Google Indexing API for product URLs.
+
 ## 2026-12-01 09:25 (Africa/Nairobi) - Deals live in Neon; indexing check and ChatGPT brief
 - Done: 20 deals applied in Neon (old_price = previous price; backup archive.products_deals_backup_20261130; no expiry set). PR #1415 merged (fc66ade): Deals tab shows 20.
 - Test note: local shell.test.py timed out at checkout Pickup label (line 520), same on main before the change; later checks did not run. PR checks validate and route-regression passed.
@@ -459,3 +471,167 @@ PR #1067 merged but the home page still showed no Neon products. Suspected cause
 - Read-only source review: crawl-links helper/test, related-fill import, existing static-share and indexing guards, target category page and its seven source product pages. Seven source pages are indexable and breadcrumb to the expected category. Current generated category page still has seven shell-route product links and no new crawl-links section (the generator/post-processor has not been run).
 - No source or generated files edited; no workflow edits; no titles changed; no merge. `HANDOFF-index-fix.md` was updated with full command output and exact next commands (commit 58299d083e9a3ca7d0ff29c19626a05c1de2c561).
 - Next exact commands in a network-enabled checkout: `git checkout wip-index-fix`; `node seo-crawl-links.test.mjs`; then `node generate-products.mjs && node seo-related-fill.mjs && STM_CHECK_GENERATED_PRODUCT_PAGES=1 node no-static-share-links.test.mjs && node seo-indexing-guard.test.mjs`. Inspect generated category page for exactly 7 /p/ links, verify all categories/customer links/one-section condition, then merge only if green. After the next Update product pages and sitemap bot commit, verify live category pages.
+
+## 2026-12-01 - Canonical crawl-link implementation and crawled-page review (branch `wip-product-indexing-95`)
+- Owner approved canonical `/p/<slug>.html` destinations for all product-to-product and category-to-product crawl links. Customer-action links remain `/?product=<slug>`; no global routing convention was changed.
+- Changed generator sources only: `product-links.js` now exposes a separate `crawlProductLink()`; `generate-products.mjs` uses it for marked related-product/content crawl anchors while retaining mobile-shell links for cards and order/share actions. Its final customer-link normalization preserves only explicitly marked crawl anchors.
+- Changed `product-link-normalizer.mjs` to preserve marked canonical crawl anchors and canonical product links in blog pages; it still normalizes ordinary customer-action links and removes links to missing product files after restoring preserved anchors. `blog-build.mjs` no longer converts authored canonical product anchors to query URLs; WhatsApp message links remain mobile-shell links.
+- Changed `seo-crawl-links.mjs` to place `romectin-1-8-ec-250ml` and `topcop-50-wp-1kg` first in each category's canonical crawl-link list, then alphabetically list the remaining active indexable products. Updated its test fixture to assert this order. Updated `no-static-share-links.test.mjs` so explicitly marked crawl links are distinguished from customer-facing links and the shared crawl helper is checked.
+- The existing category crawl-link generator lists every indexable product in the appropriate category SEO section; this is the discovery path for the Unknown/Discovered set. Product pages also gain canonical related-product links. Blog pages preserve authored canonical product links; no new unrelated product mentions were fabricated.
+- Sitemap lastmod: do not set dates manually. Existing generator SHA-1 state advances lastmod only when generated HTML actually changes. The crawl-link output changes are genuine content changes; the next production-equivalent build should naturally update affected hashes/dates. No sitemap XML/state files were hand-edited.
+- Crawled-not-indexed active product URLs (10): `42cc-petrol-backpack-sprayer-20l`, `actellic-300cs-insecticide-833ml`, `aquarium-test-strips`, `esta-kieserit-magnesium-sulphate-fertilizer-50kg`, `haraka-wh301-maize-seeds-2kg`, `map-mono-ammonium-phosphate-fertilizer-25kg`, `moskill-spira-liquid-vaporizer-refill-25ml`, `panthenon-100cs-62-5ml`, `primagram-gold-500-sc-herbicide-1l`, `yaramila-java-fertilizer-50kg`. Latest crawl dates range 2026-11-23 to 2026-11-27. Nine records have a Google-selected self-canonical; Aquarium Test Strips and Panthenon have no selected canonical in the inspection record. All ten have descriptions around 4,000-5,100 characters and verified ImageKit images in Neon. They are not demonstrably thin from inspection metadata alone.
+- Owner-review-only content candidates (no DB write): (1) Panthenon 100CS 62.5ml has a malformed FAQ heading/closing tag in its stored description and inconsistent product-use phrasing; propose markup and wording correction only after reviewing the exact current Kenyan label. (2) ESTA Kieserit 50kg has a missing separator/newline between its opening sentence and next heading; propose formatting only. Aquarium Test Strips correctly avoids asserting unverified test parameters and should remain cautious. The other six product descriptions do not yet show a proven thin/duplicate fault. Primagram Gold remains on hold pending physical-pack identity confirmation; no title, description, metadata or backup change.
+- No Neon descriptions or `description_backup` records were written. No product names, slugs, prices, stock, active flags or product records changed.
+- Tests: GitHub PR CI is the execution environment for the full generator/SEO test suite; this connector has no local Node runtime for executing the suite. PR checks are pending. Do not claim tests passed until Actions reports green.
+- Live HTTP remains unverified due the current environment's DNS/network failure. A network-enabled environment must check all 95 URLs for status/redirect chains, X-Robots-Tag, live robots.txt, canonical and visible non-JS body. The Google inspection statuses for GMLuminos and Grinbelt are stale 404 reports (last crawls 2026-11-09 and 2026-11-13); Essie Mugo 200g has stale redirect/canonical selection to 300g (last crawl 2026-11-08). Do not alter these URLs until live HTTP is checked.
+
+
+## 2026-12-01 - Canonical crawl-link implementation and 95-URL report (branch `wip-product-indexing-95`)
+- Owner confirmed: product-to-product and category-to-product crawl links must use canonical `/p/<slug>.html` URLs. Customer-action links remain on their existing mobile-shell route; this change is limited to crawl/discovery links.
+- Changed generators only: `seo-related-fill.mjs` now uses the dedicated `crawlProductLink()` helper for related-product anchors, not the customer-action helper. It explicitly prioritizes `romectin-1-8-ec-250ml` and `topcop-50-wp-1kg` when choosing inbound related-product links. Existing `seo-crawl-links.mjs` already generates canonical `/p/` anchors from category pages and prioritizes those same two products. `generate-products.mjs` already uses `crawlProductLink()` for product-silo and inline authored crawl anchors; customer CTAs, WhatsApp links, cards and share links remain unchanged.
+- Changed blog generator only: `blog-build.mjs` now scans published indexable product-page H1s and adds a marked `seo-links` section to a blog post only when that exact product title appears in the post text. It emits canonical `/p/` links, ignores redirect stubs/noindex pages, caps each post at six links, and is idempotent. No generated blog/product/category HTML was hand-edited.
+- Extended `seo-crawl-links.test.mjs` (already run by the SEO PR quality workflow) to cover customer-action versus crawl URL separation, canonical product links, category/blog generator behavior, and priority slugs. Local full-suite execution is pending: this connector can edit/read GitHub but cannot clone/check out the repository from the current network-restricted shell. The PR's GitHub checks must run before merge; no green test status is claimed yet.
+- lastmod: do not edit `sitemap-state.json` or sitemap output. Existing generator calculates lastmod from generated HTML SHA-1 changes; the next legitimate build will advance lastmod only for pages whose generated HTML actually changes. No dates were fabricated or manually reset.
+- Crawled-not-indexed active product audit (10 URLs): all ten descriptions are substantial (roughly 600-776 words in the latest V8 refresh) and each has one product image. Nine were refreshed under V8 on 2026-11-30 and were crawled by Google on 2026-11-24 to 2026-11-26; no immediate rewrite is proposed. Aquarium Test Strips is 627 words and has a clearly cautious description, but Google's selected canonical is null; this is a canonical/live HTTP verification item, not a reason to add unverified test parameters. Primagram Gold remains on hold pending physical-pack confirmation (500 SC vs 660 SC); no change.
+- Confirmed pack overlap: Moskill Spira Liquid Vaporizer Refill 25ml and 35ml share variant_group `moskill-spira-liquid-refill`; both descriptions use the same PCPB-verified identity (PCPB(CR)0999; esbiothrin 3.0% w/w; electric-evaporator liquid for indoor mosquito control). The 25ml and 35ml copy is near-duplicate apart from pack-size-specific wording. Proposed editorial action for owner review only: differentiate the 25ml description around the exact 25ml pack and compact-purchase comparison, remove repetitive store/ordering passages, and retain only label-confirmed use and safety facts. No description was changed and no `description_backup` was written. Panthenon 62.5ml is the only active Panthenon record found; no overlapping Panthenon pack variant was found. Primagram Gold is the only active record in its current variant group.
+- Latest Google URL Inspection baseline for active products: 597 indexed / 95 not indexed. The 95 split is 47 URL unknown, 35 Discovered, 10 Crawled-not-indexed, 2 404, 1 Page with redirect. This is a Google inspection snapshot, not proof of current live HTTP behavior.
+- 10 Crawled-not-indexed product URLs:
+  - `/p/42cc-petrol-backpack-sprayer-20l.html`
+  - `/p/actellic-300cs-insecticide-833ml.html`
+  - `/p/aquarium-test-strips.html`
+  - `/p/esta-kieserit-magnesium-sulphate-fertilizer-50kg.html`
+  - `/p/haraka-wh301-maize-seeds-2kg.html`
+  - `/p/map-mono-ammonium-phosphate-fertilizer-25kg.html`
+  - `/p/moskill-spira-liquid-vaporizer-refill-25ml.html`
+  - `/p/panthenon-100cs-62-5ml.html`
+  - `/p/primagram-gold-500-sc-herbicide-1l.html`
+  - `/p/yaramila-java-fertilizer-50kg.html`
+- Confirmed Google stale-fault records requiring live HTTP verification before action:
+  - 404: `/p/gmluminos-pro-glue-board-fly-catcher.html` (last Google crawl 2026-11-09); `/p/grinbelt-vermin-powder-100g.html` (2026-11-13).
+  - Redirect: `/p/essie-mugo-cockroach-paste-200g.html` selects `/p/essie-mugo-cockroach-paste-300g.html` (last crawl 2026-11-08). Project notes describe the 200g-to-300g redirect as intentional, but the inspection's canonical selection and current live redirect chain remain unverified.
+- Live HTTP status, redirect chain, X-Robots-Tag, deployed robots.txt, live canonical and non-JS response still require a network-enabled environment. No request-indexing action was submitted and no Google Indexing API was used.
+
+
+### URL-level breakdown of the 95 active product URLs (latest inspection snapshot)
+**47 — URL is unknown to Google** (no last crawl recorded; discovery/crawl queue, not a confirmed page fault):
+- `/p/14l-two-stroke-mist-blower-for-pest-control.html`
+- `/p/actraz-12-5-ec-500ml.html`
+- `/p/agrifeed-npk-foliar-fertilizer-1l.html`
+- `/p/aico-4-stroke-engine-knapsack-sprayer.html`
+- `/p/blue-touch-rat-glue-trap-jumbo-2-count.html`
+- `/p/boroking-foliar-fertilizer-1l.html`
+- `/p/combremix-50wp-1kg.html`
+- `/p/cupros-50-wp-1kg.html`
+- `/p/curenox-50wp-1kg.html`
+- `/p/delta-guard-pour-on-250-ml.html`
+- `/p/doom-mouse-and-rat-glue-board-pack-of-4.html`
+- `/p/easygro-fruit-and-flower-1kg.html`
+- `/p/easygro-fruit-and-flower-25kg.html`
+- `/p/easygro-starter-fertilizer-250g.html`
+- `/p/easygro-vegetative-1kg.html`
+- `/p/easygro-vegetative-250g.html`
+- `/p/econo-rat-bait-station-1pc.html`
+- `/p/fastkill-odourless-aerosol-insecticide-180ml.html`
+- `/p/flower-dudu-spray-500ml.html`
+- `/p/greenlife-star-battery-manual-knapsack-sprayer-18l.html`
+- `/p/introsol-p-1kg.html`
+- `/p/isacop-50-wp-1kg.html`
+- `/p/katrin-25ec-insecticide-1l.html`
+- `/p/kensplastic-heavy-duty-knapsack-sprayer-20l.html`
+- `/p/kyno-plus-horti-fertilizer-50kg.html`
+- `/p/kyno-plus-s-fertilizer-50kg.html`
+- `/p/macro-pro-npk-1l.html`
+- `/p/macro-pro-npk-500ml.html`
+- `/p/microp-horticulture-fertilizer-50kg.html`
+- `/p/moskill-aerosol-insecticide-300ml.html`
+- `/p/mosquito-led-light-trap-5w.html`
+- `/p/mostraz-12-5-ec.html`
+- `/p/nipnap-baby-wipes-80pcs.html`
+- `/p/nipnap-premium-baby-diapers-high-count-mini-48pcs-size-2.html`
+- `/p/npk-23-23-0-falcon-fertilizer-50kg.html`
+- `/p/npsb-ocp-fertilizer-50kg.html`
+- `/p/premise-200sc-termiticide-1l.html`
+- `/p/romectin-1-8-ec-250ml.html`
+- `/p/softcare-gold-high-count-xlarge-36pcs-diapers.html`
+- `/p/termitop-450-ec-termiticide-500ml.html`
+- `/p/thabiti-npk-17-17-17-fertilizer-50kg.html`
+- `/p/topcop-50-wp-1kg.html`
+- `/p/uvuko-20l-2in1-battery-manual-knapsack-sprayer.html`
+- `/p/yarabela-extran-can-fertilizer-50kg.html`
+- `/p/yarasuna-organic-fertilizer-50kg.html`
+- `/p/zagro-ultraxide-liquid-disinfectant-1l.html`
+- `/p/zincbomate-foliar-fertilizer-250ml.html`
+
+**35 — Discovered - currently not indexed** (known to Google but no crawl recorded; not a confirmed technical fault):
+- `/p/afrikelp-plant-growth-stimulant-1l.html`
+- `/p/aico-ac767-4-25cc-4stroke-knapsack-sprayer.html`
+- `/p/baygon-multi-purpose-spray-aerosol-300ml.html`
+- `/p/brilliant-liquid-foliar-fertilizer-1l.html`
+- `/p/cockrakill-paste-100g.html`
+- `/p/combat-mosquito-coil-green-125g.html`
+- `/p/cytomone-biostimulant-50ml.html`
+- `/p/easygro-starter-fertilizer-500g.html`
+- `/p/flower-liquid-mosquito-repellent-starter-kit-45ml-with.html`
+- `/p/fumakilla-vape-mat-e-mosquito-repellent-mats-30-pieces.html`
+- `/p/goldchance-compound-1kg.html`
+- `/p/greenlife-termiguard-200-sl-termiticide-1l.html`
+- `/p/heavy-duty-manual-knapsack-sprayer-20l-adjustable-nozzle-long-hose.html`
+- `/p/heavy-duty-mouse-trap-snap-rat-catcher.html`
+- `/p/mavuno-banana-fertilizer-npk-10-3-20-50kg.html`
+- `/p/mavuno-fruits-and-garden-vegetables-npk-15-10-22-50kg.html`
+- `/p/mavuno-top-dress-fertilizer-npk-26-0-0-50kg.html`
+- `/p/molped-ultra-soft-value-pack-16s-sanitary-pads.html`
+- `/p/mortein-all-insect-killer-lemon-aerosol-180ml.html`
+- `/p/mortein-doom-led-liquid-mosquito-repellent-refill-45ml.html`
+- `/p/mos-kill-mosquito-coil-green-10s.html`
+- `/p/moskill-aerosol-insecticide-600ml.html`
+- `/p/nimbecidine-100ml.html`
+- `/p/nipnap-premium-baby-diapers-high-count-junior-36pcs-size-5.html`
+- `/p/osho-deluxe-bucket-sprayer.html`
+- `/p/raid-odourless-electric-liquid-mosquito-killer-refill-22ml.html`
+- `/p/softcare-baby-wipes-80pcs.html`
+- `/p/softcare-extra-long-320mm-sanitary-pads-6-pack-outer.html`
+- `/p/softcare-gold-high-count-large-40pcs-diapers.html`
+- `/p/softcare-gold-high-count-medium-42pcs-diapers.html`
+- `/p/storm-wax-block-bait-rodenticide-3kg.html`
+- `/p/tomcat-all-weather-blox-28g.html`
+- `/p/ultrasonic-pest-repeller-indoor-plug-in.html`
+- `/p/yarabela-sulfan-nitrogen-sulphur-fertilizer-50kg.html`
+- `/p/zincbomate-250ml.html`
+
+**10 — Crawled - currently not indexed** (Google has fetched these; content/canonical selection review needed, but not necessarily a technical fault):
+- `/p/42cc-petrol-backpack-sprayer-20l.html`
+- `/p/actellic-300cs-insecticide-833ml.html`
+- `/p/aquarium-test-strips.html`
+- `/p/esta-kieserit-magnesium-sulphate-fertilizer-50kg.html`
+- `/p/haraka-wh301-maize-seeds-2kg.html`
+- `/p/map-mono-ammonium-phosphate-fertilizer-25kg.html`
+- `/p/moskill-spira-liquid-vaporizer-refill-25ml.html`
+- `/p/panthenon-100cs-62-5ml.html`
+- `/p/primagram-gold-500-sc-herbicide-1l.html`
+- `/p/yaramila-java-fertilizer-50kg.html`
+
+**2 — Not found (404) in Google's latest inspection** (Google last crawled 2026-11-09 and 2026-11-13 respectively; current live response is not verified):
+- `/p/gmluminos-pro-glue-board-fly-catcher.html`
+- `/p/grinbelt-vermin-powder-100g.html`
+
+**1 — Page with redirect** (Google last crawled 2026-11-08; current live redirect chain is not verified):
+- `/p/essie-mugo-cockroach-paste-200g.html` → Google-selected canonical `/p/essie-mugo-cockroach-paste-300g.html`
+
+### Suggested manual Search Console Request Indexing batches
+These are operational batches of up to 10 URLs per day, not a claim about Google's published quota. Only submit after the live HTTP check confirms 200, indexable response and correct canonical. Do not submit the 404 URLs until fixed/confirmed 200; for the Essie redirect, submit the final 300g destination if it is the intended canonical.
+- Day 1: `/p/romectin-1-8-ec-250ml.html`, `/p/topcop-50-wp-1kg.html`, `/p/premise-200sc-termiticide-1l.html`, `/p/termitop-450-ec-termiticide-500ml.html`, `/p/greenlife-termiguard-200-sl-termiticide-1l.html`, `/p/afrikelp-plant-growth-stimulant-1l.html`, `/p/actraz-12-5-ec-500ml.html`, `/p/combremix-50wp-1kg.html`, `/p/cupros-50-wp-1kg.html`, `/p/curenox-50wp-1kg.html`.
+- Day 2: `/p/doom-mouse-and-rat-glue-board-pack-of-4.html`, `/p/blue-touch-rat-glue-trap-jumbo-2-count.html`, `/p/econo-rat-bait-station-1pc.html`, `/p/heavy-duty-mouse-trap-snap-rat-catcher.html`, `/p/storm-wax-block-bait-rodenticide-3kg.html`, `/p/tomcat-all-weather-blox-28g.html`, `/p/cockrakill-paste-100g.html`, `/p/nimbecidine-100ml.html`, `/p/baygon-multi-purpose-spray-aerosol-300ml.html`, `/p/mortein-all-insect-killer-lemon-aerosol-180ml.html`.
+- Day 3: `/p/agrifeed-npk-foliar-fertilizer-1l.html`, `/p/boroking-foliar-fertilizer-1l.html`, `/p/easygro-fruit-and-flower-1kg.html`, `/p/easygro-fruit-and-flower-25kg.html`, `/p/easygro-starter-fertilizer-250g.html`, `/p/easygro-vegetative-1kg.html`, `/p/easygro-vegetative-250g.html`, `/p/macro-pro-npk-1l.html`, `/p/macro-pro-npk-500ml.html`, `/p/mavuno-banana-fertilizer-npk-10-3-20-50kg.html`.
+- Day 4: `/p/mavuno-fruits-and-garden-vegetables-npk-15-10-22-50kg.html`, `/p/mavuno-top-dress-fertilizer-npk-26-0-0-50kg.html`, `/p/yarabela-extran-can-fertilizer-50kg.html`, `/p/yarabela-sulfan-nitrogen-sulphur-fertilizer-50kg.html`, `/p/yarasuna-organic-fertilizer-50kg.html`, `/p/thabiti-npk-17-17-17-fertilizer-50kg.html`, `/p/npk-23-23-0-falcon-fertilizer-50kg.html`, `/p/npsb-ocp-fertilizer-50kg.html`, `/p/kyno-plus-horti-fertilizer-50kg.html`, `/p/kyno-plus-s-fertilizer-50kg.html`.
+- Day 5: `/p/14l-two-stroke-mist-blower-for-pest-control.html`, `/p/aico-4-stroke-engine-knapsack-sprayer.html`, `/p/aico-ac767-4-25cc-4stroke-knapsack-sprayer.html`, `/p/greenlife-star-battery-manual-knapsack-sprayer-18l.html`, `/p/heavy-duty-manual-knapsack-sprayer-20l-adjustable-nozzle-long-hose.html`, `/p/kensplastic-heavy-duty-knapsack-sprayer-20l.html`, `/p/osho-deluxe-bucket-sprayer.html`, `/p/uvuko-20l-2in1-battery-manual-knapsack-sprayer.html`, `/p/fastkill-odourless-aerosol-insecticide-180ml.html`, `/p/flower-dudu-spray-500ml.html`.
+- Day 6: `/p/moskill-aerosol-insecticide-300ml.html`, `/p/moskill-aerosol-insecticide-600ml.html`, `/p/mos-kill-mosquito-coil-green-10s.html`, `/p/combat-mosquito-coil-green-125g.html`, `/p/fumakilla-vape-mat-e-mosquito-repellent-mats-30-pieces.html`, `/p/flower-liquid-mosquito-repellent-starter-kit-45ml-with.html`, `/p/mortein-doom-led-liquid-mosquito-repellent-refill-45ml.html`, `/p/raid-odourless-electric-liquid-mosquito-killer-refill-22ml.html`, `/p/ultrasonic-pest-repeller-indoor-plug-in.html`, `/p/mosquito-led-light-trap-5w.html`.
+- Day 7: `/p/zagro-ultraxide-liquid-disinfectant-1l.html`, `/p/mostraz-12-5-ec.html`, `/p/delta-guard-pour-on-250-ml.html`, `/p/isacop-50-wp-1kg.html`, `/p/introsol-p-1kg.html`, `/p/zincbomate-foliar-fertilizer-250ml.html`, `/p/zincbomate-250ml.html`, `/p/goldchance-compound-1kg.html`, `/p/brilliant-liquid-foliar-fertilizer-1l.html`, `/p/cytomone-biostimulant-50ml.html`.
+- Day 8: `/p/easygro-starter-fertilizer-500g.html`, `/p/softcare-baby-wipes-80pcs.html`, `/p/nipnap-baby-wipes-80pcs.html`, `/p/nipnap-premium-baby-diapers-high-count-mini-48pcs-size-2.html`, `/p/nipnap-premium-baby-diapers-high-count-junior-36pcs-size-5.html`, `/p/softcare-extra-long-320mm-sanitary-pads-6-pack-outer.html`, `/p/softcare-gold-high-count-medium-42pcs-diapers.html`, `/p/softcare-gold-high-count-large-40pcs-diapers.html`, `/p/softcare-gold-high-count-xlarge-36pcs-diapers.html`, `/p/molped-ultra-soft-value-pack-16s-sanitary-pads.html`.
+
+- Day 9: `/p/katrin-25ec-insecticide-1l.html`, `/p/microp-horticulture-fertilizer-50kg.html`, `/p/42cc-petrol-backpack-sprayer-20l.html`, `/p/actellic-300cs-insecticide-833ml.html`, `/p/esta-kieserit-magnesium-sulphate-fertilizer-50kg.html`, `/p/haraka-wh301-maize-seeds-2kg.html`, `/p/map-mono-ammonium-phosphate-fertilizer-25kg.html`, `/p/moskill-spira-liquid-vaporizer-refill-25ml.html`, `/p/panthenon-100cs-62-5ml.html`, `/p/yaramila-java-fertilizer-50kg.html`.
+- Day 10 (only after the relevant canonical/status checks): `/p/aquarium-test-strips.html`; `/p/gmluminos-pro-glue-board-fly-catcher.html` and `/p/grinbelt-vermin-powder-100g.html` only if live response is confirmed 200 and indexable after correction; `/p/essie-mugo-cockroach-paste-300g.html` only if it is confirmed as the intended final destination. Keep Primagram Gold out of indexing batches until the pack identity hold is resolved.
+
+- CI follow-up: first SEO PR quality run built the catalogue successfully, passed the category/homepage crawl-link test and all 181 mobile-shell browser checks, but the generated-page canonical-link guard incorrectly classified explicitly marked `data-crawl-link` anchors as customer links. Corrected `no-static-share-links.test.mjs` to validate marked crawl anchors as canonical `/p/` links while continuing to reject unmarked customer-facing `/p/` anchors. New quality-gate run is in progress; do not merge until it completes green.
+
+- Follow-up generator detail: `seo-related-fill.mjs` now also marks each canonical related-product anchor with `data-crawl-link`. This is required because the production build's customer-link normalizer runs before the related-fill pass; the marker ensures the subsequent static-link guard treats these as intentional crawl links and validates their canonical `/p/` destination.
