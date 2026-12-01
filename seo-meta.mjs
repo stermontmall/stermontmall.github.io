@@ -162,7 +162,21 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     if (/active ingredient|formulation|battery|storage|screen|ram|capacity/.test(label)) return label + ': ' + value;
     return '';
   }).filter(Boolean);
-  const sentences = raw.match(/[^.!?]+[.!?](?=\s|$)/g) || [];
+  // Split prose into sentences without treating decimal points in formulations (1.8 EC, 7.5% SC, 2.5kg) as sentence boundaries.
+  const sentences = [];
+  let sentenceStart = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (!'.!?'.includes(ch)) continue;
+    if (ch === '.' && /\d/.test(raw[i - 1] || '') && /\d/.test(raw[i + 1] || '')) continue;
+    if (i + 1 < raw.length && !/\s/.test(raw[i + 1])) continue;
+    const sentence = raw.slice(sentenceStart, i + 1).trim();
+    if (sentence) sentences.push(sentence);
+    sentenceStart = i + 1;
+    while (/\s/.test(raw[sentenceStart] || '')) sentenceStart++;
+  }
+  const finalSentence = raw.slice(sentenceStart).trim();
+  if (finalSentence) sentences.push(finalSentence);
   const baseName = n.replace(/\s+\d+(?:\.\d+)?\s*(?:ml|l|kg|g|litres?|liters?|pcs?|pack)?$/i, '');
   const factualSentences = sentences.map(sentence => {
     let fact = sentence.trim();
