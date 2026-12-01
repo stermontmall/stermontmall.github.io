@@ -16,12 +16,12 @@
     document.body.appendChild(bar);
     bar.querySelector('.stm-pwa-close').addEventListener('click',hide);
     bar.querySelector('.stm-pwa-install-btn').addEventListener('click',async function(){
-      if(mode==='prompt'&&deferred){deferred.prompt();var choice=await deferred.userChoice.catch(function(){return{outcome:'dismissed'}});deferred=null;if(choice&&choice.outcome==='accepted')hide();else{bar.querySelector('.stm-pwa-copy small').textContent='You can install Stermont Arcade later from your browser menu.';}return;}
+      if(deferred){deferred.prompt();var choice=await deferred.userChoice.catch(function(){return{outcome:'dismissed'}});deferred=null;if(choice&&choice.outcome==='accepted')hide();else{bar.querySelector('.stm-pwa-copy small').textContent='You can install Stermont Arcade later from your browser menu.';}return;}
       window.location.href='/app.html';
     });
   }
-  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferred=event;window.__stmInstallPrompt=event;show('prompt');});
+  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferred=event;window.__stmInstallPrompt=event;if(!bar)show('prompt');});
   window.addEventListener('appinstalled',function(){deferred=null;window.__stmInstallPrompt=null;if(bar)bar.remove();bar=null;});
   // Keep a discoverable route even in browsers that do not expose the native install prompt.
-  if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){window.addEventListener('load',function(){setTimeout(function(){show('guide')},1800)},{once:true});}
+  window.addEventListener('load',function(){setTimeout(function(){if(!bar)show('guide')},2200)},{once:true});
 })();
