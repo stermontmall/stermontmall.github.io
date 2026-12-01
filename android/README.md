@@ -26,13 +26,18 @@ Record the SHA-256 fingerprint. Add the keystore and passwords to protected GitH
 
 ## Build procedure
 
-1. Deploy the PWA changes to GitHub Pages.
-2. From a secure machine with Node.js 18+, Java and Android command-line tools, install Bubblewrap: `npm i -g @bubblewrap/cli`.
-3. Validate the deployed PWA: `bubblewrap validate --url=https://stermontarcade.co.ke/admin/`.
-4. Initialize a TWA project from `https://stermontarcade.co.ke/admin/manifest.webmanifest` and set the app identity above. Use `twa-manifest.template.json` as the reference for the generated `twa-manifest.json`.
-5. Configure the private keystore path and alias, then build with Bubblewrap. Keep the keystore outside Git.
-6. Publish the matching Digital Asset Links JSON at `https://stermontarcade.co.ke/.well-known/assetlinks.json`.
-7. Verify the installed APK launches in full-screen TWA mode, then retain the same signing key for all updates.
+1. Deploy the PWA changes to GitHub Pages and confirm `https://stermontarcade.co.ke/admin/` loads.
+2. Generate the persistent release keystore described above. Never upload it as a repository file.
+3. In GitHub repository Settings → Secrets and variables → Actions, add these secrets:
+   - `ADMIN_ANDROID_KEYSTORE_BASE64` — base64-encoded keystore file (`base64 -w0 admin-release.keystore` on Linux).
+   - `ADMIN_ANDROID_KEYSTORE_PASSWORD` — keystore password.
+   - `ADMIN_ANDROID_KEY_ALIAS` — `stermont-admin` (or the alias you chose).
+   - `ADMIN_ANDROID_KEY_PASSWORD` — private-key password.
+4. Open Actions → **Build Stermont Admin Android APK** → Run workflow on `main`.
+5. The workflow builds a signed APK, writes the matching SHA-256 certificate fingerprint to `/.well-known/assetlinks.json`, and triggers the Pages rebuild. It uploads the APK as the `stermont-admin-android-apk` artifact for 14 days. The private keystore is never included in the artifact.
+6. Download the APK artifact from the successful workflow run, install it on Android, and confirm it opens the admin in full-screen TWA mode. Keep the same keystore for every future release.
+
+For a local Bubblewrap validation, use Node.js 18+, Java and Android command-line tools: `npm i -g @bubblewrap/cli`, then `bubblewrap validate --url=https://stermontarcade.co.ke/admin/`. The checked-in `twa-manifest.template.json` documents the Android identity and branding.
 
 ## Current status
 
