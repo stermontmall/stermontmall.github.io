@@ -486,7 +486,7 @@ async function renderDeals() {
   const el = $('#deals-grid'); if (el.dataset.loaded) return;
   el.innerHTML = skeletons(6);
   let items;
-  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 12 })); }
+  try { ({ items } = await fetchProducts({ sort: 'disc', disc: true, size: 20 })); }
   catch (e) { el.innerHTML = '<li class="text-center text-mute py-10" style="grid-column:1/-1">Could not load deals. <button class="underline text-brand" data-retry-deals>Try again</button></li>'; return; }
   items.forEach(p => feed.items.set(p.id, p));
   el.innerHTML = items.map(cardHTML).join(''); el.dataset.loaded = '1';
