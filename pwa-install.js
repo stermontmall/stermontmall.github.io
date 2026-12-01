@@ -20,8 +20,8 @@
       window.location.href='/app.html';
     });
   }
-  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferred=event;show('prompt');});
-  window.addEventListener('appinstalled',function(){deferred=null;if(bar)bar.remove();bar=null;});
+  window.addEventListener('beforeinstallprompt',function(event){event.preventDefault();deferred=event;window.__stmInstallPrompt=event;show('prompt');});
+  window.addEventListener('appinstalled',function(){deferred=null;window.__stmInstallPrompt=null;if(bar)bar.remove();bar=null;});
   // Keep a discoverable route even in browsers that do not expose the native install prompt.
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){window.addEventListener('load',function(){setTimeout(function(){show('guide')},1800)},{once:true});}
 })();
