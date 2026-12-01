@@ -1,3 +1,7 @@
+## 2026-12-01 18:20 (Africa/Nairobi) — Final metadata verification
+- Done: synced final heading/decimal metadata extraction fixes and regression tests from the working branch.
+- In progress: branch-verify rerun now includes the final code. No deployment or database changes.
+
 ## 2026-12-01 18:20 (Africa/Nairobi) — Metadata preview review and decimal-name correction
 - Done: downloaded and inspected the non-deployed generated-site preview from verification run #46676382489. Sample product meta descriptions were 151-154 characters, confirming the 145-155 target was reached.
 - Preview review found two content-quality issues: a decimal product name could be clipped into `8 EC is an`, and a Markdown product heading could leak into the snippet. Fixed by stripping complete Markdown heading lines and removing repeated product-name/copula openings before snippet assembly.
