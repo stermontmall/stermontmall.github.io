@@ -144,8 +144,8 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     .replace(/[•▪●]/g, ' ').replace(/^\s*(?:PRODUCT OVERVIEW|PRODUCT SUMMARY)\s*:?\s*/i, '')
     .replace(/\s+/g, ' ').trim();
   const bulletFacts = String(productDescription || '').split(/\r?\n/)
-    .map(line => line.trim()).filter(line => /^[-*]\s+/.test(line))
-    .map(line => line.replace(/^[-*]\s+/, '').trim());
+    .map(line => line.trim()).filter(line => /^[•*-]\s+/.test(line))
+    .map(line => line.replace(/^[•*-]\s+/, '').trim());
   const compactSpecs = bulletFacts.map(item => {
     const parts = item.split(/:\s*/, 2);
     if (parts.length < 2) return '';
