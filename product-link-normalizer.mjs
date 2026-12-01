@@ -49,8 +49,8 @@ const rewriteBody = (html, categories = false, products = false, canonicalProduc
       : label;
   });
   if (categories) body = normalizeCategoryLinks(body);
-  if (products) body = unlinkMissingProducts(body);
   body = body.replace(/<!-- stm-preserved-(\d+) -->/g, (_m, i) => preserved[Number(i)]);
+  if (products) body = unlinkMissingProducts(body);
   // The head is lifted out above and put back first; keep <!doctype> and <html> in front of it so every page stays a valid document.
   return normalizeDocumentOrder(head.join('') + body);
 };
