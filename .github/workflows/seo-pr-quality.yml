@@ -41,6 +41,7 @@ on:
       - 'seo-overrides.json'
       - 'product-description-html.mjs'
       - 'product-description-html.test.mjs'
+      - 'checkout-network-guard.test.mjs'
       - 'home-grid-ssr.mjs'
       - 'home-grid-ssr.test.mjs'
       - 'kili-pages.js'
@@ -105,6 +106,8 @@ jobs:
       # Reset per-test tab state when asserting the default landing view.
       - name: Nothing may go through /classic.html (guard)
         run: node no-classic-hop.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02-no-classic-hop.log"
+      - name: Test bounded checkout requests and ambiguous order responses
+        run: node checkout-network-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02a-checkout-network.log"
       - name: Canonical static product links guard
         run: node no-static-share-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02b-no-static-share-links.log"
       - name: Test category and homepage product crawl links
@@ -130,6 +133,7 @@ jobs:
             node --check generate-products.mjs
             node --check product-description-html.mjs
             node --check product-description-html.test.mjs
+            node --check checkout-network-guard.test.mjs
             node --check mobile-shell/app.js
             node --check mobile-shell/description.test.mjs
             node --check seo-static-link-graph.mjs
