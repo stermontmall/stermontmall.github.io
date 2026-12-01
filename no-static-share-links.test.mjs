@@ -28,8 +28,10 @@ const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
 assert.ok(linkNormalizer.includes('data-crawl-link'), 'final link normalization must preserve marked crawl links');
 assert.ok(linkNormalizer.includes("top === 'blog' || top === 'p' || top === 'c'"), 'blog, product and category pages must retain canonical /p/ product links');
 assert.ok(generator.includes('$' + '{normalizeCustomerProductLinks(body)}'));
-for (const marker of ['data-crawl-link href="' + '
-  assert.ok(generator.includes(marker), 'product generator must use the mobile-shell helper for: ' + marker);
+const categoryCardMarker = 'data-crawl-link href="' + '$' + '{crawlProductLink(sl(p.id))}"';
+const variantActionMarker = '$' + '{shellProductLink(v.slug || p.slug || p.id)}';
+for (const marker of [categoryCardMarker, variantActionMarker]) {
+  assert.ok(generator.includes(marker), 'product generator must use the correct shared product URL helper for: ' + marker);
 }
 assert.ok(generator.includes('<a href="' + '$' + '{shellProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward to the current page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
