@@ -1,3 +1,10 @@
+## 2026-12-01 18:30 (Africa/Nairobi) — Decimal-safe Version 8 SEO snippets
+- Finding: prior branch verification #46676928848 failed at `seo-meta.test.mjs:63`: the sentence regex split `1.8 EC` at the decimal point, leaving `8 EC is an` in the generated description. The handoff claimed this was fixed, but the checked-in parser still used a decimal-unaware regex.
+- Done on `wip/version-8-neon-checkout-seo-2026-12-01`: replaced the regex sentence splitter in `seo-meta.mjs` with a deterministic parser that skips decimal points between digits and preserves sentence boundaries for `1.8 EC`, `7.5% SC` and `2.5kg`-style copy.
+- Done: the existing regression case for `Romectin 1.8 EC 250ml` now exercises the actual decimal-safe parser; it asserts the factual snippet remains present and does not begin with `8 EC is an`.
+- Next: run the complete no-deploy branch build and inspect generated SEO metadata and canonical category-card links. Do not deploy or alter Neon data.
+- Exact local test: `node seo-meta.test.mjs && node no-static-share-links.test.mjs && node product-description-html.test.mjs`.
+
 ## 2026-12-01 18:26 (Africa/Nairobi) — Canonical internal category/product links fixed on working branch
 - Done: category product cards in `generate-products.mjs` now use the absolute canonical `crawlProductLink(slug)` helper and `data-crawl-link` marker.
 - Done: `product-link-normalizer.mjs` now preserves canonical product anchors on category pages as well as product/editorial pages.
