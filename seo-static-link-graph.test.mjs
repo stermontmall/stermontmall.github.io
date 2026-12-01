@@ -5,6 +5,9 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 const root = 'https://stermontarcade.co.ke';
 const productsHtml = readFileSync('products.html', 'utf8');
 const parent = existsSync('category-parent-map.json') ? JSON.parse(readFileSync('category-parent-map.json', 'utf8')) : {};
+// generate-products.mjs moves these two category hubs out of c/ (the old c/ URL becomes a redirect stub), so the real hub page lives at the root.
+const RELOCATED_HUBS = { 'stermont-cars-for-sale': 'cars-for-sale.html', 'mens-fashion': 'fashion.html' };
+const hubPath = cat => RELOCATED_HUBS[cat] || 'c/' + cat + '.html';
 const files = readdirSync('p').filter(f => f.endsWith('.html'));
 const pages = files.flatMap(file => {
   const html = readFileSync('p/' + file, 'utf8');
@@ -20,7 +23,7 @@ for (const p of pages) {
   assert.ok(productsHtml.includes(p.href), p.file + ' must have an absolute canonical static link from products.html');
   let cat = p.category, catHtml = '';
   for (let i = 0; cat && i < 5; i++, cat = parent[cat]) {
-    const path = 'c/' + cat + '.html';
+    const path = hubPath(cat);
     if (existsSync(path)) {
       const candidate = readFileSync(path, 'utf8');
       if (candidate.includes('</main>')) { catHtml = candidate; break; }

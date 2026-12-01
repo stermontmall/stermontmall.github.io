@@ -1,3 +1,9 @@
+## 2026-12-01 15:55 (Africa/Nairobi) - Link-graph CI failure, second cause (same branch)
+- After f6aa444 the loader keeps slugs (CI: 0 "no custom slug"); the step then failed on mercedes-benz-cla-200-for-sale-kenya.html: Cars for Sale (`stermont-cars-for-sale`) hub is relocated to /cars-for-sale.html by generate-products.mjs, c/stermont-cars-for-sale.html is a redirect stub, and seo-static-link-graph.test.mjs only looked in c/.
+- Fix: test now resolves relocated hubs (stermont-cars-for-sale -> cars-for-sale.html, mens-fashion -> fashion.html). Generator and crawl-links unchanged; the Mercedes page is already linked from /cars-for-sale.html.
+- Not run locally: whole test (checked-in products.html is stale until CI regenerates). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: confirm PR #1428 SEO quality gate is green; later steps (link-check, canonical links, SEO audit) have not yet run on this branch.
+
 ## 2026-12-01 15:45 (Africa/Nairobi) - Fix CI link-graph failure on wip-v8-seo-rendering-indexing-20261201
 - Cause: live Neon `public.products` has no `content_updated_at` column (migrations/2026-12-01-product-content-lastmod-v8.sql not applied). All three slug-bearing select shapes in generate-products.mjs requested it, so the loader fell through to a shape with no slug/SEO fields: CI logged "no custom slug" for all 671 products, every page became a UUID address, and seo-static-link-graph.test.mjs failed on 64d58cf3-...html (Mercedes CLA 200, real slug mercedes-benz-cla-200-for-sale-kenya).
 - Fix: added the same three shapes without content_updated_at after the preferred ones (generate-products.mjs); regression assertion in product-content-lastmod-migration.test.mjs. Sitemap lastmod keeps its created_at baseline until the column exists.
