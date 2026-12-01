@@ -644,3 +644,5 @@ ryobi-18v-cordless-pressure-sprayer-3-5l-v8-20261201|https://myagrovet.com/produ
 ryobi-18v-cordless-fogger-2l-v8-20261201-retry|https://myagrovet.com/product/18v-cordless-fogger-2-litre-tank
 ryobi-3l-pressure-sprayer-v8-20261201|https://www.myagrovet.co.ke/product/3-litre-pressure-sprayer-hand-pump
 ryobi-5l-pressure-sprayer-v8-20261201|https://www.myagrovet.co.ke/product/5-litre-pressure-sprayer-hand-pump
+wq-10l-manual-pressure-sprayer-v8-20261201|https://www.myagrovet.co.ke/product/10-litres-sprayer-hand-pump-sprayer-10l-adjustable-jet-graduated
+farmate-20l-manual-knapsack-sprayer-v8-20261201|https://www.myagrovet.co.ke/products.php?id=7203
