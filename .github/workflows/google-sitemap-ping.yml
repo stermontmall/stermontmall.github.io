@@ -44,15 +44,25 @@ jobs:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           BUILD_RESULT: ${{ github.event.workflow_run.conclusion }}
+          BUILD_CREATED_AT: ${{ github.event.workflow_run.created_at }}
           COOLDOWN_HOURS: '3'
         run: |
+          skip() { echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipping ping: $1"; exit 0; }
+          if [ "$EVENT" = "workflow_run" ]; then
+            [ "$BUILD_RESULT" = "success" ] || skip "the page build did not succeed."
+            # A successful build that changed the product/category sitemap gets an immediate
+            # Google sitemap submission; the three-hour catch-up cooldown does not delay deploys.
+            changed=$(git log --since="$BUILD_CREATED_AT" --format=%h -n 1 -- '*sitemap*.xml')
+            [ -n "$changed" ] || skip "the successful build did not change a sitemap."
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "Successful sitemap-changing deploy ($changed) - submitting immediately."
+            exit 0
+          fi
           if [ "$EVENT" != "workflow_run" ] && [ "$SCHEDULE" != "50 */3 * * *" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
             echo "Daily, manual or code-change run - pinging Google."
             exit 0
           fi
-          skip() { echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipping ping: $1"; exit 0; }
-          [ "$EVENT" != "workflow_run" ] || [ "$BUILD_RESULT" = "success" ] || skip "the page build did not succeed."
           # A run that skips the ping still ends in "success", so look for the last run whose submit step really ran.
           last=""
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/google-sitemap-ping.yml/runs?status=success&per_page=60" --jq '.workflow_runs[] | "\(.id),\(.created_at)"' || true)

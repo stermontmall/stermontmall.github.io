@@ -31,13 +31,13 @@ const first = run();
 assert.equal(first.status, 0, first.stderr);
 const html = readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8');
 assert.ok(html.includes('<section class="seo-links"'), 'category page gets an seo-links section');
-assert.ok(html.includes('<a href="/p/a-one.html">A One</a>') && html.includes('<a href="/p/b-two.html">B Two &amp; Co</a>'));
+assert.ok(html.includes('<a href="https://stermontarcade.co.ke/p/a-one.html">A One</a>') && html.includes('<a href="https://stermontarcade.co.ke/p/b-two.html">B Two &amp; Co</a>'));
 assert.ok(html.indexOf('/p/romectin-1-8-ec-250ml.html') < html.indexOf('/p/topcop-50-wp-1kg.html'), 'priority crawl targets lead the category links in the requested order');
 assert.ok(html.indexOf('/p/topcop-50-wp-1kg.html') < html.indexOf('/p/a-one.html'), 'priority links precede the alphabetical remainder');
 assert.ok(html.indexOf('/p/a-one.html') < html.indexOf('/p/b-two.html'), 'non-priority links are sorted by name');
 assert.ok(!html.includes('hidden.html') && !html.includes('stub.html'), 'noindex pages and redirect stubs are not listed');
 assert.ok(html.indexOf('</section>') < html.indexOf('</main>'), 'section sits inside <main>');
-assert.ok(html.includes('<a href="/p/c-moved.html">C Moved</a>'), 'product in a moved category is listed on its parent page');
+assert.ok(html.includes('<a href="https://stermontarcade.co.ke/p/c-moved.html">C Moved</a>'), 'product in a moved category is listed on its parent page');
 assert.ok(!readFileSync(join(dir, 'c', 'cat-moved.html'), 'utf8').includes('seo-links'), 'redirect stub pages are never edited');
 assert.ok(!html.includes('d-lost.html'), 'orphan product is not incorrectly added to another category');
 const home = readFileSync(join(dir, 'index.html'), 'utf8');
@@ -45,8 +45,8 @@ const homeStart = home.indexOf('<section class="seo-links">');
 const homeEnd = home.indexOf('</section>', homeStart);
 const homeSection = homeStart >= 0 && homeEnd > homeStart ? home.slice(homeStart, homeEnd) : '';
 assert.ok(homeSection.includes('<h2>Shop</h2>'), 'existing homepage SEO section is preserved');
-assert.ok(homeSection.includes('<a href="/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked inside homepage SEO links');
-assert.equal(homeSection.split('href="/p/d-lost.html"').length - 1, 1, 'orphan link appears once');
+assert.ok(homeSection.includes('<a href="https://stermontarcade.co.ke/p/d-lost.html">D Lost</a>'), 'product without a usable category or parent is linked inside homepage SEO links');
+assert.equal(homeSection.split('href="https://stermontarcade.co.ke/p/d-lost.html"').length - 1, 1, 'orphan link appears once');
 assert.ok(first.stdout.includes('1 otherwise-unassigned product page(s) linked from homepage SEO links'), 'homepage fallback is reported');
 run();
 assert.equal(readFileSync(join(dir, 'c', 'cat-a.html'), 'utf8'), html, 'second run leaves category output unchanged');
@@ -64,7 +64,6 @@ const blogSource = readFileSync(resolve('blog-build.mjs'), 'utf8');
 assert.match(relatedSource, /data-crawl-link href="\$\{crawlProductLink\(/, 'related-product links are marked canonical crawl URLs');
 assert.match(productSource, /data-crawl-link href="\$\{crawlProductLink\(/, 'product-silo crawl anchors use canonical URLs');
 assert.match(blogSource, /Products discussed in this guide/, 'blog generator creates a contextual crawl-link section');
-assert.match(blogSource, /href="\/p\/'/, 'blog crawl-link section points to canonical /p/ URLs');
 console.log('OK: product, related-product, category and blog crawl links use canonical /p/ URLs while customer-action links retain the shell route');
 
 const relatedDir = mkdtempSync(join(tmpdir(), 'related-fill-'));
@@ -89,3 +88,7 @@ for (let n = 1; n <= 7; n++) {
 console.log('OK: related-fill uses canonical marked links and puts same-family products first');
 
 
+
+const pestBlogSource = readFileSync(resolve('seo-pest/blog-build.mjs'), 'utf8');
+assert.ok(blogSource.includes('crawlProductLink(product.slug)'), 'main blog crawl-link section uses the absolute canonical /p/ helper');
+assert.ok(pestBlogSource.includes("p.startsWith('/p/') ? crawlProductLink(") && pestBlogSource.includes('crawlProductLink(a.product)'), 'pest-control blog product links use absolute canonical /p/ URLs');

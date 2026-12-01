@@ -41,7 +41,7 @@ const imageKitUrl = createRequire(import.meta.url)('./imagekit-url.js');
 import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
-import { productDescriptionHtml, extractProductFaq } from './product-description-html.mjs';
+import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
 import { HUBS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { renderHomeGridFallback } from './home-grid-ssr.mjs';
@@ -128,9 +128,9 @@ async function getProducts() {
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
                 'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
                 'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
                 'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
@@ -757,9 +757,10 @@ for (const p of pageProducts) {
   // Meta title (max 60 chars) and description (max 155 chars) come from seo-meta.mjs: "[Original] <name> \u2013 Price in Kenya | Stermont Arcade".
   // "Original / genuine" is only claimed for known brands and farm inputs; the price stays in the Product schema and on the page.
   const ctx = { brand: brandOf(p.name), catSlug: cat?.slug };
+  const cleanDescription = cleanProductDescriptionText(p.description);
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
   const generatedTitle = pdpTitle(p.name, ctx);
-  const generatedDescription = pdpDescription(p.name, ctx, p.description);
+  const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
   const storedTitle = String(p.meta_title || p.seo_title || '').trim();
   const title = storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
@@ -790,7 +791,7 @@ for (const p of pageProducts) {
   const ask = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(askLines.join('\n'))}`;
   const ldOne = jsonLd({
     '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: img.length ? img : undefined,
-    description: clip(p.description, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, sku: String(p.product_code || p.id), category: cat?.name,
+    description: clip(cleanDescription, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, sku: String(p.product_code || p.id), category: cat?.name,
     brand: { '@type': 'Brand', name: brandOf(p.name) }, ...productIdentifiers(p),
     offers: { '@type': 'Offer', url: SITE + path, priceCurrency: 'KES', price: Number(Math.round(Number(p.price) || 0)),
       availability: 'https://schema.org/' + (inStock ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(p), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
@@ -799,10 +800,10 @@ for (const p of pageProducts) {
   });
   const ldGroup = p.variants ? jsonLd({
     '@context': 'https://schema.org', '@type': 'ProductGroup', name: p.variant_base_name || p.name, productGroupID: String(p.variant_group), variesBy: 'https://schema.org/size',
-    description: clip(p.description, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, category: cat?.name, brand: { '@type': 'Brand', name: brandOf(p.name) }, ...rLd,
+    description: clip(cleanDescription, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, category: cat?.name, brand: { '@type': 'Brand', name: brandOf(p.name) }, ...rLd,
     hasVariant: p.variants.map(v => ({ '@type': 'Product', name: `${p.variant_base_name || p.name} – ${v.variant_label}`, sku: String(v.product_code || v.id), size: v.variant_label, ...productIdentifiers(v),
       // Merchant Listings wants a description on every variant: use the pack's own text, else the product's, else the same generic line as the group.
-      description: clip(v.description, 500) || clip(p.description, 500) || `Buy ${p.name} – ${v.variant_label} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`,
+      description: clip(cleanProductDescriptionText(v.description), 500) || clip(cleanDescription, 500) || `Buy ${p.name} – ${v.variant_label} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`,
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
       offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
@@ -813,6 +814,9 @@ for (const p of pageProducts) {
   const ld = (p.variants ? ldGroup : ldOne) + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
   const defaultVariant = p.variants?.find(v => v.id === p.id) || p.variants?.find(inS) || p.variants?.[0] || null;
   const variantWa = v => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.variant_base_name || p.name} – ${v.variant_label} (${money(v.price)}) ${shellProductLink(v.slug || p.slug || p.id)}`)}`;
+  const variantCrawlLinks = p.variants?.length > 1
+    ? `<section class="variant-crawl-links" aria-label="Other pack sizes"><h2>Other available pack sizes</h2><ul>${p.variants.filter(v => v.id !== p.id).map(v => `<li><a href="${crawlProductLink(sl(v.id))}">${esc(v.variant_label || v.name || 'Other pack size')}</a></li>`).join('')}</ul></section>`
+    : '';
   const sizeBox = p.variants ? `<section class="box pack-select" data-pack-selector aria-label="Choose product pack size"><h2>Select pack size:</h2><div class="pack-options" role="group" aria-label="Available pack sizes">${p.variants.map((v, i) => `<button type="button" class="pack-option${v.id === defaultVariant?.id ? ' is-selected' : ''}" data-pack-index="${i}" aria-pressed="${v.id === defaultVariant?.id ? 'true' : 'false'}"><span class="pack-option-label">${esc(v.variant_label)}</span><small class="pack-option-code">Code: ${esc(v.product_code || v.id)}</small></button>`).join('')}</div><p class="pack-selected-note" aria-live="polite">Selected: <b data-pack-label>${esc(defaultVariant?.variant_label || '')}</b></p></section>
 <script>(function(){var root=document.querySelector('[data-pack-selector]');if(!root)return;var variants=${JSON.stringify(p.variants.map(v=>({label:v.variant_label,price:Number(v.price)||0,code:v.product_code||v.id,available:inS(v),url:shellProductLink(v.slug||p.slug||p.id),slug:v.slug||'',id:v.id||''}))).replace(/</g,'\\u003c')};var price=document.querySelector('[data-pack-price]'),stock=document.querySelector('[data-pack-stock]'),code=document.querySelector('[data-pack-code]'),label=root.querySelector('[data-pack-label]'),order=document.querySelector('[data-pack-order]'),sticky=document.querySelector('[data-pack-sticky]');root.addEventListener('click',function(e){var b=e.target.closest('[data-pack-index]');if(!b)return;var v=variants[Number(b.dataset.packIndex)];if(!v)return;root.querySelectorAll('[data-pack-index]').forEach(function(x){var on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));});if(price)price.textContent='KSh '+Math.round(v.price).toLocaleString('en-KE');if(stock){stock.textContent=v.available?'In stock':'Sold out';stock.className=v.available?'ok':'no';}if(code)code.textContent=v.code;if(label)label.textContent=v.label;var href=v.available?'https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hello ${BRAND}, I want to order: ${p.name} – '+v.label+' (KSh '+Math.round(v.price).toLocaleString('en-KE')+') '+v.url):'${esc(ask)}';[order,sticky].forEach(function(el){if(el){el.href=href;el.textContent=v.available?'Order this pack on WhatsApp':'Ask about availability';}});carts.forEach(function(el){el.href=shellProductLink(v.slug||v.id);});});})();</script>` : '';
   // Local-utility sections (H2s): what it is used for, price and M-Pesa ordering, delivery and Sarit Centre pickup. Facts match shipping.html and nairobi.html.
@@ -822,10 +826,9 @@ for (const p of pageProducts) {
     : productType(cat?.slug) === 'farm'
       ? `Check the pack for the intended crop, animal species or farm use, and follow its stated application, feeding or handling directions. Do not guess rates or combine products without qualified advice. <a href="${esc(ask)}" rel="noopener">Ask us on WhatsApp</a> if you need help confirming suitability.`
       : `Check the product details, exact model or size and the manufacturer's instructions before use. Confirm that it suits your intended setup and any accessories or compatibility requirements. <a href="${esc(ask)}" rel="noopener">Ask us on WhatsApp</a> if you need help checking a detail.`;
-  const seoBoxes = `${hd.uses ? `<div class="box"><h2 style="margin-top:0">${esc(hd.uses)}</h2><p>${usesTxt}</p></div>` : ''}
-<div class="box"><h2 style="margin-top:0">${esc(hd.price)}</h2><p>${nameE} costs <b>${priceTxt}</b> at ${BRAND}${inStock ? ' and is in stock' : ', but is currently sold out, so ask us when it is back'}. Add it to your cart, pay by M-Pesa and enter the M-Pesa code from your SMS, or <a href="${esc(inStock ? wa : ask)}" rel="noopener">order on WhatsApp</a>. Buying in bulk? Message us for a quote.</p></div>
-<div class="box"><h2 style="margin-top:0">${esc(hd.delivery)}</h2><p>Orders to Nairobi usually arrive the same day or the next day, and the other counties usually within 1 to 3 days. We confirm the delivery fee for your location before you pay. Prefer store pickup? Collect at The Sarit Centre, Karuna Road, Westlands, available for confirmed orders by appointment; contact us before visiting. See <a href="/shipping.html">shipping</a> and <a href="/nairobi.html">Nairobi delivery and pickup</a>.</p></div>`;
-  const catalogDescription = String(p.description || '').trim();
+  // One concise shared commerce section; product-specific description remains the dominant body content.
+  const seoBoxes = `<div class="box shared-ordering"><h2 style="margin-top:0">Ordering, M-Pesa &amp; delivery</h2><p>Pay securely by M-Pesa at checkout. Delivery is available across Kenya; confirm the current stock and delivery fee on WhatsApp before ordering. Walk-ins are welcome at Sarit Centre, Westlands daily from 8:00 AM to 8:00 PM; confirm stock before travelling. See <a href="/shipping.html">delivery information</a>.</p></div>`;
+  const catalogDescription = cleanDescription;
   const detailFallback = 'This listing is for ' + p.name + ' in the ' + (cat?.name || 'Stermont Arcade') + ' category. Check the exact model, pack size or variant and the specifications shown on this page before ordering. If a detail is not listed, contact Stermont Arcade to confirm it. Current availability and delivery charges are confirmed before payment.';
   const productDescription = catalogDescription.length >= 100 ? catalogDescription : [catalogDescription, detailFallback].filter(Boolean).join(' ');
   const buyerNotes = productBuyingNotes(p, cat);
@@ -833,18 +836,19 @@ for (const p of pageProducts) {
 <div class="pg"><div>${img[0] ? `<img src="${esc(img[0])}" alt="${esc(p.alt_text || (p.name + ' - product photo'))}" fetchpriority="high" loading="eager" decoding="async" width="720" height="720" data-fallbacks="${esc(JSON.stringify(img.slice(1)))}">` : `<img src="/placeholder.svg" alt="${esc(p.name)} - photo coming soon" width="720" height="720"><p style="text-align:center;margin-top:.5rem"><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, please send me a photo of ${p.name} ${shellProductLink(sl(p.id))}`)}">Ask for a photo on WhatsApp</a></p>`}</div>
 <div><h1>${esc(h1)}</h1><p class="tagline" style="margin:.1rem 0 .6rem;color:#5b21b6;font-weight:600">${esc(tagline)}</p><div class="pr" data-pack-price>${money(defaultVariant ? defaultVariant.price : p.price)}${!p.variants && p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>
 <p class="${(defaultVariant ? inS(defaultVariant) : inStock) ? 'ok' : 'no'}" data-pack-stock>${(defaultVariant ? inS(defaultVariant) : inStock) ? 'In stock' : 'Currently sold out'}</p><p class="product-code"><b>Product code:</b> <span data-pack-code>${esc(defaultVariant?.product_code || defaultVariant?.id || p.product_code || p.id)}</span></p>
-<p>Buy ${esc(p.name)} online in Kenya from ${BRAND}. Pay by M-Pesa and get delivery to all 47 counties.</p>
+
 <a class="btn" data-pack-order href="${esc(defaultVariant ? (inS(defaultVariant) ? variantWa(defaultVariant) : ask) : wa)}">Order on WhatsApp</a><a class="btn alt" data-pack-cart href="${esc(defaultVariant ? `/?product=${encodeURIComponent(defaultVariant.slug || defaultVariant.id)}` : cartUrl)}">Add to Cart / Pay with M-Pesa</a>
-<div class="box trustline" aria-label="Shopping and delivery assurances">✓ Instant M-Pesa Checkout • ✓ Coordinated via Westlands Office • ✓ Same-Day Nairobi Delivery &amp; Sarit Centre Pickup • ✓ 47-County Shipping</div></div></div>
+</div></div>
 ${sizeBox}
+${variantCrawlLinks}
 ${`<div class="box product-description"><h2 style="margin-top:0">About ${esc(p.name)}</h2>${productDescriptionHtml(productDescription)}</div>`}
 ${productContentHtml(p)}
 ${seoBoxes}
-${buyerNotes}
+
 ${revs.length ? `<div class="box"><h2 style="margin-top:0">Customer reviews (${(revs.reduce((a, r) => a + Number(r.rating), 0) / revs.length).toFixed(1)} / 5 from ${revs.length})</h2>${revs.slice(0, 10).map(r => `<p><b>${'\u2605'.repeat(r.rating)}${'\u2606'.repeat(5 - r.rating)}</b> ${esc(r.reviewer || 'Customer')}${r.body ? '<br>' + esc(r.body) : ''}</p>`).join('')}</div>` : ''}
 ${productSiloHtml(p, cat, related)}
 <div class="stk" role="complementary" aria-label="Order this product"><a class="call" data-pack-sticky href="${esc(defaultVariant ? (inS(defaultVariant) ? variantWa(defaultVariant) : ask) : (inStock ? stickyWa : ask))}">Order via WhatsApp</a><a data-pack-cart href="${esc(defaultVariant ? `/?product=${encodeURIComponent(defaultVariant.slug || defaultVariant.id)}` : cartUrl)}">Add to Cart / Pay with M-Pesa</a></div>`;
-  writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, og: img[0], body, ld, ogType: 'product', extra: `<meta name="stm-id" content="${esc(p.id)}"><meta name="stm-seo" content="v2"><meta property="product:price:amount" content="${Math.round(Number(p.price) || 0)}"><meta property="product:price:currency" content="KES"><meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}">` }));
+  writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, og: img[0], body, ld, ogType: 'product', extra: `<meta name="stm-id" content="${esc(p.id)}"><meta name="stm-variant-group" content="${esc(p.variant_group || "")}"><meta name="stm-variant-label" content="${esc(p.variant_label || "")}"><meta name="stm-seo" content="v2"><meta property="product:price:amount" content="${Math.round(Number(p.price) || 0)}"><meta property="product:price:currency" content="KES"><meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}">` }));
   urls.push(path);
 }
 
@@ -929,11 +933,11 @@ ${list.map(g => `<h2>${g.slug ? `<a href="/c/${encodeURIComponent(g.slug)}.html"
   const ld = jsonLd({ '@context': 'https://schema.org', '@type': 'ItemList', name: `All products at ${BRAND}`, itemListElement: products.slice(0, 100).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${encodeURIComponent(sl(p.id))}.html`, name: p.name })) });
   writeFileSync('products.html', shell({ title: `All Products | Buy Online in Kenya | ${BRAND}`, desc: `Browse every product at ${BRAND}: pest control, agrovet, appliances and more. Pay by M-Pesa, delivery to all 47 counties.`, path: '/products.html', body,
     ld: ld + crumbLd([['Home', SITE + '/'], ['All products', SITE + '/products.html']]) }));
-  // Add direct, crawlable links to every product page listed in sitemap-products.xml.
+  // Add direct, crawlable links to every active product page, including temporarily out-of-stock pages.
   // This section is appended after shell() so human-facing product links elsewhere keep using ?product=.
   {
     const eligible = products
-      .filter(p => sitemapEligibleProductPaths.has(`/p/${encodeURIComponent(sl(p.id))}.html`))
+      .filter(p => Boolean(p.id && sl(p.id))) // every active product page gets a crawl link, including temporarily out-of-stock products
       .sort((a, b) => String(a.name).localeCompare(String(b.name), 'en'));
     const byLetter = Object.create(null);
     for (const p of eligible) {
@@ -943,8 +947,8 @@ ${list.map(g => `<h2>${g.slug ? `<a href="/c/${encodeURIComponent(g.slug)}.html"
     }
     const letters = Object.keys(byLetter).sort((a, b) => a === '0-9' ? -1 : b === '0-9' ? 1 : a.localeCompare(b));
     const section = `<section class="seo-links" aria-labelledby="all-product-index"><h2 id="all-product-index">Complete product index (A to Z)</h2>
-<p>${eligible.length} in-stock product pages. Browse the individual product pages for product details, pack sizes and availability.</p>
-${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => `<li><a href="/p/${encodeURIComponent(sl(p.id))}.html">${esc(p.name)}</a></li>`).join('')}</ul>`).join('\n')}
+<p>${eligible.length} active product pages. Browse the individual product pages for product details, pack sizes and availability.</p>
+${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => `<li><a href="https://stermontarcade.co.ke/p/${encodeURIComponent(sl(p.id))}.html">${esc(p.name)}</a></li>`).join('')}</ul>`).join('\n')}
 </section>`;
     const marker = '<p><a href="/c/">Browse all categories</a></p>';
     const html = readFileSync('products.html', 'utf8');
@@ -970,7 +974,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
     const title = clip(grouped ? `${p.name.replace(SIZE_END, '') || p.name} ${p.variant_label}` : p.name, 150);
     const page = `${SITE}/p/${encodeURIComponent(sl(p.id))}.html`;
     const price = Math.round(Number(p.price)), old = Math.round(Number(p.old_price) || 0);
-    feed.push(`<item><g:id>${esc(p.id)}</g:id><title>${esc(title)}</title><description>${esc(clip(p.description, 4000) || `${title} available at ${BRAND}, Kenya. Pay by M-Pesa, delivery to all 47 counties.`)}</description>
+    feed.push(`<item><g:id>${esc(p.id)}</g:id><title>${esc(title)}</title><description>${esc(clip(cleanProductDescriptionText(p.description), 4000) || `${title} available at ${BRAND}, Kenya. Pay by M-Pesa, delivery to all 47 counties.`)}</description>
 <link>${esc(page)}</link><g:image_link>${esc(imgs[0])}</g:image_link>${imgs.slice(1, 10).map(u => `<g:additional_image_link>${esc(u)}</g:additional_image_link>`).join('')}
 <g:availability>${inS(p) ? 'in_stock' : 'out_of_stock'}</g:availability>${old > price ? `<g:price>${old} KES</g:price><g:sale_price>${price} KES</g:sale_price>` : `<g:price>${price} KES</g:price>`}
 <g:brand>${esc(brandOf(p.name))}</g:brand><g:condition>new</g:condition><g:identifier_exists>no</g:identifier_exists>${p.categories?.name ? `<g:product_type>${esc(p.categories.name)}</g:product_type>` : ''}${grouped ? `<g:item_group_id>${esc(p.variant_group)}</g:item_group_id>` : ''}</item>`);
@@ -1102,7 +1106,13 @@ const next = {};
 for (const u of sitemapUrls) {
   const file = u.endsWith('/') ? `.${u}index.html` : fileOf(u);
   const hash = createHash('sha1').update(readFileSync(file)).digest('hex');
-  next[u] = { hash, lastmod: prev[u] && prev[u].hash === hash ? prev[u].lastmod : today };
+  const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
+  const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
+  const neonContentChanged = productRow?.content_updated_at || productRow?.created_at || null;
+  const lastmod = productRow && neonContentChanged
+    ? new Date(neonContentChanged).toISOString()
+    : (prev[u] && prev[u].hash === hash ? prev[u].lastmod : today);
+  next[u] = { hash, lastmod };
 }
 writeFileSync('product-names.json', JSON.stringify(NAMES));
 writeFileSync(STATE, JSON.stringify(next, null, 1));

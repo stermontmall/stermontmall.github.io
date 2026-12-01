@@ -59,7 +59,16 @@ let urls = rotated;
 if (process.env.NEON_DATABASE_URL) {
   try {
     const { neon } = await import('@neondatabase/serverless');
-    const rows = await neon(process.env.NEON_DATABASE_URL)`SELECT url, MAX(inspected_at) AS inspected_at FROM public.google_index_inspections GROUP BY url`;
+    const db = neon(process.env.NEON_DATABASE_URL);
+    const rows = await db`SELECT url, MAX(inspected_at) AS inspected_at FROM public.google_index_inspections GROUP BY url`;
+    // Read the deploy-synchronised Neon product sitemap snapshot as the durable inspection priority queue.
+    // The local sitemap remains the fallback if the snapshot table is not yet available.
+    try {
+      const priorityRows = await db`SELECT url,lastmod FROM public.google_product_sitemap_urls`;
+      for (const item of priorityRows) if (item.lastmod && sitemapLastmod.has(item.url)) sitemapLastmod.set(item.url, item.lastmod);
+    } catch (e) {
+      console.error('Could not read Neon product sitemap priority snapshot; using sitemap XML lastmod:', e.message);
+    }
     urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX, sitemapLastmod);
   } catch (e) { console.error('Could not read saved checks, using the rotating batch:', e.message); }
 }

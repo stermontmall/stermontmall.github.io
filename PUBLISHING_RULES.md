@@ -91,3 +91,18 @@ MANDATORY PHOTO QUEUE + ACTIVATION SAFETY (2026-11-23):
 - The first line of a description is the opening/overview text, never a heading. Use at least two headings per description. Recommended order: purpose and uses, pack-size guidance, use and application, safety and handling, buying and ordering, then "Frequently asked questions" last.
 - FAQs: one heading line "Frequently asked questions", then each question on its own line ending with a question mark and its answer on the next line (shown as an accordion in the shop).
 - Existing descriptions need no rewrite: both renderers detect heading lines automatically. Code: findHeadingLines() in product-description-html.mjs and mobile-shell/app.js, tests in product-description-html.test.mjs and mobile-shell/description-headings.test.mjs.
+
+
+## Version 8 — permanent SEO and rendering automation (2026-12-01)
+
+This is a non-blocking presentation and indexing layer. It MUST NOT restrict discovery, insert eligibility, or the separate autonomous `active = true` publication step. No manual approval hold or SEO-based activation gate may be introduced.
+
+- Normalize supported raw and escaped HTML/Markdown into semantic product headings, paragraphs, emphasis and links before rendering. Remove complete sentences containing the editorial placeholder phrase "not confirmed".
+- Product sections split only on explicit HTML/Markdown headings or standalone authored heading lines. Decimal product/formulation values such as `1.8 EC`, `7.5% SC` and `2.5kg` are ordinary text and never section boundaries.
+- Product-specific verified content is primary. Repeated generic M-Pesa, nationwide delivery, pickup and FAQ copy is reduced to one concise shared ordering section; do not pad descriptions to a word count.
+- Human-facing product actions continue to use `https://stermontarcade.co.ke/?product=<slug>`. Static crawl anchors use the canonical `https://stermontarcade.co.ke/p/<slug>.html`.
+- Every indexable active product receives static links from its category hub and `products.html`, at least three related product pages, and links to sibling pack-size pages in its Neon `variant_group`.
+- CI rejects escaped HTML tags and unrendered Markdown links in visible generated product descriptions, and verifies the category/products-index/related-link graph.
+- Product `lastmod` comes from Neon `products.content_updated_at`. A database trigger advances this timestamp only when rendered product content, price, images, SEO metadata, variant identity or other visible product facts change; stock-only updates do not change it.
+- After a successful sitemap-changing deploy, submit changed product URLs to IndexNow and submit the updated sitemaps to Google Search Console. Neon Google URL Inspection prioritisation continues to put URLs whose sitemap `lastmod` is newer than their latest `inspected_at` first, within the existing quota cap. Do not use the Google Indexing API.
+- Search-engine submission is a notification, not a guarantee of indexing.

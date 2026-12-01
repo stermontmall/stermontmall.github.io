@@ -28,7 +28,7 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     const name = pick(bc, /›\s*([^<›]+?)\s*$/);
     if (!cat || !name) continue;
     if (!byCat.has(cat)) byCat.set(cat, []);
-    byCat.get(cat).push({ href: `/p/${f}`, name });
+    byCat.get(cat).push({ href: `https://stermontarcade.co.ke/p/${f}`, name });
     products++;
   }
 
@@ -55,8 +55,8 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     if (html.includes(MARK)) { already++; continue; }
     const end = html.lastIndexOf('</main>');
     items.sort((a, b) => {
-      const aPriority = PRIORITY_SLUGS.has(a.href.replace(/^\/p\//, '').replace(/\.html$/, ''));
-      const bPriority = PRIORITY_SLUGS.has(b.href.replace(/^\/p\//, '').replace(/\.html$/, ''));
+      const aPriority = PRIORITY_SLUGS.has(a.href.replace(/^https:\/\/stermontarcade\.co\.ke\/p\//, '').replace(/\.html$/, ''));
+      const bPriority = PRIORITY_SLUGS.has(b.href.replace(/^https:\/\/stermontarcade\.co\.ke\/p\//, '').replace(/\.html$/, ''));
       return Number(bPriority) - Number(aPriority) || a.name.localeCompare(b.name);
     });
     const section = `${MARK}<section class="seo-links" aria-label="All products in this category"><h2>All products in this category</h2>` +

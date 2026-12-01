@@ -24,13 +24,14 @@ async function productTotals() {
   await sql`CREATE TABLE IF NOT EXISTS public.google_product_sitemap_urls (
     url text PRIMARY KEY,
     slug text NOT NULL,
-    lastmod date,
+    lastmod timestamptz,
     synced_at timestamptz NOT NULL DEFAULT now()
   )`;
+  await sql`ALTER TABLE public.google_product_sitemap_urls ALTER COLUMN lastmod TYPE timestamptz USING lastmod::timestamptz`;
   const slugs = entries.map(entry => decodeURIComponent(new URL(entry.url).pathname.split('/').pop().replace(/\.html$/, '')));
   const lastmods = entries.map(entry => entry.lastmod || null);
   await sql`INSERT INTO public.google_product_sitemap_urls (url,slug,lastmod,synced_at)
-    SELECT u.url,u.slug,NULLIF(u.lastmod,'')::date,now()
+    SELECT u.url,u.slug,NULLIF(u.lastmod,'')::timestamptz,now()
     FROM unnest(${productUrls}::text[],${slugs}::text[],${lastmods}::text[]) AS u(url,slug,lastmod)
     ON CONFLICT (url) DO UPDATE SET slug=excluded.slug,lastmod=excluded.lastmod,synced_at=now()`;
   await sql`DELETE FROM public.google_product_sitemap_urls WHERE NOT (url = ANY(${productUrls}))`;
@@ -173,6 +174,27 @@ if (mode === 'content') {
   writeFileSync('index-totals.md', md.join('\n'));
   writeFileSync('index-headline.txt', `${t.indexed} of ${t.total} products indexed`);
   console.log(md.join('\n'));
+} else if (mode === 'queue') {
+  const entries = [...new Map([...read('sitemap-products.xml').matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)]
+    .map(m => [m[1], { url: m[1], lastmod: m[2] || null }])
+    .filter(([url]) => url.includes('/p/'))).values()];
+  const productUrls = entries.map(e => e.url);
+  if (!productUrls.length) throw new Error('sitemap-products.xml contains no product URLs; refusing to clear the Neon product inspection priority snapshot.');
+  const slugs = entries.map(e => decodeURIComponent(new URL(e.url).pathname.split('/').pop().replace(/\.html$/, '')));
+  const lastmods = entries.map(e => e.lastmod || null);
+  await sql`CREATE TABLE IF NOT EXISTS public.google_product_sitemap_urls (
+    url text PRIMARY KEY,
+    slug text NOT NULL,
+    lastmod timestamptz,
+    synced_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  await sql`ALTER TABLE public.google_product_sitemap_urls ALTER COLUMN lastmod TYPE timestamptz USING lastmod::timestamptz`;
+  await sql`INSERT INTO public.google_product_sitemap_urls (url,slug,lastmod,synced_at)
+    SELECT u.url,u.slug,NULLIF(u.lastmod,'')::timestamptz,now()
+    FROM unnest(${productUrls}::text[],${slugs}::text[],${lastmods}::text[]) AS u(url,slug,lastmod)
+    ON CONFLICT (url) DO UPDATE SET slug=excluded.slug,lastmod=excluded.lastmod,synced_at=now()`;
+  await sql`DELETE FROM public.google_product_sitemap_urls WHERE NOT (url = ANY(${productUrls}))`;
+  console.log(`Neon Google inspection priority snapshot refreshed: ${productUrls.length} current product URLs with sitemap lastmod.`);
 } else if (mode === 'sitemap') {
   const rows = JSON.parse(read('google-sitemap-results.json') || '[]');
   for (const r of rows) await sql`INSERT INTO public.google_sitemap_submissions (sitemap_url,http_status,response_text)

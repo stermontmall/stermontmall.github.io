@@ -21,6 +21,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 1,4,7,10,13,16,19,22 * * *'
+  workflow_run:
+    workflows: ['Build product pages']
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -31,7 +35,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sync-priority:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install Neon driver
+        run: npm install --no-save @neondatabase/serverless
+      - name: Refresh Neon Google URL Inspection priority queue from the deployed sitemap
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: node neon-automation-sync.mjs queue
+
   report:
+    if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

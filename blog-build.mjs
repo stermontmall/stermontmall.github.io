@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
 const productLinks = createRequire(import.meta.url)('./product-links.js');
 const shellProductLink = productLinks.shellProductLink || productLinks;
+const crawlProductLink = productLinks.crawlProductLink;
 
 const SITE = 'https://stermontarcade.co.ke';
 const START = '<!--BLOG-POSTS-START-->', END = '<!--BLOG-POSTS-END-->';
@@ -43,7 +44,7 @@ const addBlogProductCrawlLinks = html => {
   const products = blogCrawlProducts.filter(product => visible.includes(product.name.toLowerCase())).slice(0, 6);
   if (!products.length || !html.includes('</main>')) return html;
   const block = marker + '<section class="seo-links" aria-label="Products discussed in this guide"><h2>Products discussed in this guide</h2><ul>' +
-    products.map(product => '<li><a href="/p/' + encodeURIComponent(product.slug) + '.html">' + esc(product.name) + '</a></li>').join('') +
+    products.map(product => '<li><a data-crawl-link href="' + crawlProductLink(product.slug) + '">' + esc(product.name) + '</a></li>').join('') +
     '</ul></section>';
   const start = html.indexOf(marker), end = start >= 0 ? html.indexOf('</section>', start) + 10 : -1;
   if (start >= 0 && end > start) return html.slice(0, start) + block + html.slice(end);
@@ -57,8 +58,10 @@ const normalizePostProductLinks = html => {
   let body = html.slice(headEnd + 7);
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_PRESERVED_' + (preserved.length - 1) + '__'; };
-  // Authored canonical /p/ anchors remain unchanged for Google crawl discovery.
-  // Keep authored canonical /p/ product anchors unchanged for Google crawl discovery.
+  // Product crawl anchors are normalised to absolute canonical /p/ URLs; customer-action WhatsApp links are rewritten separately.
+  // Normalise both relative and absolute product crawl anchors to the one canonical absolute /p/ URL.
+  body = body.replace(/\bhref=(["'])(?:https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:[?#][^"']*)?\1/gi,
+    (_m, quote, slug) => { try { return 'href=' + quote + crawlProductLink(decodeURIComponent(slug)) + quote; } catch { return _m; } });
   body = body.replace(/\bhref=(["'])(https:\/\/wa\.me\/[^"']+)\1/gi, (m, quote, value) => {
     try {
       const url = new URL(value), message = url.searchParams.get('text') || '';
@@ -68,6 +71,9 @@ const normalizePostProductLinks = html => {
       return 'href=' + quote + url.toString() + quote;
     } catch { return m; }
   });
+  body = body.replace(/<a\b([^>]*)>/gi, (tag, attrs) =>
+    /href=["']https:\/\/stermontarcade\.co\.ke\/p\//i.test(attrs) && !/\bdata-crawl-link\b/i.test(attrs)
+      ? '<a data-crawl-link ' + attrs + '>' : tag);
   body = body.replace(/__STM_PRESERVED_(\d+)__/g, (m, index) => preserved[Number(index)] || m);
   return head + body;
 };

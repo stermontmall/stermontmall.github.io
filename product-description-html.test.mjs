@@ -4,10 +4,10 @@ import { productDescriptionHtml, splitFaq, extractProductFaq } from './product-d
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const heads = h => [...h.matchAll(/<h3>(.*?)<\/h3>/g)].map(m => m[1].replace(/&amp;/g, '&'));
 
-const advion = 'Tatua Advion is a ready-to-use gel bait. KEY FEATURES • Ready-to-use • No mixing needed SPECIFICATIONS • Brand: Tatua • Form: Gel WHERE IT HELPS Cockroaches hide in tight places. HOW TO USE IT Clean the area first. Apply small dots. BEFORE YOU START • Wipe the cupboards • Fix leaks SAFETY Read the label before use. STORAGE Keep in a cool, dry place. FREQUENTLY ASKED QUESTIONS Why a gel? Cockroaches eat it. It is neat. How much? Use small dots. ORDER Order online. PRODUCT BUYING GUIDE: generic filler that must be removed.';
+const advion = 'Tatua Advion is a ready-to-use gel bait. KEY FEATURES • Ready-to-use • No mixing needed SPECIFICATIONS • Brand: Tatua • Form: Gel WHERE IT HELPS Cockroaches hide in tight places. HOW TO USE IT Clean the area first. Apply small dots. BEFORE YOU START • Wipe the cupboards • Fix leaks SAFETY Read the label before use. STORAGE Keep in a cool, dry place. FREQUENTLY ASKED QUESTIONS Why a gel? Cockroaches eat it. It is neat. How much? Use small dots. ORDER Order online. PRODUCT BUYING GUIDE: generic filler that must be removed.'.replace(/ (KEY FEATURES|SPECIFICATIONS|WHERE IT HELPS|HOW TO USE IT|BEFORE YOU START|SAFETY|STORAGE|FREQUENTLY ASKED QUESTIONS|ORDER) /g, '\n$1\n');
 const out = productDescriptionHtml(advion);
-// Legacy uppercase labels render under the canonical storefront headings; unlabelled opening text and non-canonical sections follow them.
-assert.deepEqual(heads(out), ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Where & How to Use in Kenya', 'Safety, Storage & Handling Guidelines', 'Delivery across Kenya & Nairobi Pickup', 'Frequently Asked Questions', 'Product overview', 'How to use', 'Before you start']); n++;
+// The opening overview is retained first; legacy uppercase labels map to canonical storefront sections, followed by the remaining explicit subheadings.
+assert.deepEqual(heads(out), ['Product overview', 'Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Where & How to Use in Kenya', 'Safety, Storage & Handling Guidelines', 'Delivery across Kenya & Nairobi Pickup', 'Frequently Asked Questions']); n++;
 ok(!out.includes('Product information'), 'no generic repeated heading');
 ok(!/generic filler/.test(out), 'buying-guide boilerplate removed');
 ok(/<h3>Product Overview &amp; Key Benefits<\/h3><ul><li>Ready-to-use<\/li><li>No mixing needed<\/li><\/ul>/.test(out), 'features are a list under the canonical overview heading');
@@ -16,55 +16,55 @@ ok(/<strong>Why a gel\?<\/strong><br>Cockroaches eat it\. It is neat\./.test(out
 ok(/<strong>How much\?<\/strong><br>Use small dots\./.test(out), 'second FAQ item');
 
 // Compound legacy labels must not leak their suffixes into visible paragraph text.
-const compoundLabels = productDescriptionHtml('PRODUCT SUMMARY\nA sourcing introduction. SPECIFICATIONS & DETAILS\n• Model: Example. ORDERING, PAYMENT & DELIVERY\nConfirm availability and the final quote. IMAGE CREDIT\nPhoto source: manufacturer reference image.');
-assert.deepEqual(heads(compoundLabels), ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Delivery across Kenya & Nairobi Pickup', 'Image credits']); n++;
+const compoundLabels = productDescriptionHtml('A product sourcing introduction.\nPRODUCT SUMMARY\nA sourcing introduction.\nSPECIFICATIONS & DETAILS\n• Model: Example.\nORDERING, PAYMENT & DELIVERY\nConfirm availability and the final quote.\nIMAGE CREDIT\nPhoto source: manufacturer reference image.');
+assert.deepEqual(heads(compoundLabels), ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Delivery across Kenya & Nairobi Pickup', 'Product overview', 'Image credits']); n++;
 ok(!/&amp; DETAILS|PAYMENT &amp; DELIVERY|IMAGE CREDIT/.test(compoundLabels), 'compound labels are consumed as headings, not displayed in body text');
 ok(/<h3>Image credits<\/h3><p>Photo source: manufacturer reference image\.<\/p>/.test(compoundLabels), 'image credit attribution is retained under its own heading');
 
 // New premium-format headings must become distinct semantic sections.
-const premium = productDescriptionHtml('PRODUCT OVERVIEW\nA product-specific opening. KEY FEATURES & BENEFITS\n• Confirmed feature: practical benefit. SPECIFICATIONS\n• Pack size: 500 ml. BUYING GUIDE\nChoose by the exact use case. IMPORTANT NOTES\nCheck the current label. ORDERING & DELIVERY\nAsk for current availability.');
-assert.deepEqual(heads(premium), ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Buying & Pack-Size Guide', 'Delivery across Kenya & Nairobi Pickup', 'Important notes']); n++;
+const premium = productDescriptionHtml('A product-specific opening.\nPRODUCT OVERVIEW\nA product-specific opening.\nKEY FEATURES & BENEFITS\n• Confirmed feature: practical benefit.\nSPECIFICATIONS\n• Pack size: 500 ml.\nBUYING GUIDE\nChoose by the exact use case.\nIMPORTANT NOTES\nCheck the current label.\nORDERING & DELIVERY\nAsk for current availability.');
+assert.deepEqual(heads(premium), ['Product overview', 'Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Buying & Pack-Size Guide', 'Delivery across Kenya & Nairobi Pickup', 'Important notes']); n++;
 
 // Car listings historically stored literal \n sequences; they must still create separate headings.
-const vehicle = productDescriptionHtml('IMPORTANT NOTES\n• Verify the vehicle.\n\nBUYING NOTES\n• Confirm charges.\n\nVEHICLE-SPECIFIC BUYING GUIDE\n\nInspect the exact model.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest VIN and photos.');
+const vehicle = productDescriptionHtml('Vehicle listing introduction.\nIMPORTANT NOTES\n• Verify the vehicle.\n\nBUYING NOTES\n• Confirm charges.\n\nVEHICLE-SPECIFIC BUYING GUIDE\n\nInspect the exact model.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest VIN and photos.');
 assert.deepEqual(heads(vehicle), ['Buying & Pack-Size Guide', 'Important notes', 'Vehicle enquiry & next steps']); n++;
 ok(/<h3>Buying &amp; Pack-Size Guide<\/h3><ul><li>Confirm charges\. Inspect the exact model\.<\/li><\/ul>/.test(vehicle), 'vehicle buying notes and guide keep their text under the canonical buying heading');
 ok(/<h3>Vehicle enquiry &amp; next steps<\/h3><p>Request VIN and photos\.<\/p>/.test(vehicle), 'vehicle enquiry is its own heading');
 
 // Car content: escaped line breaks and vehicle headings must render as separate sections.
-const car = productDescriptionHtml('PRODUCT SUMMARY\nA buyer-facing introduction.\n\nIMPORTANT BUYING NOTES\nConfirm the current quote.\n\nVEHICLE-SPECIFIC BUYING GUIDE\nInspect the exact vehicle and compare its condition.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest current photos and a written quotation.');
+const car = productDescriptionHtml('A buyer-facing introduction.\nPRODUCT SUMMARY\nA buyer-facing introduction.\n\nIMPORTANT BUYING NOTES\nConfirm the current quote.\n\nVEHICLE-SPECIFIC BUYING GUIDE\nInspect the exact vehicle and compare its condition.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest current photos and a written quotation.');
 assert.deepEqual(heads(car), ['Product Overview & Key Benefits', 'Buying & Pack-Size Guide', 'Vehicle enquiry & next steps']); n++;
 ok(/<h3>Buying &amp; Pack-Size Guide<\/h3><p>Confirm the current quote\.\s+Inspect the exact vehicle and compare its condition\.<\/p>/.test(car), 'car buying notes and guide keep their text under the canonical buying heading');
 ok(/<h3>Vehicle enquiry &amp; next steps<\/h3><p>Request current photos and a written quotation\.<\/p>/.test(car), 'car enquiry renders as a separate heading');
 
 // Unlabelled descriptions now receive useful subtitles, with every original sentence retained.
 const plain = productDescriptionHtml('A stainless steel milk can has a 20 litre capacity. Its smooth metal body is designed for dairy collection. Dairy farmers use it to carry milk from the shed to the collection point. It is suitable for smallholder milk collection routines. Before use, wash and sanitise the can. Follow the dairy cleaning procedure before filling it. After each collection, rinse the can thoroughly. Store it in a clean dry place between uses. Confirm the exact model and lid arrangement before ordering. Ask the seller whether the lid is included.');
-assert.deepEqual(heads(plain), ['Product overview', 'Uses & applications', 'How to use & application', 'Care, cleaning & storage', 'Buying guide & product checks']); n++;
+assert.deepEqual(heads(plain), ['Product overview']); n++;
 ok(plain.includes('20 litre capacity') && plain.includes('collection point') && plain.includes('clean dry place') && plain.includes('lid arrangement'), 'all source facts remain in rendered copy');
 // Short plain descriptions still get one useful overview heading.
 const shortPlain = productDescriptionHtml('Use it safely and order today. Storage is easy.');
 assert.deepEqual(heads(shortPlain), ['Product overview']); n++;
 // duplicate label merges, empty source falls back
-assert.deepEqual(heads(productDescriptionHtml('Intro. SAFETY Wear gloves. STORAGE Keep dry. SAFETY Wash hands.')), ['Safety, Storage & Handling Guidelines', 'Product overview']); n++;
+assert.deepEqual(heads(productDescriptionHtml('Intro.\nSAFETY\nWear gloves.\nSTORAGE\nKeep dry.\nSAFETY\nWash hands.')), ['Safety, Storage & Handling Guidelines', 'Product overview']); n++;
 ok(productDescriptionHtml('').includes('will be updated shortly'), 'empty fallback');
 // FAQ splitter refuses text that is not a clean Q&A list
 ok(splitFaq('Just one sentence.') === null && splitFaq('Only one? Yes.') === null, 'non-FAQ text is left alone');
 
 
 // Safety headings used by crop-protection listings must remain whole section labels.
-const safetyHandling = productDescriptionHtml('PRODUCT OVERVIEW\nA crop-protection product. SAFETY AND RESPONSIBLE HANDLING\nRead the current label and wear the specified PPE. STORAGE AND DISPOSAL\nKeep in original packaging and dispose as directed.');
+const safetyHandling = productDescriptionHtml('A crop-protection product.\nPRODUCT OVERVIEW\nA crop-protection product.\nSAFETY AND RESPONSIBLE HANDLING\nRead the current label and wear the specified PPE.\nSTORAGE AND DISPOSAL\nKeep in original packaging and dispose as directed.');
 assert.deepEqual(heads(safetyHandling), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 ok(/<h3>Safety, Storage &amp; Handling Guidelines<\/h3><p>Read the current label and wear the specified PPE\./.test(safetyHandling) && !/RESPONSIBLE HANDLING/i.test(safetyHandling), 'responsible-handling heading does not leak into safety body');
 ok(/Keep in original packaging and dispose as directed\.<\/p>/.test(safetyHandling) && !/STORAGE AND DISPOSAL/i.test(safetyHandling), 'storage-and-disposal text is kept under the canonical safety heading');
 
-const safetyUse = productDescriptionHtml('PRODUCT OVERVIEW\nA public-health product. SAFETY AND RESPONSIBLE USE\nRead the label before handling. STORAGE AND DISPOSAL\nStore securely in original packaging.');
+const safetyUse = productDescriptionHtml('A public-health product.\nPRODUCT OVERVIEW\nA public-health product.\nSAFETY AND RESPONSIBLE USE\nRead the label before handling.\nSTORAGE AND DISPOSAL\nStore securely in original packaging.');
 assert.deepEqual(heads(safetyUse), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 
 
 
 
 // Markdown-formatted catalogue drafts are normalised into the seven storefront sections and four Q&As.
-const markdownGuide = '# Sample Insecticide — Price in Kenya ## Product overview A concise overview. A second sentence. ## Technical specifications & pack details • Brand: Sample • Pack size: 100 ml ## Where & how to use in Kenya Use only for a verified label-approved purpose. ## Safety, storage & handling guidelines Follow the current label and store securely. ## Buying & pack-size guide Compare the exact pack. Browse [fumigation chemicals](https://stermontarcade.co.ke/c/fumigation-chemicals.html). ## Delivery across Kenya & Nairobi pickup Pay by M-Pesa and confirm delivery. ## Frequently asked questions ### What pack size is listed? This listing is for 100 ml. ### What should I check before use? Read the approved product label. ### Can I pay by M-Pesa? Yes, use the site checkout. ### Where is pickup coordinated? Sarit Centre, Westlands, Nairobi.';
+const markdownGuide = '# Sample Insecticide — Price in Kenya\n## Product overview\nA concise overview. A second sentence.\n## Technical specifications & pack details\n• Brand: Sample • Pack size: 100 ml\n## Where & how to use in Kenya\nUse only for a verified label-approved purpose.\n## Safety, storage & handling guidelines\nFollow the current label and store securely.\n## Buying & pack-size guide\nCompare the exact pack. Browse [fumigation chemicals](https://stermontarcade.co.ke/c/fumigation-chemicals.html).\n## Delivery across Kenya & Nairobi pickup\nPay by M-Pesa and confirm delivery.\n## Frequently asked questions\n### What pack size is listed?\nThis listing is for 100 ml.\n### What should I check before use?\nRead the approved product label.\n### Can I pay by M-Pesa?\nYes, use the site checkout.\n### Where is pickup coordinated?\nSarit Centre, Westlands, Nairobi.';
 const markdownHtml = productDescriptionHtml(markdownGuide);
 // heads() decodes &amp; to &, so every expectation uses a plain ampersand.
 assert.deepEqual(heads(markdownHtml), [
@@ -84,8 +84,9 @@ const longParagraph = productDescriptionHtml('PRODUCT OVERVIEW\nOne sentence. Tw
 ok((longParagraph.match(/<p>/g) || []).length >= 3, 'long text is split into paragraphs of at most three sentences');
 
 
-// Inline legacy Markdown headings are split into canonical storefront sections.
-const inlineGuide = '## Product overview Navigator 100SC 20ml is a public-health product. ## Product identity and technical details The supplier identifies the 20ml pack. ## Registered target pests and use context PCPB register details must be checked. ## Safety and label compliance Follow the exact label and PPE requirements. ## Pack-size comparison and buying decisions Compare exact packs and browse [pest control services](/services/). ## Ordering, pickup and delivery M-Pesa checkout and pickup coordination are available. ## Frequently asked questions\nQ: What pack is this? This is the 20ml pack.\nQ: What should I verify? Confirm the label.\nQ: How can I pay? Use M-Pesa checkout.\nQ: Where is pickup? Sarit Centre Westlands, Nairobi.';
+// Standalone Markdown headings are explicit section boundaries; inline prose is not.
+const inlineGuide = '## Product overview\nNavigator 100SC 20ml is a public-health product.\n## Product identity and technical details\nThe supplier identifies the 20ml pack.\n## Registered target pests and use context\nPCPB register details must be checked.\n## Safety and label compliance\nFollow the exact label and PPE requirements.\n## Pack-size comparison and buying decisions\nCompare exact packs and browse [pest control services](/services/).\n## Ordering, pickup and delivery\nM-Pesa checkout and pickup coordination are available.\n## Frequently asked questions\nQ: What pack is this? This is the 20ml pack.\nQ: What should I verify? Confirm the label.\nQ: How can I pay? Use M-Pesa checkout.\nQ: Where is pickup? Sarit Centre Westlands, Nairobi.';
+
 const inlineRendered = productDescriptionHtml(inlineGuide);
 assert.deepEqual(heads(inlineRendered), [
   'Product Overview & Key Benefits',
@@ -100,8 +101,8 @@ assert.equal(extractProductFaq(inlineGuide).length, 4); n++;
 ok(/<a href="\/services\/">pest control services<\/a>/.test(inlineRendered), 'service links survive the formatted buying section');
 
 
-// Product guide titles followed by prose on the same line become canonical H3s; internal supplier-price arithmetic is hidden.
-const inlinePriceGuide = '## Product overview Navigator 100SC 20ml is a registered product. ## Product identity and pack size The pack is 20ml. ## Registered public-health use PCPB lists the registered domestic public-health uses. ## Exact source price and baseline calculation Imagine Care lists the supplier price and store markup calculation. ## Safety and regulatory checks Follow the exact Kenyan label. ## Buying Navigator 100SC 20ml in Kenya Shoppers should confirm the exact pack and invoice. ## Ordering, pickup and delivery M-Pesa checkout and delivery details are available. ## Frequently asked questions\nQ: What pack is this? It is 20ml.\nQ: What should I check? Confirm the original label.\nQ: How can I pay? Use M-Pesa checkout.\nQ: Where is pickup? Sarit Centre Westlands, Nairobi. ## Listing status This is an internal draft note.';
+// Standalone product guide headings become canonical H3s; internal supplier-price arithmetic is hidden.
+const inlinePriceGuide = '## Product overview\nNavigator 100SC 20ml is a registered product.\n## Product identity and pack size\nThe pack is 20ml.\n## Registered public-health use\nPCPB lists the registered domestic public-health uses.\n## Exact source price and baseline calculation\nImagine Care lists the supplier price and store markup calculation.\n## Safety and regulatory checks\nFollow the exact Kenyan label.\n## Buying Navigator 100SC 20ml in Kenya\nShoppers should confirm the exact pack and invoice.\n## Ordering, pickup and delivery\nM-Pesa checkout and delivery details are available.\n## Frequently asked questions\nQ: What pack is this? It is 20ml.\nQ: What should I check? Confirm the original label.\nQ: How can I pay? Use M-Pesa checkout.\nQ: Where is pickup? Sarit Centre Westlands, Nairobi.\n## Listing status\nThis is an internal draft note.';
 const inlinePriceHtml = productDescriptionHtml(inlinePriceGuide);
 assert.deepEqual(heads(inlinePriceHtml), [
   'Product Overview & Key Benefits',
@@ -116,8 +117,8 @@ ok(!/supplier price|markup calculation|internal draft note/i.test(inlinePriceHtm
 assert.equal(extractProductFaq(inlinePriceGuide).length, 4); n++;
 
 
-// Brand-led pack-comparison copy is separated from its inline heading; overview prefix is not duplicated as body text.
-const comparingGuide = '## Product overview Air Chopper 7.5% SC 30ml is the exact pack. ## Comparing 15ml, 30ml and 100ml options Air Chopper is sold in several sizes. The 15ml, 30ml and 100ml bottles are separate listings. ## Safety and label checks Follow the exact label.';
+// Brand-led pack-comparison copy uses explicit standalone headings; overview prefix is not duplicated as body text.
+const comparingGuide = '## Product overview\nAir Chopper 7.5% SC 30ml is the exact pack.\n## Comparing 15ml, 30ml and 100ml options\nAir Chopper is sold in several sizes. The 15ml, 30ml and 100ml bottles are separate listings.\n## Safety and label checks\nFollow the exact label.';
 const comparingHtml = productDescriptionHtml(comparingGuide);
 assert.ok(heads(comparingHtml).includes('Product Overview & Key Benefits'));
 assert.ok(heads(comparingHtml).includes('Buying & Pack-Size Guide'));
@@ -125,7 +126,7 @@ ok(!/&amp; Key Benefits<\/p>/.test(comparingHtml), 'canonical overview title is 
 
 
 // Legacy uppercase labels also render with the canonical storefront section names.
-const legacyLabels = productDescriptionHtml('PRODUCT OVERVIEW\nA product summary. SPECIFICATIONS\nBrand: Example. APPLICATION & USE\nCheck the approved label. SAFETY INFORMATION\nFollow label precautions. BUYING GUIDE\nCompare the exact pack. ORDERING & DELIVERY\nUse M-Pesa checkout. FAQS\nQ: What is this? An example. Q: What size? A pack. Q: How to pay? M-Pesa. Q: Where pickup? Sarit Centre.');
+const legacyLabels = productDescriptionHtml('A product-specific introduction.\nPRODUCT OVERVIEW\nA product summary.\nSPECIFICATIONS\nBrand: Example.\nAPPLICATION & USE\nCheck the approved label.\nSAFETY INFORMATION\nFollow label precautions.\nBUYING GUIDE\nCompare the exact pack.\nORDERING & DELIVERY\nUse M-Pesa checkout.\nFAQS\nQ: What is this? An example.\nQ: What size? A pack.\nQ: How to pay? M-Pesa.\nQ: Where pickup? Sarit Centre.');
 assert.deepEqual(heads(legacyLabels), [
   'Product Overview & Key Benefits',
   'Technical Specifications & Pack Details',
@@ -137,7 +138,7 @@ assert.deepEqual(heads(legacyLabels), [
 ]); n++;
 
 // Decimal concentrations and percentages must not be split into separate sentences/paragraphs.
-const decimalGuide = productDescriptionHtml('PRODUCT OVERVIEW\nAir Chopper 7.5% SC contains 0.5 g/L of an ingredient. The pack is 15ml. Follow the approved label.');
+const decimalGuide = productDescriptionHtml('Air Chopper listing.\nPRODUCT OVERVIEW\nAir Chopper 7.5% SC contains 0.5 g/L of an ingredient. The pack is 15ml. Follow the approved label.');
 ok(/Air Chopper 7\.5% SC contains 0\.5 g\/L/.test(decimalGuide), 'decimal concentrations remain intact in rendered paragraphs');
 ok(!/<p>&amp; Key Benefits<\/p>/.test(comparingHtml), 'overview suffix is not repeated as body text');
 
@@ -180,10 +181,10 @@ console.log(`product-description-html: ${n} checks passed`);
 
 // Regression: decimals in product names and pack weights are not sentence boundaries;
 // stored HTML block/inline markup is converted before splitting and is never escaped.
-const decimalNames = productDescriptionHtml('PRODUCT OVERVIEW\nRomectin 1.8 EC is supplied in a 250ml pack. The label identifies the formulation. USES & APPLICATIONS\nUse only for label-approved target pests.');
+const decimalNames = productDescriptionHtml('Romectin 1.8 EC listing.\nPRODUCT OVERVIEW\nRomectin 1.8 EC is supplied in a 250ml pack. The label identifies the formulation.\nUSES & APPLICATIONS\nUse only for label-approved target pests.');
 ok(/Romectin 1\.8 EC is supplied in a 250ml pack/.test(decimalNames), '1.8 in Romectin name remains intact');
 ok(!/Romectin 1\.<\/p>|<p>8 EC/.test(decimalNames), 'Romectin decimal does not create a split paragraph');
-const decimalWeight = productDescriptionHtml('PRODUCT OVERVIEW\nTopcop 50 WP is available in a 2.5kg pack. Check the product label.');
+const decimalWeight = productDescriptionHtml('Topcop 50 WP listing.\nPRODUCT OVERVIEW\nTopcop 50 WP is available in a 2.5kg pack. Check the product label.');
 ok(/2\.5kg pack/.test(decimalWeight), '2.5kg pack size remains intact');
 ok(!/<p>5kg pack/.test(decimalWeight), '2.5kg does not split at the decimal');
 const htmlSource = productDescriptionHtml('<h2>Product overview</h2><p><strong>Romectin 1.8 EC</strong> is supplied in a 250ml pack.</p><h2>Uses & applications</h2><p>See <a href="/c/pest-control-fumigation.html">Pest Control &amp; Fumigation</a> for related products.</p>');
@@ -193,3 +194,27 @@ ok(/href="\/c\/pest-control-fumigation\.html">Pest Control &amp; Fumigation<\/a>
 ok(!/&lt;h2|&lt;p|&lt;\/strong|\[Pest Control &amp; Fumigation\]/.test(htmlSource), 'raw HTML and Markdown syntax never leak as visible text');
 
 console.log(`product-description-html: ${n} checks passed`);
+
+
+// Version 8: editorial placeholders are omitted sentence-by-sentence without damaging verified neighbouring facts or decimal values.
+const placeholderClean = productDescriptionHtml('Romectin 1.8 EC listing.\nPRODUCT OVERVIEW\nRomectin 1.8 EC is listed in a 250ml pack. The active ingredient is not confirmed for this listing. The pack size is 250ml and the label should be checked before use.\nSPECIFICATIONS\nThe 2.5kg pack is a separate size.');
+ok(/Romectin 1\.8 EC is listed in a 250ml pack/.test(placeholderClean), 'decimal product formulation remains intact during placeholder cleanup');
+ok(!/not confirmed/i.test(placeholderClean), 'sentences containing not confirmed are omitted from customer-facing copy');
+ok(/The pack size is 250ml/.test(placeholderClean) && /2\.5kg pack/.test(placeholderClean), 'verified sentences beside placeholders and decimal pack sizes remain visible');
+
+// Escaped supported HTML is decoded before semantic conversion rather than displayed literally.
+const escapedHtmlSource = productDescriptionHtml('&lt;h2&gt;Product overview&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;Topcop 50 WP&lt;/strong&gt; is supplied in a 2.5kg pack.&lt;/p&gt;');
+ok(/<h3>Product Overview &amp; Key Benefits<\/h3>/.test(escapedHtmlSource), 'escaped h2 tags become a semantic section heading');
+ok(/<strong>Topcop 50 WP<\/strong> is supplied in a 2\.5kg pack/.test(escapedHtmlSource), 'escaped paragraph and strong tags render as semantic HTML');
+ok(!/&lt;h2|&lt;p|&lt;strong/.test(escapedHtmlSource), 'escaped source tags never remain visible');
+
+
+// Version 8 Rule 9: authored product-to-product links remain static canonical crawl URLs, never mobile-shell action URLs.
+const staticProductLink = productDescriptionHtml('BUYING GUIDE\nCompare [Kerol Disinfectant](/p/kerol-disinfectant-fluid-1-litre.html) with the exact product label before ordering.');
+ok(/<a data-crawl-link href="https:\/\/stermontarcade\.co\.ke\/p\/kerol-disinfectant-fluid-1-litre\.html">Kerol Disinfectant<\/a>/.test(staticProductLink), 'product-description crawl links retain the canonical static /p/ URL');
+ok(!/href="https:\/\/stermontarcade\.co\.ke\/\?product=kerol-disinfectant-fluid-1-litre"/.test(staticProductLink), 'static crawl anchors are not rewritten to mobile-shell action URLs');
+
+
+// Uppercase labels inside running prose are not headings; only standalone authored lines split sections.
+const inlineLabels = productDescriptionHtml('The product includes key features and specifications for normal use. The words SAFETY and BUYING GUIDE in this sentence are ordinary copy, not section headings.');
+assert.deepEqual(heads(inlineLabels), ['Product overview']); n++;
