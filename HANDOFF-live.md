@@ -1,3 +1,8 @@
+## 2026-12-01 18:13 (Africa/Nairobi) — Version 8 metadata regression verification
+- Done: created `fix/version-8-neon-checkout-seo-v2-2026-12-01` at working-branch head `bcb72f0ea68eb0568893580be57dae79965fed48`, including the checkout hardening and 145-155 character product metadata changes.
+- In progress: push-triggered branch verification will run the complete SEO, catalogue and mobile regression suite and produce a non-deployed site preview.
+- Next: inspect metadata tests, generated preview and all job steps. No PR or production deployment until verification succeeds.
+
 ## 2026-12-01 18:12 (Africa/Nairobi) — Version 8 metadata length standard implemented
 - Done: measured current generated product pages; sampled meta descriptions were 115-128 characters, below the owner's 145-155 requirement.
 - Done: updated `seo-meta.mjs` with shared `DESC_MIN=145` / `DESC_MAX=155` bounds and a deterministic product-specific summary builder. It uses authored product specification bullets where available, otherwise catalogue sentences, and adds truthful M-Pesa/Nairobi pickup/47-county delivery context. It does not invent product claims or prices.
