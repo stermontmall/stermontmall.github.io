@@ -3,7 +3,7 @@ import { normalizeDescription, splitExplicitSections, validateForActivation } fr
 const d = "PRODUCT OVERVIEW\nRomectin 1.8 EC is supplied in a 250ml pack.\nSPECIFICATIONS\nPack size: 250ml; formulation: 1.8 EC.";
 const sections = splitExplicitSections(normalizeDescription(d));
 assert.equal(sections.length, 2);
-assert.match(sections[0].body.join(" "), /1\\.8 EC/);
+assert.match(sections[0].body.join(" "), /1\.8 EC/);
 assert.match(sections[1].body.join(" "), /250ml/);
 assert.equal(validateForActivation({name:"Romectin",description:d}).ok, true);
 const held = validateForActivation({name:"Example",description:"A product. Active ingredient not confirmed. Please verify details before use."});
