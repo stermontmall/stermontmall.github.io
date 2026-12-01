@@ -120,7 +120,7 @@ jobs:
           page = pathlib.Path("app.html")
           html = page.read_text()
           marker = "A separately signed Android APK will be published here once the customer-app release build and its verified signing association are ready."
-          link = '<p><a class="btn secondary" href="https://github.com/stermontmall/stermontmall.github.io/releases/latest/download/Stermont-Arcade-1.0.0.apk">Download the Android APK</a></p><p class="muted">Official signed installer · Package co.ke.stermontarcade.shop</p>'
+          link = '<p><a class="btn secondary" href="https://github.com/stermontmall/stermontmall.github.io/releases/download/customer-app-v1.0.0/Stermont-Arcade-1.0.0.apk">Download the Android APK</a></p><p class="muted">Official signed installer · Package co.ke.stermontarcade.shop</p>'
           if marker in html:
               html = html.replace(marker, link)
               page.write_text(html)
