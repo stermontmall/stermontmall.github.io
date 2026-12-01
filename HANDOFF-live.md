@@ -1,3 +1,14 @@
+## 2026-12-01 18:03 (Africa/Nairobi) — Read-only verification refined checkout and publishing findings
+- Done: confirmed database-side underpayment protection already exists: `orders_guest_payment_amount_guard` BEFORE INSERT/UPDATE on public.orders invokes `enforce_guest_order_payment_amount()`, rejecting guest rows where pay_amount < subtotal. Do not add a duplicate migration.
+- Done: confirmed public.products has 698 active rows, 688 in stock, 10 active but out of stock; 0 active rows missing/invalid slugs; no duplicate active slugs. 105 historical slugs are available.
+- Done: confirmed latest product-pages run #46671753598 completed all 50 steps successfully. It fetched Neon slugs/reviews, generated pages, passed the guard for all 698 active catalogue rows, checked 41,813 internal links (0 problems), and submitted 21 changed URLs to IndexNow (HTTP 200). Main Pages deployment #46671993048 succeeded.
+- Done: confirmed PR #1432 SEO quality gate and mobile route regression both pass; PR #1432 owns the in-flight Version 8 premium description presentation. Do not duplicate its content-rendering changes.
+- Done: confirmed checkout is intentionally manual Paybill + transaction code; all 5 existing orders are pending verification, and mpesa_payments has 0 rows. The retired Daraja/STK Push code is archived under removed/daraja-20261112 and used the retired Supabase integration; do not reactivate it or invent credentials.
+- Finding: current checkout Auth token fetch, delivery-fee fetch and order RPC do not have request timeouts. A stalled RPC can leave the submit button in a permanent busy state. Add bounded request timeouts and an explicit ambiguous-response message with the generated order reference; never auto-retry the order POST.
+- Finding: root-level `npm run build` does not exist (no package.json). Use repository's Node generation/test scripts and GitHub Actions instead.
+- Next: add checkout request timeouts plus a deterministic regression test; add that test to seo-pr-quality.yml. Do not edit product-pages.yml or generated HTML.
+- Exact verification in CI: `node checkout-network-guard.test.mjs`, existing SEO PR quality gate, and route regression. No production SQL, M-Pesa secrets, or Neon function deployments.
+
 ## 2026-12-01 18:02 (Africa/Nairobi) — Stermont Arcade reliability audit and approved repair branch
 - Done: owner approved preserving the existing static HTML/JavaScript + Neon + GitHub Pages architecture; no Next.js migration.
 - Done: created working branch `wip/version-8-neon-checkout-seo-2026-12-01` from `main` at `e721c2b266f868f32026d7a0ad1ec6d156a15d5b`. No production files or Neon records changed.
