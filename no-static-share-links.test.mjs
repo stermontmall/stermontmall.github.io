@@ -34,7 +34,9 @@ for (const marker of ['href="' + '$' + '{shellProductLink(sl(p.id))}"', '$' + '{
 assert.ok(generator.includes('<a href="' + '$' + '{shellProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward to the current page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
 for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
-  assert.ok(readFileSync(file, 'utf8').includes('shellProductLink'), file + ' must use the shared mobile-shell URL helper');
+  const source = readFileSync(file, 'utf8');
+  const expectedHelper = file === 'seo-related-fill.mjs' ? 'crawlProductLink' : 'shellProductLink';
+  assert.ok(source.includes(expectedHelper), file + ' must use the shared product URL helper');
 }
 const whatsappShell = readFileSync('mobile-shell/pp-whatsapp.js', 'utf8');
 assert.ok(whatsappShell.includes("BASE + '/?product='"));
