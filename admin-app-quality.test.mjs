@@ -74,7 +74,7 @@ assert.doesNotMatch(apkWorkflow, /path:\s*android\/app\/admin-release\.keystore/
 
 assert.match(v8, /photo-queue\.txt/);
 assert.match(v8, /photo-results\.json/);
-assert.match(v8, /replace\(\/\\s\*\$\//);
+assert.match(v8, /old\.endsWith\("\\n"\)/);
 assert.match(v8, /active:false/);
 assert.match(v8, /method:"PATCH",body:JSON\.stringify\(\{active:true,low_at:50\}\)/);
 assert.match(v8, /stock:1000/);
