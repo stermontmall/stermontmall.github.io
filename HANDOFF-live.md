@@ -1,3 +1,11 @@
+## 2026-12-01 18:45 (Africa/Nairobi) — Branch verification green; PR #1433 opened
+- Done: no-deploy branch verification #46679221574 completed successfully on commit `922e557de29e89008de82a6fc25f086ca5165992`.
+- Confirmed from CI logs: 698 active product pages generated; 688 in-stock URLs in sitemap; 2,535 generated HTML files passed the canonical internal-link guard; 39,510 internal links checked with 0 problems; 0 active product pages missing.
+- Done: opened PR #1433, `https://github.com/stermontmall/stermontmall.github.io/pull/1433`, targeting `main`.
+- Safety: no production deployment; no Neon SQL migration, schema change or production row mutation. M-Pesa remains the existing manual Paybill/transaction-code flow; automated STK Push/callback is not included because current approved Daraja credentials/configuration were not available in this audit.
+- In progress: PR SEO quality gate #46679507858 is running, including Playwright Chromium and mobile-shell regression checks. Do not merge until the PR gate is green and review is complete.
+- Next: monitor the PR gate; fix any newly exposed failures on this branch, rerun checks, and leave PR open for owner review.
+
 ## 2026-12-01 18:42 (Africa/Nairobi) — Related-link assertion corrected
 - The single-pass guard parsed successfully and reached its first source assertion, which failed because the test's expected template literal accidentally contained a doubled `{` (`${{crawlProductLink...`) after placeholder expansion.
 - Fixed the expected source fragment to exactly match the generator's `data-crawl-link href="${crawlProductLink(sl(x.id))}"` template.
