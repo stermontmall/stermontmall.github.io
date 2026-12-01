@@ -38,7 +38,7 @@ const addBlogProductCrawlLinks = html => {
     if (!existsSync(file)) continue;
     const productHtml = readFileSync(file, 'utf8');
     if (!productHtml.includes('<meta name="stm-id"') || !/<meta name="robots" content="index/i.test(productHtml)) continue;
-    const name = (productHtml.match(/<h1>([\\s\\S]*?)<\\/h1>/i) || [])[1];
+    const name = (productHtml.match(/<h1>([\s\S]*?)<\/h1>/i) || [])[1];
     if (name) products.set(slug, name.replace(/<[^>]+>/g, '').trim());
     if (products.size >= 6) break;
   }
