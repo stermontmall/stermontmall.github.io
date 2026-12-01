@@ -91,3 +91,32 @@ MANDATORY PHOTO QUEUE + ACTIVATION SAFETY (2026-11-23):
 - The first line of a description is the opening/overview text, never a heading. Use at least two headings per description. Recommended order: purpose and uses, pack-size guidance, use and application, safety and handling, buying and ordering, then "Frequently asked questions" last.
 - FAQs: one heading line "Frequently asked questions", then each question on its own line ending with a question mark and its answer on the next line (shown as an accordion in the shop).
 - Existing descriptions need no rewrite: both renderers detect heading lines automatically. Code: findHeadingLines() in product-description-html.mjs and mobile-shell/app.js, tests in product-description-html.test.mjs and mobile-shell/description-headings.test.mjs.
+
+## VERSION 8 PERMANENT ENFORCEMENT GATES (2026-12-01)
+
+These rules supersede any earlier instruction to activate a product immediately after insert. A product must remain inactive until every gate passes.
+
+### A. Pre-activation quality gate (fail closed)
+- Normalize supported HTML and Markdown before rendering/saving. Convert semantic headings to explicit section boundaries; do not split on decimal points, measurements, concentrations, model numbers or ordinary punctuation (for example 1.8 EC and 2.5kg).
+- Section splitting is allowed only at recognized, explicit standalone headings. Never infer a section boundary from a decimal or sentence fragment.
+- Reject activation when name/core identity is missing, the description is malformed or too short, required product/pack identity is conflicting, or core claims contain placeholders such as not confirmed, TBC, details pending or unknown. Keep the record active=false and set the workflow quality-hold reason for review.
+- Do not fabricate missing specifications to pass validation. Only an explicit verified correction can release quality hold.
+
+### B. Customer navigation versus crawl navigation
+- Human-facing product cards, buttons, WhatsApp and customer navigation use https://stermontarcade.co.ke/?product=<slug> exclusively.
+- Static HTML SEO/crawl links use canonical https://stermontarcade.co.ke/p/<slug>.html URLs.
+- Every active indexable product must have crawlable inbound links from its category hub, the products directory, and at least three relevant related-product pages. Link sibling pack sizes as a variant group. Do not count sitemap membership as an inbound link.
+- CI must block generated output containing escaped HTML tags, unrendered Markdown links, missing/duplicate/mismatched canonical tags, or incomplete inbound-link coverage.
+
+### C. Lean product page and truthful lastmod
+- Keep generic M-Pesa, nationwide delivery, pickup and generic FAQ copy in one concise shared template section. Product-specific, verified information must dominate unique page content.
+- sitemap-products.xml lastmod must come from the product's actual content-change timestamp in Neon. Do not stamp every product with the build time. A rebuild without a content change must not advance lastmod.
+
+### D. Post-deploy indexing pipeline
+- After a successful product deployment, regenerate and submit changed sitemaps to Google Search Console; notify IndexNow of only new/changed canonical /p/<slug>.html URLs; and ensure changed sitemap lastmod values are prioritised by the read-only Google Search Console URL Inspection workflow.
+- Never use Google's Indexing API for ordinary product pages. Sitemap submission and IndexNow notification are crawl discovery signals, not proof of indexing.
+- Do not send test emails or create test orders as part of publishing or indexing automation.
+
+### E. Neon policy update (approval required)
+- The corresponding SQL guard is provided separately as migrations/proposed-v8-product-activation-guard.sql. It is a proposal only and must not be applied to production until the owner approves it and the products table schema/trigger interaction is reviewed.
+- Update public.publishing_rules row key='publish_products' to include these enforcement gates after approval. No Neon publishing_rules row has been changed by this PR.
