@@ -23,6 +23,8 @@ test('product and related-product generators use canonical crawl links, not cust
   assert.match(product, /data-crawl-link href="\$\{crawlProductLink\(/);
   assert.match(related, /href="\$\{crawlProductLink\(/);
   assert.doesNotMatch(related, /href="\$\{shellProductLink\(/);
+  assert.match(related, /romectin-1-8-ec-250ml\.html/);
+  assert.match(related, /topcop-50-wp-1kg\.html/);
 });
 
 test('category and blog crawl generators emit canonical /p/ anchors', () => {
