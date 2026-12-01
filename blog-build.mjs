@@ -35,7 +35,7 @@ const normalizePostProductLinks = html => {
   let body = html.slice(headEnd + 7);
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_PRESERVED_' + (preserved.length - 1) + '__'; };
-  // Preserve canonical /p/ anchors in authored blog content for crawl discovery.
+  // Authored canonical /p/ anchors remain unchanged for Google crawl discovery.
   body = body.replace(/\bhref=(["'])(https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:#[^"']*)?\1/gi,
     (m, quote, host, productSlug) => 'href=' + quote + shellProductLink(decodeURIComponent(productSlug)) + quote);
   body = body.replace(/\bhref=(["'])(https:\/\/wa\.me\/[^"']+)\1/gi, (m, quote, value) => {
