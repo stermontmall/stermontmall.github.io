@@ -1,3 +1,8 @@
+## 2026-12-01 18:16 (Africa/Nairobi) — Final Version 8 metadata verification ref
+- Done: created `fix/version-8-neon-checkout-seo-v3-2026-12-01` at current implementation head `6c5c62b2b0750a5713e0ccd1c7551fe21d21a58c`.
+- In progress: run the full no-deploy branch verification against the latest checkout and metadata changes, including the 145-155 character product-description test assertions.
+- Next: inspect results and artifact before opening a PR.
+
 ## 2026-12-01 18:16 (Africa/Nairobi) — Metadata extraction edge cases covered
 - Done: normalized product metadata extraction now strips Markdown heading markers and editorial section labels before selecting product facts, avoiding headings such as `Product Overview` leaking into snippets.
 - Done: compact product specification extraction now recognises the bullet format emitted by `product-description-html.mjs` (• bullets), including tank capacity, pump, pressure and nozzle facts.
