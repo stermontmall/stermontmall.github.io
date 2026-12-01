@@ -107,8 +107,6 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
   assert.deepEqual(bad, [], bad.join('\n'));
   console.log('OK: category, product and editorial product links use canonical /p/ URLs across ' + htmlFiles.length + ' HTML files; checkout actions retain the mobile-shell route');
 }
-  assert.ok(generator.includes(marker), 'product generator must use the mobile-shell helper for: ' + marker);
-}
 assert.ok(generator.includes('<a href="' + '$' + '{shellProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward to the current page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
 for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
