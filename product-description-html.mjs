@@ -30,21 +30,21 @@ function rawInternalAnchorsToMarkdown(source) {
 // Convert supported HTML in legacy/admin descriptions before splitting.
 function htmlDescriptionToMarkdown(source) {
   return String(source ?? '')
-    .replace(/<h2\\b[^>]*>([\\s\\S]*?)<\\/h2\\s*>/gi, '\\n## $1\\n')
-    .replace(/<h3\\b[^>]*>([\\s\\S]*?)<\\/h3\\s*>/gi, '\\n### $1\\n')
-    .replace(/<h4\\b[^>]*>([\\s\\S]*?)<\\/h4\\s*>/gi, '\\n#### $1\\n')
-    .replace(/<p\\b[^>]*>/gi, '\\n\\n').replace(/<\\/p\\s*>/gi, '\\n\\n')
-    .replace(/<strong\\b[^>]*>|<b\\b[^>]*>/gi, '**').replace(/<\\/strong\\s*>|<\\/b\\s*>/gi, '**')
-    .replace(/<br\\s*\\/?\\s*>/gi, '\\n')
-    .replace(/<li\\b[^>]*>/gi, '\\n• ').replace(/<\\/li\\s*>/gi, '')
-    .replace(/<\\/?(?:ul|ol)\\b[^>]*>/gi, '\\n')
+    .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi, '\n## $1\n')
+    .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi, '\n### $1\n')
+    .replace(/<h4\b[^>]*>([\s\S]*?)<\/h4\s*>/gi, '\n#### $1\n')
+    .replace(/<p\b[^>]*>/gi, '\n\n').replace(/<\/p\s*>/gi, '\n\n')
+    .replace(/<strong\b[^>]*>|<b\b[^>]*>/gi, '**').replace(/<\/strong\s*>|<\/b\s*>/gi, '**')
+    .replace(/<br\s*\/?\s*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '\n• ').replace(/<\/li\s*>/gi, '')
+    .replace(/<\/?(?:ul|ol)\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
 }
 const inline = s => esc(rawInternalAnchorsToMarkdown(s))
-  .replace(/\\[([^\\]]+)\\]\\((?:https?:\\/\\/stermontarcade\\.co\\.ke)?(\\/[^)\\s]*)\\)/g, (_match, label, path) => '<a href="' + normalizeInternalPath(path) + '">' + label + '</a>')
-  .replace(/\\*\\*([^*]+)\\*\\*/g, '<strong>$1</strong>');
+  .replace(/\[([^\]]+)\]\((?:https?:\/\/stermontarcade\.co\.ke)?(\/[^)\s]*)\)/g, (_match, label, path) => '<a href="' + normalizeInternalPath(path) + '">' + label + '</a>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 // Only explicit uppercase section labels match. Never ordinary words such as "used", "order" or "safety" inside sentences.
 const LABELS = [
@@ -243,7 +243,7 @@ export function productDescriptionHtml(source) {
   if (!hits.length) {
     const paragraphs = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
     const source = paragraphs.length ? paragraphs.join(' ') : raw;
-    const parts = source.match(/(?:[^.!?]|\\.(?=\\d))+(?:[.!?]+(?=\\s|$)|$)/g) || [source];
+    const parts = source.match(/(?:[^.!?]|\.(?=\d))+(?:[.!?]+(?=\s|$)|$)/g) || [source];
     const sentences = [];
     for (const part of parts.map(x => x.trim()).filter(Boolean)) {
       const prev = sentences[sentences.length - 1] || '';
