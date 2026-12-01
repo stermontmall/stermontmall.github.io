@@ -322,7 +322,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-11-30"
     },
     {
       "slug": "safe-use-of-rat-bait-around-pets-and-children-kenya",
