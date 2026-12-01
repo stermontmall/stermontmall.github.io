@@ -1,3 +1,9 @@
+## 2026-12-01 18:33 (Africa/Nairobi) — Regression-test syntax correction
+- First verification run #46678102524 passed the catalogue audit, SEO metadata, checkout timeout, description renderer, homepage SSR and Neon slug fetch/build steps, then failed because `no-static-share-links.test.mjs` retained one stray fragment from the marker-array replacement.
+- Fixed: removed the orphaned fragment; the intended `categoryCardMarker` and `variantActionMarker` declarations remain intact.
+- No product, checkout, generated HTML, Neon or workflow data changed in this correction.
+- Next: rerun the no-deploy workflow on this `fix/**` branch; then inspect the canonical category-card assertion and remaining routing tests.
+
 ## 2026-12-01 18:31 (Africa/Nairobi) — Isolated no-deploy verification ref
 - Done: created `fix/version-8-neon-checkout-seo-final-2026-12-01` from working branch head `8056b7ab5607c45680b8b3158dd2b2abd788f2bb` so the repository's existing `fix/**` branch verification workflow runs without touching `main`.
 - In progress: full GitHub Actions verification of checkout request timeouts, SEO metadata, product description rendering, generated product/category pages, historical slugs, canonical internal links, mobile shell routing and active-catalogue coverage.
