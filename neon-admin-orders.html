@@ -148,7 +148,7 @@ async function load(){
 async function start(){
   const r=await auth.getSession();const u=r.data?.user;if(!u){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");return}
   me=u;try{const pr=await data("admin_profiles?select=role,active&user_id=eq."+encodeURIComponent(u.id));
-    if(!pr?.length||!pr[0].active){$("#login").classList.remove("hidden");const m=$("#loginmsg");m.textContent="Your account is not approved as a store administrator.";m.classList.remove("hidden");return}
+    if(!pr?.length||!pr[0].active||!["owner","admin","editor"].includes(pr[0].role)){$("#login").classList.remove("hidden");const m=$("#loginmsg");m.textContent="Your account is not approved as a store administrator.";m.classList.remove("hidden");return}
     $("#who").textContent=u.email||"Admin";$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#logout").classList.remove("hidden");await load()
   }catch(e){$("#login").classList.remove("hidden");const m=$("#loginmsg");m.textContent=e.message;m.classList.remove("hidden")}}
 $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);$("#signin").disabled=true;try{const r=await auth.signIn.email({email:f.get("email"),password:f.get("password")});if(r.error)throw new Error(r.error.message||"Sign in failed");$("#loginmsg").classList.add("hidden");await start()}catch(err){const m=$("#loginmsg");m.textContent=err.message;m.classList.remove("hidden")}finally{$("#signin").disabled=false}});
