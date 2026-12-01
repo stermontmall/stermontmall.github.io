@@ -1,3 +1,9 @@
+## 2026-12-01 18:31 (Africa/Nairobi) — Isolated no-deploy verification ref
+- Done: created `fix/version-8-neon-checkout-seo-final-2026-12-01` from working branch head `8056b7ab5607c45680b8b3158dd2b2abd788f2bb` so the repository's existing `fix/**` branch verification workflow runs without touching `main`.
+- In progress: full GitHub Actions verification of checkout request timeouts, SEO metadata, product description rendering, generated product/category pages, historical slugs, canonical internal links, mobile shell routing and active-catalogue coverage.
+- Exact CI commands are defined in `.github/workflows/branch-verify.yml`; the workflow builds to an artifact only and does not deploy or push generated pages.
+- Next: inspect every step and the generated-site artifact. Fix any failures on this branch, rerun until green, then open the PR. No Neon schema or production data changes.
+
 ## 2026-12-01 18:30 (Africa/Nairobi) — Decimal-safe Version 8 SEO snippets
 - Finding: prior branch verification #46676928848 failed at `seo-meta.test.mjs:63`: the sentence regex split `1.8 EC` at the decimal point, leaving `8 EC is an` in the generated description. The handoff claimed this was fixed, but the checked-in parser still used a decimal-unaware regex.
 - Done on `wip/version-8-neon-checkout-seo-2026-12-01`: replaced the regex sentence splitter in `seo-meta.mjs` with a deterministic parser that skips decimal points between digits and preserves sentence boundaries for `1.8 EC`, `7.5% SC` and `2.5kg`-style copy.
