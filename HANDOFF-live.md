@@ -1,3 +1,15 @@
+## 2026-12-01 17:54 (Africa/Nairobi) — Version 8 premium product-content and presentation upgrade
+- Done: read the live Neon Version 8 publishing rule and repository publishing mirror. Replaced the conflicting "mandatory 600–800 words" wording with a product-specific editorial standard: 600–800 words only where verified information supports it; no filler, copied boilerplate or invented specifications.
+- Done: added Version 8 premium content/presentation requirements to `PUBLISHING_RULES.md` and updated Neon `stermont.public.publishing_rules` key `publish_products`. Verified the live row contains both the premium quality gate and the no-padding rule.
+- Done: upgraded static generated product-section styling in `generate-products.mjs` (purple section marker, gradient accent, card depth, improved heading hierarchy, readable paragraph width and link treatment).
+- Done: upgraded mobile-shell product-section styling in `mobile-shell/app.js` with matching premium hierarchy, card treatment and spacing. Bumped `index.html` mobile-shell app asset from `?v=60` to `?v=61`.
+- Done: aligned `CLAUDE.md` source-of-truth references from Version 6 to Version 8.
+- Branch: `wip-version8-premium-product-content-20261201`; latest commit `99ac6b9caa295fe5cbe7d57b7a47fc701f8c4b61`.
+- Not run in this connector session: `node product-description-html.test.mjs`, `node mobile-shell/description-headings.test.mjs`, full product build, generated-page audit, browser/mobile visual review. No claim that these pass yet.
+- Next: open a PR and let GitHub CI run; inspect all failed checks and fix them on this branch. After merge, rebuild product pages and visually verify one static `/p/<slug>.html` page and one mobile-shell product view.
+- Exact local verification command: `node product-description-html.test.mjs && node mobile-shell/description-headings.test.mjs && node product-description-presentation-v8.test.mjs && node generate-products.mjs`.
+- Publishing remains non-blocking: this work changes rules and rendering only; no product activation, prices, stock, photos, or workflow files were changed.
+
 ## 2026-12-01 16:05 (Africa/Nairobi) - Link-graph CI failure, third cause (same branch, PR #1428)
 - After 3135793 the hub check passed; next failure: mercedes-benz-cla-200-for-sale-kenya.html "must receive at least three static related-product links; got 1". seo-static-link-graph.mjs only gives a page 3 inbound links when it sits in a family of 4+ (ring inside the family). Pages in families under 4 (here: cars 1, fashion 1, bird-control 1, health-beauty 2, watches-jewellery 2, others 2, shoes 3 = 12 pages) linked to the next pages in the whole catalogue, and nothing linked back.
 - Fix: those pages now share one ring (small-family pool); full-catalogue pool only if that ring has fewer than 4 pages. Checked on a scratch copy of the checked-in p/ + c/: 692 pages, 0 with fewer than 3 inbound, Mercedes 3. Repo p/ and c/ not edited.
