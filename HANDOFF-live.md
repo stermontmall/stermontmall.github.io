@@ -2,9 +2,9 @@
 - Done: read the live Neon Version 8 publishing rule and repository publishing mirror. Replaced the conflicting "mandatory 600–800 words" wording with a product-specific editorial standard: 600–800 words only where verified information supports it; no filler, copied boilerplate or invented specifications.
 - Done: added Version 8 premium content/presentation requirements to `PUBLISHING_RULES.md` and updated Neon `stermont.public.publishing_rules` key `publish_products`. Verified the live row contains both the premium quality gate and the no-padding rule.
 - Done: upgraded static generated product-section styling in `generate-products.mjs` (purple section marker, gradient accent, card depth, improved heading hierarchy, readable paragraph width and link treatment).
-- Done: upgraded mobile-shell product-section styling in `mobile-shell/app.js` with matching premium hierarchy, card treatment and spacing. Bumped `index.html` mobile-shell app asset from `?v=60` to `?v=61`.
+- Done: upgraded mobile-shell product-section styling in `mobile-shell/app.js` with matching premium hierarchy, card treatment and spacing. Bumped `index.html` and `shell-route-loader.js` mobile-shell app assets from `?v=60` to `?v=61`, covering both homepage and generated `/p/` and `/c/` routes.
 - Done: aligned `CLAUDE.md` source-of-truth references from Version 6 to Version 8.
-- Branch: `wip-version8-premium-product-content-20261201`; latest commit `99ac6b9caa295fe5cbe7d57b7a47fc701f8c4b61`.
+- Branch: `wip-version8-premium-product-content-20261201`; latest commit `b84e5752064a873cefa2fdb5779b35e27977fb8f`.
 - Not run in this connector session: `node product-description-html.test.mjs`, `node mobile-shell/description-headings.test.mjs`, full product build, generated-page audit, browser/mobile visual review. No claim that these pass yet.
 - Next: open a PR and let GitHub CI run; inspect all failed checks and fix them on this branch. After merge, rebuild product pages and visually verify one static `/p/<slug>.html` page and one mobile-shell product view.
 - Exact local verification command: `node product-description-html.test.mjs && node mobile-shell/description-headings.test.mjs && node product-description-presentation-v8.test.mjs && node generate-products.mjs`.
