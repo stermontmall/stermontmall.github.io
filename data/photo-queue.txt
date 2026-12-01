@@ -615,3 +615,8 @@ bedlam-200sl-50ml-v8-20261201|https://imaginecare.co.ke/product/bedlam-200-sl-50
 nexal-100sc-30ml-v8-20261201|https://cheapthings.co.ke/product/nexal-100-sc-25ml-for-bedbugs/
 tatua-demand-10cs-62-5ml-v8-20261201|https://kuzaagrochem.com/products/tatua-demand-10cs-62-5ml
 actellic-25ec-1l-v8-20261201|https://imaginecare.co.ke/product/actellic-25ec-100ml/
+bedlam-200sl-50ml-image-v8-20261201|https://sokowise-api.b-cdn.net/media/v2/4747.webp?etag=97f2b6149373f30a4834351e448a556b&height=640&width=640
+nexal-100sc-30ml-image-v8-20261201|https://mybigorder.com/uploads/all/cloi8g6xuYcdEWMnWh3QGUgF3oW1ll2gmIMT6YY0.jpg
+actellic-25ec-1l-image-v8-20261201|https://www.syngenta.co.ke/product/crop-protection/post-harverst-treatment/actellic-25ec
+nova-diato-earth-1kg-image-v8-20261201|https://cheapthings.co.ke/product/diatomaceous-earth-organic-and-non-toxic-1kg/
+nova-diato-earth-10kg-image-v8-20261201|https://imaginecare.co.ke/product/diatomaceous-earth-10kg/
