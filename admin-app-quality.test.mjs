@@ -80,6 +80,7 @@ assert.match(v8, /method:"PATCH",body:JSON\.stringify\(\{active:true,low_at:50\}
 assert.match(v8, /stock:1000/);
 assert.match(v8, /catalog-changed/);
 assert.match(v8, /ImageKit/);
+assert.match(v8, /ik\\.imagekit\\.io/);
 assert.match(v8, /priceVerified/);
 assert.match(v8, /admin_audit_log/);
 
