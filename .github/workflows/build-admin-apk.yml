@@ -70,6 +70,12 @@ jobs:
           keytool -list -keystore android/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" >/dev/null
           echo "Release keystore loaded; private key is not uploaded as an artifact."
 
+      - name: Verify deployed admin PWA before packaging
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://stermontarcade.co.ke/admin/manifest.webmanifest | jq -e '.start_url == "/admin/" and .scope == "/admin/" and .display == "standalone"'
+          curl --fail --silent --show-error https://stermontarcade.co.ke/admin/sw.js | grep -q "Cache-Control"
+
       - name: Build signed Android APK
         env:
           ADMIN_ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/admin-release.keystore
