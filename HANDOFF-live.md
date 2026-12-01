@@ -1,3 +1,9 @@
+## 2026-12-01 15:45 (Africa/Nairobi) - Fix CI link-graph failure on wip-v8-seo-rendering-indexing-20261201
+- Cause: live Neon `public.products` has no `content_updated_at` column (migrations/2026-12-01-product-content-lastmod-v8.sql not applied). All three slug-bearing select shapes in generate-products.mjs requested it, so the loader fell through to a shape with no slug/SEO fields: CI logged "no custom slug" for all 671 products, every page became a UUID address, and seo-static-link-graph.test.mjs failed on 64d58cf3-...html (Mercedes CLA 200, real slug mercedes-benz-cla-200-for-sale-kenya).
+- Fix: added the same three shapes without content_updated_at after the preferred ones (generate-products.mjs); regression assertion in product-content-lastmod-migration.test.mjs. Sitemap lastmod keeps its created_at baseline until the column exists.
+- Not run locally: full generate-products.mjs and the link-graph test (sandbox proxy blocks the Neon Data API host). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: check the PR run is green. Owner decision still open: apply the lastmod migration to Neon (not done here).
+
 ## 2026-12-01 11:35 (Africa/Nairobi) - Related-products fix merged and deployed
 - Done: PR #1423 merged (320d014); validate passed; Pages deploy of f15d66b includes it. Generated repo pages: Romectin and Topcop each linked from 14 files (was 693); baby wipes and TV samples no longer show them. Live site not opened.
 - Left: softcare-baby-wipes block still fills 2 slots with a sprayer and a fertilizer (no family for that category in FAMILIES).

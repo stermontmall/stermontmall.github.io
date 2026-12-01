@@ -16,4 +16,7 @@ assert.match(migration, /MUST NOT block active = true/i, 'standing rule explicit
 assert.match(generator, /productRow\?\.content_updated_at\s*\|\|\s*productRow\?\.created_at/i, 'product sitemap lastmod comes from Neon content timestamp, with a legacy baseline');
 assert.match(sync, /lastmod timestamptz/i, 'Neon inspection snapshot preserves timestamp precision');
 assert.match(sync, /NULLIF\(u\.lastmod,' '\)\s*::timestamptz|NULLIF\(u\.lastmod,''\)::timestamptz/i, 'Neon queue sync stores timestamp values, not date-only values');
+const selectShapes = [...generator.matchAll(/^\s*'(id,product_code,[^']+)'/gm)].map(m => m[1]);
+assert.ok(selectShapes.some(c => /(^|,)slug(,|$)/.test(c) && !c.includes('content_updated_at')),
+  'the catalogue loader needs a slug-bearing select shape that works before the content_updated_at migration is applied');
 console.log('Version 8 content-lastmod migration contract passed.');
