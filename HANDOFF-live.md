@@ -1,3 +1,8 @@
+## 2026-12-01 18:35 (Africa/Nairobi) — Complete legacy assertion cleanup
+- Finding: the first syntax cleanup removed the malformed line but left the tail of the old loop body in `no-static-share-links.test.mjs`, so the next CI attempt would still fail parsing.
+- Fixed: removed the orphaned `assert.ok(generator.includes(marker))` and closing brace. The canonical category marker and functional variant-action marker are asserted in the complete new loop above.
+- Next: rerun branch verification from the latest commit; inspect the generated category cards and remaining mobile-shell checks before creating the PR.
+
 ## 2026-12-01 18:33 (Africa/Nairobi) — Regression-test syntax correction
 - First verification run #46678102524 passed the catalogue audit, SEO metadata, checkout timeout, description renderer, homepage SSR and Neon slug fetch/build steps, then failed because `no-static-share-links.test.mjs` retained one stray fragment from the marker-array replacement.
 - Fixed: removed the orphaned fragment; the intended `categoryCardMarker` and `variantActionMarker` declarations remain intact.
