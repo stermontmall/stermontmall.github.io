@@ -27,7 +27,8 @@ button.secondary,.btn.secondary{background:#eee9f6;color:#30234a}button.danger{b
 .editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.editor-head .code{font:700 12px ui-monospace,monospace;color:var(--muted)}
 .help{background:#f7f3ff;border:1px solid #e6dcfb;border-radius:10px;padding:9px 11px;font-size:12px;color:#55496d}
 @media(max-width:850px){.layout{grid-template-columns:1fr}header{position:relative}main{margin:12px auto}.grid2{grid-template-columns:1fr}.full{grid-column:auto}}
-</style></head><body>
+</style><meta name="description" content="Stermont Arcade · Product Studio - Stermont Arcade, online shopping in Kenya with M-Pesa payment and delivery to all 47 counties.">
+</head><body>
 <header><div class="brand"><img src="/icon-admin-192.png" alt="Stermont Arcade"><span>Stermont Arcade<br><small style="font-weight:500;color:#e9ddff">Product Studio · Version 8</small></span></div>
 <nav><a href="/neon-admin.html">Overview</a><a href="/neon-admin-orders.html">Orders</a><a href="/neon-admin-v8.html">Version 8</a><a href="/admin-photo-upload.html">Photo upload</a><button id="logout" type="button">Sign out</button></nav></header>
 <main>
@@ -123,4 +124,4 @@ $("#export").onclick=()=>{const cols=["name","slug","product_code","price","cost
 $("#logout").onclick=async()=>{try{await auth.signOut()}finally{location.href="/neon-admin.html"}};
 async function start(){try{const s=await auth.getSession(),u=s.data?.user;if(!u){$("#login").classList.remove("hidden");return}me=u;const prof=await data("admin_profiles?select=role,active&user_id=eq."+encodeURIComponent(u.id));if(!prof?.length||!prof[0].active||!["owner","admin","editor"].includes(prof[0].role)){$("#login").classList.remove("hidden");msg($("#notice"),"Your Neon account is not approved for admin editing.");return}$("#app").classList.remove("hidden");await load()}catch(e){$("#login").classList.remove("hidden");msg($("#notice"),e.message)}}
 start();
-</script></body></html>
+</script><script src="/analytics.js" defer></script></body></html>
