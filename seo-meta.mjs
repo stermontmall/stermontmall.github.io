@@ -14,7 +14,8 @@
 
 export const STORE = 'Stermont Arcade';
 export const TITLE_MAX = 60;   // product titles
-export const DESC_MAX = 155;   // meta descriptions
+export const DESC_MIN = 145;   // minimum product meta description length
+export const DESC_MAX = 155;   // maximum product meta description length
 
 // Categories regulated by the Pest Control Products Board (PCPB). Only these may be described as PCPB approved/registered.
 export const PCPB_CATS = new Set(['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant-killers', 'mosquito-fly-control', 'rodent-control', 'termite-control', 'fumigation-chemicals',
@@ -167,7 +168,7 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   const prefix = clip(n, 50) + ' in Kenya. ';
   const suffix = ' M-Pesa, Nairobi pickup, delivery to 47 counties.';
   const room = DESC_MAX - prefix.length - suffix.length;
-  const minFact = Math.max(20, 145 - prefix.length - suffix.length);
+  const minFact = Math.max(20, DESC_MIN - prefix.length - suffix.length);
   let detail = fact || 'Check pack size and current KSh pricing before ordering.';
   if (detail.length < minFact) {
     detail = detail.replace(/[.!?…\s]+$/, '') + '. Check pack size and current KSh pricing before ordering.';
@@ -177,10 +178,10 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     detail = clip(detail.replace(/[.!?…\s]+$/, '') + '. Confirm current stock before ordering.', room);
   }
   const candidate = prefix + detail + suffix;
-  if (candidate.length >= 145 && candidate.length <= DESC_MAX) return candidate;
+  if (candidate.length >= DESC_MIN && candidate.length <= DESC_MAX) return candidate;
   // Defensive fallback for unusually short names or empty catalogue copy; still keep the Kenya purchase details.
   const fallback = prefix + clip('Check product details, pack size and current KSh pricing before ordering. Confirm current stock.', room) + suffix;
-  return fallback.length >= 145 && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
+  return fallback.length >= DESC_MIN && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
 }
 
 // Category meta title.
