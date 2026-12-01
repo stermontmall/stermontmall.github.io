@@ -12754,5 +12754,53 @@
     "image_source": "https://www.myagrovet.co.ke/media/products/18v-cordless-pressure-sprayer-3-5-litre/01-800.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "ryobi-18v-cordless-fogger-2l-v8-20261201-retry",
+    "source": "https://myagrovet.com/product/18v-cordless-fogger-2-litre-tank",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-18v-cordless-fogger-2l-v8-20261201-retry_2dGqaPkwp.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-18v-cordless-fogger-2l-v8-20261201-retry_2dGqaPkwp.jpg",
+    "width": 715,
+    "height": 514,
+    "bytes": 34050,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/18v-cordless-fogger-2-litre-tank/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "ryobi-3l-pressure-sprayer-v8-20261201",
+    "source": "https://www.myagrovet.co.ke/product/3-litre-pressure-sprayer-hand-pump",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-3l-pressure-sprayer-v8-20261201_xfxBpKz8l.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-3l-pressure-sprayer-v8-20261201_xfxBpKz8l.jpg",
+    "width": 255,
+    "height": 453,
+    "bytes": 10666,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/3-litre-pressure-sprayer-hand-pump/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "ryobi-5l-pressure-sprayer-v8-20261201",
+    "source": "https://www.myagrovet.co.ke/product/5-litre-pressure-sprayer-hand-pump",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-5l-pressure-sprayer-v8-20261201_hy5U-ijLNU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ryobi-5l-pressure-sprayer-v8-20261201_hy5U-ijLNU.jpg",
+    "width": 268,
+    "height": 478,
+    "bytes": 11901,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/5-litre-pressure-sprayer-hand-pump/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
