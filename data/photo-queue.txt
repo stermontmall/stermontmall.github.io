@@ -630,3 +630,7 @@ termikill-35-sc-25ml-v8-20261201|https://agroduka.ke/termikill-35-sc/
 wisdom-ulv-fogger-7l-v8-20261201|https://wisdomcontrolenterprise.co.ke/product/ulv-fogger-machine-kenya/
 metro-200sc-25ml-v8-20261201|https://agroduka.ke/metro-200sc/
 wisdom-battery-ulv-fogger-2l-v8-20261201|https://wisdomcontrolenterprise.co.ke/product/battery-powered-ulv-fogger-machine-2l-kenya/
+termikill-35-sc-25ml-v8-20261201-batch2|https://agroduka.ke/termikill-35-sc/
+metro-200sc-25ml-v8-20261201-batch2|https://agroduka.ke/metro-200sc/
+wisdom-ulv-fogger-7l-v8-20261201-batch2|https://wisdomcontrolenterprise.co.ke/product/ulv-fogger-machine-kenya/
+wisdom-battery-ulv-fogger-2l-v8-20261201-batch2|https://wisdomcontrolenterprise.co.ke/product/battery-powered-ulv-fogger-machine-2l-kenya/
