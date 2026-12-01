@@ -1,3 +1,9 @@
+## 2026-12-01 16:05 (Africa/Nairobi) - Link-graph CI failure, third cause (same branch, PR #1428)
+- After 3135793 the hub check passed; next failure: mercedes-benz-cla-200-for-sale-kenya.html "must receive at least three static related-product links; got 1". seo-static-link-graph.mjs only gives a page 3 inbound links when it sits in a family of 4+ (ring inside the family). Pages in families under 4 (here: cars 1, fashion 1, bird-control 1, health-beauty 2, watches-jewellery 2, others 2, shoes 3 = 12 pages) linked to the next pages in the whole catalogue, and nothing linked back.
+- Fix: those pages now share one ring (small-family pool); full-catalogue pool only if that ring has fewer than 4 pages. Checked on a scratch copy of the checked-in p/ + c/: 692 pages, 0 with fewer than 3 inbound, Mercedes 3. Repo p/ and c/ not edited.
+- Not run locally: the CI steps after this one (link-check, canonical links, SEO audit); full generate-products.mjs (no network to Neon Data API). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: confirm PR #1428 SEO quality gate; later steps may surface more.
+
 ## 2026-12-01 15:55 (Africa/Nairobi) - Link-graph CI failure, second cause (same branch)
 - After f6aa444 the loader keeps slugs (CI: 0 "no custom slug"); the step then failed on mercedes-benz-cla-200-for-sale-kenya.html: Cars for Sale (`stermont-cars-for-sale`) hub is relocated to /cars-for-sale.html by generate-products.mjs, c/stermont-cars-for-sale.html is a redirect stub, and seo-static-link-graph.test.mjs only looked in c/.
 - Fix: test now resolves relocated hubs (stermont-cars-for-sale -> cars-for-sale.html, mens-fashion -> fashion.html). Generator and crawl-links unchanged; the Mercedes page is already linked from /cars-for-sale.html.

@@ -34,12 +34,16 @@ for (const p of pages) {
     categoryGroups.get(p.parentCategory).push(p);
   }
 }
+// Pages whose category family has fewer than four products cannot form a ring of their own. They share one ring
+// (the "small families" pool) so each of them is also linked FROM three other pages. Linking them to the next pages in the
+// full catalogue guarantees nothing: those pages' own rings never point back, and a lone product (e.g. the only car) got one inbound link.
+const smallFamilyPool = pages.filter(x => (categoryGroups.get(x.parentCategory) || []).length < 4);
 let changed = 0;
 for (const p of pages) {
-  // Prefer products from the same category family. Fall back to the full active catalogue only
-  // when that family has fewer than four pages, so every page can still receive three inbound links.
+  // Prefer products from the same category family; otherwise use the small-family ring; use the full active catalogue
+  // only if even that ring has fewer than four pages, so every page can still receive three inbound links.
   const family = categoryGroups.get(p.parentCategory) || [];
-  const relatedPool = family.length >= 4 ? family : pages;
+  const relatedPool = family.length >= 4 ? family : (smallFamilyPool.length >= 4 ? smallFamilyPool : pages);
   const index = relatedPool.findIndex(x => x.file === p.file);
   const related = [1,2,3].map(n => relatedPool[(index + n) % relatedPool.length]);
   const siblings = (groups.get(p.variantGroup) || []).filter(x => x.file !== p.file);
