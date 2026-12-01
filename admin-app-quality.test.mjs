@@ -14,6 +14,10 @@ const v8 = read("./neon-admin-v8.html");
 const track = read("./track.html");
 const emails = read("./order-emails.js");
 const overview = read("./neon-admin.html");
+const twa = JSON.parse(read("./android/twa-manifest.template.json"));
+const androidManifest = read("./android/app/src/main/AndroidManifest.xml");
+const androidGradle = read("./android/app/build.gradle");
+const apkWorkflow = read("./.github/workflows/build-admin-apk.yml");
 
 assert.equal(manifest.scope, "/admin/");
 assert.equal(manifest.start_url, "/admin/");
@@ -47,6 +51,18 @@ assert.match(track, /track_order/);
 assert.match(track, /timeline/);
 assert.match(track, /tracking/);
 assert.match(emails, /dispatched/);
+
+assert.equal(twa.packageId, "co.ke.stermontarcade.admin");
+assert.equal(twa.host, "stermontarcade.co.ke");
+assert.equal(twa.startUrl, "/admin/");
+assert.match(androidManifest, /android\.support\.customtabs\.trusted\.DEFAULT_URL/);
+assert.match(androidManifest, /pathPrefix="\/admin\/"/);
+assert.match(androidGradle, /androidbrowserhelper:2\.8\.0/);
+assert.match(apkWorkflow, /ADMIN_ANDROID_KEYSTORE_BASE64/);
+assert.match(apkWorkflow, /ADMIN_ANDROID_KEY_ALIAS/);
+assert.match(apkWorkflow, /assetlinks\.json/);
+assert.match(apkWorkflow, /actions\/upload-artifact@v4/);
+assert.doesNotMatch(apkWorkflow, /path:\s*android\/app\/admin-release\.keystore/);
 
 assert.match(v8, /photo-queue\.txt/);
 assert.match(v8, /photo-results\.json/);
