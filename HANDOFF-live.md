@@ -6,7 +6,8 @@
 - Done: aligned `CLAUDE.md` source-of-truth references from Version 6 to Version 8.
 - Branch: `wip-version8-premium-product-content-20261201`; latest commit `b84e5752064a873cefa2fdb5779b35e27977fb8f`.
 - Not run in this connector session: `node product-description-html.test.mjs`, `node mobile-shell/description-headings.test.mjs`, full product build, generated-page audit, browser/mobile visual review. No claim that these pass yet.
-- Next: open a PR and let GitHub CI run; inspect all failed checks and fix them on this branch. After merge, rebuild product pages and visually verify one static `/p/<slug>.html` page and one mobile-shell product view.
+- PR opened: #1432 — https://github.com/stermontmall/stermontmall.github.io/pull/1432 (open; CI workflow runs had not appeared at the time of this handoff check). PR head: `45366b8ccb21d0025dd8de959c9ed467d0e2e906`.
+- Next: inspect PR #1432 CI as soon as runs appear; fix every failure on this branch. After merge, rebuild product pages and visually verify one static `/p/<slug>.html` page and one mobile-shell product view.
 - Exact local verification command: `node product-description-html.test.mjs && node mobile-shell/description-headings.test.mjs && node product-description-presentation-v8.test.mjs && node generate-products.mjs`.
 - Publishing remains non-blocking: this work changes rules and rendering only; no product activation, prices, stock, photos, or workflow files were changed.
 
