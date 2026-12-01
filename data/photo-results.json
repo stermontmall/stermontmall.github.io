@@ -12524,5 +12524,21 @@
     "source": "https://agroduka.com/images/product/Tutrack%20sticky%20card.jpg",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "tutrack-sticky-cards-10-pack-v8-20261201-retry",
+    "source": "https://agroduka.ke/tutrack-sticky-cards-10-pack/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tutrack-sticky-cards-10-pack-v8-20261201-retry_BmVGQXNVk.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tutrack-sticky-cards-10-pack-v8-20261201-retry_BmVGQXNVk.jpg",
+    "width": 570,
+    "height": 570,
+    "bytes": 34118,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agroduka.ke/images/thumbnails/570/570/detailed/9/Tutrack_sticky_card.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
