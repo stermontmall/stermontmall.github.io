@@ -1,3 +1,11 @@
+## 2026-12-01 18:12 (Africa/Nairobi) — Version 8 metadata length standard implemented
+- Done: measured current generated product pages; sampled meta descriptions were 115-128 characters, below the owner's 145-155 requirement.
+- Done: updated `seo-meta.mjs` with shared `DESC_MIN=145` / `DESC_MAX=155` bounds and a deterministic product-specific summary builder. It uses authored product specification bullets where available, otherwise catalogue sentences, and adds truthful M-Pesa/Nairobi pickup/47-county delivery context. It does not invent product claims or prices.
+- Done: updated `generate-products.mjs` so stored descriptions outside 145-155 are not reused; generated fallback metadata is used instead.
+- Done: updated `seo-catalog-guard.mjs` to warn when stored metadata falls outside the new range. This is warning-only and does not block activation or product publishing.
+- Done: updated `seo-meta.test.mjs` and `seo-catalog-guard.test.mjs` to enforce the new standard.
+- Not yet verified: the 145-155 metadata changes require the next isolated branch-verify run. No generated HTML was edited by hand and no Neon records were changed.
+
 ## 2026-12-01 18:06 (Africa/Nairobi) — Checkout network hardening implemented
 - Done on `wip/version-8-neon-checkout-seo-2026-12-01`: added a shared AbortController-backed `timedFetch` helper to checkout.html. Neon anonymous Auth is bounded at 12s, live delivery-fee lookup at 8s, and create_guest_order POST at 20s.
 - Done: checkout does not retry order POSTs automatically. If the POST times out or the network fails after dispatch, the customer sees the generated order reference and a direct tracking URL, reducing blind duplicate submissions.
