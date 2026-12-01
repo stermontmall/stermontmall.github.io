@@ -332,6 +332,16 @@ const FALLBACK=[['Nairobi',300,'Nairobi & surroundings','Same or next day'],['Ki
 ['Kitui',800,'Eastern & North','1-3 days'],['Makueni',800,'Eastern & North','1-3 days'],['Isiolo',800,'Eastern & North','1-3 days'],['Garissa',800,'Eastern & North','1-3 days'],['Marsabit',1000,'Eastern & North','3-5 days'],['Wajir',1900,'Eastern & North','3-5 days'],['Mandera',3200,'Eastern & North','3-5 days']];
 let table=FALLBACK.map(r=>({county:r[0],fee:r[1],region:r[2],eta:r[3]}));
 const $=id=>document.getElementById(id), money=n=>'KSh '+Number(n).toLocaleString('en-KE');
+async function prefillSignedInCustomer(){
+ try{
+  if(!authClientPromise)authClientPromise=import('https://esm.sh/@neon/auth').then(m=>m.createAuthClient(AUTH,{fetchOptions:{credentials:'include'}}));
+  const client=await authClientPromise;const sessionResult=await client.getSession();const user=sessionResult.data?.session?.user;
+  if(!user)return;
+  if(!$('name').value)$('name').value=user.name||user.user_metadata?.full_name||'';
+  if(!$('email').value)$('email').value=user.email||'';
+ }catch(e){console.warn('Could not prefill signed-in checkout details',e)}
+}
+prefillSignedInCustomer();
 const rowOf=c=>table.find(x=>x.county===c)||null;
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem('stm_handoff')||'[]')}catch{}
