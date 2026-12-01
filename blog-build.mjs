@@ -6,7 +6,8 @@ import './seo-blog-chrome.mjs';   // 2026-11-05: shell top bar + bottom nav on e
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const shellProductLink = productLinks.shellProductLink || productLinks;
 
 const SITE = 'https://stermontarcade.co.ke';
 const START = '<!--BLOG-POSTS-START-->', END = '<!--BLOG-POSTS-END-->';
@@ -34,10 +35,7 @@ const normalizePostProductLinks = html => {
   let body = html.slice(headEnd + 7);
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_PRESERVED_' + (preserved.length - 1) + '__'; };
-  body = body.replace(/<script[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, hold)
-    .replace(/<nav[^>]*class=["'][^"']*\bbc\b[^"']*["'][^>]*>[\s\S]*?<\/nav>/gi, hold)
-    .replace(/<!--\s*seo-links:start\s*-->[\s\S]*?<!--\s*seo-links:end\s*-->/gi, hold)
-    .replace(/<section[^>]*class=["'][^"']*\bseo-links\b[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, hold);
+  // Preserve canonical /p/ anchors in authored blog content for crawl discovery.
   body = body.replace(/\bhref=(["'])(https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:#[^"']*)?\1/gi,
     (m, quote, host, productSlug) => 'href=' + quote + shellProductLink(decodeURIComponent(productSlug)) + quote);
   body = body.replace(/\bhref=(["'])(https:\/\/wa\.me\/[^"']+)\1/gi, (m, quote, value) => {
