@@ -1,3 +1,9 @@
+## 2026-12-01 18:20 (Africa/Nairobi) — Metadata preview review and decimal-name correction
+- Done: downloaded and inspected the non-deployed generated-site preview from verification run #46676382489. Sample product meta descriptions were 151-154 characters, confirming the 145-155 target was reached.
+- Preview review found two content-quality issues: a decimal product name could be clipped into `8 EC is an`, and a Markdown product heading could leak into the snippet. Fixed by stripping complete Markdown heading lines and removing repeated product-name/copula openings before snippet assembly.
+- Done: added a regression case for `Romectin 1.8 EC 250ml` to protect decimal notation and prevent the product title heading from leaking into the meta description.
+- In progress: sync the final metadata fixes into a clean `fix/**` verification ref and rerun the full no-deploy workflow. The earlier v2 verification passed before these final refinements; final refinements remain unverified until the next run.
+
 ## 2026-12-01 18:16 (Africa/Nairobi) — Metadata extraction edge cases covered
 - Done: normalized product metadata extraction now strips Markdown heading markers and editorial section labels before selecting product facts, avoiding headings such as `Product Overview` leaking into snippets.
 - Done: compact product specification extraction now recognises the bullet format emitted by `product-description-html.mjs` (• bullets), including tank capacity, pump, pressure and nozzle facts.
