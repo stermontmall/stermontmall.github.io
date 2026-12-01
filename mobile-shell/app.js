@@ -675,7 +675,7 @@ function isStandaloneDescriptionLabel(raw, re, match) {
   return !!lineMatch && lineMatch[0].trim() === line;
 }
 function splitProductDescription(source) {
-  const raw = removeUnconfirmedDescriptionSentences(normalizeDescriptionMarkup(source).replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\bundefined\b/gi, '').replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '')
+  const raw = removeUnconfirmedDescriptionSentences(normalizeDescriptionMarkup(source).replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\bundefined\b/gi, '').replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '').replace(/\s*PRODUCT BUYING GUIDE:[\s\S]*$/i, '')
     .replace(/^\s*#(?!#)[^#\n]*(?=##|\n|$)/, '')              // "# Product name" title line: the page already shows the name
     .replace(/^###\s+(.+?)\s*$/gm, 'Q: $1').trim());
   if (!raw) return [];
