@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Stermont Arcade</string>
+    <string name="provider_authority">co.ke.stermontarcade.shop.fileprovider</string>
+    <string name="asset_statements" translatable="false">[{"include":"https://stermontarcade.co.ke/.well-known/assetlinks.json"}]</string>
+</resources>
