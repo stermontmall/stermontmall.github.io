@@ -1,0 +1,46 @@
+plugins {
+    id "com.android.application"
+}
+
+def keystorePath = System.getenv("ADMIN_ANDROID_KEYSTORE_PATH")
+def keystorePassword = System.getenv("ADMIN_ANDROID_KEYSTORE_PASSWORD")
+def keyAliasValue = System.getenv("ADMIN_ANDROID_KEY_ALIAS")
+def keyPasswordValue = System.getenv("ADMIN_ANDROID_KEY_PASSWORD")
+def hasReleaseKey = keystorePath && keystorePassword && keyAliasValue && keyPasswordValue
+
+android {
+    namespace "co.ke.stermontarcade.admin"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "co.ke.stermontarcade.admin"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    if (hasReleaseKey) {
+        signingConfigs {
+            release {
+                storeFile file(keystorePath)
+                storePassword keystorePassword
+                keyAlias keyAliasValue
+                keyPassword keyPasswordValue
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+}
