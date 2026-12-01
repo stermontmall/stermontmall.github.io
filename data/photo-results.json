@@ -12478,5 +12478,45 @@
     "source": "https://imaginecare.co.ke/product/actellic-25ec-100ml/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "bedlam-200sl-50ml-image-v8-20261201",
+    "source": "https://sokowise-api.b-cdn.net/media/v2/4747.webp?etag=97f2b6149373f30a4834351e448a556b&height=640&width=640",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bedlam-200sl-50ml-image-v8-20261201_xC4v-6cGL.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bedlam-200sl-50ml-image-v8-20261201_xC4v-6cGL.jpg",
+    "width": 394,
+    "height": 640,
+    "bytes": 20998,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://sokowise-api.b-cdn.net/media/v2/4747.webp?etag=97f2b6149373f30a4834351e448a556b&height=640&width=640",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "nexal-100sc-30ml-image-v8-20261201",
+    "source": "https://mybigorder.com/uploads/all/cloi8g6xuYcdEWMnWh3QGUgF3oW1ll2gmIMT6YY0.jpg",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "actellic-25ec-1l-image-v8-20261201",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/post-harverst-treatment/actellic-25ec",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nova-diato-earth-1kg-image-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/diatomaceous-earth-organic-and-non-toxic-1kg/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "nova-diato-earth-10kg-image-v8-20261201",
+    "source": "https://imaginecare.co.ke/product/diatomaceous-earth-10kg/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
