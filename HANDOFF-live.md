@@ -1,3 +1,8 @@
+## 2026-12-01 18:07 (Africa/Nairobi) — CI verification branch
+- Done: created `fix/version-8-neon-checkout-seo-2026-12-01` at working branch head `681414cffec0a4341c763fe39f3e3ad44b259472` to activate the repository's existing push-triggered `branch-verify.yml` workflow. This is a verification ref only; the implementation work remains on `wip/version-8-neon-checkout-seo-2026-12-01`.
+- In progress: wait for branch verification to execute the Node regression suite, live Neon catalogue build checks and browser/mobile tests. This workflow does not commit generated pages or deploy.
+- Next: inspect every step and artifact; fix any failures on the working branch, then refresh this verification ref and repeat. Open the final PR only after all required checks pass.
+
 ## 2026-12-01 18:06 (Africa/Nairobi) — Checkout network hardening implemented
 - Done on `wip/version-8-neon-checkout-seo-2026-12-01`: added a shared AbortController-backed `timedFetch` helper to checkout.html. Neon anonymous Auth is bounded at 12s, live delivery-fee lookup at 8s, and create_guest_order POST at 20s.
 - Done: checkout does not retry order POSTs automatically. If the POST times out or the network fails after dispatch, the customer sees the generated order reference and a direct tracking URL, reducing blind duplicate submissions.
