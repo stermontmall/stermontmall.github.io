@@ -25,7 +25,10 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     if (!bc) continue;
     const cats = [...bc.matchAll(/<a href="\/c\/([^"\/]+)\.html"/g)].map(m => m[1]);
     const cat = cats[cats.length - 1];                                     // most specific category
-    const name = pick(bc, /›\s*([^<›]+?)\s*$/);
+    // Legacy breadcrumbs sometimes wrap the final product crumb in markup; use the generated H1 as fallback.
+    const crumbName = pick(bc, /›\s*([^<›]+?)\s*$/);
+    const headingName = pick(html, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+    const name = String(crumbName || headingName || '').replace(/<[^>]*>/g, '').trim();
     if (!cat || !name) continue;
     if (!byCat.has(cat)) byCat.set(cat, []);
     byCat.get(cat).push({ href: `https://stermontarcade.co.ke/p/${f}`, name });
