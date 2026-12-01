@@ -6,6 +6,15 @@ on:
     paths:
       - 'seo-*.mjs'
       - 'generate-products.mjs'
+      - 'neon-automation-sync.mjs'
+      - 'seo-index-status.mjs'
+      - 'seo-crawl-links.mjs'
+      - 'seo-crawl-links.test.mjs'
+      - 'seo-static-link-graph.mjs'
+      - 'seo-static-link-graph.test.mjs'
+      - 'seo-generated-rendering.test.mjs'
+      - 'migrations/2026-12-01-product-content-lastmod-v8.sql'
+      - 'product-content-lastmod-migration.test.mjs'
       - 'product-links.js'
       - 'site-links.js'
       - 'storefront-live.js'
@@ -119,6 +128,20 @@ jobs:
             node --check category-editorial.mjs
             node --check category-link-normalizer.mjs
             node --check generate-products.mjs
+            node --check product-description-html.mjs
+            node --check product-description-html.test.mjs
+            node --check mobile-shell/app.js
+            node --check mobile-shell/description.test.mjs
+            node --check seo-static-link-graph.mjs
+            node --check seo-static-link-graph.test.mjs
+            node --check seo-generated-rendering.test.mjs
+            node --check neon-automation-sync.mjs
+            node --check seo-index-status.mjs
+            node --check product-content-lastmod-migration.test.mjs
+            node --check seo-crawl-links.mjs
+            node --check seo-crawl-links.test.mjs
+            node --check blog-build.mjs
+            node --check seo-pest/blog-build.mjs
             node --check seo-shell-redirect.mjs
             node --check seo-shell-redirect.test.mjs
             node --check admin-bulk.js
@@ -135,6 +158,9 @@ jobs:
             node --check no-static-share-links.test.mjs
             node --check seo-crawl-links.mjs
             node --check seo-crawl-links.test.mjs
+            node --check seo-static-link-graph.mjs
+            node --check seo-static-link-graph.test.mjs
+            node --check seo-generated-rendering.test.mjs
             node --check not-found-fallback.test.mjs
             node --check generate-products.mjs
             node --check product-content.test.mjs
@@ -145,8 +171,12 @@ jobs:
         run: node pricing-rule-defaults.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07b-pricing-rule-defaults.log"
       - name: Test category buying introductions and FAQ consistency
         run: node category-editorial.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07-category-editorial.log"
+      - name: Test non-blocking Version 8 content timestamps and activation safety
+        run: node product-content-lastmod-migration.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07c-content-lastmod.log"
       - name: Test product description rendering and legacy category-link normalization
         run: node product-description-html.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08-product-description-html.log"
+      - name: Test mobile-shell product description cleanup
+        run: node mobile-shell/description.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08b-mobile-description.log"
       - name: Test product category and safety enrichment
         run: node seo-product-extras.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08-product-extras.log"
       - name: Test product and category SEO metadata
@@ -215,6 +245,19 @@ jobs:
       - name: Normalize internal category links in generated product pages
         if: steps.live_catalogue.outputs.required == 'true'
         run: node category-link-normalizer.mjs
+
+      - name: Build category and related-product static crawl links
+        if: steps.live_catalogue.outputs.required == 'true'
+        run: node seo-related-fill.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15c-static-crawl-links.log"
+      - name: Build deterministic static product link graph
+        if: steps.live_catalogue.outputs.required == 'true'
+        run: node seo-static-link-graph.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15d-static-link-graph.log"
+      - name: Check escaped HTML and unrendered Markdown in generated product descriptions
+        if: steps.live_catalogue.outputs.required == 'true'
+        run: node seo-generated-rendering.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15e-rendered-product-html.log"
+      - name: Check category hub, products index and 3+ inbound static product links
+        if: steps.live_catalogue.outputs.required == 'true'
+        run: node seo-static-link-graph.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15f-product-link-graph.log"
 
       - name: Broken and placeholder links (link-check.mjs)
         run: node link-check.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/16-link-check.log"

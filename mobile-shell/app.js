@@ -626,6 +626,29 @@ function sectionKind(c) {
   if (/^ordering\b|^order(?:ing)? from\b|^delivery\b/i.test(c.title)) return 'Ordering, payment & delivery';
   return c.title;
 }
+/* Normalise legacy raw/escaped markup and remove editorial placeholder sentences before customer rendering. */
+function normalizeDescriptionMarkup(source) {
+  return String(source || '')
+    .replace(/&lt;(\/?(?:h2|h3|h4|p|strong|b|br|ul|ol|li|a)\b[^&]*?)&gt;/gi, '<$1>')
+    .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi, '\n## $1\n')
+    .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi, '\n### $1\n')
+    .replace(/<h4\b[^>]*>([\s\S]*?)<\/h4\s*>/gi, '\n#### $1\n')
+    .replace(/<p\b[^>]*>/gi, '\n\n').replace(/<\/p\s*>/gi, '\n\n')
+    .replace(/<strong\b[^>]*>|<b\b[^>]*>/gi, '**').replace(/<\/strong\s*>|<\/b\s*>/gi, '**')
+    .replace(/<br\s*\/?\s*>/gi, '\n')
+    .replace(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi, '$1')
+    .replace(/<li\b[^>]*>/gi, '\n- ').replace(/<\/li\s*>/gi, '')
+    .replace(/<\/?(?:ul|ol)\b[^>]*>/gi, '\n')
+    .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")
+    .replace(/<[^>]*>/g, '');
+}
+function removeUnconfirmedDescriptionSentences(source) {
+  return String(source || '').split('\n').map(line => {
+    if (/^\s*#{1,4}\s/.test(line)) return line;
+    return line.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(sentence => !/\bnot\s+confirmed\b/i.test(sentence)).join(' ');
+  }).join('\n');
+}
 /* Markdown marks must never reach the shopper: links keep their words, bold markers go. */
 function plainMarks(t) { return String(t).replace(/\[([^\]]+)\]\([^)\s]*\)/g, '$1').replace(/\*\*/g, '').trim(); }
 /* "- item" lines become a real list; the lines around them stay paragraphs. */
@@ -640,10 +663,21 @@ function dashBlocks(body) {
   });
   return out;
 }
+function isStandaloneDescriptionLabel(raw, re, match) {
+  const local = match[0].search(/[A-Z]/i);
+  if (local < 0) return false;
+  const labelAt = match.index + local;
+  const lineStart = raw.lastIndexOf('\n', labelAt - 1) + 1;
+  const lineEnd = raw.indexOf('\n', labelAt);
+  const line = raw.slice(lineStart, lineEnd < 0 ? raw.length : lineEnd).trim();
+  const lineRe = new RegExp(re.source, 'i');
+  const lineMatch = lineRe.exec(line);
+  return !!lineMatch && lineMatch[0].trim() === line;
+}
 function splitProductDescription(source) {
-  const raw = String(source || '').replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\bundefined\b/gi, '').replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '')
+  const raw = removeUnconfirmedDescriptionSentences(normalizeDescriptionMarkup(source).replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\bundefined\b/gi, '').replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '').replace(/\s*(?:WHO MAY NEED THIS PRODUCT|PLANNING FOR USE|PRODUCT BUYING GUIDE):[\s\S]*$/i, '')
     .replace(/^\s*#(?!#)[^#\n]*(?=##|\n|$)/, '')              // "# Product name" title line: the page already shows the name
-    .replace(/[ \t]+(#{2,3})[ \t]+/g, '\n$1 ').trim();
+    .replace(/^###\s+(.+?)\s*$/gm, 'Q: $1').trim());
   if (!raw) return [];
   const labels = [
     ['Product overview', /(?:^|\s)(?:PRODUCT SUMMARY|PRODUCT OVERVIEW|OVERVIEW|ABOUT THIS PRODUCT|INTRODUCTION)\s*:?\s*/g],
@@ -658,10 +692,11 @@ function splitProductDescription(source) {
     ['Ordering, payment & delivery', /(?:^|\s)(?:ORDER(?:ING)?(?:\s*(?:&|AND)\s*(?:DELIVERY|PAYMENT))?|AVAILABILITY(?:\s*(?:&|AND)\s*DELIVERY)?|DELIVERY(?:\s*(?:&|AND)\s*PAYMENT)?|PAYMENT(?:\s*(?:&|AND)\s*DELIVERY)?)\s*:?\s*/g],
     ['Important buying notes', /(?:^|\s)(?:IMPORTANT NOTES|BUYING NOTES|PLEASE NOTE|IMPORTANT INFORMATION)\s*:?\s*/g]
   ];
+  const authoredLineHits = findHeadingLines(raw);
   const found = [];
-  labels.forEach(([title, re]) => { re.lastIndex = 0; let m; while ((m = re.exec(raw))) found.push({ at: m.index, end: re.lastIndex, title }); });
+  labels.forEach(([title, re]) => { re.lastIndex = 0; let m; while ((m = re.exec(raw))) if (isStandaloneDescriptionLabel(raw, re, m)) found.push({ at: m.index, end: re.lastIndex, title }); });
   /* Authored heading lines win over a known label that only covers part of their line; a label that covers the whole line stays the label. */
-  const lineHits = findHeadingLines(raw).filter(h => !found.some(l => l.at < h.end && l.end > h.at && l.end >= h.end));
+  const lineHits = authoredLineHits.filter(h => !found.some(l => l.at < h.end && l.end > h.at && l.end >= h.end));
   if (lineHits.length) {
     const labelHits = found.filter(l => !lineHits.some(h => l.at < h.end && l.end > h.at));
     found.length = 0; found.push(...labelHits, ...lineHits);

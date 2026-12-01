@@ -6,7 +6,9 @@
 // Descriptions without labels render exactly as before (overview + details paragraphs); no heading is ever guessed from ordinary words.
 
 import { createRequire } from 'node:module';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const shellProductLink = productLinks.shellProductLink || productLinks;
+const crawlProductLink = productLinks.crawlProductLink;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const normalizeInternalPath = path => {
   // Repair legacy stored links that contain whitespace before the .html suffix.
@@ -15,7 +17,7 @@ const normalizeInternalPath = path => {
   if (legacyProduct) {
     let slug = legacyProduct[1];
     try { slug = decodeURIComponent(slug); } catch {}
-    return shellProductLink(slug);
+    return crawlProductLink(slug);
   }
   return path.replace(/^\/category\/([a-z0-9][a-z0-9-]*)\/?$/i, '/c/$1.html');
 };
@@ -28,7 +30,32 @@ function rawInternalAnchorsToMarkdown(source) {
   });
 }
 // Convert supported HTML in legacy/admin descriptions before splitting.
+// Remove whole sentences that contain editorial placeholders; preserve headings, links and decimal values (1.8 EC, 2.5kg).
+function removeUnconfirmedSentences(source) {
+  return String(source ?? '').split(/(\n+)/).map(part => {
+    if (!part || /^\n+$/.test(part) || /^\s*#{1,4}\s/.test(part)) return part;
+    const sentences = [];
+    let start = 0;
+    for (let i = 0; i < part.length; i++) {
+      const ch = part[i];
+      if (!'.!?'.includes(ch)) continue;
+      if (ch === '.' && /\d/.test(part[i - 1] || '') && /\d/.test(part[i + 1] || '')) continue;
+      if (i + 1 < part.length && !/\s/.test(part[i + 1])) continue;
+      const sentence = part.slice(start, i + 1).trim();
+      if (sentence) sentences.push(sentence);
+      start = i + 1;
+      while (/\s/.test(part[start] || '') && part[start] !== '\n') start++;
+    }
+    const tail = part.slice(start).trim();
+    if (tail) sentences.push(tail);
+    return sentences.filter(s => !/\bnot\s+confirmed\b/i.test(s)).join(' ');
+  }).join('').replace(/[ \t]{2,}/g, ' ').replace(/\n[ \t]+/g, '\n');
+}
+
 function htmlDescriptionToMarkdown(source) {
+  // Decode only escaped supported HTML tags before normalising them, so &lt;h2&gt; is rendered as a heading, not visible text.
+  source = String(source ?? '').replace(/&lt;(\/?(?:h2|h3|h4|p|strong|b|br|ul|ol|li|a)\b[^&]*?)&gt;/gi, '<$1>')
+    .replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
   return String(source ?? '')
     .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi, '\n## $1\n')
     .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/gi, '\n### $1\n')
@@ -42,8 +69,14 @@ function htmlDescriptionToMarkdown(source) {
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
 }
+export function cleanProductDescriptionText(source) {
+  const raw = removeUnconfirmedSentences(htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || '')))
+    .replace(/\\r\\n|\\n|\\r|\r\n|\n|\r/g, '\n');
+  return raw.split('\n').map(line => line.replace(/[ \t]+/g, ' ').trim()).join('\n').trim();
+}
+
 const inline = s => esc(rawInternalAnchorsToMarkdown(s))
-  .replace(/\[([^\]]+)\]\((?:https?:\/\/stermontarcade\.co\.ke)?(\/[^)\s]*)\)/g, (_match, label, path) => '<a href="' + normalizeInternalPath(path) + '">' + label + '</a>')
+  .replace(/\[([^\]]+)\]\((?:https?:\/\/stermontarcade\.co\.ke)?(\/[^)\s]*)\)/g, (_match, label, path) => '<a' + (/^\/p\//i.test(path) ? ' data-crawl-link' : '') + ' href="' + normalizeInternalPath(path) + '">' + label + '</a>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 
 // Only explicit uppercase section labels match. Never ordinary words such as "used", "order" or "safety" inside sentences.
@@ -145,10 +178,9 @@ function renderBody(body, heading) {
 
 // Extract exactly four authored buyer Q&As for product FAQPage JSON-LD.
 export function extractProductFaq(source) {
-  let raw = String(source || '').replace(/\\r\\n|\\n|\\r/g, '\n')
-    .replace(/^#[^#\n]*##[ \t]*/i, '## ')
-    .replace(/[ \t]+##[ \t]+/g, '\n\n## ')
-    .replace(/[ \t]+###[ \t]+/g, '\nQ: ');
+  let raw = removeUnconfirmedSentences(String(source || '').replace(/\\r\\n|\\n|\\r/g, '\n'))
+    .replace(/^#[^#\n]*$/m, '')
+    .replace(/^###\s+(.+?)\s*$/gm, 'Q: $1');
   const start = raw.search(/(?:##\s*)?(?:FREQUENTLY ASKED QUESTIONS|FAQS?)\b/i);
   if (start < 0) return [];
   let body = raw.slice(start).replace(/^(?:##\s*)?(?:FREQUENTLY ASKED QUESTIONS|FAQS?)\b:?/i, '');
@@ -164,61 +196,48 @@ function normalizeMarkdownHeading(value) {
   if (/(source price|baseline calculation|pricing calculation|exact price and|price and (?:baseline|pack|stermont)|price comparison|sourcing notes)/.test(h)) return 'Internal pricing metadata';
   if (/(product overview|overview|key features|key benefits|product summary)/.test(h)) return 'Product Overview & Key Benefits';
   if (/(technical|specification|identity|formulation|pack details|exact pack|product details|product information|pack contents|pack information|product and pack|variant identity|confirmed pack|exact size)/.test(h)) return 'Technical Specifications & Pack Details';
-  if (/(where|target pests|registered|application|uses|use in kenya|pest-control context|public-health purpose|intended buyer|supplier-described public-health|what the product is listed for)/.test(h)) return 'Where & How to Use in Kenya';
-  if (/(safety|storage|handling|before purchasing|label|regulatory|precaution|ppe|restriction)/.test(h)) return 'Safety, Storage & Handling Guidelines';
+  if (/(where|target pests|registered|application|uses|use in kenya|how to use|pest-control context|public-health purpose|intended buyer|supplier-described public-health|what the product is listed for)/.test(h)) return 'Where & How to Use in Kenya';
+  if (/(safety|storage|handling|before you start|before purchasing|label|regulatory|precaution|ppe|restriction)/.test(h)) return 'Safety, Storage & Handling Guidelines';
   if (/(buying|pack.size|pack format|pack capacities|price|comparison|compare|comparing|choosing|purchase|source price|baseline|value|why .* pack)/.test(h)) return 'Buying & Pack-Size Guide';
   if (/(ordering|delivery|pickup|order)/.test(h)) return 'Delivery across Kenya & Nairobi Pickup';
   if (/(frequently asked questions|^faqs?$)/.test(h)) return 'Frequently Asked Questions';
   return value;
 }
 
-// The seven canonical storefront titles, as the catalogue drafts write them.
-const KNOWN_TITLES = [
-  'Technical specifications & pack details', 'Where & how to use in Kenya',
-  'Safety, storage & handling guidelines', 'Buying & pack-size guide', 'Delivery across Kenya & Nairobi pickup',
-  'Frequently asked questions'
-].map(t => [t, normalizeMarkdownHeading(t)]);
+// Markdown headings are boundaries only when authored as standalone heading lines.
+function splitInlineMarkdownHeadings(source) { return String(source ?? ''); }
 
-function splitInlineMarkdownHeadings(source) {
-  let text = source;
-  // Product overview headings were followed immediately by the product name and opening sentence.
-  text = text.replace(/##\s+Product overview\s+(.{1,120}?\s+is\s+)/gi,
-    (_m, opening) => '\n## Product Overview & Key Benefits\n\n' + opening);
-  // The canonical titles are known exactly, so split them without depending on the next sentence's first word.
-  for (const [title, canonical] of KNOWN_TITLES) {
-    const known = new RegExp('##\\s+' + title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w])\\s*', 'gi');
-    text = text.replace(known, () => '\n## ' + canonical + '\n');
-  }
-  // Earlier catalogue drafts placed each section title and its first sentence on the same line.
-  // Split only at known sentence-opening cues; retain every original word and map the title to a canonical section.
-  const cues = '(?:The|This|PCPB|Agropests|Imagine Care|Cheapthings|Farm Rescue|Farm|Naivas|Jumia|Osho|PPCK|AgriGuard|M-Tolori|Air Chopper|Hafeton|Navigator|Mende Mo Fire|Osefin|Sevin|SCUD|Punisher|Kilex|Hygienic|Pareto|Customers|Shoppers|People|Before|Check|Confirm|Compare|Browse|Read|Follow|Always|Ask|Use|Do|Keep|If|Once|For|One|An|A larger|A smaller|A small|A product|A 20|A 100|A separate|A retailer|A|An|It|Our|Stermont|The current|M-Pesa|WhatsApp|Sarit|Delivery)';
-  const re = new RegExp('##\\s+([^\\n]{3,110}?)\\s+(' + cues + ')\\b', 'g');
-  const canonicalTitles = new Set(KNOWN_TITLES.map(([, canonical]) => canonical));
-  // A line that is already a canonical title is left alone, otherwise the "Use" in "Where & How to Use in Kenya" reads as a cue.
-  return text.split('\n').map(line => canonicalTitles.has(line.replace(/^##\s+/, '').trim()) ? line : line.replace(re, (_m, title, start) => {
-    const canonical = normalizeMarkdownHeading(title);
-    return '\n## ' + canonical + '\n' + start;
-  })).join('\n');
+function isStandaloneLabelLine(raw, re, match) {
+  const local = match[0].search(/[A-Z]/i);
+  if (local < 0) return false;
+  const labelAt = match.index + local;
+  const lineStart = raw.lastIndexOf('\n', labelAt - 1) + 1;
+  const lineEnd = raw.indexOf('\n', labelAt);
+  const line = raw.slice(lineStart, lineEnd < 0 ? raw.length : lineEnd).trim();
+  const lineRe = new RegExp(re.source, 'i');
+  const lineMatch = lineRe.exec(line);
+  return !!lineMatch && lineMatch[0].trim() === line;
 }
 
 export function productDescriptionHtml(source) {
   // Remove generic buying-guide boilerplate; retain the product-specific copy.
-  let raw = htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || ''))
-    // Decode stored escaped line breaks; split inline Markdown headings into renderer section boundaries.
+  let raw = removeUnconfirmedSentences(htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || '')))
+    // Decode stored escaped line breaks; only standalone Markdown headings create section boundaries.
     .replace(/\\r\\n|\\n|\\r/g, '\n')
-    .replace(/^#[^#\n]*##[ \t]*/i, '## ')
-    .replace(/[ \t]+##[ \t]+/g, '\n\n## ')
-    .replace(/[ \t]+###[ \t]+/g, '\nQ: ')
+    .replace(/^#[^#\n]*$/m, '')
+    .replace(/^###\s+(.+?)\s*$/gm, 'Q: $1')
     // Preserve inline strong markup; findHeadingLines() already unwraps bold-only heading lines.
     .replace(/\bundefined\b/gi, '')
     .replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '')
     .replace(/\s*PRODUCT BUYING GUIDE:[\s\S]*$/i, '')
     .trim();
+  raw = removeUnconfirmedSentences(raw);
   raw = splitInlineMarkdownHeadings(raw);
   // Convert legacy HTML anchors before paragraph/sentence splitting so dots in .html URLs stay intact.
   raw = rawInternalAnchorsToMarkdown(raw);
   if (!raw) return '<p>Product information will be updated shortly.</p>';
 
+  const authoredLineHits = findHeadingLines(raw);
   const hits = [];
   // Markdown H2 headings are section boundaries too. H3 FAQ questions are retained as Q: lines.
   const markdownHeading = /^##\s+(.+?)\s*$/gm;
@@ -226,10 +245,10 @@ export function productDescriptionHtml(source) {
   while ((mh = markdownHeading.exec(raw))) hits.push({ start: mh.index, end: markdownHeading.lastIndex, heading: normalizeMarkdownHeading(mh[1].trim()), rawHeading: mh[1].trim() });
   for (const [heading, re] of LABELS) {
     re.lastIndex = 0; let m;
-    while ((m = re.exec(raw))) hits.push({ start: m.index, end: re.lastIndex, heading: normalizeMarkdownHeading(heading) });
+    while ((m = re.exec(raw))) if (isStandaloneLabelLine(raw, re, m)) hits.push({ start: m.index, end: re.lastIndex, heading: normalizeMarkdownHeading(heading) });
   }
   // Authored heading lines win over a known label that only covers part of their line; a label that covers the whole line stays the label.
-  const lineHits = findHeadingLines(raw).filter(h => !hits.some(l => l.start < h.end && l.end > h.at && l.end >= h.end));
+  const lineHits = authoredLineHits.filter(h => !hits.some(l => l.start < h.end && l.end > h.at && l.end >= h.end));
   if (lineHits.length) {
     const kept = hits.filter(l => !lineHits.some(h => l.start < h.end && l.end > h.at));
     hits.length = 0;
@@ -238,42 +257,10 @@ export function productDescriptionHtml(source) {
   const authored = lineHits.length > 0;   // authored headings keep the order the description was written in
   hits.sort((a, b) => a.start - b.start);
 
-  // Owner request: every catalogue description should have useful, search-friendly section subtitles.
-  // For unlabelled copy, split at sentence boundaries and apply conservative topic cues. No facts are added or removed.
+  // Without an explicit HTML/Markdown heading or standalone authored heading line,
+  // keep all copy in one overview section. Sentence punctuation (including decimals) is never a section boundary.
   if (!hits.length) {
-    const paragraphs = raw.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
-    const source = paragraphs.length ? paragraphs.join(' ') : raw;
-    const parts = source.match(/(?:[^.!?]|\.(?=\d))+(?:[.!?]+(?=\s|$)|$)/g) || [source];
-    const sentences = [];
-    for (const part of parts.map(x => x.trim()).filter(Boolean)) {
-      const prev = sentences[sentences.length - 1] || '';
-      if (/\b(?:e\.g|i\.e|etc|approx|Dr|Mr|Mrs|Ms|St|No|vs)\.$/i.test(prev)) sentences[sentences.length - 1] += ' ' + part;
-      else sentences.push(part);
-    }
-    const groups = sentences.length ? [sentences.slice(0, 2).join(' ')] : [];
-    for (let i = 2; i < sentences.length; i += 2) groups.push(sentences.slice(i, i + 2).join(' '));
-    if (!groups.length) groups.push(source);
-    const rules = [
-      ['Safety information', /\b(safety|safe handling|avoid|never|warning|risk|injur|children|pets|protective|PPE|veterinar|withdrawal|poison|hazard|distress)\b/i],
-      ['Care, cleaning & storage', /\b(clean|wash|rinse|store|storage|maintenance|inspect|replace|dry|care|after use|shelf life|keep .{0,15} dry)\b/i],
-      ['How to use & application', /\b(how to|before use|apply|application|install|prepare|fill|mix|follow|directions|instructions|operate|procedure|feeding|feed rate|dose|dosage|use the|using the)\b/i],
-      ['Uses & applications', /\b(used for|suitable for|ideal for|intended for|designed for|useful for|application|farmers|household|commercial|smallholder|livestock|crop|garden|home use)\b/i],
-      ['Features & specifications', /\b(features?|design|material|made from|capacity|size|dimensions|specification|model|pack size|weight|power|voltage|length|width|diameter|formulation|contains|includes|construction)\b/i],
-      ['Buying guide & product checks', /\b(before ordering|before purchase|confirm|ask the seller|ask supplier|check with|compare|listing|purchase|buying|exact model|variant|compatib|supplied|availability)\b/i]
-    ];
-    const sections = groups.map((body, i) => {
-      if (i === 0) return { heading: 'Product overview', body };
-      const ranked = rules.map(([heading, re], order) => ({ heading, score: (body.match(new RegExp(re.source, 'gi')) || []).length, order }))
-        .sort((a, b) => b.score - a.score || a.order - b.order);
-      return { heading: ranked[0].score ? ranked[0].heading : 'Product details', body };
-    });
-    const merged = [];
-    for (const section of sections) {
-      const prev = merged.find(x => x.heading === section.heading);
-      if (prev) prev.body += ' ' + section.body;
-      else merged.push({ ...section });
-    }
-    return merged.map(x => '<section class="product-description-section"><h3>' + esc(x.heading) + '</h3>' + renderBody(x.body, x.heading) + '</section>').join('');
+    return '<section class="product-description-section"><h3>Product overview</h3>' + renderBody(raw, 'Product overview') + '</section>';
   }
 
   // Text before the first label is the overview; the text after each label belongs to THAT label's heading.
@@ -303,7 +290,7 @@ export function productDescriptionHtml(source) {
     const prev = merged.find(x => x.heading === s.heading);
     if (prev) prev.body += ' ' + s.body; else merged.push({ ...s });
   }
-  const sectionOrder = ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Where & How to Use in Kenya', 'Safety, Storage & Handling Guidelines', 'Buying & Pack-Size Guide', 'Delivery across Kenya & Nairobi Pickup', 'Frequently Asked Questions'];
+  const sectionOrder = ['Product overview', 'Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Where & How to Use in Kenya', 'Safety, Storage & Handling Guidelines', 'Buying & Pack-Size Guide', 'Delivery across Kenya & Nairobi Pickup', 'Frequently Asked Questions'];
   if (!authored) merged.sort((a, b) => {
     const ai = sectionOrder.indexOf(a.heading), bi = sectionOrder.indexOf(b.heading);
     return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);

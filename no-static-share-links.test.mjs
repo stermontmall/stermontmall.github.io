@@ -44,16 +44,22 @@ assert.ok(!whatsappShell.includes("BASE + '/p/'"));
 assert.ok(existsSync('no-classic-hop.test.mjs'));
 
 if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
-  // Every sitemap product must also have one direct, crawlable link in the explicit SEO index.
+  // Every active product page must have one direct static link in the explicit SEO index; the sitemap is the in-stock subset.
   const productsPage = readFileSync('products.html', 'utf8');
   const indexSection = (productsPage.match(/<section class="seo-links"[\s\S]*?<\/section>/i) || [])[0] || '';
   assert.ok(indexSection.includes('Complete product index (A to Z)'), 'products.html must contain the complete A-Z crawl index');
-  const indexPaths = [...indexSection.matchAll(/href="(\/p\/[a-z0-9-]+\.html)"/gi)].map(match => match[1]);
+  const indexPaths = [...indexSection.matchAll(/href="https:\/\/stermontarcade\.co\.ke(\/p\/[a-z0-9-]+\.html)"/gi)].map(match => match[1]);
+  assert.ok(!/href="\/p\//i.test(indexSection), "static products-index links must be absolute canonical /p/ URLs");
   const sitemap = readFileSync('sitemap-products.xml', 'utf8');
   const sitemapPaths = [...sitemap.matchAll(/<loc>https:\/\/stermontarcade\.co\.ke(\/p\/[a-z0-9-]+\.html)<\/loc>/gi)].map(match => match[1]);
   assert.ok(sitemapPaths.length > 0, 'product sitemap must contain product URLs');
   assert.equal(new Set(indexPaths).size, indexPaths.length, 'A-Z index must not contain duplicate product links');
-  assert.deepEqual([...indexPaths].sort(), [...sitemapPaths].sort(), 'A-Z index links must match every sitemap product URL exactly');
+  const activePaths = readdirSync('p').filter(name => name.endsWith('.html')).flatMap(name => {
+    const page = readFileSync(join('p', name), 'utf8');
+    return page.includes('<meta name="stm-id"') ? ['/p/' + name] : [];
+  });
+  assert.ok(sitemapPaths.every(path => indexPaths.includes(path)), 'every sitemap product must appear in the A-Z crawl index');
+  assert.deepEqual([...indexPaths].sort(), [...activePaths].sort(), 'A-Z index links must cover every active generated product page, including temporarily out-of-stock products');
   console.log('OK: complete A-Z crawl index contains all ' + sitemapPaths.length + ' product sitemap URLs');
   const htmlFiles = [];
   const collect = dir => {
@@ -77,10 +83,13 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
     for (const match of anchors) {
       const attrs = match[1], href = match[3];
       if (/\bdata-crawl-link\b/i.test(attrs)) {
-        if (!/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': marked crawl anchor must use canonical /p/ URL: ' + href);
+        if (!/^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': marked crawl anchor must use the absolute canonical /p/ URL: ' + href);
         continue;
       }
-      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href) && !file.startsWith('p/')) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
+      if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) {
+        if (!/^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': static product crawl URL is not absolute canonical: ' + href);
+        if (!file.startsWith('p/')) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
+      }
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
           if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a static SEO product URL');

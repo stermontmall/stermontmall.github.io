@@ -1,3 +1,21 @@
+## 2026-12-01 16:05 (Africa/Nairobi) - Link-graph CI failure, third cause (same branch, PR #1428)
+- After 3135793 the hub check passed; next failure: mercedes-benz-cla-200-for-sale-kenya.html "must receive at least three static related-product links; got 1". seo-static-link-graph.mjs only gives a page 3 inbound links when it sits in a family of 4+ (ring inside the family). Pages in families under 4 (here: cars 1, fashion 1, bird-control 1, health-beauty 2, watches-jewellery 2, others 2, shoes 3 = 12 pages) linked to the next pages in the whole catalogue, and nothing linked back.
+- Fix: those pages now share one ring (small-family pool); full-catalogue pool only if that ring has fewer than 4 pages. Checked on a scratch copy of the checked-in p/ + c/: 692 pages, 0 with fewer than 3 inbound, Mercedes 3. Repo p/ and c/ not edited.
+- Not run locally: the CI steps after this one (link-check, canonical links, SEO audit); full generate-products.mjs (no network to Neon Data API). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: confirm PR #1428 SEO quality gate; later steps may surface more.
+
+## 2026-12-01 15:55 (Africa/Nairobi) - Link-graph CI failure, second cause (same branch)
+- After f6aa444 the loader keeps slugs (CI: 0 "no custom slug"); the step then failed on mercedes-benz-cla-200-for-sale-kenya.html: Cars for Sale (`stermont-cars-for-sale`) hub is relocated to /cars-for-sale.html by generate-products.mjs, c/stermont-cars-for-sale.html is a redirect stub, and seo-static-link-graph.test.mjs only looked in c/.
+- Fix: test now resolves relocated hubs (stermont-cars-for-sale -> cars-for-sale.html, mens-fashion -> fashion.html). Generator and crawl-links unchanged; the Mercedes page is already linked from /cars-for-sale.html.
+- Not run locally: whole test (checked-in products.html is stale until CI regenerates). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: confirm PR #1428 SEO quality gate is green; later steps (link-check, canonical links, SEO audit) have not yet run on this branch.
+
+## 2026-12-01 15:45 (Africa/Nairobi) - Fix CI link-graph failure on wip-v8-seo-rendering-indexing-20261201
+- Cause: live Neon `public.products` has no `content_updated_at` column (migrations/2026-12-01-product-content-lastmod-v8.sql not applied). All three slug-bearing select shapes in generate-products.mjs requested it, so the loader fell through to a shape with no slug/SEO fields: CI logged "no custom slug" for all 671 products, every page became a UUID address, and seo-static-link-graph.test.mjs failed on 64d58cf3-...html (Mercedes CLA 200, real slug mercedes-benz-cla-200-for-sale-kenya).
+- Fix: added the same three shapes without content_updated_at after the preferred ones (generate-products.mjs); regression assertion in product-content-lastmod-migration.test.mjs. Sitemap lastmod keeps its created_at baseline until the column exists.
+- Not run locally: full generate-products.mjs and the link-graph test (sandbox proxy blocks the Neon Data API host). Re-run: `node generate-products.mjs && node seo-related-fill.mjs && node seo-static-link-graph.mjs && node seo-static-link-graph.test.mjs`
+- Next: check the PR run is green. Owner decision still open: apply the lastmod migration to Neon (not done here).
+
 ## 2026-12-01 11:35 (Africa/Nairobi) - Related-products fix merged and deployed
 - Done: PR #1423 merged (320d014); validate passed; Pages deploy of f15d66b includes it. Generated repo pages: Romectin and Topcop each linked from 14 files (was 693); baby wipes and TV samples no longer show them. Live site not opened.
 - Left: softcare-baby-wipes block still fills 2 slots with a sprayer and a fertilizer (no family for that category in FAMILIES).

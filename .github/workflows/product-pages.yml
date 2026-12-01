@@ -25,7 +25,20 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/product-pages.yml'
+      - 'no-static-share-links.test.mjs'
       - 'generate-products.mjs'
+      - 'seo-static-link-graph.mjs'
+      - 'seo-crawl-links.mjs'
+      - 'seo-crawl-links.test.mjs'
+      - 'seo-related-fill.mjs'
+      - 'blog-build.mjs'
+      - 'seo-pest/blog-build.mjs'
+      - 'seo-static-link-graph.test.mjs'
+      - 'seo-generated-rendering.test.mjs'
+      - 'migrations/2026-12-01-product-content-lastmod-v8.sql'
+      - 'product-content-lastmod-migration.test.mjs'
+      - 'neon-automation-sync.mjs'
       - 'neon-extras.mjs'
       - 'catalogue-count-guard.mjs'
       - 'catalogue-count-guard.test.mjs'
@@ -98,11 +111,28 @@ jobs:
         with:
           node-version: 20
 
+      - name: Apply non-blocking Neon product content timestamp migration
+        continue-on-error: true
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ]; then
+            echo "::warning::NEON_DATABASE_URL is not configured; product pages still build, but legacy created_at timestamps remain in use."
+            exit 0
+          fi
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/2026-12-01-product-content-lastmod-v8.sql
+
       - name: Test parent category hub aggregation
         run: node category-hubs.test.mjs
 
       - name: Test Google indexing safeguards (canonical, robots and sitemap)
         run: node seo-indexing-guard.test.mjs
+      - name: Test non-blocking Version 8 content timestamps and activation safety
+        run: node product-content-lastmod-migration.test.mjs
       - name: Test unique SEO metadata for distinct Raid refill packs
         run: node seo-duplicate-titles.test.mjs
 
@@ -143,6 +173,9 @@ jobs:
 
       - name: Test product description section rendering
         run: node product-description-html.test.mjs
+
+      - name: Test mobile-shell product description cleanup
+        run: node mobile-shell/description.test.mjs
 
       - name: Test modern responsive product-page design
         run: node product-page-design.test.mjs
@@ -187,9 +220,20 @@ jobs:
         continue-on-error: true
         run: node seo-description-layout.mjs
 
-      - name: Top up related-product links on pages in small categories (seo-related-fill.mjs)
-        continue-on-error: true
+      - name: Build static category crawl links and related-product links (seo-related-fill.mjs)
         run: node seo-related-fill.mjs
+
+      - name: Enforce the Version 8 static product link graph
+        run: node seo-static-link-graph.mjs
+
+      - name: Check escaped HTML and unrendered Markdown in generated product pages
+        run: node seo-generated-rendering.test.mjs
+
+      - name: Check category, products-index and 3+ inbound product links
+        run: node seo-static-link-graph.test.mjs
+
+      - name: Test canonical category and blog crawl-link generators
+        run: node seo-crawl-links.test.mjs
 
       - name: Test customer product links use mobile shell and preserve SEO crawl links
         run: STM_CHECK_GENERATED_PRODUCT_PAGES=1 node no-static-share-links.test.mjs
