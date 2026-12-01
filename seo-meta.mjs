@@ -141,7 +141,7 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
     .replace(/\\r\\n|\\n|\\r/g, '\n')
-    .replace(/[•▪●]/g, ' ').replace(/^#{1,6}\s*/gm, ' ')
+    .replace(/[•▪●]/g, ' ').replace(/^#{1,6}\s*.*$/gm, ' ')
     .replace(/^\s*(?:PRODUCT OVERVIEW|PRODUCT SUMMARY)\s*:?\s*/gim, '')
     .replace(/\s+/g, ' ').trim();
   const bulletFacts = String(productDescription || '').split(/\r?\n/)
@@ -163,8 +163,15 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     return '';
   }).filter(Boolean);
   const sentences = raw.match(/[^.!?]+[.!?](?=\s|$)/g) || [];
-  const factualSentences = sentences.map(sentence => sentence.trim())
-    .filter(sentence => sentence.length >= 20 && !/^buy\b/i.test(sentence));
+  const baseName = n.replace(/\s+\d+(?:\.\d+)?\s*(?:ml|l|kg|g|litres?|liters?|pcs?|pack)?$/i, '');
+  const factualSentences = sentences.map(sentence => {
+    let fact = sentence.trim();
+    if (baseName && fact.toLowerCase().startsWith(baseName.toLowerCase())) {
+      fact = fact.slice(baseName.length).replace(/^\s+(?:is|are|has|have|contains|includes)\s+/i, '');
+    }
+    fact = fact.replace(/^(?:(?:the|this)\s+[^.!?]{3,90}?\s+(?:is|are|has|have|contains|includes)\s+)/i, '');
+    return fact.replace(/^(?:a|an)\s+/i, '');
+  }).filter(sentence => sentence.length >= 20 && !/^buy\b/i.test(sentence));
   const fact = compactSpecs.length ? compactSpecs.join('; ') : factualSentences.join(' ');
   const prefix = clip(n, 50) + ' in Kenya. ';
   const suffix = ' M-Pesa, Nairobi pickup, delivery to 47 counties.';
