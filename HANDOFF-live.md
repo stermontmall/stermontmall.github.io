@@ -1,3 +1,8 @@
+## 2026-12-01 11:25 (Africa/Nairobi) - Related-products fix (branch `wip-related-links-fix`)
+- In progress: removed the global Romectin/Topcop priority from seo-related-fill.mjs; test now requires same-family products first. Rebuild of the related blocks on a copy: both keep 13 linking files each.
+- Local: node seo-crawl-links.test.mjs and no-static-share-links.test.mjs pass. Pre-existing: categories without a family (e.g. baby products) still fall back to other departments for spare slots.
+- Next: PR checks, merge if green, verify generated pages after the rebuild.
+
 ## 2026-12-01 11:15 (Africa/Nairobi) - Open-issue check after #1419 merge (no code changed)
 - #1419 merged (068ef3a), rebuild and Pages deploy succeeded. Static order/cart samples keep their previous style.
 - BUG: seo-related-fill.mjs PRIORITY_FILES sorts ahead of category family, so romectin and topcop appear in "More from / You may also like" across unrelated product pages (each now linked from 693 HTML files; seen on baby wipes and a TV). Next: awaiting owner approval to drop that global priority.
