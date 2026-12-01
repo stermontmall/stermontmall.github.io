@@ -27,12 +27,12 @@ async function productTotals() {
     lastmod date,
     synced_at timestamptz NOT NULL DEFAULT now()
   )`;
-  for (const entry of entries) {
-    const slug = decodeURIComponent(new URL(entry.url).pathname.split('/').pop().replace(/\.html$/, ''));
-    await sql`INSERT INTO public.google_product_sitemap_urls (url,slug,lastmod,synced_at)
-      VALUES (${entry.url},${slug},${entry.lastmod},now())
-      ON CONFLICT (url) DO UPDATE SET slug=excluded.slug,lastmod=excluded.lastmod,synced_at=now()`;
-  }
+  const slugs = entries.map(entry => decodeURIComponent(new URL(entry.url).pathname.split('/').pop().replace(/\.html$/, '')));
+  const lastmods = entries.map(entry => entry.lastmod || null);
+  await sql`INSERT INTO public.google_product_sitemap_urls (url,slug,lastmod,synced_at)
+    SELECT u.url,u.slug,NULLIF(u.lastmod,'')::date,now()
+    FROM unnest(${productUrls}::text[],${slugs}::text[],${lastmods}::text[]) AS u(url,slug,lastmod)
+    ON CONFLICT (url) DO UPDATE SET slug=excluded.slug,lastmod=excluded.lastmod,synced_at=now()`;
   await sql`DELETE FROM public.google_product_sitemap_urls WHERE NOT (url = ANY(${productUrls}))`;
   const rows = await sql`SELECT i.verdict, i.coverage_state, count(*)::int AS n
     FROM public.google_product_sitemap_urls s
