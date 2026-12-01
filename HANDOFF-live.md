@@ -1,3 +1,8 @@
+## 2026-12-01 18:16 (Africa/Nairobi) — Metadata extraction edge cases covered
+- Done: normalized product metadata extraction now strips Markdown heading markers and editorial section labels before selecting product facts, avoiding headings such as `Product Overview` leaking into snippets.
+- Done: compact product specification extraction now recognises the bullet format emitted by `product-description-html.mjs` (• bullets), including tank capacity, pump, pressure and nozzle facts.
+- In progress: rerun branch verification after this final extraction correction. No generated HTML, Neon rows or schema were modified.
+
 ## 2026-12-01 18:12 (Africa/Nairobi) — Version 8 metadata length standard implemented
 - Done: measured current generated product pages; sampled meta descriptions were 115-128 characters, below the owner's 145-155 requirement.
 - Done: updated `seo-meta.mjs` with shared `DESC_MIN=145` / `DESC_MAX=155` bounds and a deterministic product-specific summary builder. It uses authored product specification bullets where available, otherwise catalogue sentences, and adds truthful M-Pesa/Nairobi pickup/47-county delivery context. It does not invent product claims or prices.
