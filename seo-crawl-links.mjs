@@ -51,11 +51,20 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     byTarget.get(t).push(...items);
   }
 
-  let changed = 0, already = 0;
+  let changed = 0, refreshed = 0;
   for (const [cat, items] of byTarget) {
     const file = `${CDIR}/${cat}.html`;
-    const html = readFileSync(file, 'utf8');
-    if (html.includes(MARK)) { already++; continue; }
+    const original = readFileSync(file, 'utf8');
+    // Rebuild the generated section every run. A marker-only skip leaves stale product links
+    // behind when the active catalogue changes but the category template retains its old block.
+    const markerAt = original.indexOf(MARK);
+    let html = original;
+    if (markerAt >= 0) {
+      const sectionEnd = html.indexOf('</section>', markerAt);
+      if (sectionEnd < 0) throw new Error(`Malformed ${MARK} section in ${file}: missing </section>`);
+      html = html.slice(0, markerAt) + html.slice(sectionEnd + '</section>'.length);
+      refreshed++;
+    }
     const end = html.lastIndexOf('</main>');
     items.sort((a, b) => {
       const aPriority = PRIORITY_SLUGS.has(a.href.replace(/^https:\/\/stermontarcade\.co\.ke\/p\//, '').replace(/\.html$/, ''));
@@ -64,8 +73,8 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     });
     const section = `${MARK}<section class="seo-links" aria-label="All products in this category"><h2>All products in this category</h2>` +
       `<ul style="columns:2 260px;padding-left:1.2rem;line-height:1.9">${items.map(i => `<li><a href="${i.href}">${i.name}</a></li>`).join('')}</ul></section>\n`;
-    writeFileSync(file, html.slice(0, end) + section + html.slice(end));
-    changed++;
+    const updated = html.slice(0, end) + section + html.slice(end);
+    if (updated !== original) { writeFileSync(file, updated); changed++; }
   }
   // Products whose category and every parent are redirect stubs still need a crawlable path.
   // Put those exceptional links inside the homepage's existing SEO-only link section; never change customer-facing links.
@@ -91,7 +100,7 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
       if (updated.includes(HOME_START) && updated.includes(HOME_END)) homepageLinked = items.length;
     }
   }
-  console.log(`crawl-links: added /p/ link lists to ${changed} category page(s); ${already} already had them; ${missing} categories had no c/ page; ${products} indexable product pages found; ${homepageLinked} otherwise-unassigned product page(s) linked from homepage SEO links.`);
+  console.log(`crawl-links: refreshed canonical /p/ link lists on ${changed} category page(s) (${refreshed} stale sections replaced); ${missing} categories had no c/ page; ${products} indexable product pages found; ${homepageLinked} otherwise-unassigned product page(s) linked from homepage SEO links.`);
   const stillOrphaned = orphans.length - homepageLinked;
   if (stillOrphaned > 0) console.log(`crawl-links: WARNING ${stillOrphaned} product(s) still have no crawlable category or homepage link: ${orphans.slice(homepageLinked).map(i => i.href + ' (' + i.category + ')').join(', ')}`);
 }
