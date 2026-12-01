@@ -79,6 +79,11 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
     let body = html.replace(/<head\b[\s\S]*?<\/head>/gi, '').replace(/<script[\s\S]*?<\/script>/gi, '');
     // Static /p links in the explicit SEO crawl-link section are intentionally retained.
     body = body.replace(/<section[^>]*class=["'][^"']*seo-links[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, '');
+    if (file.startsWith('c/')) {
+      const categoryCards = (body.match(/<ul\b[^>]*id=['"]category-products['"][^>]*>[\s\S]*?<\/ul>/i) || [''])[0];
+      if (/href=['"](?:https:\/\/stermontarcade\.co\.ke)?\/?\?product=/i.test(categoryCards)) bad.push(file + ': category product cards must link directly to canonical /p/ URLs');
+      if (categoryCards && !/href=['"]https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html/i.test(categoryCards)) bad.push(file + ': category product cards have no canonical product destination');
+    }
     const anchors = [...body.matchAll(/<a\b([^>]*)href=(['"])(.*?)\2/gi)];
     for (const match of anchors) {
       const attrs = match[1], href = match[3];
