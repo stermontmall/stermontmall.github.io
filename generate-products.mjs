@@ -240,16 +240,16 @@ footer{max-width:1160px;margin:2rem auto;padding:1.2rem clamp(1rem,3vw,2rem);col
 const normalizeCustomerProductLinks = html => {
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_CRAWL_LINK_' + (preserved.length - 1) + '__'; };
-  let out = String(html || '').replace(/<a\\b[^>]*\\bdata-crawl-link\\b[^>]*>[\\s\\S]*?<\\/a>/gi, hold);
+  let out = String(html || '').replace(/<a\b[^>]*\bdata-crawl-link\b[^>]*>[\s\S]*?<\/a>/gi, hold);
   out = out.replace(
-    /(\\bhref\\s*=\\s*)(["'])(?:https?:\\/\\/(?:www\\.)?stermontarcade\\.co\\.ke)?\\/p\\/([^"'?#\\s]+)\\.html(?:[?#][^"']*)?\\2/gi,
+    /(\bhref\s*=\s*)(["'])(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^"'?#\s]+)\.html(?:[?#][^"']*)?\2/gi,
     (_match, prefix, quote, rawSlug) => {
       let slug = rawSlug;
       try { slug = decodeURIComponent(slug); } catch {}
       return prefix + quote + esc(shellProductLink(slug)) + quote;
     }
   );
-  return out.replace(/__STM_CRAWL_LINK_(\\d+)__/g, (match, index) => preserved[Number(index)] || match);
+  return out.replace(/__STM_CRAWL_LINK_(\d+)__/g, (match, index) => preserved[Number(index)] || match);
 };
 
 const shell = ({ title, desc, path, og, body, ld, ogType = 'website', extra = '', robots = 'index, follow, max-image-preview:large' }) => `<!doctype html>
