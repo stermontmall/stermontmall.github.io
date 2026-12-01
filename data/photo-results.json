@@ -12540,5 +12540,21 @@
     "image_source": "https://agroduka.ke/images/thumbnails/570/570/detailed/9/Tutrack_sticky_card.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "roller-traps-koppert-v8-20261201",
+    "source": "https://agroduka.ke/roller-traps/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/roller-traps-koppert-v8-20261201_ND4AY-Q18.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/roller-traps-koppert-v8-20261201_ND4AY-Q18.jpg",
+    "width": 570,
+    "height": 570,
+    "bytes": 27947,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agroduka.ke/images/thumbnails/570/570/detailed/11/csm_Rollertrap_15cm_yellow_-_Trapping_-_Product_-_Koppert_9797e53a90.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
