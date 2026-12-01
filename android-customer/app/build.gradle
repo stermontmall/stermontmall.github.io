@@ -6,11 +6,11 @@ def keyPasswordValue = System.getenv("CUSTOMER_ANDROID_KEY_PASSWORD")
 def hasReleaseKey = keystorePath && keystorePassword && keyAliasValue && keyPasswordValue
 android {
     namespace "co.ke.stermontarcade.shop"
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "co.ke.stermontarcade.shop"
         minSdk 23
-        targetSdk 35
+        targetSdk 36
         versionCode 1
         versionName "1.0.0"
     }
