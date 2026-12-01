@@ -133,6 +133,8 @@
   </a>
   <style>
     .stm-christmas-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;max-width:1240px;margin:22px auto 16px;padding:10px 10px 0;border-radius:18px;scroll-margin-top:16px}
+    /* Keep the complete top edge below the sticky mobile category navigation. */
+    #view-home>.stm-christmas-hero{margin-top:48px}
     .stm-christmas-hero img{position:relative;z-index:0;display:block;width:100%;height:auto;aspect-ratio:1600/720;object-fit:contain;border-radius:18px;border:1px solid rgba(214,170,83,.55);box-shadow:0 12px 32px rgba(48,5,15,.18),0 2px 7px rgba(145,89,25,.16);background:#3a0712}
     .stm-christmas-hero:before,.stm-christmas-hero:after{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;border-radius:inherit}
     .stm-christmas-hero:before{opacity:.78;background-image:radial-gradient(circle,#fff9e9 0 1.4px,transparent 2px),radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#ffe5ad 0 1.5px,transparent 2px);background-size:83px 91px,127px 139px,173px 151px;background-position:0 -90px,40px -170px,80px -240px;animation:stm-page-snow 8s linear infinite}
