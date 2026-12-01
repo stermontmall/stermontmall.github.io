@@ -32,14 +32,14 @@ const lastmod = new Map([
   ['https://example.test/missing', '2026-12-01'],
 ]);
 assert.deepEqual(prioritise(urls, checked, 4, lastmod), [
-  'https://example.test/new',
   'https://example.test/missing',
+  'https://example.test/new',
   'https://example.test/old',
   'https://example.test/middle',
 ], 'newer sitemap lastmod must take priority over older inspection timestamps');
 assert.deepEqual(prioritise(urls, checked, 2, lastmod), [
-  'https://example.test/new',
   'https://example.test/missing',
+  'https://example.test/new',
 ]);
 assert.deepEqual(prioritise(urls, checked, 4), [
   'https://example.test/missing',
