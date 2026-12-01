@@ -60,6 +60,13 @@ on:
       - 'pest-control/**'
       - 'link-check.mjs'
       - 'mobile-shell/**'
+      - 'admin/**'
+      - 'admin-app-quality.test.mjs'
+      - 'neon-admin-products.html'
+      - 'neon-admin-v8.html'
+      - 'neon-admin-orders.html'
+      - 'order-emails.js'
+      - 'track.html'
       - '*.html'
       - '.github/workflows/**'
   workflow_dispatch:
@@ -125,6 +132,8 @@ jobs:
         run: timeout --signal=TERM --kill-after=30s 12m python3 -u mobile-shell/shell.test.py 2>&1 | tee "$RUNNER_TEMP/ci-logs/04-mobile-shell.log"
       - name: Test permanent product-code display and admin integration
         run: node product-codes.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/06-product-codes.log"
+      - name: Test Version 8 admin PWA, product editor and order tracking
+        run: node admin-app-quality.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/06a-admin-app.log"
       - name: Check JavaScript syntax
         run: |
           {
