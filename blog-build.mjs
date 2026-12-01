@@ -36,8 +36,7 @@ const normalizePostProductLinks = html => {
   const preserved = [];
   const hold = value => { preserved.push(value); return '__STM_PRESERVED_' + (preserved.length - 1) + '__'; };
   // Authored canonical /p/ anchors remain unchanged for Google crawl discovery.
-  body = body.replace(/\bhref=(["'])(https:\/\/stermontarcade\.co\.ke)?\/p\/([^"'?#]+)\.html(?:#[^"']*)?\1/gi,
-    (m, quote, host, productSlug) => 'href=' + quote + shellProductLink(decodeURIComponent(productSlug)) + quote);
+  // Keep authored canonical /p/ product anchors unchanged for Google crawl discovery.
   body = body.replace(/\bhref=(["'])(https:\/\/wa\.me\/[^"']+)\1/gi, (m, quote, value) => {
     try {
       const url = new URL(value), message = url.searchParams.get('text') || '';
