@@ -16,21 +16,37 @@ const dateFrom = html => (html.match(/"datePublished":"(\d{4}-\d{2}-\d{2})/) || 
 // Cumulative product indexing totals across ALL rotating batches, read back from Neon.
 // Only product pages that are currently in sitemap-products.xml are counted, so deleted products do not inflate the numbers.
 async function productTotals() {
-  const locs = f => [...read(f).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  const norm = u => { try { return new URL(u).toString(); } catch { return u; } };
-  const productUrls = [...new Set(locs('sitemap-products.xml').filter(u => u.includes('/p/')).map(norm))];
-  const rows = productUrls.length
-    ? await sql`SELECT verdict, coverage_state, count(*)::int AS n FROM public.google_index_inspections WHERE url = ANY(${productUrls}) GROUP BY 1,2`
-    : await sql`SELECT verdict, coverage_state, count(*)::int AS n FROM public.google_index_inspections WHERE url LIKE ${SITE + '/p/%'} GROUP BY 1,2`;
-  let indexed = 0, notIndexed = 0;
-  const reasons = {};
-  for (const r of rows) {
-    if (r.verdict === 'PASS') indexed += r.n;
-    else if (r.verdict === 'FAIL') { notIndexed += r.n; reasons[r.coverage_state] = (reasons[r.coverage_state] || 0) + r.n; }
-  }
-  const total = productUrls.length || (indexed + notIndexed);
+  const entries = [...read('sitemap-products.xml').matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)]
+    .map(m => ({ url: m[1], lastmod: m[2] || null }))
+    .filter(e => e.url.includes('/p/'));
+  const productUrls = [...new Set(entries.map(e => e.url))];
+  if (!productUrls.length) throw new Error('sitemap-products.xml contains no product URLs; refusing to count historical inspection records.');
+  await sql`CREATE TABLE IF NOT EXISTS public.google_product_sitemap_urls (
+    url text PRIMARY KEY,
+    slug text NOT NULL,
+    lastmod date,
+    synced_at timestamptz NOT NULL DEFAULT now()
+  )`;
+  const slugs = entries.map(entry => decodeURIComponent(new URL(entry.url).pathname.split('/').pop().replace(/\.html$/, '')));
+  const lastmods = entries.map(entry => entry.lastmod || null);
+  await sql`INSERT INTO public.google_product_sitemap_urls (url,slug,lastmod,synced_at)
+    SELECT u.url,u.slug,NULLIF(u.lastmod,'')::date,now()
+    FROM unnest(${productUrls}::text[],${slugs}::text[],${lastmods}::text[]) AS u(url,slug,lastmod)
+    ON CONFLICT (url) DO UPDATE SET slug=excluded.slug,lastmod=excluded.lastmod,synced_at=now()`;
+  await sql`DELETE FROM public.google_product_sitemap_urls WHERE NOT (url = ANY(${productUrls}))`;
+  const rows = await sql`SELECT i.verdict, i.coverage_state, count(*)::int AS n
+    FROM public.google_product_sitemap_urls s
+    JOIN public.google_index_inspections i ON i.url=s.url
+    GROUP BY i.verdict,i.coverage_state`;
+  const [summary] = await sql`SELECT products_indexed,products_not_indexed,products_awaiting_recheck,products_in_sitemap
+    FROM public.product_index_summary`;
+  const indexed = Number(summary?.products_indexed || 0);
+  const notIndexed = Number(summary?.products_not_indexed || 0);
+  const total = Number(summary?.products_in_sitemap || productUrls.length);
   const pending = Math.max(0, total - indexed - notIndexed);
   const pct = total ? Math.round(1000 * indexed / total) / 10 : 0;
+  const reasons = {};
+  for (const r of rows) if (r.verdict === 'FAIL') reasons[r.coverage_state] = (reasons[r.coverage_state] || 0) + r.n;
   return { total, indexed, notIndexed, pending, pct, reasons };
 }
 

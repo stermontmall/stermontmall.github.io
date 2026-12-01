@@ -1,6 +1,6 @@
 # Stermont Arcade - asks Google which of your pages are indexed, and why the rest are not.
-# Runs every 3 hours (8 runs a day). Each run checks a DIFFERENT batch of 75 pages (ROTATE_HOURS=3),
-# so 8 x 75 = 600 inspections a day - under Google's limit of about 2,000 per property per day - and the whole catalogue gets covered faster.
+# Runs every 3 hours (8 runs a day). URLs with sitemap lastmod newer than their Neon inspection are prioritised first.
+# Each run checks at most 75 pages; keep the existing schedule and quota guardrails.
 # Every run is saved to Neon, and every run reports how many PRODUCTS are indexed in total (cumulative across all batches):
 #   - Neon: seo_audits.metrics (products_indexed / products_total) and the view public.product_index_summary
 #   - GitHub: the run summary page of every run, plus the title of the daily issue
