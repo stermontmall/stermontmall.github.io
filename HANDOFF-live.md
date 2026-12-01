@@ -778,3 +778,18 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - CI follow-up: first SEO PR quality run built the catalogue successfully, passed the category/homepage crawl-link test and all 181 mobile-shell browser checks, but the generated-page canonical-link guard incorrectly classified explicitly marked `data-crawl-link` anchors as customer links. Corrected `no-static-share-links.test.mjs` to validate marked crawl anchors as canonical `/p/` links while continuing to reject unmarked customer-facing `/p/` anchors. New quality-gate run is in progress; do not merge until it completes green.
 
 - Follow-up generator detail: `seo-related-fill.mjs` now also marks each canonical related-product anchor with `data-crawl-link`. This is required because the production build's customer-link normalizer runs before the related-fill pass; the marker ensures the subsequent static-link guard treats these as intentional crawl links and validates their canonical `/p/` destination.
+
+
+## 2026-12-01 — Stermont Version 8 Admin PWA / Android app work
+
+- Opened PR #1436: https://github.com/stermontmall/stermontmall.github.io/pull/1436
+- Branch: `wip/stermont-admin-app-v8-pwa-2026-12-01`.
+- New installable admin shell: `/admin/`, separate manifest and service-worker scope. It does not control the storefront service worker or cache private admin/order/customer data.
+- Added Product Studio for full product-field editing, search/filters, CSV export, price/code read-only display, photo reorder/primary/detach, and attaching verified ImageKit browser URLs. Product updates are audited; owner/admin/editor roles are checked.
+- Ported the order-management UI onto current main without merging the stale `wip-admin-orders-tracking` branch. Includes approve/reject, delivery/pickup progress, courier/tracking code/ETA/customer note, order event timeline, customer tracking page and status emails.
+- Verified existing live Neon order schema already has courier/tracking fields, `order_events` with identity ID, and `track_order()`; no DB migration or production data mutation was made.
+- Added Version 8 Control Room: reads the authoritative Neon `publish_products` rule, checks catalogue health and duplicate name/pack/slug, stages up to 40 photo candidates per append-only queue push, reads ImageKit results, inserts verified products inactive, separately activates exactly those IDs with stock 1,000 and low-stock threshold 50, audits, and dispatches `catalog-changed`.
+- Added Android TWA Gradle project and manual `Build Stermont Admin Android APK` workflow. Package ID: `co.ke.stermontarcade.admin`. The workflow requires owner-managed GitHub Actions secrets `ADMIN_ANDROID_KEYSTORE_BASE64`, `ADMIN_ANDROID_KEYSTORE_PASSWORD`, `ADMIN_ANDROID_KEY_ALIAS`, and `ADMIN_ANDROID_KEY_PASSWORD`; it then builds the signed APK, publishes matching Digital Asset Links and uploads the APK artifact. No keystore/password is committed.
+- Important scope note: the Control Room operationalises the existing V8 queue/verify/insert/activate/rebuild workflow for staff-entered product candidates. It does not yet provide an autonomous AI vendor-discovery crawler.
+- CI: PR #1436 latest head is `b2212e73f49c0130afc6c3fcd565dcfd6bc6231f`; SEO quality gate run #46688762256 is in progress and Workflow guard run #46688727589 passed. Do not merge until the latest quality gate completes green.
+- No production deployment, Neon schema migration, product/order row mutation, or publishing action was performed by this PR.

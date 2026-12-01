@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#321064">
+<title>Stermont Arcade · Product Studio</title>
+<link rel="apple-touch-icon" href="/icon-admin-192.png">
+<style>
+:root{color-scheme:light;--ink:#211936;--muted:#746b86;--purple:#5b21b6;--line:#e7e1f1;--bg:#f6f4fb;--green:#166534;--red:#a11}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#321064;color:#fff;padding:12px max(14px,calc((100% - 1320px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 2px 12px #1c10352b}
+header .brand{display:flex;align-items:center;gap:10px;font-weight:800}header img{width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff;padding:3px}
+header nav{display:flex;gap:7px;flex-wrap:wrap}header a,header button{border:1px solid #ffffff44;border-radius:9px;padding:8px 11px;color:#fff;text-decoration:none;background:#ffffff12;font:600 13px system-ui}
+main{max-width:1320px;margin:18px auto;padding:0 14px}.layout{display:grid;grid-template-columns:minmax(280px, .9fr) minmax(0,1.35fr);gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px;box-shadow:0 2px 10px #24104408}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:12px 0 6px}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1;min-width:150px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #d9d2e5;border-radius:9px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+textarea{min-height:130px;resize:vertical}.short{min-height:74px}label{display:block;font-size:12px;font-weight:750;margin:9px 0 5px;color:#55496d}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;background:var(--purple);color:#fff;font:650 13px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.secondary,.btn.secondary{background:#eee9f6;color:#30234a}button.danger{background:#b91c1c}button.green{background:#15803d}button:disabled{opacity:.5;cursor:not-allowed}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:13px;min-width:580px}th,td{text-align:left;padding:9px;border-bottom:1px solid #f0ecf6;vertical-align:middle}th{background:#faf9fd;color:#625875;position:sticky;top:0}tr:last-child td{border-bottom:0}tbody tr{cursor:pointer}tbody tr:hover{background:#faf8ff}tbody tr.selected{background:#f0eaff}
+.thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;background:#f2eff8;border:1px solid var(--line)}
+.pill{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;background:#eee9f6}.live{background:#dcfce7;color:#166534}.draft{background:#fff3d7;color:#805300}.low{background:#fee2e2;color:#991b1b}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.full{grid-column:1/-1}.check{display:flex;align-items:center;gap:8px;margin:10px 0}.check input{width:auto}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}.photo{border:1px solid var(--line);border-radius:12px;padding:7px;min-width:0}.photo img{width:100%;aspect-ratio:1;object-fit:contain;background:#f8f7fb;border-radius:8px}.photo small{display:block;overflow-wrap:anywhere;color:var(--muted);font-size:10px;margin:5px 0}
+.status{padding:10px 12px;border-radius:10px;background:#f0ebf8;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.ok{background:#e6f7ec;color:#176536}.err{background:#fff0f0;color:#a11}.hidden{display:none!important}
+.editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.editor-head .code{font:700 12px ui-monospace,monospace;color:var(--muted)}
+.help{background:#f7f3ff;border:1px solid #e6dcfb;border-radius:10px;padding:9px 11px;font-size:12px;color:#55496d}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{position:relative}main{margin:12px auto}.grid2{grid-template-columns:1fr}.full{grid-column:auto}}
+</style></head><body>
+<header><div class="brand"><img src="/icon-admin-192.png" alt="Stermont Arcade"><span>Stermont Arcade<br><small style="font-weight:500;color:#e9ddff">Product Studio · Version 8</small></span></div>
+<nav><a href="/neon-admin.html">Overview</a><a href="/neon-admin-orders.html">Orders</a><a href="/neon-admin-v8.html">Version 8</a><a href="/admin-photo-upload.html">Photo upload</a><button id="logout" type="button">Sign out</button></nav></header>
+<main>
+<div class="card"><div class="editor-head"><div><h1>Product catalogue & editor</h1><p class="muted">Edit product facts, pack sizes, pricing baseline, stock, photos, descriptions and SEO. Selling price remains governed by the Neon four-tier pricing trigger.</p></div><button id="refresh" class="secondary">↻ Refresh catalogue</button></div><div id="notice" class="status hidden" role="status"></div></div>
+<div id="login" class="card hidden"><h2>Admin sign in required</h2><p class="muted">Sign in on the main Neon admin page, then return here.</p><a class="btn" href="/neon-admin.html">Open Neon admin</a></div>
+<div id="app" class="layout hidden">
+<section class="card">
+<div class="row"><div class="grow"><h2>Products <span id="total" class="pill">0</span></h2></div><button id="export" class="secondary">Export CSV</button></div>
+<label for="search">Search name, product code or slug</label><input id="search" type="search" placeholder="e.g. Termidor, STM-..., slug">
+<div class="row" style="margin:9px 0"><select id="filter" class="grow"><option value="all">All products</option><option value="active">Live products</option><option value="draft">Draft products</option><option value="low">Low stock</option><option value="nophoto">Missing photo</option><option value="nocost">Missing baseline cost</option></select><select id="categoryFilter" class="grow"><option value="">All categories</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>State</th></tr></thead><tbody id="list"><tr><td colspan="4">Loading catalogue…</td></tr></tbody></table></div>
+<p id="listMeta" class="muted">Loading…</p>
+<div class="help">Select a product to edit. Bulk export is read-only. Publishing and pricing rules remain governed by Version 8 and Neon database triggers.</div>
+</section>
+<section class="card" id="editor">
+<div class="editor-head"><div><h2 id="editTitle">Select a product</h2><div id="editCode" class="code">No product selected</div></div><span id="editState" class="pill">—</span></div>
+<div id="empty" class="help" style="margin-top:12px">Choose a product from the catalogue. Your changes are not saved until you press Save changes.</div>
+<form id="form" class="hidden">
+<div class="grid2">
+<div><label>Product name *</label><input name="name" required maxlength="180"></div>
+<div><label>URL slug *</label><input name="slug" required maxlength="180"></div>
+<div><label>Category</label><select name="category_id" id="category"><option value="">Uncategorised</option></select></div>
+<div><label>Pack / unit</label><input name="unit" maxlength="80"></div>
+<div><label>Verified baseline cost (KSh)</label><input name="cost" type="number" min="0" step="0.01"></div>
+<div><label>Selling price (calculated)</label><input name="price" readonly disabled></div>
+<div><label>Stock on hand</label><input name="stock" type="number" min="0" step="1"></div>
+<div><label>Low-stock alert at</label><input name="low_at" type="number" min="0" step="1"></div>
+<div><label>Permanent product code</label><input name="product_code" readonly disabled></div>
+<div><label>Variant group</label><input name="variant_group" maxlength="100"></div>
+<div><label>Variant / pack label</label><input name="variant_label" maxlength="100"></div>
+<div><label>SEO display name</label><input name="seo_name" maxlength="180"></div>
+<div><label>SEO title</label><input name="seo_title" maxlength="120"></div>
+<div><label>GTIN / barcode</label><input name="gtin" maxlength="32"></div><div><label>MPN / manufacturer part number</label><input name="mpn" maxlength="80"></div><div><label>Meta title</label><input name="meta_title" maxlength="120"></div>
+<div><label>Meta description</label><input name="meta_description" maxlength="160"></div>
+<div class="full"><label>Image alt text</label><input name="alt_text" maxlength="240"></div>
+<div class="full"><label>SEO keywords (comma-separated)</label><input name="keywords" placeholder="5–8 relevant search phrases"></div>
+<div class="full"><label>Product description · Version 8 heading-line format</label><textarea name="description" rows="12"></textarea><div class="muted" id="words">0 words</div></div>
+<div class="full"><label>Product attributes (JSON)</label><textarea name="attributes" class="short" spellcheck="false"></textarea></div>
+</div>
+<div class="row" style="margin-top:10px">
+<label class="check"><input name="active" type="checkbox"> Live on storefront</label>
+<label class="check"><input name="featured" type="checkbox"> Featured</label>
+</div>
+<div class="help">Version 8: the description cleaner and SEO presentation are non-blocking. This editor does not change product code, invent facts or bypass the database pricing rule. Save a verified baseline cost to let Neon recalculate the retail price.</div>
+<div class="row" style="margin-top:12px"><button id="save" type="submit">Save changes</button><button id="cancel" class="secondary" type="button">Cancel</button></div>
+</form>
+<div id="photoEditor" class="hidden">
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<div class="row"><h2 class="grow">Product photos</h2><span id="photoCount" class="pill">0 photos</span></div>
+<p class="muted">Move the best image to the first position or detach an incorrect image. For new product photos, use the Version 8 ImageKit queue so source bytes are validated and normalized before publishing. Detaching removes the URL from this product but does not delete the stored original file.</p>
+<div id="photos" class="photos"></div><div class="card" style="background:#faf9fd;margin-top:12px"><h3>Attach verified ImageKit photo</h3><label for="verifiedPhotoUrl">ImageKit browser_url from a successful Version 8 photo result</label><input id="verifiedPhotoUrl" type="url" placeholder="https://ik.imagekit.io/w6hxfnwmw/products/…jpg"><p class="muted">Only attach a URL returned with ok=true by the Version 8 ImageKit workflow. The new image is appended; make it the main image with the arrow controls above.</p><button id="attachVerifiedPhoto" type="button">Attach verified photo</button></div><div id="photoNotice" class="status hidden"></div>
+<div class="help" style="margin-top:12px">To add or replace photos, use the <a href="/neon-admin-v8.html">Version 8 ImageKit photo queue</a>. It validates the exact source image and returns the verified ImageKit URL before a product is published.</div></div>
+</div>
+</section>
+</div>
+</main>
+<script type="module">
+import { createAuthClient } from "https://esm.sh/@neon/auth";
+const AUTH="https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth";
+const DATA="https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1";
+
+const auth=createAuthClient(AUTH,{fetchOptions:{credentials:"include"}});
+const $=s=>document.querySelector(s);let me=null, rows=[], categories=[], current=null, jwt="";
+const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(el,text,ok=false){el.textContent=text;el.className="status "+(ok?"ok":"err");el.classList.remove("hidden")}
+function clearMsg(el){el.classList.add("hidden")}
+async function token(){let t=null;try{const r=await auth.token();t=r.data?.token||null}catch{}if(!t){const s=await auth.getSession();t=s.data?.session?.token||null}if(!t)throw Error("Your Neon session expired. Sign in again.");jwt=t;return t}
+async function data(path,opts={}){const t=await token();const r=await fetch(DATA+"/"+path,{...opts,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json",Prefer:"return=representation",...(opts.headers||{})}});const body=await r.json().catch(()=>null);if(!r.ok)throw Error(body?.message||body?.hint||body?.details||("Neon Data API returned HTTP "+r.status));return body}
+async function audit(action,p,details){try{await data("admin_audit_log",{method:"POST",body:JSON.stringify({actor_email:me?.email||"admin",action,entity_type:"product",entity_id:p.id,details})})}catch(e){console.warn("Audit log unavailable",e.message)}}
+function formSet(name,value){const f=$('#form').elements[name];if(!f)return;if(f.type==="checkbox")f.checked=!!value;else f.value=value==null?"":String(value)}
+function formGet(name){return $('#form').elements[name]}
+function visible(){const q=$("#search").value.trim().toLowerCase(),filter=$("#filter").value,cat=$("#categoryFilter").value;return rows.filter(p=>{if(cat&&String(p.category_id||"")!==cat)return false;if(filter==="active"&&!p.active)return false;if(filter==="draft"&&p.active)return false;if(filter==="low"&&Number(p.stock)>Number(p.low_at))return false;if(filter==="nophoto"&&(p.images||[]).length)return false;if(filter==="nocost"&&p.cost!=null&&Number(p.cost)>0)return false;if(q&&!([p.name,p.slug,p.product_code,p.unit].join(" ").toLowerCase().includes(q)))return false;return true})}
+function renderList(){const list=$("#list"),view=visible();$("#total").textContent=view.length+" shown";list.textContent="";if(!view.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="No matching products.";tr.append(td);list.append(tr);$("#listMeta").textContent="Try another search or filter.";return}
+view.forEach(p=>{const tr=document.createElement("tr");if(current&&current.id===p.id)tr.className="selected";tr.onclick=()=>openProduct(p);const td1=document.createElement("td");const im=document.createElement("img");im.className="thumb";im.alt="";im.loading="lazy";im.src=(p.images||[])[0]||"/icon-admin-192.png";const nm=document.createElement("b");nm.textContent=p.name;const sub=document.createElement("div");sub.className="muted";sub.textContent=(p.product_code||"No code")+" · "+p.slug;td1.append(im,document.createTextNode(" "),nm,sub);const td2=document.createElement("td");td2.textContent=money(p.price);const td3=document.createElement("td");td3.textContent=String(p.stock);if(Number(p.stock)<=Number(p.low_at))td3.className="pill low";const td4=document.createElement("td");const badge=document.createElement("span");badge.className="pill "+(p.active?"live":"draft");badge.textContent=p.active?"Live":"Draft";td4.append(badge);tr.append(td1,td2,td3,td4);list.append(tr)});$("#listMeta").textContent="Showing "+view.length+" matching products. "+rows.length+" total catalogue records."}
+async function load(){msg($("#notice"),"Loading catalogue…",true);try{const [c,p]=await Promise.all([data("categories?select=id,name,slug&order=name.asc"),data("products?select=id,name,slug,category_id,description,price,cost,stock,low_at,featured,active,images,unit,variant_group,variant_label,product_code,meta_title,meta_description,alt_text,keywords,attributes,seo_name,seo_title,stock_status,gtin,mpn,content_updated_at,created_at,updated_at&order=updated_at.desc&limit=1000")]);categories=c||[];rows=p||[];$("#category").innerHTML='<option value="">Uncategorised</option>'+categories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");$("#categoryFilter").innerHTML='<option value="">All categories</option>'+categories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");renderList();if(current){const fresh=rows.find(x=>x.id===current.id);if(fresh)openProduct(fresh)}msg($("#notice"),"Catalogue refreshed · "+rows.length+" products loaded.",true)}catch(e){msg($("#notice"),e.message)}}
+function openProduct(p){current=p;$("#empty").classList.add("hidden");$("#form").classList.remove("hidden");$("#photoEditor").classList.remove("hidden");$("#editTitle").textContent=p.name;$("#editCode").textContent=(p.product_code||"No permanent code")+" · "+p.id;$("#editState").textContent=p.active?"LIVE":"DRAFT";$("#editState").className="pill "+(p.active?"live":"draft");
+["name","slug","category_id","unit","cost","price","stock","low_at","product_code","variant_group","variant_label","seo_name","seo_title","meta_title","meta_description","alt_text","gtin","mpn"].forEach(k=>formSet(k,p[k]));
+formSet("keywords",(p.keywords||[]).join(", "));formSet("description",p.description||"");formSet("attributes",JSON.stringify(p.attributes||{},null,2));formSet("active",p.active);formSet("featured",p.featured);$("#words").textContent=(p.description||"").trim().split(/\s+/).filter(Boolean).length+" words";renderPhotos();renderList()}
+function renderPhotos(){const host=$("#photos");host.textContent="";const images=current?.images||[];$("#photoCount").textContent=images.length+" photo"+(images.length===1?"":"s");if(!images.length){const p=document.createElement("p");p.className="muted";p.textContent="No photos attached yet.";host.append(p);return}images.forEach((url,i)=>{const card=document.createElement("div");card.className="photo";const img=document.createElement("img");img.src=url;img.alt=current.alt_text||current.name;img.loading="lazy";const small=document.createElement("small");small.textContent=(i===0?"★ Main photo · ":"Photo "+(i+1)+" · ")+url;const controls=document.createElement("div");controls.className="row";const main=document.createElement("button");main.type="button";main.className="secondary";main.textContent=i===0?"Main":"Make main";main.disabled=i===0;main.onclick=()=>movePhoto(i,0);const up=document.createElement("button");up.type="button";up.className="secondary";up.textContent="↑";up.disabled=i===0;up.onclick=()=>movePhoto(i,i-1);const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="↓";down.disabled=i===images.length-1;down.onclick=()=>movePhoto(i,i+1);const detach=document.createElement("button");detach.type="button";detach.className="danger";detach.textContent="Detach";detach.onclick=()=>detachPhoto(i);controls.append(main,up,down,detach);card.append(img,small,controls);host.append(card)})}
+async function saveImages(next,action){const old=current.images||[];try{await data("products?id=eq."+encodeURIComponent(current.id),{method:"PATCH",body:JSON.stringify({images:next})});await audit(action,current,{before:old,after:next});current.images=next;const at=rows.findIndex(x=>x.id===current.id);if(at>=0)rows[at].images=next;renderPhotos();renderList();msg($("#photoNotice"),"Photo order updated.",true)}catch(e){msg($("#photoNotice"),e.message)}}
+function movePhoto(from,to){const next=[...(current.images||[])];if(to<0||to>=next.length)return;const [v]=next.splice(from,1);next.splice(to,0,v);saveImages(next,"product.photo.reorder")}
+function detachPhoto(i){if(!confirm("Detach this photo from the product? The stored original file will remain in storage."))return;const next=[...(current.images||[])];next.splice(i,1);saveImages(next,"product.photo.detach")}
+$("#form").addEventListener("input",e=>{if(e.target.name==="description")$("#words").textContent=e.target.value.trim().split(/\s+/).filter(Boolean).length+" words"});
+$("#form").addEventListener("submit",async e=>{e.preventDefault();if(!current)return;const f=$("#form").elements;let attrs;try{attrs=JSON.parse(f.attributes.value||"{}");if(!attrs||Array.isArray(attrs)||typeof attrs!=="object")throw Error()}catch{msg($("#notice"),"Product attributes must be a valid JSON object.");return}
+const cost=f.cost.value.trim()===""?null:Number(f.cost.value),stock=Number(f.stock.value),low=Number(f.low_at.value);if(cost!==null&&(!Number.isFinite(cost)||cost<0)||!Number.isInteger(stock)||stock<0||!Number.isInteger(low)||low<0){msg($("#notice"),"Check baseline cost, stock and low-stock values.");return}
+const body={name:f.name.value.trim(),slug:f.slug.value.trim(),category_id:f.category_id.value||null,unit:f.unit.value.trim(),cost,stock,low_at:low,variant_group:f.variant_group.value.trim()||null,variant_label:f.variant_label.value.trim()||null,seo_name:f.seo_name.value.trim()||null,seo_title:f.seo_title.value.trim()||null,meta_title:f.meta_title.value.trim(),meta_description:f.meta_description.value.trim(),alt_text:f.alt_text.value.trim(),gtin:f.gtin.value.trim()||null,mpn:f.mpn.value.trim()||null,keywords:f.keywords.value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20),description:f.description.value,attributes:attrs,active:f.active.checked,featured:f.featured.checked};
+$("#save").disabled=true;try{const updated=await data("products?id=eq."+encodeURIComponent(current.id),{method:"PATCH",body:JSON.stringify(body)});if(!updated?.length)throw Error("No product was updated. Check admin permissions.");await audit("product.update",current,{fields:Object.keys(body),active:body.active,baseline_cost:body.cost});const fresh={...current,...body,...updated[0]};current=fresh;const i=rows.findIndex(x=>x.id===current.id);if(i>=0)rows[i]=fresh;formSet("price",fresh.price);$("#editTitle").textContent=fresh.name;$("#editCode").textContent=(fresh.product_code||"No permanent code")+" · "+fresh.id;$("#editState").textContent=fresh.active?"LIVE":"DRAFT";$("#editState").className="pill "+(fresh.active?"live":"draft");renderList();msg($("#notice"),"Saved. Neon remains the source of truth for selling price and content timestamps.",true)}catch(err){msg($("#notice"),err.message)}finally{$("#save").disabled=false}});
+$("#cancel").onclick=()=>{if(current){const p=rows.find(x=>x.id===current.id);if(p)openProduct(p)}};
+$("#attachVerifiedPhoto").onclick=()=>{if(!current)return;let u;try{u=new URL($("#verifiedPhotoUrl").value.trim())}catch{msg($("#photoNotice"),"Enter a valid ImageKit browser URL.");return}if(u.protocol!=="https:"||u.hostname!=="ik.imagekit.io"||!u.pathname.startsWith("/w6hxfnwmw/products/")||!u.pathname.toLowerCase().endsWith(".jpg")){msg($("#photoNotice"),"Use a verified JPEG browser_url from the Version 8 ImageKit results.");return}const images=current.images||[];if(images.includes(u.href)){msg($("#photoNotice"),"This photo is already attached.");return}saveImages([...images,u.href],"product.photo.attach");$("#verifiedPhotoUrl").value=""};
+$("#search").addEventListener("input",renderList);$("#filter").addEventListener("change",renderList);$("#categoryFilter").addEventListener("change",renderList);$("#refresh").onclick=load;
+$("#export").onclick=()=>{const cols=["name","slug","product_code","price","cost","stock","low_at","active","unit","category_id"];const q=[cols.join(","),...visible().map(p=>cols.map(k=>'"'+String(p[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+q],{type:"text/csv"}));a.download="stermont-products.csv";a.click();URL.revokeObjectURL(a.href)};
+$("#logout").onclick=async()=>{try{await auth.signOut()}finally{location.href="/neon-admin.html"}};
+async function start(){try{const s=await auth.getSession(),u=s.data?.user;if(!u){$("#login").classList.remove("hidden");return}me=u;const prof=await data("admin_profiles?select=role,active&user_id=eq."+encodeURIComponent(u.id));if(!prof?.length||!prof[0].active||!["owner","admin","editor"].includes(prof[0].role)){$("#login").classList.remove("hidden");msg($("#notice"),"Your Neon account is not approved for admin editing.");return}$("#app").classList.remove("hidden");await load()}catch(e){$("#login").classList.remove("hidden");msg($("#notice"),e.message)}}
+start();
+</script></body></html>

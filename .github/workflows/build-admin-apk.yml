@@ -1,0 +1,136 @@
+name: Build Stermont Admin Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stermont-admin-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ADMIN_ANDROID_KEYSTORE_BASE64: ${{ secrets.ADMIN_ANDROID_KEYSTORE_BASE64 }}
+      ADMIN_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ADMIN_ANDROID_KEYSTORE_PASSWORD }}
+      ADMIN_ANDROID_KEY_ALIAS: ${{ secrets.ADMIN_ANDROID_KEY_ALIAS }}
+      ADMIN_ANDROID_KEY_PASSWORD: ${{ secrets.ADMIN_ANDROID_KEY_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Use the existing Stermont admin logo as the Android launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          cp icon-admin-512.png android/app/src/main/res/drawable-nodpi/ic_launcher.png
+
+      - name: Require the persistent owner-controlled signing key
+        run: |
+          set -euo pipefail
+          for name in ADMIN_ANDROID_KEYSTORE_BASE64 ADMIN_ANDROID_KEYSTORE_PASSWORD ADMIN_ANDROID_KEY_ALIAS ADMIN_ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret $name. A persistent private signing key is required; do not generate a different key for every APK."
+              exit 1
+            fi
+          done
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 35 and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore the private release keystore
+        run: |
+          set -euo pipefail
+          printf '%s' "$ADMIN_ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/admin-release.keystore
+          chmod 600 android/app/admin-release.keystore
+          keytool -list -keystore android/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" >/dev/null
+          echo "Release keystore loaded; private key is not uploaded as an artifact."
+
+      - name: Verify deployed admin PWA before packaging
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://stermontarcade.co.ke/admin/manifest.webmanifest | jq -e '.start_url == "/admin/" and .scope == "/admin/" and .display == "standalone"'
+          curl --fail --silent --show-error https://stermontarcade.co.ke/admin/sw.js | grep -q "Cache-Control"
+
+      - name: Build signed Android APK
+        env:
+          ADMIN_ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/admin-release.keystore
+        run: |
+          set -euo pipefail
+          gradle -p android --no-daemon clean assembleRelease
+          test -s android/app/build/outputs/apk/release/app-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Stermont-Admin-1.0.0.apk
+
+      - name: Publish matching Digital Asset Links fingerprint
+        run: |
+          set -euo pipefail
+          FINGERPRINT="$(keytool -list -v -keystore android/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/SHA256:/{print $2; exit}')"
+          if [ -z "$FINGERPRINT" ]; then
+            echo "::error::Could not read the signing certificate SHA-256 fingerprint."
+            exit 1
+          fi
+          mkdir -p .well-known
+          cat > .well-known/assetlinks.json <<EOF
+          [
+            {
+              "relation": ["delegate_permission/common.handle_all_urls"],
+              "target": {
+                "namespace": "android_app",
+                "package_name": "co.ke.stermontarcade.admin",
+                "sha256_cert_fingerprints": ["$FINGERPRINT"]
+              }
+            }
+          ]
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .well-known/assetlinks.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Configure Stermont Admin Android app association"
+            git push origin HEAD:main
+          fi
+          echo "TWA certificate fingerprint: $FINGERPRINT" >> "$GITHUB_STEP_SUMMARY"
+          echo "Digital Asset Links is configured for co.ke.stermontarcade.admin." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rebuild Pages with Digital Asset Links
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            https://api.github.com/repos/stermontmall/stermontmall.github.io/dispatches \
+            -d '{"event_type":"catalog-changed","client_payload":{"source":"admin-android-assetlinks"}}'
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stermont-admin-android-apk
+          path: Stermont-Admin-1.0.0.apk
+          if-no-files-found: error
+          retention-days: 14
