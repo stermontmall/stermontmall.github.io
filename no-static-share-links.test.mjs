@@ -15,7 +15,7 @@ assert.ok(!helper.includes("return 'https://stermontarcade.co.ke/p/'"));
 
 const homepage = readFileSync('index.html', 'utf8');
 assert.ok(homepage.includes('<link rel="canonical" href="https://stermontarcade.co.ke/">'));
-assert.ok(!homepage.includes("location.replace('/?product='), 'product pages must not redirect away from /p/ URLs');
+assert.ok(!homepage.includes("location.replace('/?product='"), 'product pages must not redirect away from /p/ URLs');
 const homeGridRenderer = readFileSync('home-grid-ssr.mjs', 'utf8');
 assert.ok(homeGridRenderer.includes('\\?product='), 'homepage SSR cards retain their functional mobile-shell route');
 assert.ok(!homeGridRenderer.includes('\\/p\\/'), 'homepage SSR fallback does not accidentally become a product SEO crawl list');
