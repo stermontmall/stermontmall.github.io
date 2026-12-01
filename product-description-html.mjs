@@ -209,7 +209,7 @@ export function productDescriptionHtml(source) {
     .replace(/^#[^#\n]*##[ \t]*/i, '## ')
     .replace(/[ \t]+##[ \t]+/g, '\n\n## ')
     .replace(/[ \t]+###[ \t]+/g, '\nQ: ')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    // Preserve inline strong markup; findHeadingLines() already unwraps bold-only heading lines.
     .replace(/\bundefined\b/gi, '')
     .replace(/\s*Search phrases relevant to this advert include[\s\S]*$/i, '')
     .replace(/\s*PRODUCT BUYING GUIDE:[\s\S]*$/i, '')
