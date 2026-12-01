@@ -12,7 +12,7 @@ SELECT
   count(*) FILTER (WHERE i.verdict = 'PASS') AS products_indexed,
   count(*) FILTER (WHERE i.verdict = 'FAIL') AS products_not_indexed,
   count(*) FILTER (WHERE i.verdict IS NULL OR i.verdict NOT IN ('PASS', 'FAIL')) AS products_awaiting_recheck,
-  count(*) AS products_in_sitemap,
+  count(*)::integer AS products_in_sitemap,
   max(i.inspected_at) FILTER (WHERE i.verdict IN ('PASS', 'FAIL')) AS last_checked
 FROM public.google_product_sitemap_urls s
 LEFT JOIN public.google_index_inspections i ON i.url = s.url;
