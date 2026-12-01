@@ -7,7 +7,7 @@ let checked = 0;
 for (const file of files) {
   const html = readFileSync('p/' + file, 'utf8');
   if (!html.includes('<meta name="stm-id"')) continue; // ignore historical redirect stubs
-  const body = (html.match(/<div class="box product-description">([\s\S]*?)<\/div>/i) || [])[1] || '';
+  const body = (html.match(/<div class="[^"]*\bbox\b[^"]*\bproduct-description\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i) || [])[1] || '';
   assert.ok(body, file + ': visible product-description body must exist');
   assert.ok(!/&lt;\/?(?:h2|h3|h4|p|strong)\b/i.test(body), file + ': escaped HTML tag leaked into visible description');
   assert.ok(!/\[[^\]]+\]\((?:https?:\/\/|\/)[^)]+\)/.test(body), file + ': unrendered Markdown link leaked into visible description');
