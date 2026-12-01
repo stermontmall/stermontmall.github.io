@@ -12254,5 +12254,109 @@
     "image_source": "https://agroduka.ke/images/thumbnails/570/570/detailed/9/Fludora-Lachlan.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "hafeton-100-sc-1l-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/hafeton-100-sc-1l/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "hafeton-100-sc-100ml-v8-20261201",
+    "source": "https://shop.oshochem.com/product/hafeton-100-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/hafeton-100-sc-100ml-v8-20261201_pEbuLshio.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/hafeton-100-sc-100ml-v8-20261201_pEbuLshio.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 82011,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Hafeton%C2%AE-100SC.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "scud-5-wp-20g-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/scud-5-wp-20g/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "scud-5-wp-100g-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/scud-5-wp-100g/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "dragon-5-wp-v8-20261201",
+    "source": "https://shop.oshochem.com/product/dragon-5-wp/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/dragon-5-wp-v8-20261201_22mnvuNPFU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/dragon-5-wp-v8-20261201_22mnvuNPFU.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 156694,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Dragon%C2%AE-5WP.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "medex-005-rb-10g-v8-20261201",
+    "source": "https://agroduka.ke/medex-0-05-rb-10-grams/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/medex-005-rb-10g-v8-20261201_S3TuIlsq5.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/medex-005-rb-10g-v8-20261201_S3TuIlsq5.jpg",
+    "width": 467,
+    "height": 469,
+    "bytes": 22595,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://agroduka.ke/images/detailed/10/Medex.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "paresol-450ml-v8-20261201",
+    "source": "https://agroduka.ke/paresol-450ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/paresol-450ml-v8-20261201_Ik-IqbYpu9.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/paresol-450ml-v8-20261201_Ik-IqbYpu9.jpg",
+    "width": 200,
+    "height": 200,
+    "bytes": 3177,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://agroduka.ke/images/thumbnails/160/160/logos/9/cropped-logo.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "assasin-25ml-v8-20261201",
+    "source": "https://agroduka.ke/assasin/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/assasin-25ml-v8-20261201_5CCSlRLPC.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/assasin-25ml-v8-20261201_5CCSlRLPC.jpg",
+    "width": 2560,
+    "height": 1205,
+    "bytes": 42843,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agroduka.ke/images/logos/9/Agroduka_Logo.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mchwatox-350sc-15ml-alt-v8-20261201",
+    "source": "https://cheapthings.co.ke/product/mchwatox-350sc-15ml/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
