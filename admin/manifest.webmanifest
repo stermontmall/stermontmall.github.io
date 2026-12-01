@@ -1,0 +1,24 @@
+{
+  "id": "/admin/",
+  "name": "Stermont Arcade Admin",
+  "short_name": "Stermont Admin",
+  "description": "Stermont Arcade Version 8 store operations: products, photos, orders, tracking and publishing.",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#321064",
+  "theme_color": "#321064",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {"src": "/icon-admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-admin-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icon-admin-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Orders & tracking", "short_name": "Orders", "url": "/admin/?page=orders", "icons": [{"src": "/icon-admin-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Product Studio", "short_name": "Products", "url": "/admin/?page=products", "icons": [{"src": "/icon-admin-192.png", "sizes": "192x192", "type": "image/png"}]}
+  ]
+}
