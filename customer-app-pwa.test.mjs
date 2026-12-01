@@ -18,6 +18,8 @@ assert.match(sw,/checkout\|account\|track/);
 const install = fs.readFileSync('pwa-install.js','utf8');
 assert.match(install,/beforeinstallprompt/);
 assert.match(install,/appinstalled/);
+assert.match(install,/pointer-events:none/);
+assert.match(install,/pointer-events:auto/);
 assert.match(install,/display-mode: standalone/);
 assert.match(install,/navigator\.serviceWorker\.register\('\/sw\.js'/);
 const account = fs.readFileSync('account.html','utf8');
