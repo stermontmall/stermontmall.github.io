@@ -44,6 +44,8 @@ assert.match(products, /content_updated_at/);
 assert.match(products, /Selling price \(calculated\)/);
 assert.match(products, /\["owner","admin","editor"\]/);
 assert.match(v8, /\["owner","admin","editor"\]/);
+assert.match(v8, /id="logout"/);
+assert.match(v8, /auth\.signOut\(\)/);
 
 assert.match(orders, /Approve/);
 assert.match(orders, /Reject/);
