@@ -1,0 +1,23 @@
+name: Version 8 publishing gates
+on:
+  pull_request:
+    paths: ['v8-publish-validator.mjs','v8-publish-validator.test.mjs','seo-crawl-links.mjs','seo-crawl-links.test.mjs','product-links.js','PUBLISHING_RULES.md','migrations/**','.github/workflows/v8-publishing-gates.yml']
+  push:
+    branches: [main]
+    paths: ['v8-publish-validator.mjs','v8-publish-validator.test.mjs','seo-crawl-links.mjs','seo-crawl-links.test.mjs','product-links.js','PUBLISHING_RULES.md','migrations/**','.github/workflows/v8-publishing-gates.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Validate Version 8 activation gate
+        run: node v8-publish-validator.test.mjs
+      - name: Validate static crawl links and shell routing
+        run: node seo-crawl-links.test.mjs
+      - name: Validate product description rendering
+        run: node product-description-html.test.mjs
