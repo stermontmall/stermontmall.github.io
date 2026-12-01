@@ -62,7 +62,12 @@ if (!existsSync(PDIR) || !existsSync(CDIR)) {
     if (markerAt >= 0) {
       const sectionEnd = html.indexOf('</section>', markerAt);
       if (sectionEnd < 0) throw new Error(`Malformed ${MARK} section in ${file}: missing </section>`);
-      html = html.slice(0, markerAt) + html.slice(sectionEnd + '</section>'.length);
+      // The generated section owns its trailing newline. Remove it with the section so
+      // refreshing the block cannot accumulate a leading blank line on subsequent runs.
+      let afterSection = sectionEnd + '</section>'.length;
+      if (html[afterSection] === '\\n') afterSection++;
+      else if (html[afterSection] === '\\r' && html[afterSection + 1] === '\\n') afterSection += 2;
+      html = html.slice(0, markerAt) + html.slice(afterSection);
       refreshed++;
     }
     const end = html.lastIndexOf('</main>');
