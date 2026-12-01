@@ -28,13 +28,13 @@ assert.deepEqual(heads(premium), ['Product overview', 'Product Overview & Key Be
 
 // Car listings historically stored literal \n sequences; they must still create separate headings.
 const vehicle = productDescriptionHtml('Vehicle listing introduction.\nIMPORTANT NOTES\n• Verify the vehicle.\n\nBUYING NOTES\n• Confirm charges.\n\nVEHICLE-SPECIFIC BUYING GUIDE\n\nInspect the exact model.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest VIN and photos.');
-assert.deepEqual(heads(vehicle), ['Buying & Pack-Size Guide', 'Important notes', 'Vehicle enquiry & next steps']); n++;
+assert.deepEqual(heads(vehicle), ['Product overview', 'Buying & Pack-Size Guide', 'Important notes', 'Vehicle enquiry & next steps']); n++;
 ok(/<h3>Buying &amp; Pack-Size Guide<\/h3><ul><li>Confirm charges\. Inspect the exact model\.<\/li><\/ul>/.test(vehicle), 'vehicle buying notes and guide keep their text under the canonical buying heading');
 ok(/<h3>Vehicle enquiry &amp; next steps<\/h3><p>Request VIN and photos\.<\/p>/.test(vehicle), 'vehicle enquiry is its own heading');
 
 // Car content: escaped line breaks and vehicle headings must render as separate sections.
 const car = productDescriptionHtml('A buyer-facing introduction.\nPRODUCT SUMMARY\nA buyer-facing introduction.\n\nIMPORTANT BUYING NOTES\nConfirm the current quote.\n\nVEHICLE-SPECIFIC BUYING GUIDE\nInspect the exact vehicle and compare its condition.\n\nVEHICLE ENQUIRY & NEXT STEPS\nRequest current photos and a written quotation.');
-assert.deepEqual(heads(car), ['Product Overview & Key Benefits', 'Buying & Pack-Size Guide', 'Vehicle enquiry & next steps']); n++;
+assert.deepEqual(heads(car), ['Product overview', 'Product Overview & Key Benefits', 'Buying & Pack-Size Guide', 'Vehicle enquiry & next steps']); n++;
 ok(/<h3>Buying &amp; Pack-Size Guide<\/h3><p>Confirm the current quote\.\s+Inspect the exact vehicle and compare its condition\.<\/p>/.test(car), 'car buying notes and guide keep their text under the canonical buying heading');
 ok(/<h3>Vehicle enquiry &amp; next steps<\/h3><p>Request current photos and a written quotation\.<\/p>/.test(car), 'car enquiry renders as a separate heading');
 
@@ -46,7 +46,7 @@ ok(plain.includes('20 litre capacity') && plain.includes('collection point') && 
 const shortPlain = productDescriptionHtml('Use it safely and order today. Storage is easy.');
 assert.deepEqual(heads(shortPlain), ['Product overview']); n++;
 // duplicate label merges, empty source falls back
-assert.deepEqual(heads(productDescriptionHtml('Intro.\nSAFETY\nWear gloves.\nSTORAGE\nKeep dry.\nSAFETY\nWash hands.')), ['Safety, Storage & Handling Guidelines', 'Product overview']); n++;
+assert.deepEqual(heads(productDescriptionHtml('Intro.\nSAFETY\nWear gloves.\nSTORAGE\nKeep dry.\nSAFETY\nWash hands.')), ['Product overview', 'Safety, Storage & Handling Guidelines']); n++;
 ok(productDescriptionHtml('').includes('will be updated shortly'), 'empty fallback');
 // FAQ splitter refuses text that is not a clean Q&A list
 ok(splitFaq('Just one sentence.') === null && splitFaq('Only one? Yes.') === null, 'non-FAQ text is left alone');
@@ -54,12 +54,12 @@ ok(splitFaq('Just one sentence.') === null && splitFaq('Only one? Yes.') === nul
 
 // Safety headings used by crop-protection listings must remain whole section labels.
 const safetyHandling = productDescriptionHtml('A crop-protection product.\nPRODUCT OVERVIEW\nA crop-protection product.\nSAFETY AND RESPONSIBLE HANDLING\nRead the current label and wear the specified PPE.\nSTORAGE AND DISPOSAL\nKeep in original packaging and dispose as directed.');
-assert.deepEqual(heads(safetyHandling), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
+assert.deepEqual(heads(safetyHandling), ['Product overview', 'Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 ok(/<h3>Safety, Storage &amp; Handling Guidelines<\/h3><p>Read the current label and wear the specified PPE\./.test(safetyHandling) && !/RESPONSIBLE HANDLING/i.test(safetyHandling), 'responsible-handling heading does not leak into safety body');
 ok(/Keep in original packaging and dispose as directed\.<\/p>/.test(safetyHandling) && !/STORAGE AND DISPOSAL/i.test(safetyHandling), 'storage-and-disposal text is kept under the canonical safety heading');
 
 const safetyUse = productDescriptionHtml('A public-health product.\nPRODUCT OVERVIEW\nA public-health product.\nSAFETY AND RESPONSIBLE USE\nRead the label before handling.\nSTORAGE AND DISPOSAL\nStore securely in original packaging.');
-assert.deepEqual(heads(safetyUse), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
+assert.deepEqual(heads(safetyUse), ['Product overview', 'Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 
 
 
@@ -129,6 +129,7 @@ ok(!/&amp; Key Benefits<\/p>/.test(comparingHtml), 'canonical overview title is 
 // Legacy uppercase labels also render with the canonical storefront section names.
 const legacyLabels = productDescriptionHtml('A product-specific introduction.\nPRODUCT OVERVIEW\nA product summary.\nSPECIFICATIONS\nBrand: Example.\nAPPLICATION & USE\nCheck the approved label.\nSAFETY INFORMATION\nFollow label precautions.\nBUYING GUIDE\nCompare the exact pack.\nORDERING & DELIVERY\nUse M-Pesa checkout.\nFAQS\nQ: What is this? An example.\nQ: What size? A pack.\nQ: How to pay? M-Pesa.\nQ: Where pickup? Sarit Centre.');
 assert.deepEqual(heads(legacyLabels), [
+  'Product overview',
   'Product Overview & Key Benefits',
   'Technical Specifications & Pack Details',
   'Where & How to Use in Kenya',
