@@ -60,7 +60,7 @@ ok(/Keep in original packaging and dispose as directed\.<\/p>/.test(safetyHandli
 const safetyUse = productDescriptionHtml('PRODUCT OVERVIEW\nA public-health product. SAFETY AND RESPONSIBLE USE\nRead the label before handling. STORAGE AND DISPOSAL\nStore securely in original packaging.');
 assert.deepEqual(heads(safetyUse), ['Product Overview & Key Benefits', 'Safety, Storage & Handling Guidelines']); n++;
 
-console.log(`product-description-html: ${n} checks passed`);
+
 
 
 // Markdown-formatted catalogue drafts are normalised into the seven storefront sections and four Q&As.
@@ -191,3 +191,5 @@ ok(/<h3>Product Overview &amp; Key Benefits<\/h3>/.test(htmlSource), 'HTML h2 be
 ok(/<strong>Romectin 1\.8 EC<\/strong> is supplied/.test(htmlSource), 'HTML strong tags render as semantic emphasis');
 ok(/href="\/c\/pest-control-fumigation\.html">Pest Control &amp; Fumigation<\/a>/.test(htmlSource), 'HTML anchor and entity render as a real internal link');
 ok(!/&lt;h2|&lt;p|&lt;\/strong|\[Pest Control &amp; Fumigation\]/.test(htmlSource), 'raw HTML and Markdown syntax never leak as visible text');
+
+console.log(`product-description-html: ${n} checks passed`);
