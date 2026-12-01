@@ -18,7 +18,7 @@ ok(/<strong>How much\?<\/strong><br>Use small dots\./.test(out), 'second FAQ ite
 
 // Compound legacy labels must not leak their suffixes into visible paragraph text.
 const compoundLabels = productDescriptionHtml('A product sourcing introduction.\nPRODUCT SUMMARY\nA sourcing introduction.\nSPECIFICATIONS & DETAILS\n• Model: Example.\nORDERING, PAYMENT & DELIVERY\nConfirm availability and the final quote.\nIMAGE CREDIT\nPhoto source: manufacturer reference image.');
-assert.deepEqual(heads(compoundLabels), ['Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Delivery across Kenya & Nairobi Pickup', 'Image credits']); n++;
+assert.deepEqual(heads(compoundLabels), ['Product overview', 'Product Overview & Key Benefits', 'Technical Specifications & Pack Details', 'Delivery across Kenya & Nairobi Pickup', 'Image credits']); n++;
 ok(!/&amp; DETAILS|PAYMENT &amp; DELIVERY|IMAGE CREDIT/.test(compoundLabels), 'compound labels are consumed as headings, not displayed in body text');
 ok(/<h3>Image credits<\/h3><p>Photo source: manufacturer reference image\.<\/p>/.test(compoundLabels), 'image credit attribution is retained under its own heading');
 
