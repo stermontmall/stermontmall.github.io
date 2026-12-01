@@ -69,3 +69,23 @@ assert.match(blogSource, /Products discussed in this guide/, 'blog generator cre
 assert.match(blogSource, /href="\/p\/'/, 'blog crawl-link section points to canonical /p/ URLs');
 console.log('OK: product, related-product, category and blog crawl links use canonical /p/ URLs while customer-action links retain the shell route');
 
+const relatedDir = mkdtempSync(join(tmpdir(), 'related-fill-'));
+mkdirSync(join(relatedDir, 'p'));
+const relatedProduct = (name, slug) => `<head><meta name="robots" content="index, follow"><meta name="stm-id" content="${slug}"><meta property="product:price:amount" content="100"><meta property="product:availability" content="in stock"></head><body><nav class="bc"><a href="/c/cat-a.html">Category</a></nav><h1>${name}</h1><div class="stk"></div></body>`;
+for (const [slug, name] of [
+  ['romectin-1-8-ec-250ml', 'Romectin 1.8 EC 250ml'],
+  ['topcop-50-wp-1kg', 'Topcop 50 WP 1kg'],
+  ['regular-product-a', 'Regular Product A'],
+  ['regular-product-b', 'Regular Product B']
+]) writeFileSync(join(relatedDir, 'p', slug + '.html'), relatedProduct(name, slug));
+const relatedRun = spawnSync(process.execPath, [resolve('seo-related-fill.mjs')], { cwd: relatedDir, encoding: 'utf8' });
+assert.equal(relatedRun.status, 0, relatedRun.stderr || relatedRun.stdout);
+const regularHtml = readFileSync(join(relatedDir, 'p', 'regular-product-a.html'), 'utf8');
+const relatedBlock = regularHtml.slice(regularHtml.indexOf('<!--stm-also-->'), regularHtml.indexOf('<div class="stk"'));
+assert.ok(relatedBlock.includes('data-crawl-link href="https://stermontarcade.co.ke/p/romectin-1-8-ec-250ml.html"'), 'related-fill marks Romectin as a canonical crawl link');
+assert.ok(relatedBlock.includes('data-crawl-link href="https://stermontarcade.co.ke/p/topcop-50-wp-1kg.html"'), 'related-fill marks Topcop as a canonical crawl link');
+assert.ok(relatedBlock.indexOf('/p/romectin-1-8-ec-250ml.html') < relatedBlock.indexOf('/p/topcop-50-wp-1kg.html'), 'priority product links lead the related list');
+assert.ok(!relatedBlock.includes('/?product='), 'related-product crawl links never use customer-action URLs');
+console.log('OK: related-fill executes with canonical marked links and prioritizes Romectin and Topcop');
+
+
