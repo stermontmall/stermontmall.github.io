@@ -12802,5 +12802,37 @@
     "image_source": "https://www.myagrovet.co.ke/media/products/5-litre-pressure-sprayer-hand-pump/01-800.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "wq-10l-manual-pressure-sprayer-v8-20261201",
+    "source": "https://www.myagrovet.co.ke/product/10-litres-sprayer-hand-pump-sprayer-10l-adjustable-jet-graduated",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-10l-manual-pressure-sprayer-v8-20261201_ZhrO_u6Ir.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-10l-manual-pressure-sprayer-v8-20261201_ZhrO_u6Ir.jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 12257,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/knapsack-sprayer-ipcone-20l-manual-pressure-pump/01-400.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "farmate-20l-manual-knapsack-sprayer-v8-20261201",
+    "source": "https://www.myagrovet.co.ke/products.php?id=7203",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/farmate-20l-manual-knapsack-sprayer-v8-20261201_yHQESSGA9.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/farmate-20l-manual-knapsack-sprayer-v8-20261201_yHQESSGA9.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 37901,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/multipurpose-manual-knapsack-sprayer-20-litres-resistant-tank-livestock-herbicides-on-plants-ultra-comfortable/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
