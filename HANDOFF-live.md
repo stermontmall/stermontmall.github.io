@@ -1,3 +1,7 @@
+## 2026-12-01 11:35 (Africa/Nairobi) - Related-products fix merged and deployed
+- Done: PR #1423 merged (320d014); validate passed; Pages deploy of f15d66b includes it. Generated repo pages: Romectin and Topcop each linked from 14 files (was 693); baby wipes and TV samples no longer show them. Live site not opened.
+- Left: softcare-baby-wipes block still fills 2 slots with a sprayer and a fertilizer (no family for that category in FAMILIES).
+
 ## 2026-12-01 11:25 (Africa/Nairobi) - Related-products fix (branch `wip-related-links-fix`)
 - In progress: removed the global Romectin/Topcop priority from seo-related-fill.mjs; test now requires same-family products first. Rebuild of the related blocks on a copy: both keep 13 linking files each.
 - Local: node seo-crawl-links.test.mjs and no-static-share-links.test.mjs pass. Pre-existing: categories without a family (e.g. baby products) still fall back to other departments for spare slots.
