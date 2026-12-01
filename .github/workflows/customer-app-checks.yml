@@ -57,4 +57,4 @@ jobs:
           cp icon-512.png android-customer/app/src/main/res/drawable-nodpi/ic_launcher.png
           gradle -p android-customer --no-daemon clean assembleDebug
           test -s android-customer/app/build/outputs/apk/debug/app-debug.apk
-          aapt dump badging android-customer/app/build/outputs/apk/debug/app-debug.apk | grep -q "package: name='co.ke.stermontarcade.shop'"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android-customer/app/build/outputs/apk/debug/app-debug.apk | grep -q "package: name='co.ke.stermontarcade.shop'"
