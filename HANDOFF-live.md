@@ -1,3 +1,112 @@
+## 2026-12-01 18:45 (Africa/Nairobi) — Branch verification green; PR #1433 opened
+- Done: no-deploy branch verification #46679221574 completed successfully on commit `922e557de29e89008de82a6fc25f086ca5165992`.
+- Confirmed from CI logs: 698 active product pages generated; 688 in-stock URLs in sitemap; 2,535 generated HTML files passed the canonical internal-link guard; 39,510 internal links checked with 0 problems; 0 active product pages missing.
+- Done: opened PR #1433, `https://github.com/stermontmall/stermontmall.github.io/pull/1433`, targeting `main`.
+- Safety: no production deployment; no Neon SQL migration, schema change or production row mutation. M-Pesa remains the existing manual Paybill/transaction-code flow; automated STK Push/callback is not included because current approved Daraja credentials/configuration were not available in this audit.
+- In progress: PR SEO quality gate #46679507858 is running, including Playwright Chromium and mobile-shell regression checks. Do not merge until the PR gate is green and review is complete.
+- Next: monitor the PR gate; fix any newly exposed failures on this branch, rerun checks, and leave PR open for owner review.
+
+## 2026-12-01 18:42 (Africa/Nairobi) — Related-link assertion corrected
+- The single-pass guard parsed successfully and reached its first source assertion, which failed because the test's expected template literal accidentally contained a doubled `{` (`${{crawlProductLink...`) after placeholder expansion.
+- Fixed the expected source fragment to exactly match the generator's `data-crawl-link href="${crawlProductLink(sl(x.id))}"` template.
+- The generated catalogue build itself succeeded again; the failure was isolated to the test assertion, not the generated URLs.
+- Next: rerun branch verification and continue through mobile-shell route checks.
+
+## 2026-12-01 18:40 (Africa/Nairobi) — Homepage route assertion syntax correction
+- The clean single-pass link guard reached CI but failed at parse time on one missing closing quote in the homepage `location.replace` assertion.
+- Fixed that exact string literal; no runtime application code or generated output changed.
+- Next: rerun the no-deploy build. Prior run confirmed Neon fetch, 698-product page generation, and all earlier tests passed before the link-guard parse failure.
+
+## 2026-12-01 18:38 (Africa/Nairobi) — Link guard rewritten as a single deterministic test
+- Latest generated-catalogue verification passed product generation, Neon historical-slug fetch, product-description rendering, SEO metadata, and checkout request-guard tests, then exposed duplicate declarations/duplicated blocks in the edited `no-static-share-links.test.mjs`.
+- Replaced the test file with one clean, single-pass regression suite: validates shared helpers, canonical category-card output, preserved product/editorial crawl links, functional mobile-shell checkout/WhatsApp routes, A-Z index/sitemap consistency, and all generated HTML anchors.
+- No production HTML, Neon records, schema, secrets or deployment changed. The workflow's generated preview is non-deployed.
+- Next: rerun `branch-verify.yml` from this commit; if green, run the PR SEO quality gate before opening the PR.
+
+## 2026-12-01 18:35 (Africa/Nairobi) — Complete legacy assertion cleanup
+- Finding: the first syntax cleanup removed the malformed line but left the tail of the old loop body in `no-static-share-links.test.mjs`, so the next CI attempt would still fail parsing.
+- Fixed: removed the orphaned `assert.ok(generator.includes(marker))` and closing brace. The canonical category marker and functional variant-action marker are asserted in the complete new loop above.
+- Next: rerun branch verification from the latest commit; inspect the generated category cards and remaining mobile-shell checks before creating the PR.
+
+## 2026-12-01 18:33 (Africa/Nairobi) — Regression-test syntax correction
+- First verification run #46678102524 passed the catalogue audit, SEO metadata, checkout timeout, description renderer, homepage SSR and Neon slug fetch/build steps, then failed because `no-static-share-links.test.mjs` retained one stray fragment from the marker-array replacement.
+- Fixed: removed the orphaned fragment; the intended `categoryCardMarker` and `variantActionMarker` declarations remain intact.
+- No product, checkout, generated HTML, Neon or workflow data changed in this correction.
+- Next: rerun the no-deploy workflow on this `fix/**` branch; then inspect the canonical category-card assertion and remaining routing tests.
+
+## 2026-12-01 18:31 (Africa/Nairobi) — Isolated no-deploy verification ref
+- Done: created `fix/version-8-neon-checkout-seo-final-2026-12-01` from working branch head `8056b7ab5607c45680b8b3158dd2b2abd788f2bb` so the repository's existing `fix/**` branch verification workflow runs without touching `main`.
+- In progress: full GitHub Actions verification of checkout request timeouts, SEO metadata, product description rendering, generated product/category pages, historical slugs, canonical internal links, mobile shell routing and active-catalogue coverage.
+- Exact CI commands are defined in `.github/workflows/branch-verify.yml`; the workflow builds to an artifact only and does not deploy or push generated pages.
+- Next: inspect every step and the generated-site artifact. Fix any failures on this branch, rerun until green, then open the PR. No Neon schema or production data changes.
+
+## 2026-12-01 18:30 (Africa/Nairobi) — Decimal-safe Version 8 SEO snippets
+- Finding: prior branch verification #46676928848 failed at `seo-meta.test.mjs:63`: the sentence regex split `1.8 EC` at the decimal point, leaving `8 EC is an` in the generated description. The handoff claimed this was fixed, but the checked-in parser still used a decimal-unaware regex.
+- Done on `wip/version-8-neon-checkout-seo-2026-12-01`: replaced the regex sentence splitter in `seo-meta.mjs` with a deterministic parser that skips decimal points between digits and preserves sentence boundaries for `1.8 EC`, `7.5% SC` and `2.5kg`-style copy.
+- Done: the existing regression case for `Romectin 1.8 EC 250ml` now exercises the actual decimal-safe parser; it asserts the factual snippet remains present and does not begin with `8 EC is an`.
+- Next: run the complete no-deploy branch build and inspect generated SEO metadata and canonical category-card links. Do not deploy or alter Neon data.
+- Exact local test: `node seo-meta.test.mjs && node no-static-share-links.test.mjs && node product-description-html.test.mjs`.
+
+## 2026-12-01 18:26 (Africa/Nairobi) — Canonical internal category/product links fixed on working branch
+- Done: category product cards in `generate-products.mjs` now use the absolute canonical `crawlProductLink(slug)` helper and `data-crawl-link` marker.
+- Done: `product-link-normalizer.mjs` now preserves canonical product anchors on category pages as well as product/editorial pages.
+- Done: `no-static-share-links.test.mjs` now checks category card URLs, including a regression that rejects `/?product=` destinations inside category product-card lists. Fixed the assertion itself before verification.
+- Done: aligned `AGENTS.md` and `CLAUDE.md` with the live Neon Version 8 distinction: internal crawl/recommendation links use `/p/<slug>.html`; functional cart, pack-selection and WhatsApp actions retain `/?product=<slug>`.
+- No generated HTML, Neon records, schema, production workflow or deployment changed.
+- Not yet verified: local checkout cannot reach GitHub/Neon; use GitHub Actions branch verification after the current commits.
+- Next: create a `fix/**` verification ref from this branch head (the existing no-deploy workflow listens to `fix/**`), trigger the workflow with a small handoff commit, inspect all job steps and generated artifact, then open a PR only if green.
+- Exact local checks: `node --check generate-products.mjs && node --check product-link-normalizer.mjs && node --check no-static-share-links.test.mjs && node no-static-share-links.test.mjs && node seo-crawl-links.test.mjs && node product-description-html.test.mjs && python3 mobile-shell/shell.test.py`.
+## 2026-12-01 18:20 (Africa/Nairobi) — Metadata preview review and decimal-name correction
+- Done: downloaded and inspected the non-deployed generated-site preview from verification run #46676382489. Sample product meta descriptions were 151-154 characters, confirming the 145-155 target was reached.
+- Preview review found two content-quality issues: a decimal product name could be clipped into `8 EC is an`, and a Markdown product heading could leak into the snippet. Fixed by stripping complete Markdown heading lines and removing repeated product-name/copula openings before snippet assembly.
+- Done: added a regression case for `Romectin 1.8 EC 250ml` to protect decimal notation and prevent the product title heading from leaking into the meta description.
+- In progress: sync the final metadata fixes into a clean `fix/**` verification ref and rerun the full no-deploy workflow. The earlier v2 verification passed before these final refinements; final refinements remain unverified until the next run.
+
+## 2026-12-01 18:16 (Africa/Nairobi) — Metadata extraction edge cases covered
+- Done: normalized product metadata extraction now strips Markdown heading markers and editorial section labels before selecting product facts, avoiding headings such as `Product Overview` leaking into snippets.
+- Done: compact product specification extraction now recognises the bullet format emitted by `product-description-html.mjs` (• bullets), including tank capacity, pump, pressure and nozzle facts.
+- In progress: rerun branch verification after this final extraction correction. No generated HTML, Neon rows or schema were modified.
+
+## 2026-12-01 18:12 (Africa/Nairobi) — Version 8 metadata length standard implemented
+- Done: measured current generated product pages; sampled meta descriptions were 115-128 characters, below the owner's 145-155 requirement.
+- Done: updated `seo-meta.mjs` with shared `DESC_MIN=145` / `DESC_MAX=155` bounds and a deterministic product-specific summary builder. It uses authored product specification bullets where available, otherwise catalogue sentences, and adds truthful M-Pesa/Nairobi pickup/47-county delivery context. It does not invent product claims or prices.
+- Done: updated `generate-products.mjs` so stored descriptions outside 145-155 are not reused; generated fallback metadata is used instead.
+- Done: updated `seo-catalog-guard.mjs` to warn when stored metadata falls outside the new range. This is warning-only and does not block activation or product publishing.
+- Done: updated `seo-meta.test.mjs` and `seo-catalog-guard.test.mjs` to enforce the new standard.
+- Not yet verified: the 145-155 metadata changes require the next isolated branch-verify run. No generated HTML was edited by hand and no Neon records were changed.
+
+## 2026-12-01 18:06 (Africa/Nairobi) — Checkout network hardening implemented
+- Done on `wip/version-8-neon-checkout-seo-2026-12-01`: added a shared AbortController-backed `timedFetch` helper to checkout.html. Neon anonymous Auth is bounded at 12s, live delivery-fee lookup at 8s, and create_guest_order POST at 20s.
+- Done: checkout does not retry order POSTs automatically. If the POST times out or the network fails after dispatch, the customer sees the generated order reference and a direct tracking URL, reducing blind duplicate submissions.
+- Done: added `checkout-network-guard.test.mjs`; it extracts and parses the actual inline checkout script and asserts bounded Auth/fee/order calls plus the ambiguous-response message.
+- Done: added the checkout guard to `.github/workflows/seo-pr-quality.yml` and `.github/workflows/branch-verify.yml`; did not edit `.github/workflows/product-pages.yml`.
+- Commits: checkout `4711945d0a210692879f886d1e4d5be5a09ddc4d`; test `a44436cddecbf302975fa9630adc0c71100afcf7`; SEO CI `52ffb11c2e232dfda945fb4c7782b2910c1309c4`; branch verify `169a0a5965906cc52be3a9ef8f89ef66208b7d12`.
+- Not run locally: networked git clone is blocked by DNS in this container. No local Node or browser suite result is claimed.
+- Next: create a temporary `fix/**` verification ref at this working-branch head; commit a verification handoff entry to trigger `branch-verify.yml`. Review every CI step and build artifact. Only after all checks pass, open the final PR to main.
+
+## 2026-12-01 18:03 (Africa/Nairobi) — Read-only verification refined checkout and publishing findings
+- Done: confirmed database-side underpayment protection already exists: `orders_guest_payment_amount_guard` BEFORE INSERT/UPDATE on public.orders invokes `enforce_guest_order_payment_amount()`, rejecting guest rows where pay_amount < subtotal. Do not add a duplicate migration.
+- Done: confirmed public.products has 698 active rows, 688 in stock, 10 active but out of stock; 0 active rows missing/invalid slugs; no duplicate active slugs. 105 historical slugs are available.
+- Done: confirmed latest product-pages run #46671753598 completed all 50 steps successfully. It fetched Neon slugs/reviews, generated pages, passed the guard for all 698 active catalogue rows, checked 41,813 internal links (0 problems), and submitted 21 changed URLs to IndexNow (HTTP 200). Main Pages deployment #46671993048 succeeded.
+- Done: confirmed PR #1432 SEO quality gate and mobile route regression both pass; PR #1432 owns the in-flight Version 8 premium description presentation. Do not duplicate its content-rendering changes.
+- Done: confirmed checkout is intentionally manual Paybill + transaction code; all 5 existing orders are pending verification, and mpesa_payments has 0 rows. The retired Daraja/STK Push code is archived under removed/daraja-20261112 and used the retired Supabase integration; do not reactivate it or invent credentials.
+- Finding: current checkout Auth token fetch, delivery-fee fetch and order RPC do not have request timeouts. A stalled RPC can leave the submit button in a permanent busy state. Add bounded request timeouts and an explicit ambiguous-response message with the generated order reference; never auto-retry the order POST.
+- Finding: root-level `npm run build` does not exist (no package.json). Use repository's Node generation/test scripts and GitHub Actions instead.
+- Next: add checkout request timeouts plus a deterministic regression test; add that test to seo-pr-quality.yml. Do not edit product-pages.yml or generated HTML.
+- Exact verification in CI: `node checkout-network-guard.test.mjs`, existing SEO PR quality gate, and route regression. No production SQL, M-Pesa secrets, or Neon function deployments.
+
+## 2026-12-01 18:02 (Africa/Nairobi) — Stermont Arcade reliability audit and approved repair branch
+- Done: owner approved preserving the existing static HTML/JavaScript + Neon + GitHub Pages architecture; no Next.js migration.
+- Done: created working branch `wip/version-8-neon-checkout-seo-2026-12-01` from `main` at `e721c2b266f868f32026d7a0ad1ec6d156a15d5b`. No production files or Neon records changed.
+- Done: read AGENTS.md, CLAUDE.md, HANDOFF-live.md, HANDOFF.md, PUBLISHING_RULES.md, Neon handoff and checkout handoff. Confirmed root has no package.json or next.config.*; npm run build is not a defined repository command. Never edit generated p/, c/, guides/, blog/index.html or sitemap outputs.
+- Done: read-only Neon check confirms public.products has 738 rows, 698 active; no queries >5 minutes and no outstanding locks. pg_stat_statements is not installed; do not install without owner approval.
+- Done: inspected checkout.html, create_guest_order, Neon automation, product generator and workflows. Checkout uses Neon Data API/Auth, creates unverified M-Pesa orders; Neon Functions inventory contains photoupload and productingest, no STK Push callback function.
+- Finding: PR #1432 already contains the Version 8 premium product-description presentation/content work and current SEO quality gate succeeded; avoid duplicating those edits while it remains open.
+- Blocked: container cannot resolve github.com, so local git clone and local test/build execution are unavailable in this session. CI on the working branch will be used for executable verification; do not claim npm run build passes (no package.json).
+- In progress: isolate checkout/database/SEO build reliability fixes on this branch. No SQL migrations or production data changes are approved.
+- Next: inspect exact checkout submit/validation code, generated product loader retry/timeout behavior, product-page workflow build guards and relevant existing test scripts; add regression tests; run GitHub Actions; open PR only when checks pass.
+- Exact local checkout command if a network-enabled shell is available: `git clone https://github.com/stermontmall/stermontmall.github.io.git && cd stermmontmall.github.io && node no-classic-hop.test.mjs && node no-static-share-links.test.mjs && node product-description-html.test.mjs && python3 mobile-shell/shell.test.py`.
+
 ## 2026-12-01 16:05 (Africa/Nairobi) - Link-graph CI failure, third cause (same branch, PR #1428)
 - After 3135793 the hub check passed; next failure: mercedes-benz-cla-200-for-sale-kenya.html "must receive at least three static related-product links; got 1". seo-static-link-graph.mjs only gives a page 3 inbound links when it sits in a family of 4+ (ring inside the family). Pages in families under 4 (here: cars 1, fashion 1, bird-control 1, health-beauty 2, watches-jewellery 2, others 2, shoes 3 = 12 pages) linked to the next pages in the whole catalogue, and nothing linked back.
 - Fix: those pages now share one ring (small-family pool); full-catalogue pool only if that ring has fewer than 4 pages. Checked on a scratch copy of the checked-in p/ + c/: 692 pages, 0 with fewer than 3 inbound, Mercedes 3. Repo p/ and c/ not edited.

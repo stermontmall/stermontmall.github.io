@@ -10,6 +10,8 @@ For every request to discover, add, post, or publish products or product photos,
 `SELECT content FROM public.publishing_rules WHERE key = 'publish_products';`
 Neon project: `restless-shape-79120240`, database: `stermont`. If Neon cannot be read, use the exact root-file mirror. Follow Version 8 end-to-end (section 12 is the default workflow); do not use superseded product/photo rules or Supabase publishing paths. The Version 8 file is the only repository publishing rule.
 
-## Permanent human-facing product-link rule (owner 2026-11-08)
-## Product links (owner correction 2026-11-27)
-Every customer- or staff-facing product link (WhatsApp text, share/copy controls, storefront cards, recommendations, admin/order/receipt/email links, blog/guide CTAs) MUST use the shared `shellProductLink(slug)` helper and resolve to `https://stermontarcade.co.ke/p/<products.slug>.html`. Do not use `/?product=` for customer-facing product links. Keep `/p/<slug>.html` pages live, indexable and canonical for Google, and preserve their canonical, `og:url`, sitemap entries, Product/ItemList JSON-LD, breadcrumbs and `seo-links` crawl links. Do not add redirects away from `/p/` pages or link customers to `/classic.html`. Run `node no-static-share-links.test.mjs`; the SEO PR workflow enforces it.
+## Product URL contract (owner correction 2026-12-01)
+- Internal category-to-product, product-to-product, guide and editorial recommendation links MUST use `crawlProductLink(slug)` and point directly to the absolute canonical `https://stermontarcade.co.ke/p/<slug>.html` URL.
+- Functional customer actions (add-to-cart, pack selection/deep links and WhatsApp order/enquiry messages) continue to use `shellProductLink(slug)` and the mobile-shell `/?product=<slug>` route, as specified by live Version 8 publishing rules. Do not use this action route for internal crawl/recommendation links.
+- Keep `/p/<slug>.html` pages live, indexable and self-canonical. Preserve canonical, `og:url`, sitemap entries, Product/ItemList JSON-LD, breadcrumbs and SEO crawl links. Never redirect visitors away from `/p/` pages or link customers to `/classic.html`.
+- Run `node no-static-share-links.test.mjs`; the SEO PR workflow enforces the link contract.

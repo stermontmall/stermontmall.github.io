@@ -1,6 +1,6 @@
 // Run: node seo-meta.test.mjs   (no dependencies)
 import assert from 'node:assert/strict';
-import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, TITLE_MAX, DESC_MAX } from './seo-meta.mjs';
+import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, TITLE_MAX, DESC_MIN, DESC_MAX } from './seo-meta.mjs';
 
 const names = [
   'Bazooka 18EC Insecticide (1L)', 'Bazooka 18EC', 'Duduthrin 1.75EC Insecticide 1 Litre', 'Roundup Turbo 500ml',
@@ -21,6 +21,7 @@ let n = 0;
 for (const name of names) for (const ctx of ctxs) {
   const t = pdpTitle(name, ctx), d = pdpDescription(name, ctx); n += 2;
   assert.ok(t.length <= TITLE_MAX, `title ${t.length}: ${t}`);
+  assert.ok(d.length >= DESC_MIN, `desc below 145 characters (${d.length}): ${d}`);
   assert.ok(d.length <= DESC_MAX, `desc ${d.length}: ${d}`);
   assert.ok(/Price in Kenya/.test(t), `title lacks Price in Kenya: ${t}`);
   assert.ok(!/^Buy /i.test(t), `title must not start with Buy (owner rule 2026-10-30): ${t}`);
@@ -41,7 +42,7 @@ for (const name of names) for (const ctx of ctxs) {
   assert.ok(isGenuine(ctx) || !/^Buy Original\b/.test(h) || /^Original\b/i.test(name), `Original claimed where not true: ${h}`);
 }
 const specific = pdpDescription('Sample Product', { catSlug: 'smartphones' }, 'Designed for use on suitable surfaces. Check the label and follow the supplied instructions.');
-assert.ok(specific.length <= DESC_MAX && specific.includes('Designed for use'), `catalogue detail missing: ${specific}`);
+assert.ok(specific.length >= DESC_MIN && specific.length <= DESC_MAX && specific.includes('Designed for use'), `catalogue detail missing: ${specific}`);
 assert.ok(specific.includes('M-Pesa') && specific.includes('47 counties'), `Kenya purchase context missing: ${specific}`);
 assert.ok(!specific.includes('..'), `meta description contains duplicate punctuation: ${specific}`);
 assert.notEqual(specific, pdpDescription('Sample Product', { catSlug: 'smartphones' }), 'product-specific copy should differ from generic fallback');
@@ -50,10 +51,18 @@ n += 4;
 // Long product sentences must not be clipped into a broken fragment in Google snippets.
 const longFact = pdpDescription('Infinix Smart 20, 4GB RAM, 128GB', { catSlug: 'smartphones' },
   'This Infinix Smart 20 listing is the 4GB RAM and 128GB storage configuration. It shares the model display and battery specification.');
-assert.ok(longFact.length <= DESC_MAX);
+assert.ok(longFact.length >= DESC_MIN && longFact.length <= DESC_MAX);
 assert.ok(!/storage…\\./i.test(longFact), `meta description contains a cut-off product fact: ${longFact}`);
 assert.ok(longFact.includes('M-Pesa') && longFact.includes('47 counties'));
 n += 3;
+
+const decimalHeading = pdpDescription('Romectin 1.8 EC 250ml', { catSlug: 'crop-insecticides' },
+  '## Romectin 1.8 EC 250ml Price in Kenya\n\nRomectin 1.8 EC is an abamectin-based insecticide and miticide supplied in a 250ml pack. It is used where mites and leaf miners are a concern.');
+assert.ok(decimalHeading.length >= DESC_MIN && decimalHeading.length <= DESC_MAX);
+assert.ok(decimalHeading.includes('abamectin-based insecticide'), `decimal product fact missing: ${decimalHeading}`);
+assert.ok(!decimalHeading.includes('8 EC is an'), `decimal product name was split: ${decimalHeading}`);
+assert.ok(!/Price in Kenya.*Price in Kenya/.test(decimalHeading), `heading leaked into snippet: ${decimalHeading}`);
+n += 4;
 
 // Heading labels at the start of catalogue descriptions must not leak into Google snippets.
 // Skip a generic "Buy ..." opening and use the first factual sentence instead.
@@ -64,7 +73,7 @@ for (const [name, ctx, source] of [
   const d = pdpDescription(name, ctx, source);
   assert.ok(!/PRODUCT OVERVIEW/i.test(d), `heading label leaked into snippet: ${d}`);
   assert.ok(!/Buy .*Kenya: Buy/i.test(d), `repeated Buy phrase in snippet: ${d}`);
-  assert.ok(d.length <= DESC_MAX);
+  assert.ok(d.length >= DESC_MIN && d.length <= DESC_MAX);
 }
 n += 3;
 

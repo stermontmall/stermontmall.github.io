@@ -1,6 +1,6 @@
-// Shared final pass for generated customer-facing product links.
-// Converts visible customer-facing product anchors to the mobile-shell query route while preserving
-// canonical/OG metadata, JSON-LD, breadcrumbs and SEO-only /p/ crawl-link blocks.
+// Shared final pass for generated product links.
+// Category/product/editorial recommendations retain direct canonical /p/ destinations; functional
+// checkout and WhatsApp actions retain the mobile-shell query route. Metadata and JSON-LD are preserved.
 // On generated product pages (p/) it also resolves category links written inside catalogue descriptions
 // (extensionless or name-derived /c/ slugs) to a live category page, or removes the dead anchor.
 import fs from 'node:fs';
@@ -68,7 +68,7 @@ export function normalizeGeneratedProductPages() {
   for (const file of files) {
     const before = fs.readFileSync(file, 'utf8');
     const top = file.split(path.sep)[0];
-    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog' || top === 'p');
+    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog' || top === 'p' || top === 'c');
     if (after !== before) { fs.writeFileSync(file, after); changed++; }
   }
   console.log(`Normalized visible product links on ${changed} generated page(s); canonical and SEO crawl URLs preserved.`);

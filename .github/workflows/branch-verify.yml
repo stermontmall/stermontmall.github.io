@@ -63,6 +63,8 @@ jobs:
 
       - name: Test the 404 page fallback
         run: node not-found-fallback.test.mjs
+      - name: Test bounded checkout requests and ambiguous order responses
+        run: node checkout-network-guard.test.mjs
 
       - name: Test product description section rendering
         run: node product-description-html.test.mjs

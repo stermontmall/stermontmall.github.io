@@ -5,6 +5,7 @@ const baseline=auditProducts([{...good}]);
 assert.equal(baseline.count,1);assert.deepEqual(baseline.errors,[]);
 assert.ok(baseline.warnings.some(x=>x.includes('generated H1 fallback')));
 assert.ok(baseline.warnings.some(x=>x.includes('generated title fallback')));
+assert.ok(baseline.warnings.some(x=>x.includes('145-155 character standard')));
 assert.deepEqual(auditProducts([{...good,stock:0,price:0,name:''}]).errors,[]);
 const bad=auditProducts([{...good,id:'',name:'',price:0,category_id:null}]);
 assert.ok(bad.errors.some(x=>x.includes('missing stable product id')));
