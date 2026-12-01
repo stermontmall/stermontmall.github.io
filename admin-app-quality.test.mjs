@@ -66,6 +66,7 @@ assert.match(androidGradle, /androidbrowserhelper:2\.8\.0/);
 assert.match(apkWorkflow, /ADMIN_ANDROID_KEYSTORE_BASE64/);
 assert.match(apkWorkflow, /ADMIN_ANDROID_KEY_ALIAS/);
 assert.match(apkWorkflow, /assetlinks\.json/);
+assert.match(apkWorkflow, /cp icon-admin-512\.png/);
 assert.match(apkWorkflow, /actions\/upload-artifact@v4/);
 assert.doesNotMatch(apkWorkflow, /path:\s*android\/app\/admin-release\.keystore/);
 
