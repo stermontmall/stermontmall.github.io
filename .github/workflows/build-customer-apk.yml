@@ -1,0 +1,132 @@
+name: Build Stermont Arcade Customer Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stermont-customer-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CUSTOMER_ANDROID_KEYSTORE_BASE64: ${{ secrets.CUSTOMER_ANDROID_KEYSTORE_BASE64 }}
+      CUSTOMER_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.CUSTOMER_ANDROID_KEYSTORE_PASSWORD }}
+      CUSTOMER_ANDROID_KEY_ALIAS: ${{ secrets.CUSTOMER_ANDROID_KEY_ALIAS }}
+      CUSTOMER_ANDROID_KEY_PASSWORD: ${{ secrets.CUSTOMER_ANDROID_KEY_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Require the persistent customer-app signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in CUSTOMER_ANDROID_KEYSTORE_BASE64 CUSTOMER_ANDROID_KEYSTORE_PASSWORD CUSTOMER_ANDROID_KEY_ALIAS CUSTOMER_ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret $name. A persistent owner-controlled signing key is required."
+              exit 1
+            fi
+          done
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android API 35 and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore private customer signing key
+        run: |
+          set -euo pipefail
+          mkdir -p android-customer/app/src/main/res/drawable-nodpi
+          cp icon-512.png android-customer/app/src/main/res/drawable-nodpi/ic_launcher.png
+          printf '%s' "$CUSTOMER_ANDROID_KEYSTORE_BASE64" | base64 --decode > android-customer/app/customer-release.keystore
+          chmod 600 android-customer/app/customer-release.keystore
+          keytool -list -keystore android-customer/app/customer-release.keystore -alias "$CUSTOMER_ANDROID_KEY_ALIAS" -storepass "$CUSTOMER_ANDROID_KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Verify the deployed customer PWA
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error https://stermontarcade.co.ke/manifest.json | jq -e '.start_url == "/" and .scope == "/" and .display == "standalone"'
+          curl --fail --silent --show-error https://stermontarcade.co.ke/sw.js | grep -q "Stermont Arcade customer PWA"
+
+      - name: Build signed Android APK
+        env:
+          CUSTOMER_ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-customer/app/customer-release.keystore
+        run: |
+          set -euo pipefail
+          gradle -p android-customer --no-daemon clean assembleRelease
+          test -s android-customer/app/build/outputs/apk/release/app-release.apk
+          cp android-customer/app/build/outputs/apk/release/app-release.apk Stermont-Arcade-1.0.0.apk
+
+      - name: Create signed APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: customer-app-v1.0.0
+          name: Stermont Arcade Android App v1.0.0
+          body: Signed Android customer app for Stermont Arcade. Install only on Android devices and keep automatic updates enabled by installing future releases signed with the same key.
+          files: Stermont-Arcade-1.0.0.apk
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Publish verified Android app association and website download link
+        run: |
+          set -euo pipefail
+          FINGERPRINT="$(keytool -list -v -keystore android-customer/app/customer-release.keystore -alias "$CUSTOMER_ANDROID_KEY_ALIAS" -storepass "$CUSTOMER_ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/SHA256:/{print $2; exit}')"
+          test -n "$FINGERPRINT"
+          mkdir -p .well-known
+          python3 - "$FINGERPRINT" <<'PY'
+          import json, pathlib, sys
+          fingerprint = sys.argv[1]
+          path = pathlib.Path(".well-known/assetlinks.json")
+          entries = json.loads(path.read_text()) if path.exists() else []
+          entries = [item for item in entries if item.get("target", {}).get("package_name") != "co.ke.stermontarcade.shop"]
+          entries.append({
+              "relation": ["delegate_permission/common.handle_all_urls"],
+              "target": {
+                  "namespace": "android_app",
+                  "package_name": "co.ke.stermontarcade.shop",
+                  "sha256_cert_fingerprints": [fingerprint]
+              }
+          })
+          path.write_text(json.dumps(entries, indent=2) + "\n")
+          page = pathlib.Path("app.html")
+          html = page.read_text()
+          marker = "A separately signed Android APK will be published here once the customer-app release build and its verified signing association are ready."
+          link = '<p><a class="btn secondary" href="https://github.com/stermontmall/stermontmall.github.io/releases/latest/download/Stermont-Arcade-1.0.0.apk">Download the Android APK</a></p><p class="muted">Official signed installer · Package co.ke.stermontarcade.shop</p>'
+          if marker in html:
+              html = html.replace(marker, link)
+              page.write_text(html)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .well-known/assetlinks.json app.html
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish signed Stermont Arcade customer app association"
+            git push origin HEAD:main
+          fi
+          echo "APK release created and Digital Asset Links fingerprint published." >> "$GITHUB_STEP_SUMMARY"
