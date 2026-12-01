@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 const manifest = JSON.parse(fs.readFileSync('manifest.json','utf8'));
 assert.equal(manifest.id, '/');
 assert.equal(manifest.start_url, '/');
@@ -18,6 +21,14 @@ assert.match(install,/appinstalled/);
 assert.match(install,/display-mode: standalone/);
 assert.match(install,/navigator\.serviceWorker\.register\('\/sw\.js'/);
 const account = fs.readFileSync('account.html','utf8');
+const accountModule = account.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+assert.ok(accountModule, 'customer account module script must exist');
+const modulePath = path.join(os.tmpdir(), 'stermont-account-check-' + process.pid + '.mjs');
+fs.writeFileSync(modulePath, accountModule[1]);
+const moduleCheck = spawnSync(process.execPath, ['--check', modulePath], { encoding: 'utf8' });
+fs.rmSync(modulePath, { force: true });
+assert.equal(moduleCheck.status, 0, moduleCheck.stderr || 'account module syntax check failed');
+
 assert.match(account,/auth\.signUp\.email/);
 assert.match(account,/auth\.signIn\.email/);
 assert.match(account,/rpc\("my_orders"/);
