@@ -1,3 +1,9 @@
+## 2026-12-01 18:38 (Africa/Nairobi) — Link guard rewritten as a single deterministic test
+- Latest generated-catalogue verification passed product generation, Neon historical-slug fetch, product-description rendering, SEO metadata, and checkout request-guard tests, then exposed duplicate declarations/duplicated blocks in the edited `no-static-share-links.test.mjs`.
+- Replaced the test file with one clean, single-pass regression suite: validates shared helpers, canonical category-card output, preserved product/editorial crawl links, functional mobile-shell checkout/WhatsApp routes, A-Z index/sitemap consistency, and all generated HTML anchors.
+- No production HTML, Neon records, schema, secrets or deployment changed. The workflow's generated preview is non-deployed.
+- Next: rerun `branch-verify.yml` from this commit; if green, run the PR SEO quality gate before opening the PR.
+
 ## 2026-12-01 18:35 (Africa/Nairobi) — Complete legacy assertion cleanup
 - Finding: the first syntax cleanup removed the malformed line but left the tail of the old loop body in `no-static-share-links.test.mjs`, so the next CI attempt would still fail parsing.
 - Fixed: removed the orphaned `assert.ok(generator.includes(marker))` and closing brace. The canonical category marker and functional variant-action marker are asserted in the complete new loop above.
