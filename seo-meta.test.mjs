@@ -56,6 +56,14 @@ assert.ok(!/storage…\\./i.test(longFact), `meta description contains a cut-off
 assert.ok(longFact.includes('M-Pesa') && longFact.includes('47 counties'));
 n += 3;
 
+const decimalHeading = pdpDescription('Romectin 1.8 EC 250ml', { catSlug: 'crop-insecticides' },
+  '## Romectin 1.8 EC 250ml Price in Kenya\n\nRomectin 1.8 EC is an abamectin-based insecticide and miticide supplied in a 250ml pack. It is used where mites and leaf miners are a concern.');
+assert.ok(decimalHeading.length >= DESC_MIN && decimalHeading.length <= DESC_MAX);
+assert.ok(decimalHeading.includes('abamectin-based insecticide'), `decimal product fact missing: ${decimalHeading}`);
+assert.ok(!decimalHeading.includes('8 EC is an'), `decimal product name was split: ${decimalHeading}`);
+assert.ok(!/Price in Kenya.*Price in Kenya/.test(decimalHeading), `heading leaked into snippet: ${decimalHeading}`);
+n += 4;
+
 // Heading labels at the start of catalogue descriptions must not leak into Google snippets.
 // Skip a generic "Buy ..." opening and use the first factual sentence instead.
 for (const [name, ctx, source] of [
