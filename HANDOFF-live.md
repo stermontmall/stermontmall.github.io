@@ -1,3 +1,12 @@
+## 2026-12-01 18:06 (Africa/Nairobi) — Checkout network hardening implemented
+- Done on `wip/version-8-neon-checkout-seo-2026-12-01`: added a shared AbortController-backed `timedFetch` helper to checkout.html. Neon anonymous Auth is bounded at 12s, live delivery-fee lookup at 8s, and create_guest_order POST at 20s.
+- Done: checkout does not retry order POSTs automatically. If the POST times out or the network fails after dispatch, the customer sees the generated order reference and a direct tracking URL, reducing blind duplicate submissions.
+- Done: added `checkout-network-guard.test.mjs`; it extracts and parses the actual inline checkout script and asserts bounded Auth/fee/order calls plus the ambiguous-response message.
+- Done: added the checkout guard to `.github/workflows/seo-pr-quality.yml` and `.github/workflows/branch-verify.yml`; did not edit `.github/workflows/product-pages.yml`.
+- Commits: checkout `4711945d0a210692879f886d1e4d5be5a09ddc4d`; test `a44436cddecbf302975fa9630adc0c71100afcf7`; SEO CI `52ffb11c2e232dfda945fb4c7782b2910c1309c4`; branch verify `169a0a5965906cc52be3a9ef8f89ef66208b7d12`.
+- Not run locally: networked git clone is blocked by DNS in this container. No local Node or browser suite result is claimed.
+- Next: create a temporary `fix/**` verification ref at this working-branch head; commit a verification handoff entry to trigger `branch-verify.yml`. Review every CI step and build artifact. Only after all checks pass, open the final PR to main.
+
 ## 2026-12-01 18:03 (Africa/Nairobi) — Read-only verification refined checkout and publishing findings
 - Done: confirmed database-side underpayment protection already exists: `orders_guest_payment_amount_guard` BEFORE INSERT/UPDATE on public.orders invokes `enforce_guest_order_payment_amount()`, rejecting guest rows where pay_amount < subtotal. Do not add a duplicate migration.
 - Done: confirmed public.products has 698 active rows, 688 in stock, 10 active but out of stock; 0 active rows missing/invalid slugs; no duplicate active slugs. 105 historical slugs are available.
