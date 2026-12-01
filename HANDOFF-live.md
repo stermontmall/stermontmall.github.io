@@ -510,3 +510,121 @@ PR #1067 merged but the home page still showed no Neon products. Suspected cause
   - 404: `/p/gmluminos-pro-glue-board-fly-catcher.html` (last Google crawl 2026-11-09); `/p/grinbelt-vermin-powder-100g.html` (2026-11-13).
   - Redirect: `/p/essie-mugo-cockroach-paste-200g.html` selects `/p/essie-mugo-cockroach-paste-300g.html` (last crawl 2026-11-08). Project notes describe the 200g-to-300g redirect as intentional, but the inspection's canonical selection and current live redirect chain remain unverified.
 - Live HTTP status, redirect chain, X-Robots-Tag, deployed robots.txt, live canonical and non-JS response still require a network-enabled environment. No request-indexing action was submitted and no Google Indexing API was used.
+
+
+### URL-level breakdown of the 95 active product URLs (latest inspection snapshot)
+**47 — URL is unknown to Google** (no last crawl recorded; discovery/crawl queue, not a confirmed page fault):
+- `/p/14l-two-stroke-mist-blower-for-pest-control.html`
+- `/p/actraz-12-5-ec-500ml.html`
+- `/p/agrifeed-npk-foliar-fertilizer-1l.html`
+- `/p/aico-4-stroke-engine-knapsack-sprayer.html`
+- `/p/blue-touch-rat-glue-trap-jumbo-2-count.html`
+- `/p/boroking-foliar-fertilizer-1l.html`
+- `/p/combremix-50wp-1kg.html`
+- `/p/cupros-50-wp-1kg.html`
+- `/p/curenox-50wp-1kg.html`
+- `/p/delta-guard-pour-on-250-ml.html`
+- `/p/doom-mouse-and-rat-glue-board-pack-of-4.html`
+- `/p/easygro-fruit-and-flower-1kg.html`
+- `/p/easygro-fruit-and-flower-25kg.html`
+- `/p/easygro-starter-fertilizer-250g.html`
+- `/p/easygro-vegetative-1kg.html`
+- `/p/easygro-vegetative-250g.html`
+- `/p/econo-rat-bait-station-1pc.html`
+- `/p/fastkill-odourless-aerosol-insecticide-180ml.html`
+- `/p/flower-dudu-spray-500ml.html`
+- `/p/greenlife-star-battery-manual-knapsack-sprayer-18l.html`
+- `/p/introsol-p-1kg.html`
+- `/p/isacop-50-wp-1kg.html`
+- `/p/katrin-25ec-insecticide-1l.html`
+- `/p/kensplastic-heavy-duty-knapsack-sprayer-20l.html`
+- `/p/kyno-plus-horti-fertilizer-50kg.html`
+- `/p/kyno-plus-s-fertilizer-50kg.html`
+- `/p/macro-pro-npk-1l.html`
+- `/p/macro-pro-npk-500ml.html`
+- `/p/microp-horticulture-fertilizer-50kg.html`
+- `/p/moskill-aerosol-insecticide-300ml.html`
+- `/p/mosquito-led-light-trap-5w.html`
+- `/p/mostraz-12-5-ec.html`
+- `/p/nipnap-baby-wipes-80pcs.html`
+- `/p/nipnap-premium-baby-diapers-high-count-mini-48pcs-size-2.html`
+- `/p/npk-23-23-0-falcon-fertilizer-50kg.html`
+- `/p/npsb-ocp-fertilizer-50kg.html`
+- `/p/premise-200sc-termiticide-1l.html`
+- `/p/romectin-1-8-ec-250ml.html`
+- `/p/softcare-gold-high-count-xlarge-36pcs-diapers.html`
+- `/p/termitop-450-ec-termiticide-500ml.html`
+- `/p/thabiti-npk-17-17-17-fertilizer-50kg.html`
+- `/p/topcop-50-wp-1kg.html`
+- `/p/uvuko-20l-2in1-battery-manual-knapsack-sprayer.html`
+- `/p/yarabela-extran-can-fertilizer-50kg.html`
+- `/p/yarasuna-organic-fertilizer-50kg.html`
+- `/p/zagro-ultraxide-liquid-disinfectant-1l.html`
+- `/p/zincbomate-foliar-fertilizer-250ml.html`
+
+**35 — Discovered - currently not indexed** (known to Google but no crawl recorded; not a confirmed technical fault):
+- `/p/afrikelp-plant-growth-stimulant-1l.html`
+- `/p/aico-ac767-4-25cc-4stroke-knapsack-sprayer.html`
+- `/p/baygon-multi-purpose-spray-aerosol-300ml.html`
+- `/p/brilliant-liquid-foliar-fertilizer-1l.html`
+- `/p/cockrakill-paste-100g.html`
+- `/p/combat-mosquito-coil-green-125g.html`
+- `/p/cytomone-biostimulant-50ml.html`
+- `/p/easygro-starter-fertilizer-500g.html`
+- `/p/flower-liquid-mosquito-repellent-starter-kit-45ml-with.html`
+- `/p/fumakilla-vape-mat-e-mosquito-repellent-mats-30-pieces.html`
+- `/p/goldchance-compound-1kg.html`
+- `/p/greenlife-termiguard-200-sl-termiticide-1l.html`
+- `/p/heavy-duty-manual-knapsack-sprayer-20l-adjustable-nozzle-long-hose.html`
+- `/p/heavy-duty-mouse-trap-snap-rat-catcher.html`
+- `/p/mavuno-banana-fertilizer-npk-10-3-20-50kg.html`
+- `/p/mavuno-fruits-and-garden-vegetables-npk-15-10-22-50kg.html`
+- `/p/mavuno-top-dress-fertilizer-npk-26-0-0-50kg.html`
+- `/p/molped-ultra-soft-value-pack-16s-sanitary-pads.html`
+- `/p/mortein-all-insect-killer-lemon-aerosol-180ml.html`
+- `/p/mortein-doom-led-liquid-mosquito-repellent-refill-45ml.html`
+- `/p/mos-kill-mosquito-coil-green-10s.html`
+- `/p/moskill-aerosol-insecticide-600ml.html`
+- `/p/nimbecidine-100ml.html`
+- `/p/nipnap-premium-baby-diapers-high-count-junior-36pcs-size-5.html`
+- `/p/osho-deluxe-bucket-sprayer.html`
+- `/p/raid-odourless-electric-liquid-mosquito-killer-refill-22ml.html`
+- `/p/softcare-baby-wipes-80pcs.html`
+- `/p/softcare-extra-long-320mm-sanitary-pads-6-pack-outer.html`
+- `/p/softcare-gold-high-count-large-40pcs-diapers.html`
+- `/p/softcare-gold-high-count-medium-42pcs-diapers.html`
+- `/p/storm-wax-block-bait-rodenticide-3kg.html`
+- `/p/tomcat-all-weather-blox-28g.html`
+- `/p/ultrasonic-pest-repeller-indoor-plug-in.html`
+- `/p/yarabela-sulfan-nitrogen-sulphur-fertilizer-50kg.html`
+- `/p/zincbomate-250ml.html`
+
+**10 — Crawled - currently not indexed** (Google has fetched these; content/canonical selection review needed, but not necessarily a technical fault):
+- `/p/42cc-petrol-backpack-sprayer-20l.html`
+- `/p/actellic-300cs-insecticide-833ml.html`
+- `/p/aquarium-test-strips.html`
+- `/p/esta-kieserit-magnesium-sulphate-fertilizer-50kg.html`
+- `/p/haraka-wh301-maize-seeds-2kg.html`
+- `/p/map-mono-ammonium-phosphate-fertilizer-25kg.html`
+- `/p/moskill-spira-liquid-vaporizer-refill-25ml.html`
+- `/p/panthenon-100cs-62-5ml.html`
+- `/p/primagram-gold-500-sc-herbicide-1l.html`
+- `/p/yaramila-java-fertilizer-50kg.html`
+
+**2 — Not found (404) in Google's latest inspection** (Google last crawled 2026-11-09 and 2026-11-13 respectively; current live response is not verified):
+- `/p/gmluminos-pro-glue-board-fly-catcher.html`
+- `/p/grinbelt-vermin-powder-100g.html`
+
+**1 — Page with redirect** (Google last crawled 2026-11-08; current live redirect chain is not verified):
+- `/p/essie-mugo-cockroach-paste-200g.html` → Google-selected canonical `/p/essie-mugo-cockroach-paste-300g.html`
+
+### Suggested manual Search Console Request Indexing batches
+These are operational batches of up to 10 URLs per day, not a claim about Google's published quota. Only submit after the live HTTP check confirms 200, indexable response and correct canonical. Do not submit the 404 URLs until fixed/confirmed 200; for the Essie redirect, submit the final 300g destination if it is the intended canonical.
+- Day 1: `/p/romectin-1-8-ec-250ml.html`, `/p/topcop-50-wp-1kg.html`, `/p/premise-200sc-termiticide-1l.html`, `/p/termitop-450-ec-termiticide-500ml.html`, `/p/greenlife-termiguard-200-sl-termiticide-1l.html`, `/p/afrikelp-plant-growth-stimulant-1l.html`, `/p/actraz-12-5-ec-500ml.html`, `/p/combremix-50wp-1kg.html`, `/p/cupros-50-wp-1kg.html`, `/p/curenox-50wp-1kg.html`.
+- Day 2: `/p/doom-mouse-and-rat-glue-board-pack-of-4.html`, `/p/blue-touch-rat-glue-trap-jumbo-2-count.html`, `/p/econo-rat-bait-station-1pc.html`, `/p/heavy-duty-mouse-trap-snap-rat-catcher.html`, `/p/storm-wax-block-bait-rodenticide-3kg.html`, `/p/tomcat-all-weather-blox-28g.html`, `/p/cockrakill-paste-100g.html`, `/p/nimbecidine-100ml.html`, `/p/baygon-multi-purpose-spray-aerosol-300ml.html`, `/p/mortein-all-insect-killer-lemon-aerosol-180ml.html`.
+- Day 3: `/p/agrifeed-npk-foliar-fertilizer-1l.html`, `/p/boroking-foliar-fertilizer-1l.html`, `/p/easygro-fruit-and-flower-1kg.html`, `/p/easygro-fruit-and-flower-25kg.html`, `/p/easygro-starter-fertilizer-250g.html`, `/p/easygro-vegetative-1kg.html`, `/p/easygro-vegetative-250g.html`, `/p/macro-pro-npk-1l.html`, `/p/macro-pro-npk-500ml.html`, `/p/mavuno-banana-fertilizer-npk-10-3-20-50kg.html`.
+- Day 4: `/p/mavuno-fruits-and-garden-vegetables-npk-15-10-22-50kg.html`, `/p/mavuno-top-dress-fertilizer-npk-26-0-0-50kg.html`, `/p/yarabela-extran-can-fertilizer-50kg.html`, `/p/yarabela-sulfan-nitrogen-sulphur-fertilizer-50kg.html`, `/p/yarasuna-organic-fertilizer-50kg.html`, `/p/thabiti-npk-17-17-17-fertilizer-50kg.html`, `/p/npk-23-23-0-falcon-fertilizer-50kg.html`, `/p/npsb-ocp-fertilizer-50kg.html`, `/p/kyno-plus-horti-fertilizer-50kg.html`, `/p/kyno-plus-s-fertilizer-50kg.html`.
+- Day 5: `/p/14l-two-stroke-mist-blower-for-pest-control.html`, `/p/aico-4-stroke-engine-knapsack-sprayer.html`, `/p/aico-ac767-4-25cc-4stroke-knapsack-sprayer.html`, `/p/greenlife-star-battery-manual-knapsack-sprayer-18l.html`, `/p/heavy-duty-manual-knapsack-sprayer-20l-adjustable-nozzle-long-hose.html`, `/p/kensplastic-heavy-duty-knapsack-sprayer-20l.html`, `/p/osho-deluxe-bucket-sprayer.html`, `/p/uvuko-20l-2in1-battery-manual-knapsack-sprayer.html`, `/p/fastkill-odourless-aerosol-insecticide-180ml.html`, `/p/flower-dudu-spray-500ml.html`.
+- Day 6: `/p/moskill-aerosol-insecticide-300ml.html`, `/p/moskill-aerosol-insecticide-600ml.html`, `/p/mos-kill-mosquito-coil-green-10s.html`, `/p/combat-mosquito-coil-green-125g.html`, `/p/fumakilla-vape-mat-e-mosquito-repellent-mats-30-pieces.html`, `/p/flower-liquid-mosquito-repellent-starter-kit-45ml-with.html`, `/p/mortein-doom-led-liquid-mosquito-repellent-refill-45ml.html`, `/p/raid-odourless-electric-liquid-mosquito-killer-refill-22ml.html`, `/p/ultrasonic-pest-repeller-indoor-plug-in.html`, `/p/mosquito-led-light-trap-5w.html`.
+- Day 7: `/p/zagro-ultraxide-liquid-disinfectant-1l.html`, `/p/mostraz-12-5-ec.html`, `/p/delta-guard-pour-on-250-ml.html`, `/p/isacop-50-wp-1kg.html`, `/p/introsol-p-1kg.html`, `/p/zincbomate-foliar-fertilizer-250ml.html`, `/p/zincbomate-250ml.html`, `/p/goldchance-compound-1kg.html`, `/p/brilliant-liquid-foliar-fertilizer-1l.html`, `/p/cytomone-biostimulant-50ml.html`.
+- Day 8: `/p/easygro-starter-fertilizer-500g.html`, `/p/softcare-baby-wipes-80pcs.html`, `/p/nipnap-baby-wipes-80pcs.html`, `/p/nipnap-premium-baby-diapers-high-count-mini-48pcs-size-2.html`, `/p/nipnap-premium-baby-diapers-high-count-junior-36pcs-size-5.html`, `/p/softcare-extra-long-320mm-sanitary-pads-6-pack-outer.html`, `/p/softcare-gold-high-count-medium-42pcs-diapers.html`, `/p/softcare-gold-high-count-large-40pcs-diapers.html`, `/p/softcare-gold-high-count-xlarge-36pcs-diapers.html`, `/p/molped-ultra-soft-value-pack-16s-sanitary-pads.html`.
