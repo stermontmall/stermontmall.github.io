@@ -23,7 +23,7 @@ assert.match(shell, /href="\/admin\/manifest\.webmanifest"/);
 assert.match(shell, /register\('\/admin\/sw\.js',\{scope:'\/admin\/'\}\)/);
 assert.match(shell, /neon-admin-products\.html/);
 assert.match(shell, /neon-admin-orders\.html/);
-assert.match(shell, /stermont-admin/i);
+assert.match(shell, /Stermont Admin/i);
 assert.match(sw, /Cache-Control.*no-store/);
 assert.doesNotMatch(sw, /caches\.open|cache\.put/i);
 assert.doesNotMatch(overview, /neon-admin-manifest\.json|admin-sw\.js/);
@@ -64,7 +64,7 @@ for (const path of syntaxFiles) {
   const result = spawnSync(process.execPath, ["--check", new URL(path, import.meta.url).pathname], { encoding: "utf8" });
   assert.equal(result.status, 0, path + ": " + result.stderr);
 }
-for (const [path, html] of [["admin/index.html", shell], ["neon-admin-products.html", products], ["neon-admin-orders.html", orders], ["neon-admin-v8.html", v8], ["neon-admin.html", overview]]) {
+for (const [path, html] of [["admin/index.html", shell], ["neon-admin-products.html", products], ["neon-admin-orders.html", orders], ["neon-admin-v8.html", v8], ["neon-admin.html", overview], ["track.html", track]]) {
   const scripts = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).filter((s) => s.trim());
   for (let i = 0; i < scripts.length; i++) {
     const tmp = join(tmpdir(), "stm-admin-check-" + process.pid + "-" + i + ".mjs");
