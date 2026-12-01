@@ -11,6 +11,12 @@ export function prioritise(urls, checked, max, sitemapLastmod = new Map()) {
   };
   return [...urls].sort((a, b) => {
     const changedDiff = Number(changed(b)) - Number(changed(a));
-    return changedDiff || age(a) - age(b);
+    if (changedDiff) return changedDiff;
+    if (changed(a) && changed(b)) {
+      const modifiedA = Date.parse(sitemapLastmod.get(a) || '');
+      const modifiedB = Date.parse(sitemapLastmod.get(b) || '');
+      if (modifiedA !== modifiedB) return modifiedB - modifiedA;
+    }
+    return age(a) - age(b);
   }).slice(0, max);
 }
