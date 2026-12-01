@@ -87,7 +87,6 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
         } catch {}
       }
     }
-    }
   }
   assert.deepEqual(bad, [], bad.join('\n'));
   console.log('OK: customer-facing links use mobile-shell query URLs across ' + htmlFiles.length + ' HTML files; SEO /p/ crawl links are preserved');
