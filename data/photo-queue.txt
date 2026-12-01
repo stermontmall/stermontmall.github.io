@@ -611,3 +611,7 @@ resolve-6-dust-12x10g-v8-20261201|https://shop.oshochem.com/product/resolve-6-du
 pareto-roach-spray-1l-v8-20261201|https://ppck.co.ke/product/pareto-roach-spray/
 air-chopper-7-5-sc-15ml-mtolori-v8-20261201|https://www.mtolori.com/product/details/air-chopper-7-5-sc-15ml-6251
 mchwatox-350sc-50ml-v8-20261201|https://sokowise-api.b-cdn.net/media/8153.webp?etag=f68c937460f93a6dcdd7cb67e9948667&height=640&width=640
+bedlam-200sl-50ml-v8-20261201|https://imaginecare.co.ke/product/bedlam-200-sl-50ml-for-cockroaches/
+nexal-100sc-30ml-v8-20261201|https://cheapthings.co.ke/product/nexal-100-sc-25ml-for-bedbugs/
+tatua-demand-10cs-62-5ml-v8-20261201|https://kuzaagrochem.com/products/tatua-demand-10cs-62-5ml
+actellic-25ec-1l-v8-20261201|https://imaginecare.co.ke/product/actellic-25ec-100ml/
