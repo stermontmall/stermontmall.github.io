@@ -61,7 +61,7 @@ assert.equal(productLinks.crawlProductLink('topcop-50-wp-1kg'), 'https://stermon
 const relatedSource = readFileSync(resolve('seo-related-fill.mjs'), 'utf8');
 const productSource = readFileSync(resolve('generate-products.mjs'), 'utf8');
 const blogSource = readFileSync(resolve('blog-build.mjs'), 'utf8');
-assert.match(relatedSource, /href="\$\{crawlProductLink\(/, 'related-product links use canonical crawl URLs');
+assert.match(relatedSource, /data-crawl-link href="\$\{crawlProductLink\(/, 'related-product links are marked canonical crawl URLs');
 assert.match(relatedSource, /romectin-1-8-ec-250ml\.html/, 'Romectin is prioritized for incoming links');
 assert.match(relatedSource, /topcop-50-wp-1kg\.html/, 'Topcop is prioritized for incoming links');
 assert.match(productSource, /data-crawl-link href="\$\{crawlProductLink\(/, 'product-silo crawl anchors use canonical URLs');
