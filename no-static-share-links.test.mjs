@@ -75,13 +75,18 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
     body = body.replace(/<section[^>]*class=["'][^"']*seo-links[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, '');
     const anchors = [...body.matchAll(/<a\b([^>]*)href=(['"])(.*?)\2/gi)];
     for (const match of anchors) {
-      const href = match[3];
+      const attrs = match[1], href = match[3];
+      if (/\bdata-crawl-link\b/i.test(attrs)) {
+        if (!/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': marked crawl anchor must use canonical /p/ URL: ' + href);
+        continue;
+      }
       if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': customer anchor still points to static SEO product URL: ' + href);
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
           if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(decodeURIComponent(href))) bad.push(file + ': WhatsApp share still contains a static SEO product URL');
         } catch {}
       }
+    }
     }
   }
   assert.deepEqual(bad, [], bad.join('\n'));
