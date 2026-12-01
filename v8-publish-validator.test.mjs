@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { normalizeDescription, splitExplicitSections, validateForActivation } from "./v8-publish-validator.mjs";
+const d = "PRODUCT OVERVIEW\nRomectin 1.8 EC is supplied in a 250ml pack.\nSPECIFICATIONS\nPack size: 250ml; formulation: 1.8 EC.";
+const sections = splitExplicitSections(normalizeDescription(d));
+assert.equal(sections.length, 2);
+assert.match(sections[0].body.join(" "), /1\\.8 EC/);
+assert.match(sections[1].body.join(" "), /250ml/);
+assert.equal(validateForActivation({name:"Romectin",description:d}).ok, true);
+const held = validateForActivation({name:"Example",description:"A product. Active ingredient not confirmed. Please verify details before use."});
+assert.equal(held.ok, false);
+assert.ok(held.errors.some(x=>x.includes("placeholder")));
+assert.match(normalizeDescription("<h2>Product overview</h2><p>Useful product text with enough detail.</p>"), /Product overview/);
+console.log("OK: V8 pre-activation validation, explicit-heading splitting and decimal-safe descriptions");
