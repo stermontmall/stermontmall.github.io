@@ -13044,5 +13044,65 @@
     "image_source": "https://weighingscalessolutions.co.ke/wp-content/uploads/2026/05/Untitled-design-2026-05-08T140303.507-600x600.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bactrocera-complete-set-v8-20261203",
+    "source": "https://kouponzetu.s3.amazonaws.com/images/products/1741707428C5Tb9IfItMrm9Yu.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bactrocera-complete-set-v8-20261203_iyBglJo8P.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bactrocera-complete-set-v8-20261203_iyBglJo8P.jpg",
+    "width": 694,
+    "height": 694,
+    "bytes": 27224,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://kouponzetu.s3.amazonaws.com/images/products/1741707428C5Tb9IfItMrm9Yu.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "tutrack-pheromone-lure-v8-20261203",
+    "source": "https://kilimokona.co.ke/pest-disease/tuta-absoluta/",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "name": "wing-trap-moth-monitoring-v8-20261203",
+    "source": "https://static.wixstatic.com/media/92f9a8_84dfd5084b734f5a98561241713e2523~mv2.png/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/92f9a8_84dfd5084b734f5a98561241713e2523~mv2.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wing-trap-moth-monitoring-v8-20261203_xODSua4au.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wing-trap-moth-monitoring-v8-20261203_xODSua4au.jpg",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 27421,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://static.wixstatic.com/media/92f9a8_84dfd5084b734f5a98561241713e2523~mv2.png/v1/fill/w_1000%2Ch_1000%2Cal_c%2Cq_90%2Cenc_avif%2Cquality_auto/92f9a8_84dfd5084b734f5a98561241713e2523~mv2.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "horiver-insect-traps-10-pack-v8-20261203",
+    "source": "https://growhaussupply.ca/cdn/shop/files/horiveryellowcards2_1800x1800.png?v=1685979116",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-insect-traps-10-pack-v8-20261203_e9fkbo8gb.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-insect-traps-10-pack-v8-20261203_e9fkbo8gb.jpg",
+    "width": 640,
+    "height": 640,
+    "bytes": 24613,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://growhaussupply.ca/cdn/shop/files/horiveryellowcards2_1800x1800.png?v=1685979116",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "duro-tekk-battery-sprayer-16l-v8-20261203",
+    "source": "https://imaginecare.co.ke/product/duro-tekk-battery-sprayer/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
