@@ -45,7 +45,7 @@ function finalTarget(target, map, root, site) {
         if (!next) return target;
         target = next;
       } else target = '';
-    } else target = map.get((target.match(/^\\/p\\/(.+)\\.html$/) || [])[1]) || '';
+    } else target = map.get(target.startsWith('/p/') && target.endsWith('.html') ? target.slice(3, -5) : '') || '';
   }
   return '';
 }
