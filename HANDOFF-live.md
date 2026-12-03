@@ -927,3 +927,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Current branch CSV has 859 redirect mapping rows. Rechecking the corrected top-500 URL ranking against the latest CSV gives 361 mapped and 139 pending. The pending set still includes motorcycle parts and other items with no valid live category target; do not route them to unrelated categories.
 - Work remains isolated to `wip-old-product-url-recovery-2026-12-04`; only `data/old-url-redirects.csv` and `HANDOFF-live.md` have been edited in this task. No generated `p/`, `c/`, sitemap files or product-pages workflow were edited.
 - No redirects have been generated, merged or deployed. No new products were inserted or activated. No tests or CI result are claimed. Before merge, run `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs` plus the full PR CI quality gate. Owner approval is required before merge.
+
+
+## 2026-12-04 — Pre-release redirect safety audit
+- Audited all 64 product-specific targets in the current CSV against active Neon product names, units and pack-size attributes.
+- Found and downgraded 13 clear pack-size mismatches to relevant live categories: Betacyde 50ml vs 500ml; Chariot 50ml vs 1L; Compliant 100ml vs 1L; Easygro Vegetative 1kg vs 120g; Green Cop 500g vs 1kg; Jacto PJB and XP 20L vs 16L; Premier 20L vs 16L; RodiRid 10g vs 20g; T-Kab 25g vs 100g; Tatua Zyrox 500g vs 20g; Trevin Dudu 200g vs 100g; Undertaker 50ml vs 1L. All category destinations verified to exist on main.
+- Added build-time logging of the CSV mapping count in `generate-products.mjs`. This makes the mapping volume visible in build logs and ensures both the SEO PR quality gate and production product-pages push workflow run when the redirect list is released. The product-pages workflow itself remains unchanged.
+- Owner has now explicitly requested the redirects be made live. Proceed with a reviewable PR and merge only after the required checks pass; no direct main write. The CSV contains 859 mapped old slugs at this checkpoint; the remainder of the 1,097 URL list still needs classification and is not represented as fixed.
