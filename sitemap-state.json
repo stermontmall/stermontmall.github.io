@@ -316,7 +316,7 @@
   "lastmod": "2026-11-23T09:10:47.975Z"
  },
  "/p/yellow-chemical-spray-coverall-hood-boot-covers.html": {
-  "hash": "3e0be22ad1e6f0937f19ad71a90c3c27eb74cf4f",
+  "hash": "dbc38e89225abde4d2ae7c69b9575bd54c712d97",
   "lastmod": "2026-11-23T09:10:47.975Z"
  },
  "/p/electromate-20l-electric-oven-1500w.html": {
@@ -324,7 +324,7 @@
   "lastmod": "2026-11-23T09:10:47.975Z"
  },
  "/p/respirator-mask-with-goggles-safety-set.html": {
-  "hash": "0191407f9089b3fbb8aebd6c1c97294dfdaab7ca",
+  "hash": "ef06c57c27a64c204dbbf1f5cedda1d6898dbf40",
   "lastmod": "2026-11-23T09:10:47.975Z"
  },
  "/p/chariot-500-sc-fungicide-100ml.html": {
@@ -2959,6 +2959,34 @@
   "hash": "833fabe02e26124ee5fa6440009fccbbdf6f92ee",
   "lastmod": "2026-12-03T20:06:39.091Z"
  },
+ "/p/np-306-reusable-double-cartridge-respirator-mask.html": {
+  "hash": "0a432526d6a09bfa5757e077e2a3e297e2d2994d",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/acid-resistance-pvc-protective-suit.html": {
+  "hash": "e674f65bc62246577fef8cd55ac1d189739a9149",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/full-face-mask-respirator.html": {
+  "hash": "ca2c11142dc3b5bdf67e2fe475b343b54ac3e622",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/certified-spray-overalls.html": {
+  "hash": "791eb45aae089478cbe8eaf5749e4ec5aa3da3a8",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/white-cp-industrial-gumboot.html": {
+  "hash": "397cf6e2aa44c6407f8a3c2d90d84e2ec3b8c76b",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/vaultex-half-facepiece-mask-respirator-6000-series.html": {
+  "hash": "35f43c25bfa3cdeab44519aeb96dbb7d9fa8488c",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
+ "/p/yellow-chemical-spray-suit.html": {
+  "hash": "bd5bb3f60f0d874913b269a9f01438a88190f8ad",
+  "lastmod": "2026-12-03T21:24:18.265Z"
+ },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
   "lastmod": "2026-12-01"
@@ -3027,6 +3055,10 @@
   "hash": "6ba445246e344f039b06772c375a774a59401b72",
   "lastmod": "2026-12-03"
  },
+ "/c/protective-wear-safety.html": {
+  "hash": "bde55bf941f2ace654db564606a5d5d1fc260337",
+  "lastmod": "2026-12-03"
+ },
  "/c/termite-control.html": {
   "hash": "5f3fcd50a83d58479f5e6cdf74e23457da6f763e",
   "lastmod": "2026-12-01"
@@ -3084,11 +3116,11 @@
   "lastmod": "2026-12-01"
  },
  "/c/": {
-  "hash": "b164df4eaecf5ff45cd33a216da84cd9c39a1112",
+  "hash": "09b622415db6556dd9193e1871a8643a5f11f958",
   "lastmod": "2026-12-03"
  },
  "/products.html": {
-  "hash": "89641cdd40249ebbfa3718cc54afc8dce7a1a2ac",
+  "hash": "e75d0674aa13223184929afef506fa319767e833",
   "lastmod": "2026-12-03"
  }
 }
