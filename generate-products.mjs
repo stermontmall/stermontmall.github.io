@@ -968,8 +968,9 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 
 // Old product addresses (data/old-url-redirects.csv). Must run after every real /p/ and /c/ page exists. Not added to the sitemap.
 {
-  const r = writeOldRedirects(parseRedirects(readFileSync(OLD_REDIRECT_LIST, 'utf8')), { site: SITE });
-  console.log(`Old URL redirects: ${r.written} written, ${r.kept} skipped (a page already exists), ${r.fallback.length} sent to all categories because the target is gone.`);
+  const redirects = parseRedirects(readFileSync(OLD_REDIRECT_LIST, 'utf8'));
+  const r = writeOldRedirects(redirects, { site: SITE });
+  console.log(`Old URL redirects: ${redirects.size} mappings loaded; ${r.written} written, ${r.kept} skipped (a page already exists), ${r.fallback.length} sent to all categories because the target is gone.`);
 }
 
 // Google Merchant Center product feed (free listings). One item per size/variant; submit https://stermontarcade.co.ke/merchant-feed.xml in Merchant Center.
