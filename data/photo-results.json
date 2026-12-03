@@ -13522,5 +13522,37 @@
     "image_source": "https://maluttebio.com/4218-product_main_2x/pheromone-charancon-rouge-du-palmier-3-mois.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "eti-224-079-professional-moisture-meter-kit",
+    "source": "https://myagrovet.com/product/moisture-meter-kit-for-professional-use",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/eti-224-079-professional-moisture-meter-kit_MBPoabD8X.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/eti-224-079-professional-moisture-meter-kit_MBPoabD8X.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 28992,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/moisture-meter-kit-for-professional-use-2/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "digital-inspection-endoscope-camera-1080p",
+    "source": "https://www.254diy.com/product-page/digital-inspection-endoscope-camera",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/digital-inspection-endoscope-camera-1080p_yxofE9rPl.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/digital-inspection-endoscope-camera-1080p_yxofE9rPl.jpg",
+    "width": 200,
+    "height": 200,
+    "bytes": 5371,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://static.wixstatic.com/media/6ef33c_04f50bada3c443328a1e9aa1ce811d43~mv2.jpg/v1/fill/w_162,h_162,al_c,q_80,usm_0.66_1.00_0.01,blur_2,enc_avif,quality_auto/6ef33c_04f50bada3c443328a1e9aa1ce811d43~mv2.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
