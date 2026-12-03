@@ -1348,3 +1348,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Rebuild after replacing five Agroduka-sourced pest-control product photos on 2026-12-03.
 // Rebuild after replacing two more Agroduka-sourced pest-control product photos on 2026-12-04.
 // V8 catalogue rebuild requested 2026-12-03: publish STM-002601–STM-002602 termite inspection equipment.
+
+// V8 rebuild trigger after verifying live publication of STM-002601 and STM-002602 termite inspection equipment on 2026-12-03.
