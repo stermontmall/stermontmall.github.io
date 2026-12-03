@@ -1335,3 +1335,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild requested after publishing STM-002534 through STM-002564 on 2026-11-30.
 
 // Version 8 catalogue rebuild after publishing STM-002565 through STM-002573 on 2026-11-30.
+// V8 catalogue rebuild trigger: activated pest-control products STM-002035, STM-002346 and STM-002352 on 2026-12-03.
