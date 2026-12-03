@@ -9,7 +9,7 @@ const RETAILER_MARKERS = /(?:agroduka|agropests|carrefour|mtolori|cheapdeals|far
 export function isBlockedPhotoSource(value) {
   try {
     const url = new URL(String(value));
-    const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
     if (BLOCKED_HOSTS.some((blocked) => host === blocked || host.endsWith('.' + blocked))) return true;
     // Old competitor photos copied into ImageKit retain retailer markers in their asset names.
     if (host === 'ik.imagekit.io' && RETAILER_MARKERS.test(url.pathname)) return true;
