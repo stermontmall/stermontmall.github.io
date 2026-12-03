@@ -801,3 +801,12 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Important scope note: the Control Room operationalises the existing V8 queue/verify/insert/activate/rebuild workflow for staff-entered product candidates. It does not yet provide an autonomous AI vendor-discovery crawler.
 - CI: PR #1436 latest head is `b2212e73f49c0130afc6c3fcd565dcfd6bc6231f`; SEO quality gate run #46688762256 is in progress and Workflow guard run #46688727589 passed. Do not merge until the latest quality gate completes green.
 - No production deployment, Neon schema migration, product/order row mutation, or publishing action was performed by this PR.
+
+## 2026-12-04 01:19 (Africa/Nairobi) — Owner selected pest control restock family
+- Done: owner confirmed **Pest control** as the only family to restock. Motorcycle spares, agrochemicals/crop inputs, poultry/livestock and other merchandise are not approved for restock.
+- Done: revalidated `public.search_performance_pages` using `day` (not `date`), aggregating daily rows across 2026-10-06 through 2026-11-30 and excluding slugs matching active `public.products`. Result remains 1,097 distinct missing product URLs, 14,929 impressions and 286 clicks.
+- Finding: `search_performance_pages` stores daily rows keyed by `(property, day, page)`; the initial ungrouped query returned daily records, not unique URLs. All redirect batches must aggregate by `page` before ranking.
+- In progress: classify batch 1 (top 50 distinct missing URLs) and identify archived source product records for the approved pest-control family. Candidate similarity is not proof of same brand/pack; close pack-size or product matches must not be used without owner approval.
+- Existing convention confirmed from `fix-old-product-redirects`: `p/<old-slug>.html` with title `Redirecting…`, canonical and meta refresh 0. Existing 28-page redirect work on that separate branch must be reconciled before adding duplicates.
+- No product was reactivated or inserted; no redirect file was created; no sitemap changed; no merge or production deployment.
+- Next: inspect archive product records and exact category pages, then prepare the first 50-row redirect table with category fallbacks for unmatched products. Exact next command: `node --test` (after redirect generator/test changes); do not merge without owner approval.
