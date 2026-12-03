@@ -13378,5 +13378,37 @@
     "image_source": "https://www.koppert.com/content/_processed_/5/c/csm_Rollertrap_15cm_yellow_-_Trapping_-_Product_-_Koppert_9797e53a90.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "horiver-insect-traps-koppert-official-retry-v8-20261203",
+    "source": "https://retail.koppert.ca/cdn/shop/files/yellow-wet-sticky-card-small.jpg?v=1735832583&width=1200",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-insect-traps-koppert-official-retry-v8-20261203_CTg93sZlt.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-insect-traps-koppert-official-retry-v8-20261203_CTg93sZlt.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 78836,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://retail.koppert.ca/cdn/shop/files/yellow-wet-sticky-card-small.jpg?v=1735832583&width=1200",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "mealy-lure-planococcus-citri-koppert-official-v8-20261203",
+    "source": "https://retail.koppert.ca/cdn/shop/files/pherodis-citrus-mealybug.jpg?v=1741270909",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mealy-lure-planococcus-citri-koppert-official-v8-20261203_gU2swi6Rf.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mealy-lure-planococcus-citri-koppert-official-v8-20261203_gU2swi6Rf.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 61208,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://retail.koppert.ca/cdn/shop/files/pherodis-citrus-mealybug.jpg?v=1741270909",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
