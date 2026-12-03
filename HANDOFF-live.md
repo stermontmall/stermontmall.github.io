@@ -1,3 +1,11 @@
+## 2026-12-04 (Africa/Nairobi) — Old product URL recovery started
+- Done: read `CLAUDE.md`, `HANDOFF-live.md`, `HANDOFF-old-url-redirects.md`, `PUBLISHING_RULES.md`, and live Neon Version 8 `publish_products` rule.
+- Done: created `wip-old-product-url-recovery-2026-12-04` from `main`; no production deployment, Neon mutation, product activation, redirect page or sitemap edit has been made.
+- Done: queried `public.search_performance_pages` for 2026-10-06 through 2026-11-30 and excluded URLs whose slug is an active `public.products` row. Result: 1,097 missing product URLs. The user-supplied 431-row PDF description does not match the available attached five-page Coverage Drilldown PDF; the complete Neon URL performance list is the working source.
+- In progress: owner restock-family decision; redirect batch 1 (highest impressions/clicks) classification and live-category validation.
+- Next: obtain owner choice of product families to restock; classify the first ~50 missing URLs by exact active product/verified category; create redirect pages only on this branch, update `public.product_slug_redirects` only for verified same-product renames, run repository tests, and present the batch table. Do not merge without owner approval.
+- Exact next checks: inspect `p/` redirect convention and category files; compare first 50 old slugs to active Neon products; verify target category files exist in `c/`.
+
 ## 2026-12-01 18:45 (Africa/Nairobi) — Branch verification green; PR #1433 opened
 - Done: no-deploy branch verification #46679221574 completed successfully on commit `922e557de29e89008de82a6fc25f086ca5165992`.
 - Confirmed from CI logs: 698 active product pages generated; 688 in-stock URLs in sitemap; 2,535 generated HTML files passed the canonical internal-link guard; 39,510 internal links checked with 0 problems; 0 active product pages missing.
