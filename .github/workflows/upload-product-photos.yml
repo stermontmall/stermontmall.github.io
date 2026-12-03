@@ -36,6 +36,9 @@ jobs:
       - name: Install sharp image conversion library
         run: npm install --no-save --package-lock=false sharp@0.34.3
 
+      - name: Reject competitor photo sources
+        run: node scripts/photo-source-policy.test.mjs
+
       - name: Upload photos to ImageKit and verify them as JPEG
         shell: bash
         env:
