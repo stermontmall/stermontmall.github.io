@@ -913,3 +913,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - EABCL lists Shock 2 Gel and Termikil as in stock and provides official literature/regulatory details, but the pages do not expose a current price or a clear exact pack photo. Termikill 25ml already exists in Neon. Do not publish Shock 2 Gel until exact pack price and image are verified.
 - Carrefour's Blue Touch Jumbo page now reports Out of stock, despite cached search snippets showing KSh 250; Neon already has the exact 2-count pack active, so do not republish it. Epepea's listing shows the same product in stock at KSh 270, but this is a duplicate.
 - Result: no new product was inserted or activated in this continuation. All V8 product gates remain factual, not an approval hold; continue sourcing until exact image, exact pack, price and stock evidence align.
+
+
+## 2026-12-04 — Tenth URL-recovery batch (ranks 451–500)
+- Top 500 status before this batch: 351 mapped / 149 pending. Ranks 451–500 before review: 31 mapped / 19 pending.
+- Corrected pack-size mismatch for `essie-mugo-cockroach-paste-600g` (old 600g URL vs 200g active item) and `pegasus-500sc-insecticide-100ml` (100ml old URL vs 1L active target) to category fallbacks.
+- Added verified category fallbacks for `steel-toe-safety-boots`, `kekkila-peatmoss`, `20-litre-poultry-bucket-with-automatic-cup-drinkers`, `von-vrc5716nmx-5l-rice-cooker`, `alligator-3-5lb-farm-axe-head`, `nike-court-vision-low-navy-white-mens-20261108`, `disposable-surgical-gown`, `automatic-plastic-cow-drinking-bowl`, `toyota-land-cruiser-prado-j250-2024-brand-new-kenya`, `ariete-1973-retro-party-waffle-maker-red`, and `residential-mosquito-net-mesh-1m-x-50m-roll`. All destination files were verified in main's `c/` directory.
+- `kids-wooden-blackboard` remains unresolved because no relevant live school/stationery category page exists. Motorcycle spares also remain unresolved. No redirect pages generated, no production deployment, no product activation or merge. Tests remain unrun.
