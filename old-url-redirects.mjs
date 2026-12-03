@@ -2,7 +2,7 @@
 // The build deletes p/ and writes it again, so a redirect page added by hand is lost on the next build.
 // To keep an old address working, add a line to data/old-url-redirects.csv instead: old_slug,target
 // (target is /p/<slug>.html or /c/<slug>.html). This runs after all real pages are written and never overwrites one.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const LIST = 'data/old-url-redirects.csv';
@@ -33,10 +33,19 @@ function finalTarget(target, map, root, site) {
     seen.add(target);
     const file = join(root, target);
     if (existsSync(file)) {
-      const next = refreshTarget(readFileSync(file, 'utf8'), site);
-      if (!next) return target;
-      target = next;
-    } else target = map.get((target.match(/^\/p\/(.+)\.html$/) || [])[1]) || '';
+      const info = statSync(file);
+      // /c/ is a directory on disk; GitHub Pages serves its index.html.
+      // Check the filesystem type before reading to avoid EISDIR.
+      if (info.isDirectory()) {
+        const index = join(file, 'index.html');
+        if (existsSync(index) && statSync(index).isFile()) return target;
+        target = '';
+      } else if (info.isFile()) {
+        const next = refreshTarget(readFileSync(file, 'utf8'), site);
+        if (!next) return target;
+        target = next;
+      } else target = '';
+    } else target = map.get((target.match(/^\\/p\\/(.+)\\.html$/) || [])[1]) || '';
   }
   return '';
 }
