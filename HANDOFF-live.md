@@ -888,3 +888,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Downgraded `pantry-moth-pheromone-trap` to pest-monitoring/inspection tools because the destination product's exact brand and pack were not established.
 - Added verified category fallbacks for `wq-cow-pregnancy-test-strip`, `fmk-insect-screen-mesh-1m-x-25m-roll`, `agroz-bag-plus-hermetic-grain-storage-bag-100kg`, `samsung-galaxy-a17-5g-4gb-128gb`, `household-clothes-moth-trap`, and `mavuno-bora-hermetic-grain-storage-bag-100kg`. All destination pages were checked in the main `c/` directory.
 - `1-69-standard-unit` and `tufshell-100-ml` remain unresolved because the item identity cannot be safely inferred from the slug. Motorcycle spares remain unresolved due to missing motorcycle category landing page. No merge, deployment or product activation; tests remain unrun.
+
+
+## 2026-12-04 — Eighth URL-recovery batch (ranks 351–400)
+- Top 400 status before this batch: 268 mapped / 132 pending. Ranks 351–400 before review: 30 mapped / 20 pending.
+- Corrected the pack-size mismatch for `essie-mugo-cockroach-paste-300g`; it now falls back to the cockroach/ant category rather than the 200g product.
+- Added verified category fallbacks for `2019-nissan-dayz-roox-highway-star-foreign-used-kenya`, `mende-mo-fire-250g`, `basf-trelona-atbs-16-stations`, `stop-vermin-powder-50g`, `boma-rhodes-1kg`, `easygro-fruit-flower`, `3m-8210-n95-dust-respirator`, `alligator-16-inch-heavy-duty-farm-sickle`, `sandisk-ultra-flair-128gb-usb-3-0-flash-drive`, `bata-heavy-duty-gumboots`, `tvs-hlx-125cc-150cc-mobile-charger-usb-na160160`, and `smart-raha-life-3-piece-tumbler-and-bottle-set-purple-260ml-700ml-1200ml-3-piece-set`. Every destination file was verified in main's `c/` directory.
+- Motorcycle parts remain unresolved. No redirect generation, merge, deployment, Neon insert or activation has occurred; tests remain unrun.
