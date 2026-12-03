@@ -1343,3 +1343,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild requested 2026-12-03: include newly activated STM-002642 Resolve 6% Dust 12 x 10g.
 
 // V8 photo replacement rebuild trigger: removed Agroduka-sourced images from four active pest-control products on 2026-12-03.
+
+// V8 photo replacement rebuild trigger: updated official Koppert Horiver Wetstick image for STM-002625 on 2026-12-03.
