@@ -881,3 +881,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Corrected unverified product equivalence: `uv-insect-killer-replacement-tubes-pair` now falls back to insect-light-traps/UV-lamps because wattage/model match was not established; `green-cop-500wp-fungicide-2kg` now falls back to fungicides because the existing product target is a 1kg pack.
 - Added verified category fallbacks for `shan-yes-mens-white-black-tracksuit-set`, `glamstar-double-door-refrigerator`, and `grounded-diatomaceous-earth-powder-200g`. All destination pages exist in main's `c/` directory.
 - Motorcycle part URLs continue to remain unresolved because no dedicated motorcycle category exists. No merge, deploy, production redirect changes or product activation. Tests remain unrun.
+
+
+## 2026-12-04 — Seventh URL-recovery batch (ranks 301–350)
+- Top 350 status before this batch: 232 mapped / 118 pending. Ranks 301–350 before review: 35 mapped / 15 pending.
+- Downgraded `pantry-moth-pheromone-trap` to pest-monitoring/inspection tools because the destination product's exact brand and pack were not established.
+- Added verified category fallbacks for `wq-cow-pregnancy-test-strip`, `fmk-insect-screen-mesh-1m-x-25m-roll`, `agroz-bag-plus-hermetic-grain-storage-bag-100kg`, `samsung-galaxy-a17-5g-4gb-128gb`, `household-clothes-moth-trap`, and `mavuno-bora-hermetic-grain-storage-bag-100kg`. All destination pages were checked in the main `c/` directory.
+- `1-69-standard-unit` and `tufshell-100-ml` remain unresolved because the item identity cannot be safely inferred from the slug. Motorcycle spares remain unresolved due to missing motorcycle category landing page. No merge, deployment or product activation; tests remain unrun.
