@@ -867,3 +867,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Corrected unsafe product-specific mappings: `essie-cockroach-paste-500g` (500g vs 200g target), `advance-termite-monitoring-bait-station` (no exact pack/brand match), and `bedlam-200sl-insecticide-15-ml` (15ml vs 100ml target) now point to matching category pages.
 - Added category fallbacks for `premise-200-sc-termiticide-50-ml`, `thermal-fogging-machine-pulsed-power-sprayer-1-unit`, `uv365-blacklight-inspection-flashlight`, `suzuki-jimny-2026-brand-new-5-door-kenya`, and `fugo-dairy-meal-50kg`. Every target HTML file was verified in main's `c/` directory.
 - Motorcycle parts still have no matching category landing page and remain unresolved. No redirects deployed; no products activated; no merge. Tests remain unrun.
+
+
+## 2026-12-04 — Fifth URL-recovery batch (ranks 201–250)
+- Top 250 status before this batch: 158 mapped / 92 pending. Ranks 201–250 before review: 28 mapped / 22 pending.
+- Corrected pack mismatch: `rodirid-rodenticide-wax-blocks` no longer redirects to the 20g product because the old URL has no verified pack size; it now falls back to rodent control. Moved `gut-bio-animal-feed-supplement-100-g` to the broader agrovet category rather than assuming it is a veterinary medicine.
+- Added verified category fallbacks for `wembe-200-sl-herbicide-1-litre`, `metro-200sc-termiticide-25-ml`, `nivea-soft-moisturizing-cream-75ml-pack-of-2`, `garnier-super-uv-cooling-watergel-sunscreen-spf-50-with-vitamin-c-30ml`, `toyota-rav4-hybrid-2026-brand-new-kenya`, and `tsavo-we-4141-hybrid-maize-seed-2-kg`. Every destination page was verified in the main `c/` directory.
+- Motorcycle part URLs remain blocked pending a valid motorcycle category page. No product insertions, production redirect deployment or merge. Tests remain unrun.
