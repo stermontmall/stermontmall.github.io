@@ -1,3 +1,11 @@
+## 2026-12-04 (Africa/Nairobi) — Old product URL recovery started
+- Done: read `CLAUDE.md`, `HANDOFF-live.md`, `HANDOFF-old-url-redirects.md`, `PUBLISHING_RULES.md`, and live Neon Version 8 `publish_products` rule.
+- Done: created `wip-old-product-url-recovery-2026-12-04` from `main`; no production deployment, Neon mutation, product activation, redirect page or sitemap edit has been made.
+- Done: queried `public.search_performance_pages` for 2026-10-06 through 2026-11-30 and excluded URLs whose slug is an active `public.products` row. Result: 1,097 missing product URLs. The user-supplied 431-row PDF description does not match the available attached five-page Coverage Drilldown PDF; the complete Neon URL performance list is the working source.
+- In progress: owner restock-family decision; redirect batch 1 (highest impressions/clicks) classification and live-category validation.
+- Next: obtain owner choice of product families to restock; classify the first ~50 missing URLs by exact active product/verified category; create redirect pages only on this branch, update `public.product_slug_redirects` only for verified same-product renames, run repository tests, and present the batch table. Do not merge without owner approval.
+- Exact next checks: inspect `p/` redirect convention and category files; compare first 50 old slugs to active Neon products; verify target category files exist in `c/`.
+
 ## 2026-12-01 18:45 (Africa/Nairobi) — Branch verification green; PR #1433 opened
 - Done: no-deploy branch verification #46679221574 completed successfully on commit `922e557de29e89008de82a6fc25f086ca5165992`.
 - Confirmed from CI logs: 698 active product pages generated; 688 in-stock URLs in sitemap; 2,535 generated HTML files passed the canonical internal-link guard; 39,510 internal links checked with 0 problems; 0 active product pages missing.
@@ -793,3 +801,136 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Important scope note: the Control Room operationalises the existing V8 queue/verify/insert/activate/rebuild workflow for staff-entered product candidates. It does not yet provide an autonomous AI vendor-discovery crawler.
 - CI: PR #1436 latest head is `b2212e73f49c0130afc6c3fcd565dcfd6bc6231f`; SEO quality gate run #46688762256 is in progress and Workflow guard run #46688727589 passed. Do not merge until the latest quality gate completes green.
 - No production deployment, Neon schema migration, product/order row mutation, or publishing action was performed by this PR.
+
+## 2026-12-04 01:19 (Africa/Nairobi) — Owner selected pest control restock family
+- Done: owner confirmed **Pest control** as the only family to restock. Motorcycle spares, agrochemicals/crop inputs, poultry/livestock and other merchandise are not approved for restock.
+- Done: revalidated `public.search_performance_pages` using `day` (not `date`), aggregating daily rows across 2026-10-06 through 2026-11-30 and excluding slugs matching active `public.products`. Result remains 1,097 distinct missing product URLs, 14,929 impressions and 286 clicks.
+- Finding: `search_performance_pages` stores daily rows keyed by `(property, day, page)`; the initial ungrouped query returned daily records, not unique URLs. All redirect batches must aggregate by `page` before ranking.
+- In progress: classify batch 1 (top 50 distinct missing URLs) and identify archived source product records for the approved pest-control family. Candidate similarity is not proof of same brand/pack; close pack-size or product matches must not be used without owner approval.
+- Existing convention confirmed from `fix-old-product-redirects`: `p/<old-slug>.html` with title `Redirecting…`, canonical and meta refresh 0. Existing 28-page redirect work on that separate branch must be reconciled before adding duplicates.
+- No product was reactivated or inserted; no redirect file was created; no sitemap changed; no merge or production deployment.
+- Next: inspect archive product records and exact category pages, then prepare the first 50-row redirect table with category fallbacks for unmatched products. Exact next command: `node --test` (after redirect generator/test changes); do not merge without owner approval.
+
+## 2026-12-04 01:22 (Africa/Nairobi) — First-batch match and category checks
+- Done: verified live category HTML pages for pest-control fallbacks: `/c/pest-control-fumigation.html`, `/c/bird-control.html`, `/c/rodent-control.html`, `/c/mosquito-fly-control.html`, `/c/cockroach-ant-killers.html`, `/c/bed-bug-killers.html`, `/c/termite-control.html`, and `/c/sprayers-equipment.html`. Also verified `/c/crop-insecticides.html`, `/c/fungicides.html`, `/c/fertilizers.html`, `/c/veterinary-drugs.html`, `/c/stermont-cars-for-sale.html`.
+- Finding: `/c/motorcycle-spare-parts.html`, `/c/automotive.html`, `/c/general-merchandise.html`, and `/c/others.html` are not present on `main`; do not point redirects there. Need identify a valid nearest live category or create a generated category route before resolving affected rows.
+- Finding: current `public.product_slug_redirects` already maps the top-50 old URLs `stainless-steel-bird-pigeon-spikes-50cm` and `fuko-kil-rat-poison-25-g` to active products with matching product identity and pack size. It also maps `essie-mugo-cockroach-paste-500g` to active `essie-mugo-cockroach-paste-200g` (pack-size mismatch) and `sulphate-of-potash-sop-fertilizer-25kg` to SoluSOP 25kg (different brand). The latter two are close matches and must not be used without explicit owner approval; category fallback is the safe default. Existing DB mappings were not changed.
+- Finding: the `fix-old-product-redirects` branch already contains the stainless bird-spike redirect page; no duplicate was created on this WIP branch. The older branch's 28-page work remains unmerged and must be reconciled, not assumed live.
+- Finding: `archive.products_backup_20261123` contains 22 rows and does not contain the missing old product rows sampled; no reliable archived product detail set is available for those samples. Do not reactivate/rebuild product facts from slugs alone.
+- In progress: first 50 redirect classifications. No redirect pages, sitemap edits, product activations, or production DB writes have been made in this step.
+- Next: inspect repo category-generation and redirect-generation logic; resolve the motorcycle-category fallback safely; then stage a complete ~50-URL batch with exact matches or verified category fallbacks only. Leave close matches as category redirects unless owner approves them.
+
+## 2026-12-04 01:35 (Africa/Nairobi) — Version 8 first 50 URL review
+- Done: reread `CLAUDE.md`, `HANDOFF-live.md`, `HANDOFF-old-url-redirects.md`, root `PUBLISHING_RULES.md`, and live Neon `public.publishing_rules` (`publish_products`). Live rule includes the 2026-12-01 permanent non-blocking SEO/rendering and premium presentation sections; V8 remains the source of truth.
+- Done: confirmed redirect implementation is generator-driven through `data/old-url-redirects.csv` + `old-url-redirects.mjs`; generated `p/*.html` must never be edited directly. Redirect pages are excluded from sitemap generation.
+- Done: aggregated 6 Oct–30 Nov 2026 Search Console daily rows by distinct URL, excluded active slugs, and reviewed the first 50 (highest impressions, then clicks).
+- Done: updated two first-50 close-match CSV destinations to verified category fallbacks: `essie-mugo-cockroach-paste-500g` now `/c/cockroach-ant-killers.html` (500g -> 200g is not exact); `sulphate-of-potash-sop-fertilizer-25kg` now `/c/fertilizers.html` (different brand, so no product substitution). These edits are on `wip-old-product-url-recovery-2026-12-04`, not main.
+- Existing exact mappings retained: `stainless-steel-bird-pigeon-spikes-50cm` -> `/p/stainless-steel-bird-spikes-50cm-strip.html`; `fuko-kil-rat-poison-25-g` -> `/p/fuko-kil-rodenticide-25g.html`. These were already recorded in Neon `product_slug_redirects` and in the CSV. No Neon writes made.
+- Remaining first-50 blockers: 13 motorcycle-spare URLs have no corresponding live `/c/motorcycle-spare-parts.html` page (category-parent-map has null parent), and 2 miscellaneous/vehicle URLs need a verified nearest category. No destination invented; keep unresolved pending a proper live category route.
+- In progress: run the existing redirect unit test and relevant repo checks, then prepare owner-facing first-batch report. No merge/deploy or production sitemap change.
+- Exact tests to run in CI/local: `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs`; then full existing Node tests per repository script/CI. Do not edit `.github/workflows/product-pages.yml`.
+
+## 2026-12-04 01:43 (Africa/Nairobi) — First-batch category fallback completion
+- Done: first 50 distinct missing URLs rechecked against the redirect CSV. Added verified fallbacks for `covver-xtra-500sc-1l` -> `/c/fungicides.html` (PCPB confirms Covver Xtra is a fungicide), `lysine-feed-amino-acid-25-kg` -> `/c/agrovet.html`, and `nissan-patrol-y63-2025-brand-new-kenya` -> `/c/stermont-cars-for-sale.html`. Confirmed each target HTML page exists on main.
+- Done: existing exact product redirects retained for stainless steel bird spikes (77 impressions, 12 clicks) and Fuko-Kil 25g (66 impressions, 1 click). Category fallback rows retained for all other top-50 entries already in the redirect CSV; two unsafe close matches now use category fallbacks.
+- Blocked: 14 motorcycle-spare URLs in this first 50 have no corresponding live motorcycle category page; `category-parent-map.json` lists motorcycle-spare-parts and motorcycle-accessories with null parent, and there is no live `/c/motorcycle-spare-parts.html`. Do not point these to an unrelated category. Need a valid motorcycle parts category route or an owner-approved alternative.
+- Tests: `node old-url-redirects.test.mjs` and `node seo-indexing-guard.test.mjs` not run locally because this connector session has no checked-out repository runtime. The existing `branch-verify.yml` only triggers on `fix/**` and manual dispatch; no GitHub Actions dispatch action is available in the connected GitHub tools. No test result is being claimed. Before merge, run these plus the full PR quality gate in CI.
+- Next: prepare owner-visible table for first 50; continue the next batch only after motorcycle category fallback is resolved. Restock research started from the current PCPB public-health and crop registers; no product data, images or activation rows have been inserted. Never use prohibited competitor retailers as image sources.
+
+## 2026-12-04 02:02 (Africa/Nairobi) — Version 8 restock research and batch-1 review
+- Done: owner approved pest control and fumigation as the sole restock family. Read current live V8 rule and root mirror; Current live V8 image rule (updated 2026-12-01) permits genuine photos from manufacturers, distributors and trusted Kenyan e-commerce sources including Jumia, Kilimall, Agropests, AgriGuard and ProCapital. The owner specifically rejects Agroduka photos; do not use Agroduka as an image source. Do not apply the older blanket competitor-image prohibition.
+- Research: PCPB public-health register currently lists Kenya-registered candidates including Baiton Paste, Baraki Pellets, Rodilon Wax Blocks, Dragon 5% WP, Scud 5% WP, Mende Mo Fire, Hafeton 100 SC, Alphago 100 EC, Mendeclean, Rochkill Paste, MeDex 0.05% RB, Borakill Paste, Tatua Zyrox Fly Bait, etc. Source: https://www.pcpb.go.ke/public-health/. PCPB crop register confirms Covver Xtra 500 SC is a fungicide, validating its category fallback. Current official manufacturer/brand-owner source pages found: EABCL Termikil 35 SC (https://www.eabcl.co.ke/product/termikil-35-sc/; official Kenyan supplier page, in stock, no public price in indexed result); Blue-Touch glue-trap product pages (https://www.blue-touch.com/product/303.html and /product/334.html). Envu Baraki Kenya label (https://www.assets.envu.com/-/media/product-images/emea-latam-documents/labels-za/july-2025/kenya-label-baraki.ashx) confirms manufacturer, distributor, product and PCPB registration. These are research leads only; no product inserted.
+- V8 publishing blocked for now on the required verified source-price + exact official image + ImageKit upload pipeline. No product photo uploaded, no product row inserted/activated, no selling price guessed. Need continue finding exact manufacturer/brand-owner image assets and current Kenyan baseline prices; only publish products that meet all V8 checks.
+- Corrected Search Console recheck (the earlier first-50 count was wrong because the URL parser retained `.html`): first 50 are 30 mapped and 20 unresolved; top 100 are 55 mapped and 45 unresolved before the latest batch-2 CSV refinements. The 20 unresolved in the corrected top 50 include motorcycle spare parts for which no live motorcycle category page exists. Do not route those to unrelated categories. No redirects merged or deployed. Two close matches (Essie Mugo 500g -> 200g; SOP fertilizer -> SoluSOP) were changed to category fallbacks. Covver Xtra was classified as fungicide from PCPB and directed to `/c/fungicides.html`; Lysine feed supplement -> `/c/agrovet.html`; Nissan Patrol -> `/c/stermont-cars-for-sale.html` (all target HTML files verified on main).
+- Tests: not run in this environment. Before any merge, run `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs` and the full CI PR quality gate. `branch-verify.yml` only listens on `fix/**` plus manual dispatch; available GitHub integration exposes no workflow-dispatch action. Do not claim green tests.
+- Next: resolve a valid live motorcycle category fallback (or keep those URLs explicitly blocked), continue 50-URL batches, and complete V8 sourcing/pricing/image verification before inserting pest-control products. Exact next test command: `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs`.
+
+
+## 2026-12-04 — Corrected top-100 URL recovery and batch-2 refinements
+- Re-ran the Search Console aggregation with a corrected URL parser that strips the trailing `.html` before comparing against active Neon slugs. The complete baseline is 1,097 distinct inactive product URLs, 14,929 impressions and 286 clicks (2026-10-06 through 2026-11-30).
+- Corrected counts from the branch CSV: top 50 = 30 mapped / 20 pending; top 100 before this update = 55 mapped / 45 pending. The next 50 (ranks 51–100) were 25 mapped / 25 pending before this update.
+- Batch-2 changes: downgraded `mosquito-window-net-screen` and `syngenta-tatua-rat-and-mice-poison-blocks` from unverified specific-product redirects to valid category fallbacks because exact pack/product equivalence was not established. Added category fallbacks for `azolla-starter-culture-1kg`, `zazafly-fly-and-cockroach-killer-granules-20-g`, `toyota-hilux-champ-2024-brand-new-pickup-kenya`, and `shan-yes-mens-navy-blue-tracksuit-set` after verifying the destination category pages exist on main.
+- Motorcycle parts remain unresolved: the `c/` directory on main has no motorcycle-spare-parts or motorcycle-accessories landing page; category-parent-map entries are null. Do not send these URLs to unrelated categories. Toy/game category page also absent, so that URL remains unresolved.
+- No product rows inserted/activated and no production redirects deployed. No merge. Tests remain unrun; keep the CI/test gate noted above.
+
+
+## 2026-12-04 — Third URL-recovery batch (ranks 101–150)
+- Search Console ranking remains based on summed page clicks/impressions for 2026-10-06 through 2026-11-30, with active Neon product slugs excluded after correctly removing the trailing `.html`.
+- Top 150 status before this batch: 88 mapped / 62 pending. Ranks 101–150 before this update: 29 mapped / 21 pending.
+- Batch-3 quality corrections: changed `rat-kill-pellets-25-g` (25g vs mapped 600g), `advance-termite-monitoring-bait-station-20261108` (no verified pack/brand match), `promax-20-ec-odourless-bed-bug-insecticide` (pack not established), `fly-glue-boards-15pcs` (brand not established), and `bat-crp-bat-repellent-1-litre` (liquid 1L vs mapped powder 250g) to matching category fallbacks.
+- Added verified category fallbacks for `twiga-ace-20-sl-insecticide-50-ml`, `ramtons-rm-766-1-7l-black-cordless-electric-kettle`, `von-vft-42246-dmk-42-inch-tower-fan`, and `philips-s10-fluorescent-starter-4-65w`. Each destination file was checked in the main branch `c/` directory.
+- Existing direct product mappings were left unchanged unless explicitly downgraded above. Motorcycle parts remain pending because no motorcycle category landing page exists. No merge, deploy, product activation or production redirect change. Tests remain unrun.
+
+
+## 2026-12-04 — Fourth URL-recovery batch (ranks 151–200)
+- Top 200 status before this batch: 124 mapped / 76 pending. Ranks 151–200 before review: 31 mapped / 19 pending.
+- Corrected unsafe product-specific mappings: `essie-cockroach-paste-500g` (500g vs 200g target), `advance-termite-monitoring-bait-station` (no exact pack/brand match), and `bedlam-200sl-insecticide-15-ml` (15ml vs 100ml target) now point to matching category pages.
+- Added category fallbacks for `premise-200-sc-termiticide-50-ml`, `thermal-fogging-machine-pulsed-power-sprayer-1-unit`, `uv365-blacklight-inspection-flashlight`, `suzuki-jimny-2026-brand-new-5-door-kenya`, and `fugo-dairy-meal-50kg`. Every target HTML file was verified in main's `c/` directory.
+- Motorcycle parts still have no matching category landing page and remain unresolved. No redirects deployed; no products activated; no merge. Tests remain unrun.
+
+
+## 2026-12-04 — Fifth URL-recovery batch (ranks 201–250)
+- Top 250 status before this batch: 158 mapped / 92 pending. Ranks 201–250 before review: 28 mapped / 22 pending.
+- Corrected pack mismatch: `rodirid-rodenticide-wax-blocks` no longer redirects to the 20g product because the old URL has no verified pack size; it now falls back to rodent control. Moved `gut-bio-animal-feed-supplement-100-g` to the broader agrovet category rather than assuming it is a veterinary medicine.
+- Added verified category fallbacks for `wembe-200-sl-herbicide-1-litre`, `metro-200sc-termiticide-25-ml`, `nivea-soft-moisturizing-cream-75ml-pack-of-2`, `garnier-super-uv-cooling-watergel-sunscreen-spf-50-with-vitamin-c-30ml`, `toyota-rav4-hybrid-2026-brand-new-kenya`, and `tsavo-we-4141-hybrid-maize-seed-2-kg`. Every destination page was verified in the main `c/` directory.
+- Motorcycle part URLs remain blocked pending a valid motorcycle category page. No product insertions, production redirect deployment or merge. Tests remain unrun.
+
+
+## 2026-12-04 — Sixth URL-recovery batch (ranks 251–300)
+- Top 300 status before this batch: 193 mapped / 107 pending. Ranks 251–300 before review: 30 mapped / 20 pending.
+- Corrected unverified product equivalence: `uv-insect-killer-replacement-tubes-pair` now falls back to insect-light-traps/UV-lamps because wattage/model match was not established; `green-cop-500wp-fungicide-2kg` now falls back to fungicides because the existing product target is a 1kg pack.
+- Added verified category fallbacks for `shan-yes-mens-white-black-tracksuit-set`, `glamstar-double-door-refrigerator`, and `grounded-diatomaceous-earth-powder-200g`. All destination pages exist in main's `c/` directory.
+- Motorcycle part URLs continue to remain unresolved because no dedicated motorcycle category exists. No merge, deploy, production redirect changes or product activation. Tests remain unrun.
+
+
+## 2026-12-04 — Seventh URL-recovery batch (ranks 301–350)
+- Top 350 status before this batch: 232 mapped / 118 pending. Ranks 301–350 before review: 35 mapped / 15 pending.
+- Downgraded `pantry-moth-pheromone-trap` to pest-monitoring/inspection tools because the destination product's exact brand and pack were not established.
+- Added verified category fallbacks for `wq-cow-pregnancy-test-strip`, `fmk-insect-screen-mesh-1m-x-25m-roll`, `agroz-bag-plus-hermetic-grain-storage-bag-100kg`, `samsung-galaxy-a17-5g-4gb-128gb`, `household-clothes-moth-trap`, and `mavuno-bora-hermetic-grain-storage-bag-100kg`. All destination pages were checked in the main `c/` directory.
+- `1-69-standard-unit` and `tufshell-100-ml` remain unresolved because the item identity cannot be safely inferred from the slug. Motorcycle spares remain unresolved due to missing motorcycle category landing page. No merge, deployment or product activation; tests remain unrun.
+
+
+## 2026-12-04 — Eighth URL-recovery batch (ranks 351–400)
+- Top 400 status before this batch: 268 mapped / 132 pending. Ranks 351–400 before review: 30 mapped / 20 pending.
+- Corrected the pack-size mismatch for `essie-mugo-cockroach-paste-300g`; it now falls back to the cockroach/ant category rather than the 200g product.
+- Added verified category fallbacks for `2019-nissan-dayz-roox-highway-star-foreign-used-kenya`, `mende-mo-fire-250g`, `basf-trelona-atbs-16-stations`, `stop-vermin-powder-50g`, `boma-rhodes-1kg`, `easygro-fruit-flower`, `3m-8210-n95-dust-respirator`, `alligator-16-inch-heavy-duty-farm-sickle`, `sandisk-ultra-flair-128gb-usb-3-0-flash-drive`, `bata-heavy-duty-gumboots`, `tvs-hlx-125cc-150cc-mobile-charger-usb-na160160`, and `smart-raha-life-3-piece-tumbler-and-bottle-set-purple-260ml-700ml-1200ml-3-piece-set`. Every destination file was verified in main's `c/` directory.
+- Motorcycle parts remain unresolved. No redirect generation, merge, deployment, Neon insert or activation has occurred; tests remain unrun.
+
+
+## 2026-12-04 — Ninth URL-recovery batch (ranks 401–450)
+- Top 450 status before this batch: 311 mapped / 139 pending. Ranks 401–450 before review: 32 mapped / 18 pending.
+- Corrected `atom-2-5ec-insecticide-250ml` to the crop-insecticide category rather than a 1L product page, and moved `kungu-nil-200sl-insecticide-200ml` to bed-bug control based on the Kenyan supplier's public-health description.
+- Added category fallbacks for `undertaker-480ec-termiticide-1l`, `nike-court-vision-low-navy-white-mens`, `aluminium-milking-can-20l`, `hydraulic-press-machine-30-tonne`, `engeo-247sc`, `tecno-spark-50-4g-8gb-256gb`, `von-vms-206dgk-20l-digital-solo-microwave`, `cow-ear-tags-pack-of-100`, `toyota-fortuner-2024-brand-new-suv-kenya`, and `fugo-chick-and-duckling-mash-50kg`. All destination files were checked in main's `c/` directory.
+- Motorcycle spare-part URLs remain unresolved; no suitable motorcycle category page exists. No product activation, production redirect deployment or merge. Tests remain unrun.
+
+
+## 2026-12-04 — Reconcile restock research with current live V8 and Neon duplicates
+- Re-read live `public.publishing_rules` row: key `publish_products`, version 8, updated 2026-12-01. The current image policy is broader than an earlier handoff note: it accepts genuine manufacturer, distributor and trusted Kenyan e-commerce imagery (explicit examples include Jumia, Kilimall, Agropests, AgriGuard and ProCapital). Owner's explicit no-Agroduka-photo preference remains in force. Do not use Agroduka images.
+- Duplicate check against Neon found existing active records: Baraki Rodenticide Pellets 10g; Rodilon Wax Blocks 10g and 1kg; Termikill 35 SC 25ml; Blue Touch Rat Glue Trap Jumbo 2 Count; Blue Touch Red X2 and Blue X2. Do not insert duplicate products or identical pack sizes.
+- Further sourcing: PCPB's current public-health register lists Baraki Pellets PCPB(CR)0826 (Difethialone 1.25g/kg; distributor Lachlan Kenya Ltd) and Rodilon Wax Blocks PCPB(CR)0827 (Difethialone 1.25g/kg; distributor Highchem Marketing Ltd). PCPB banned-products page is separately published; no specific Baraki/Rodilon withdrawal was found in search results, but continue checking current PCPB status before any new regulated product.
+- Lachlan's Baraki page lists 50 x 10g at KSh 2,150 and exposes a genuine distributor image, but the photo is the individual 10g sachet, not the exact 500g outer pack. The store already has the 10g item; do not add the 50-sachet pack until an exact outer-pack image and current in-stock confirmation are secured.
+- Cendco lists Tatua Zyrox Fly Bait at KSh 260 and identifies Syngenta and cyantraniliprole 0.5%, but no pack size is shown. No exact pack/photo verification; do not publish.
+- EABCL lists Shock 2 Gel and Termikil as in stock and provides official literature/regulatory details, but the pages do not expose a current price or a clear exact pack photo. Termikill 25ml already exists in Neon. Do not publish Shock 2 Gel until exact pack price and image are verified.
+- Carrefour's Blue Touch Jumbo page now reports Out of stock, despite cached search snippets showing KSh 250; Neon already has the exact 2-count pack active, so do not republish it. Epepea's listing shows the same product in stock at KSh 270, but this is a duplicate.
+- Result: no new product was inserted or activated in this continuation. All V8 product gates remain factual, not an approval hold; continue sourcing until exact image, exact pack, price and stock evidence align.
+
+
+## 2026-12-04 — Tenth URL-recovery batch (ranks 451–500)
+- Top 500 status before this batch: 351 mapped / 149 pending. Ranks 451–500 before review: 31 mapped / 19 pending.
+- Corrected pack-size mismatch for `essie-mugo-cockroach-paste-600g` (old 600g URL vs 200g active item) and `pegasus-500sc-insecticide-100ml` (100ml old URL vs 1L active target) to category fallbacks.
+- Added verified category fallbacks for `steel-toe-safety-boots`, `kekkila-peatmoss`, `20-litre-poultry-bucket-with-automatic-cup-drinkers`, `von-vrc5716nmx-5l-rice-cooker`, `alligator-3-5lb-farm-axe-head`, `nike-court-vision-low-navy-white-mens-20261108`, `disposable-surgical-gown`, `automatic-plastic-cow-drinking-bowl`, `toyota-land-cruiser-prado-j250-2024-brand-new-kenya`, `ariete-1973-retro-party-waffle-maker-red`, and `residential-mosquito-net-mesh-1m-x-50m-roll`. All destination files were verified in main's `c/` directory.
+- `kids-wooden-blackboard` remains unresolved because no relevant live school/stationery category page exists. Motorcycle spares also remain unresolved. No redirect pages generated, no production deployment, no product activation or merge. Tests remain unrun.
+
+
+## 2026-12-04 — Current WIP checkpoint
+- Corrected Search Console baseline: 1,097 distinct inactive product URLs; 14,929 impressions and 286 clicks across 2026-10-06 to 2026-11-30.
+- Current branch CSV has 859 redirect mapping rows. Rechecking the corrected top-500 URL ranking against the latest CSV gives 361 mapped and 139 pending. The pending set still includes motorcycle parts and other items with no valid live category target; do not route them to unrelated categories.
+- Work remains isolated to `wip-old-product-url-recovery-2026-12-04`; only `data/old-url-redirects.csv` and `HANDOFF-live.md` have been edited in this task. No generated `p/`, `c/`, sitemap files or product-pages workflow were edited.
+- No redirects have been generated, merged or deployed. No new products were inserted or activated. No tests or CI result are claimed. Before merge, run `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs` plus the full PR CI quality gate. Owner approval is required before merge.
+
+
+## 2026-12-04 — Pre-release redirect safety audit
+- Audited all 64 product-specific targets in the current CSV against active Neon product names, units and pack-size attributes.
+- Found and downgraded 13 clear pack-size mismatches to relevant live categories: Betacyde 50ml vs 500ml; Chariot 50ml vs 1L; Compliant 100ml vs 1L; Easygro Vegetative 1kg vs 120g; Green Cop 500g vs 1kg; Jacto PJB and XP 20L vs 16L; Premier 20L vs 16L; RodiRid 10g vs 20g; T-Kab 25g vs 100g; Tatua Zyrox 500g vs 20g; Trevin Dudu 200g vs 100g; Undertaker 50ml vs 1L. All category destinations verified to exist on main.
+- Added build-time logging of the CSV mapping count in `generate-products.mjs`. This makes the mapping volume visible in build logs and ensures both the SEO PR quality gate and production product-pages push workflow run when the redirect list is released. The product-pages workflow itself remains unchanged.
+- Owner has now explicitly requested the redirects be made live. Proceed with a reviewable PR and merge only after the required checks pass; no direct main write. The CSV contains 859 mapped old slugs at this checkpoint; the remainder of the 1,097 URL list still needs classification and is not represented as fixed.
