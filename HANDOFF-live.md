@@ -859,4 +859,11 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Top 150 status before this batch: 88 mapped / 62 pending. Ranks 101–150 before this update: 29 mapped / 21 pending.
 - Batch-3 quality corrections: changed `rat-kill-pellets-25-g` (25g vs mapped 600g), `advance-termite-monitoring-bait-station-20261108` (no verified pack/brand match), `promax-20-ec-odourless-bed-bug-insecticide` (pack not established), `fly-glue-boards-15pcs` (brand not established), and `bat-crp-bat-repellent-1-litre` (liquid 1L vs mapped powder 250g) to matching category fallbacks.
 - Added verified category fallbacks for `twiga-ace-20-sl-insecticide-50-ml`, `ramtons-rm-766-1-7l-black-cordless-electric-kettle`, `von-vft-42246-dmk-42-inch-tower-fan`, and `philips-s10-fluorescent-starter-4-65w`. Each destination file was checked in the main branch `c/` directory.
-- Exact-looking same-pack matches retained for DAP MAP? No changes to existing direct product mappings in this batch unless noted above. Motorcycle parts remain pending because no motorcycle category landing page exists. No merge, deploy, product activation or production redirect change. Tests remain unrun.
+- Existing direct product mappings were left unchanged unless explicitly downgraded above. Motorcycle parts remain pending because no motorcycle category landing page exists. No merge, deploy, product activation or production redirect change. Tests remain unrun.
+
+
+## 2026-12-04 — Fourth URL-recovery batch (ranks 151–200)
+- Top 200 status before this batch: 124 mapped / 76 pending. Ranks 151–200 before review: 31 mapped / 19 pending.
+- Corrected unsafe product-specific mappings: `essie-cockroach-paste-500g` (500g vs 200g target), `advance-termite-monitoring-bait-station` (no exact pack/brand match), and `bedlam-200sl-insecticide-15-ml` (15ml vs 100ml target) now point to matching category pages.
+- Added category fallbacks for `premise-200-sc-termiticide-50-ml`, `thermal-fogging-machine-pulsed-power-sprayer-1-unit`, `uv365-blacklight-inspection-flashlight`, `suzuki-jimny-2026-brand-new-5-door-kenya`, and `fugo-dairy-meal-50kg`. Every target HTML file was verified in main's `c/` directory.
+- Motorcycle parts still have no matching category landing page and remain unresolved. No redirects deployed; no products activated; no merge. Tests remain unrun.
