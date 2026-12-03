@@ -2,6 +2,7 @@
 // Queue: data/photo-queue.txt. Results: data/photo-results.json (written by the workflow).
 // Requires IMAGEKIT_PRIVATE_KEY and the sharp package installed by the workflow.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { assertAllowedPhotoSource, isBlockedPhotoSource } from './photo-source-policy.mjs';
 
 const IK_UPLOAD = 'https://upload.imagekit.io/api/v1/files/upload';
 const IK_ENDPOINT = 'https://ik.imagekit.io/w6hxfnwmw';
@@ -71,7 +72,7 @@ export function extractImageCandidates(html, baseUrl, productName = '') {
     if (!v || typeof v !== 'string') return;
     try {
       const abs = new URL(v.trim().replace(/&amp;/g, '&'), baseUrl).href;
-      if (/^https:/i.test(abs)) {
+      if (/^https:/i.test(abs) && !isBlockedPhotoSource(abs)) {
         const prior = ranked.get(abs);
         if (!prior || score > prior.score) ranked.set(abs, { url: abs, score });
       }
@@ -117,11 +118,13 @@ export function extractImageCandidates(html, baseUrl, productName = '') {
 
 async function resolveSources(src, productName = '') {
   const page = normalizePageUrl(src);
+  assertAllowedPhotoSource(page);
   const r = await fetch(page, {
     headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,' + IMAGE_ACCEPT, ...(refererFor(page) ? { Referer: refererFor(page) } : {}) },
     redirect: 'follow', signal: AbortSignal.timeout(15000)
   });
   if (!r.ok) throw new Error(`source page HTTP ${r.status}`);
+  assertAllowedPhotoSource(r.url);
   const type = (r.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (type.startsWith('image/')) return { list: [r.url], from: 'direct' };
   if (type === 'text/html' || type === 'application/xhtml+xml' || type.includes('xml')) {
@@ -134,6 +137,7 @@ async function resolveSources(src, productName = '') {
 }
 
 async function uploadOne(name, src) {
+  assertAllowedPhotoSource(src);
   const referer = refererFor(src);
   const download = await fetch(src, {
     headers: { 'User-Agent': UA, Accept: IMAGE_ACCEPT, ...(referer ? { Referer: referer } : {}) },
@@ -141,6 +145,7 @@ async function uploadOne(name, src) {
   });
   const contentType = (download.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!download.ok) return { error: `image download HTTP ${download.status} (${contentType || 'no content-type'})` };
+  if (isBlockedPhotoSource(download.url)) return { error: `blocked competitor photo redirect: ${new URL(download.url).hostname}` };
   if (!contentType.startsWith('image/')) return { error: `rejected source response: expected image/*, received ${contentType || 'missing content-type'} (HTML/block pages are never uploaded)` };
 
   const input = Buffer.from(await download.arrayBuffer());
