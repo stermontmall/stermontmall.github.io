@@ -13104,5 +13104,33 @@
     "source": "https://imaginecare.co.ke/product/duro-tekk-battery-sprayer/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "bactrocera-block-only-v8-20261203",
+    "source": "https://agroduka.com/images/product/Bactrocera%20block%20-%20container.jpg",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "tutrack-pheromone-lure-v8-20261203-retry",
+    "source": "https://kihysoco.com/product/tutrack-pheromone/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "duro-tekk-battery-sprayer-16l-v8-20261203-direct",
+    "source": "https://imaginecare.co.ke/wp-content/uploads/2021/09/buy-Duro-Tekk-Battery-Sprayer-500x500.jpg?v=1684477843",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/duro-tekk-battery-sprayer-16l-v8-20261203-direct_ZAMKZMSeBO.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/duro-tekk-battery-sprayer-16l-v8-20261203-direct_ZAMKZMSeBO.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 13781,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://imaginecare.co.ke/wp-content/uploads/2021/09/buy-Duro-Tekk-Battery-Sprayer-500x500.jpg?v=1684477843",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
