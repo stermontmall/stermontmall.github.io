@@ -1,0 +1,32 @@
+name: one-off-phone-swap
+# Temporary, one-time job. Replaces the old phone/WhatsApp number with +254 748 888 230 across the repo
+# (HANDOFF*.md history notes are left alone), commits the result to this branch, then this file is deleted.
+on:
+  push:
+    branches: [wip-update-phone-number-254748888230]
+    paths: ['.github/workflows/one-off-phone-swap.yml']
+permissions:
+  contents: write
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace old number everywhere
+        run: |
+          set -e
+          grep -rIlE '789514060|789 514 060|789-514-060' . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github --exclude='HANDOFF*.md' > /tmp/files.txt || true
+          echo "files to change: $(wc -l < /tmp/files.txt)"
+          if [ -s /tmp/files.txt ]; then
+            xargs -a /tmp/files.txt -d '\n' sed -i -e 's/789514060/748888230/g' -e 's/789 514 060/748 888 230/g' -e 's/789-514-060/748-888-230/g'
+          fi
+          git diff --stat | tail -1
+          echo "== still containing old number (should only be HANDOFF notes) =="
+          grep -rIlE '789514060|789 514 060|789-514-060' . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github || true
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Change phone and WhatsApp number to +254 748 888 230"
+          git push
