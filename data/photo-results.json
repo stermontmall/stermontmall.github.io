@@ -13292,5 +13292,21 @@
     "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Actraz-1-litre-bottle-01-Copy.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "resolve-6-dust-12x10g",
+    "source": "https://shop.oshochem.com/product/resolve-6-dust/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/resolve-6-dust-12x10g_ah0eBvY0e.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/resolve-6-dust-12x10g_ah0eBvY0e.jpg",
+    "width": 700,
+    "height": 569,
+    "bytes": 111493,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/12/RESOLVE-DISPLAY-BOX-12x10g.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
