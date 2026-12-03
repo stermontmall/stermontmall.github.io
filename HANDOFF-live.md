@@ -852,3 +852,11 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Batch-2 changes: downgraded `mosquito-window-net-screen` and `syngenta-tatua-rat-and-mice-poison-blocks` from unverified specific-product redirects to valid category fallbacks because exact pack/product equivalence was not established. Added category fallbacks for `azolla-starter-culture-1kg`, `zazafly-fly-and-cockroach-killer-granules-20-g`, `toyota-hilux-champ-2024-brand-new-pickup-kenya`, and `shan-yes-mens-navy-blue-tracksuit-set` after verifying the destination category pages exist on main.
 - Motorcycle parts remain unresolved: the `c/` directory on main has no motorcycle-spare-parts or motorcycle-accessories landing page; category-parent-map entries are null. Do not send these URLs to unrelated categories. Toy/game category page also absent, so that URL remains unresolved.
 - No product rows inserted/activated and no production redirects deployed. No merge. Tests remain unrun; keep the CI/test gate noted above.
+
+
+## 2026-12-04 — Third URL-recovery batch (ranks 101–150)
+- Search Console ranking remains based on summed page clicks/impressions for 2026-10-06 through 2026-11-30, with active Neon product slugs excluded after correctly removing the trailing `.html`.
+- Top 150 status before this batch: 88 mapped / 62 pending. Ranks 101–150 before this update: 29 mapped / 21 pending.
+- Batch-3 quality corrections: changed `rat-kill-pellets-25-g` (25g vs mapped 600g), `advance-termite-monitoring-bait-station-20261108` (no verified pack/brand match), `promax-20-ec-odourless-bed-bug-insecticide` (pack not established), `fly-glue-boards-15pcs` (brand not established), and `bat-crp-bat-repellent-1-litre` (liquid 1L vs mapped powder 250g) to matching category fallbacks.
+- Added verified category fallbacks for `twiga-ace-20-sl-insecticide-50-ml`, `ramtons-rm-766-1-7l-black-cordless-electric-kettle`, `von-vft-42246-dmk-42-inch-tower-fan`, and `philips-s10-fluorescent-starter-4-65w`. Each destination file was checked in the main branch `c/` directory.
+- Exact-looking same-pack matches retained for DAP MAP? No changes to existing direct product mappings in this batch unless noted above. Motorcycle parts remain pending because no motorcycle category landing page exists. No merge, deploy, product activation or production redirect change. Tests remain unrun.
