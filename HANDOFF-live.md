@@ -895,3 +895,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Corrected the pack-size mismatch for `essie-mugo-cockroach-paste-300g`; it now falls back to the cockroach/ant category rather than the 200g product.
 - Added verified category fallbacks for `2019-nissan-dayz-roox-highway-star-foreign-used-kenya`, `mende-mo-fire-250g`, `basf-trelona-atbs-16-stations`, `stop-vermin-powder-50g`, `boma-rhodes-1kg`, `easygro-fruit-flower`, `3m-8210-n95-dust-respirator`, `alligator-16-inch-heavy-duty-farm-sickle`, `sandisk-ultra-flair-128gb-usb-3-0-flash-drive`, `bata-heavy-duty-gumboots`, `tvs-hlx-125cc-150cc-mobile-charger-usb-na160160`, and `smart-raha-life-3-piece-tumbler-and-bottle-set-purple-260ml-700ml-1200ml-3-piece-set`. Every destination file was verified in main's `c/` directory.
 - Motorcycle parts remain unresolved. No redirect generation, merge, deployment, Neon insert or activation has occurred; tests remain unrun.
+
+
+## 2026-12-04 — Ninth URL-recovery batch (ranks 401–450)
+- Top 450 status before this batch: 311 mapped / 139 pending. Ranks 401–450 before review: 32 mapped / 18 pending.
+- Corrected `atom-2-5ec-insecticide-250ml` to the crop-insecticide category rather than a 1L product page, and moved `kungu-nil-200sl-insecticide-200ml` to bed-bug control based on the Kenyan supplier's public-health description.
+- Added category fallbacks for `undertaker-480ec-termiticide-1l`, `nike-court-vision-low-navy-white-mens`, `aluminium-milking-can-20l`, `hydraulic-press-machine-30-tonne`, `engeo-247sc`, `tecno-spark-50-4g-8gb-256gb`, `von-vms-206dgk-20l-digital-solo-microwave`, `cow-ear-tags-pack-of-100`, `toyota-fortuner-2024-brand-new-suv-kenya`, and `fugo-chick-and-duckling-mash-50kg`. All destination files were checked in main's `c/` directory.
+- Motorcycle spare-part URLs remain unresolved; no suitable motorcycle category page exists. No product activation, production redirect deployment or merge. Tests remain unrun.
