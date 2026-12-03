@@ -13180,5 +13180,11 @@
     "image_source": "https://kejanicleaning.co.ke/wp-content/uploads/2025/01/kejanicleaning.co.ke-mortein-insecticide-crawling-inesct-killercik-400ml-crowling.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "goodknight-insecticide-aerosol-600ml-v8-20261203",
+    "source": "https://kejanicleaning.co.ke/shop/pest-control/goodknight-m-insect-aerosol-600ml/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
   }
 ]
