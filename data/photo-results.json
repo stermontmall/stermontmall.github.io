@@ -13148,5 +13148,37 @@
     "image_source": "https://www.elephant-vert.com/wp-content/uploads/2023/01/Le-mot-du-DG-2-martin-montbarbon.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "mortein-doom-led-refill-45ml-v8-20261203",
+    "source": "https://kejanicleaning.co.ke/shop/pest-control/mortein-doom-led-refill-45ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-doom-led-refill-45ml-v8-20261203_w4iLL8nxS.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-doom-led-refill-45ml-v8-20261203_w4iLL8nxS.jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 16264,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://kejanicleaning.co.ke/wp-content/uploads/2025/01/kejanicleaning.co.ke-mortein-doom-led-refill-45ml-mortein-doom-led-refill68.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mortein-crawling-insect-killer-400ml-v8-20261203",
+    "source": "https://kejanicleaning.co.ke/shop/pest-control/insecticides/mortein-insecticide-crawling-inesct-killercik-400ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-crawling-insect-killer-400ml-v8-20261203_3pEYGwwc1.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-crawling-insect-killer-400ml-v8-20261203_3pEYGwwc1.jpg",
+    "width": 400,
+    "height": 400,
+    "bytes": 12834,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://kejanicleaning.co.ke/wp-content/uploads/2025/01/kejanicleaning.co.ke-mortein-insecticide-crawling-inesct-killercik-400ml-crowling.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
