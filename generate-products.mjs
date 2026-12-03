@@ -1352,3 +1352,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger after verifying live publication of STM-002601 and STM-002602 termite inspection equipment on 2026-12-03.
 
 // V8 catalogue rebuild trigger: activate five verified pest-control products (batch 2026-12-03-v8-bulk-5).
+
+// V8 catalogue rebuild trigger after activating seven verified PPE products (batch 2026-12-04-ppe-seven).
