@@ -1354,3 +1354,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: activate five verified pest-control products (batch 2026-12-03-v8-bulk-5).
 
 // V8 catalogue rebuild trigger after activating seven verified PPE products (batch 2026-12-04-ppe-seven).
+
+// V8 catalogue rebuild trigger: verified seven PPE products STM-002645–STM-002651 active with ImageKit photos on 2026-12-04.
