@@ -13186,5 +13186,37 @@
     "source": "https://kejanicleaning.co.ke/shop/pest-control/goodknight-m-insect-aerosol-600ml/",
     "ok": false,
     "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "goodknight-insecticide-aerosol-600ml-direct-v8-20261203",
+    "source": "https://cdn.mafrservices.com/sys-master-root/h7d/h65/12456977661982/65401_Main.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/goodknight-insecticide-aerosol-600ml-direct-v8-20261203_uTh1_OlhzO.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/goodknight-insecticide-aerosol-600ml-direct-v8-20261203_uTh1_OlhzO.jpg",
+    "width": 1700,
+    "height": 1700,
+    "bytes": 68502,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://cdn.mafrservices.com/sys-master-root/h7d/h65/12456977661982/65401_Main.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "mortein-aiko-odourless-180ml-direct-v8-20261203",
+    "source": "https://cdn.mafrservices.com/pim-content/KEN/media/product/13362/13362_main.jpg?im=Resize%3D376",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-aiko-odourless-180ml-direct-v8-20261203_ypXytbjLN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-aiko-odourless-180ml-direct-v8-20261203_ypXytbjLN.jpg",
+    "width": 376,
+    "height": 376,
+    "bytes": 13318,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://cdn.mafrservices.com/pim-content/KEN/media/product/13362/13362_main.jpg?im=Resize%3D376",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
