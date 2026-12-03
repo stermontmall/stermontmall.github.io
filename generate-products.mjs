@@ -1337,3 +1337,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild after publishing STM-002565 through STM-002573 on 2026-11-30.
 // V8 catalogue rebuild trigger: activated pest-control products STM-002035, STM-002346 and STM-002352 on 2026-12-03.
 // V8 catalog rebuild trigger: published STM-002601 Super Mouse & Rat Glue Snare Traps 10-Piece Pack on 2026-12-03.
+// V8 catalog rebuild trigger: published 40 pest-control products on 2026-12-03; all 40 have verified ImageKit photos and passed duplicate checks.
