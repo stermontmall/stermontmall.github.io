@@ -920,3 +920,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Corrected pack-size mismatch for `essie-mugo-cockroach-paste-600g` (old 600g URL vs 200g active item) and `pegasus-500sc-insecticide-100ml` (100ml old URL vs 1L active target) to category fallbacks.
 - Added verified category fallbacks for `steel-toe-safety-boots`, `kekkila-peatmoss`, `20-litre-poultry-bucket-with-automatic-cup-drinkers`, `von-vrc5716nmx-5l-rice-cooker`, `alligator-3-5lb-farm-axe-head`, `nike-court-vision-low-navy-white-mens-20261108`, `disposable-surgical-gown`, `automatic-plastic-cow-drinking-bowl`, `toyota-land-cruiser-prado-j250-2024-brand-new-kenya`, `ariete-1973-retro-party-waffle-maker-red`, and `residential-mosquito-net-mesh-1m-x-50m-roll`. All destination files were verified in main's `c/` directory.
 - `kids-wooden-blackboard` remains unresolved because no relevant live school/stationery category page exists. Motorcycle spares also remain unresolved. No redirect pages generated, no production deployment, no product activation or merge. Tests remain unrun.
+
+
+## 2026-12-04 — Current WIP checkpoint
+- Corrected Search Console baseline: 1,097 distinct inactive product URLs; 14,929 impressions and 286 clicks across 2026-10-06 to 2026-11-30.
+- Current branch CSV has 859 redirect mapping rows. Rechecking the corrected top-500 URL ranking against the latest CSV gives 361 mapped and 139 pending. The pending set still includes motorcycle parts and other items with no valid live category target; do not route them to unrelated categories.
+- Work remains isolated to `wip-old-product-url-recovery-2026-12-04`; only `data/old-url-redirects.csv` and `HANDOFF-live.md` have been edited in this task. No generated `p/`, `c/`, sitemap files or product-pages workflow were edited.
+- No redirects have been generated, merged or deployed. No new products were inserted or activated. No tests or CI result are claimed. Before merge, run `node old-url-redirects.test.mjs && node seo-indexing-guard.test.mjs` plus the full PR CI quality gate. Owner approval is required before merge.
