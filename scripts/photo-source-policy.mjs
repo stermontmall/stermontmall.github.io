@@ -1,8 +1,8 @@
 // Block known competitor-retailer photo sources. Manufacturer, brand-owner and verified authorised-distributor assets remain eligible.
 const BLOCKED_HOSTS = [
-  'agroduka.com', 'agropests.com', 'carrefour.ke', 'mtolori.com',
+  'agroduka.com', 'agroduka.ke', 'agropests.com', 'agropests.co.ke', 'carrefour.ke', 'mtolori.com',
   'cheapdeals.co.ke', 'farmrescue.co.ke', 'kilimall.co.ke',
-  'jumia.co.ke', 'rafikipestcontrol.com'
+  'jumia.co.ke', 'rafikipestcontrol.com', 'mafrservices.com', 'mafretailproxy.com'
 ];
 const RETAILER_MARKERS = /(?:agroduka|agropests|carrefour|mtolori|cheapdeals|farmrescue|kilimall|jumia|rafikipest)/i;
 
