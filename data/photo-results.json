@@ -13490,5 +13490,37 @@
     "image_source": "https://maluttebio.com/3102-large_default/piege-pour-charancon-rouge-du-palmier.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "mealy-lure-planococcus-citri-v8-20261204-non-agroduka",
+    "source": "https://maluttebio.com/2980-product_main_2x/pheromone-cochenille-farineuse.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mealy-lure-planococcus-citri-v8-20261204-non-agroduka_X_GC4XY5m.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mealy-lure-planococcus-citri-v8-20261204-non-agroduka_X_GC4XY5m.jpg",
+    "width": 1500,
+    "height": 1500,
+    "bytes": 49967,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://maluttebio.com/2980-product_main_2x/pheromone-cochenille-farineuse.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "omnilure-rhynchophorus-ferrugineus-11-pack-v8-20261204-non-agroduka",
+    "source": "https://maluttebio.com/4218-product_main_2x/pheromone-charancon-rouge-du-palmier-3-mois.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/omnilure-rhynchophorus-ferrugineus-11-pack-v8-20261204-non-agroduka_CHd1WDoum.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/omnilure-rhynchophorus-ferrugineus-11-pack-v8-20261204-non-agroduka_CHd1WDoum.jpg",
+    "width": 1500,
+    "height": 1500,
+    "bytes": 60651,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://maluttebio.com/4218-product_main_2x/pheromone-charancon-rouge-du-palmier-3-mois.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
