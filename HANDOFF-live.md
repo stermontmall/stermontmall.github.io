@@ -874,3 +874,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Corrected pack mismatch: `rodirid-rodenticide-wax-blocks` no longer redirects to the 20g product because the old URL has no verified pack size; it now falls back to rodent control. Moved `gut-bio-animal-feed-supplement-100-g` to the broader agrovet category rather than assuming it is a veterinary medicine.
 - Added verified category fallbacks for `wembe-200-sl-herbicide-1-litre`, `metro-200sc-termiticide-25-ml`, `nivea-soft-moisturizing-cream-75ml-pack-of-2`, `garnier-super-uv-cooling-watergel-sunscreen-spf-50-with-vitamin-c-30ml`, `toyota-rav4-hybrid-2026-brand-new-kenya`, and `tsavo-we-4141-hybrid-maize-seed-2-kg`. Every destination page was verified in the main `c/` directory.
 - Motorcycle part URLs remain blocked pending a valid motorcycle category page. No product insertions, production redirect deployment or merge. Tests remain unrun.
+
+
+## 2026-12-04 — Sixth URL-recovery batch (ranks 251–300)
+- Top 300 status before this batch: 193 mapped / 107 pending. Ranks 251–300 before review: 30 mapped / 20 pending.
+- Corrected unverified product equivalence: `uv-insect-killer-replacement-tubes-pair` now falls back to insect-light-traps/UV-lamps because wattage/model match was not established; `green-cop-500wp-fungicide-2kg` now falls back to fungicides because the existing product target is a 1kg pack.
+- Added verified category fallbacks for `shan-yes-mens-white-black-tracksuit-set`, `glamstar-double-door-refrigerator`, and `grounded-diatomaceous-earth-powder-200g`. All destination pages exist in main's `c/` directory.
+- Motorcycle part URLs continue to remain unresolved because no dedicated motorcycle category exists. No merge, deploy, production redirect changes or product activation. Tests remain unrun.
