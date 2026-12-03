@@ -13218,5 +13218,63 @@
     "image_source": "https://cdn.mafrservices.com/pim-content/KEN/media/product/13362/13362_main.jpg?im=Resize%3D376",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "fruit-fly-mania-1l-v8-20261203",
+    "source": "https://www.kenyabiologics.com/wp-content/uploads/2017/04/Fruit-Fly-Mania-product-shot-02-1-300x200.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/fruit-fly-mania-1l-v8-20261203_JprkZUK7X.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/fruit-fly-mania-1l-v8-20261203_JprkZUK7X.jpg",
+    "width": 909,
+    "height": 1200,
+    "bytes": 167339,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.elephant-vert.com/wp-content/uploads/2023/01/Le-mot-du-DG-2-martin-montbarbon.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "meltrack-complete-set-v8-20261203",
+    "source": "https://agroduka.ke/meltrack-complete-set/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "mnb-pherolure-1l-v8-20261203",
+    "source": "https://agroduka.ke/mnb-pherolure-1-litre/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "omnilure-rhynchophorus-ferrugineus-v8-20261203",
+    "source": "https://agroduka.ke/omnilure-rhynchophorus-ferrugineus/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "agita-1gb-fly-bait-20g-v8-20261203",
+    "source": "https://agroduka.ke/agita-1gb-fly-bait/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "isaria-1l-v8-20261203",
+    "source": "https://agroduka.ke/isaria-1-litre/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "helitec-sc-500ml-v8-20261203",
+    "source": "https://agroduka.ke/helitec-sc/",
+    "ok": false,
+    "error": "source page HTTP 503"
+  },
+  {
+    "name": "delta-trap-koppert-v8-20261203",
+    "source": "https://agroduka.ke/delta-trap-en/",
+    "ok": false,
+    "error": "source page HTTP 503"
   }
 ]
