@@ -1359,3 +1359,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: verified seven PPE products STM-002645–STM-002651 active with ImageKit photos on 2026-12-04.
 
 // V8 brand metadata correction: supplier names are not product brands; unknown brands use Unbranded.
+
+// V8 rebuild trigger: replace seven PPE product photos with user-supplied clean ImageKit images (2026-12-04).
