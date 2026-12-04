@@ -47,6 +47,12 @@
         fallback.appendChild(originalMain.cloneNode(true));
       }
 
+      // Snapshot the original page styles before changing anything so a failed product
+      // hydration can restore the exact server-rendered page without leaving shell CSS active.
+      var originalStyles = Array.prototype.slice.call(document.head.querySelectorAll('link[rel="stylesheet"],style')).map(function (node) {
+        return { node: node, disabled: !!node.disabled };
+      });
+
       // Turn off the static product-page CSS before loading shell styles; generic rules such as
       // "main { max-width: ... }" would otherwise distort the app's own #views layout.
       Array.prototype.forEach.call(document.head.querySelectorAll('link[rel="stylesheet"],style'), function (node) {
@@ -67,7 +73,6 @@
         }
       });
 
-      var originalStyles = Array.prototype.slice.call(document.head.querySelectorAll('link[rel="stylesheet"],style'));
       var originalChildren = Array.prototype.map.call(document.body.childNodes, function (node) { return node.cloneNode(true); });
       var productFallbackRestored = false;
       var restoreProductFallback = function () {
@@ -76,7 +81,7 @@
         if (productPage && productPage.classList.contains('open')) return;
         productFallbackRestored = true;
         document.body.replaceChildren.apply(document.body, originalChildren);
-        originalStyles.forEach(function (node) { node.disabled = false; });
+        originalStyles.forEach(function (entry) { entry.node.disabled = entry.disabled; });
         clearDeepOpen();
         window.__STM_PRODUCT_ROUTE_FALLBACK = true;
       };
