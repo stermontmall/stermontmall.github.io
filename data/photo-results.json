@@ -13710,5 +13710,53 @@
     "image_source": "https://botachem.com/static/img/termitop.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "bajaj-boxer-bm150-cylinder-block-assembly-36pf0002-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/bajaj-boxer-bm150cc-cylinder-block-assy-36pf0002/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "bajaj-boxer-bm150-4-gear-speedometer-dashboard-class-one-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/bajaj-boxer-bm150cc-4-gear-speedometer-assy-dashboard-class-one/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "tvs-hlx-150cc-cylinder-block-assembly-ocelot-2070h231-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/tvs-hlx-150cc-5-gear-cylinder-block-assy-ocelot-2070h231/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "bajaj-boxer-bm150-cylinder-head-36pf0001-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/bajaj-boxer-150cc-cylinder-head/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "bajaj-boxer-bm150-5-gear-crankshaft-assy-pf531033-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/bajaj-boxer-bm-150cc-5-gear-crankshaft-assy-pf531033/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "bajaj-boxer-bm150-clutch-friction-disc-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/bajaj-boxer-150cc-clutch-disc-wheel-clutch/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "tvs-hlx-150cc-gear-primary-driven-assembly-n5081540-4-gear-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/tvs-hlx-150cc-gear-primary-driven-assy-n5081540-4-gear/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "tvs-hlx-150cc-5-gear-chain-sprocket-kit-drive-set-n6321170-v8-20261204",
+    "source": "https://fdrautogarage.co.ke/product/tvs-hlx-150cc-5-gear-chain-sprocket-kit-drive-set-n6321170/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
   }
 ]
