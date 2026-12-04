@@ -37,6 +37,27 @@ assert.equal(resolve({ saved: 'cart', pathname: '/c/fumigation-chemicals.html' }
 assert.equal(resolve({ saved: 'cart', search: '?q=desk-lamp' }), 'home', 'search deep link takes precedence over saved tab');
 assert.equal(resolve({ saved: 'cart', search: '?tab=unknown' }), 'cart', 'unknown explicit tab is ignored and the saved tab is restored');
 
+
+// Category URL resolution is deliberately slug-first. A child route must keep its child
+// selection even when the product feed currently has no in-stock item in that child.
+const routeStart = source.indexOf('function resolveCategoryRoute(');
+const routeEnd = source.indexOf('\nfunction openCatLink(', routeStart);
+assert.ok(routeStart >= 0 && routeEnd > routeStart, 'production category route resolver must exist');
+const routeResolver = source.slice(routeStart, routeEnd);
+const resolveCategoryRoute = vm.runInNewContext('(' + routeResolver.replace(/^function resolveCategoryRoute/, 'function') + ')');
+const routeRows = [
+  { id: 'parent-id', slug: 'agrovet', parent_id: null, name: 'Agrovet' },
+  { id: 'child-id', slug: 'farm-garden-tools', parent_id: 'parent-id', name: 'Farm & Garden Tools' },
+];
+const routeParents = [{ id: 'agrovet', name: 'Agrovet', subs: ['Farm & Garden Tools'] }];
+assert.deepEqual(JSON.parse(JSON.stringify(resolveCategoryRoute('farm-garden-tools', routeRows, routeParents))),
+  { chip: 'agrovet', sub: 'Farm & Garden Tools' }, 'a legacy redirect to a child category opens that exact child');
+assert.deepEqual(JSON.parse(JSON.stringify(resolveCategoryRoute('agrovet', routeRows, routeParents))),
+  { chip: 'agrovet', sub: '' }, 'a parent category URL opens the parent category');
+assert.equal(resolveCategoryRoute('missing-category', routeRows, routeParents), null, 'unknown category slugs are not misrouted');
+assert.match(source, /subs: cats\.filter\(s => s\.parent_id === c\.id && !s\.is_promo\)/,
+  'active category routes stay addressable even when they have no in-stock products');
+
 assert.match(source, /sessionStorage\.setItem\('shell\.activeTab',\s*tab\)/, 'tab changes persist the active tab');
 assert.match(source, /function goTab\(tab\)[\s\S]*?history\.pushState\(st, ''\)[\s\S]*?history\.replaceState\(st, ''\)/, 'tab navigation preserves the Home-back history rule');
 // Shared cart link (/?cart=id:qty,...): parsed by the production CART_DEEP block, opens the Cart tab, bad lines are dropped.
