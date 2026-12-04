@@ -7,14 +7,11 @@
   var path = location.pathname;
   if (!/^\/(?:p|c)\/[A-Za-z0-9._~-]+\.html$/i.test(path) || window.__stmFullShellLoading) return;
 
-  // Product pages are complete, server-rendered documents. Keep them visible as-is:
-  // replacing them with the homepage shell before the async catalogue lookup finishes
-  // can strand visitors on Home when the lookup or app bootstrap fails. The product
-  // page already has WhatsApp ordering and a shell checkout link, so it needs no hydration.
-  if (/^\/p\//i.test(path)) return;
-
+  // Product pages must hydrate the real shell in place so direct /p/<slug>.html links
+  // open the selected product, not a detached static page or the homepage. Keep the
+  // server-rendered document as a fallback if the shell/app bootstrap fails.
   window.__stmFullShellLoading = true;
-  var isProductRoute = false;
+  var isProductRoute = /^\/p\//i.test(path);
   if (isProductRoute) document.documentElement.classList.add('deep-open');
   var clearDeepOpen = function () { document.documentElement.classList.remove('deep-open'); };
 
@@ -50,6 +47,12 @@
         fallback.appendChild(originalMain.cloneNode(true));
       }
 
+      // Snapshot the original page styles before changing anything so a failed product
+      // hydration can restore the exact server-rendered page without leaving shell CSS active.
+      var originalStyles = Array.prototype.slice.call(document.head.querySelectorAll('link[rel="stylesheet"],style')).map(function (node) {
+        return { node: node, disabled: !!node.disabled };
+      });
+
       // Turn off the static product-page CSS before loading shell styles; generic rules such as
       // "main { max-width: ... }" would otherwise distort the app's own #views layout.
       Array.prototype.forEach.call(document.head.querySelectorAll('link[rel="stylesheet"],style'), function (node) {
@@ -71,6 +74,17 @@
       });
 
       var originalChildren = Array.prototype.map.call(document.body.childNodes, function (node) { return node.cloneNode(true); });
+      var productFallbackRestored = false;
+      var restoreProductFallback = function () {
+        if (!isProductRoute || productFallbackRestored) return;
+        var productPage = document.getElementById('page-product');
+        if (productPage && productPage.classList.contains('open')) return;
+        productFallbackRestored = true;
+        document.body.replaceChildren.apply(document.body, originalChildren);
+        originalStyles.forEach(function (entry) { entry.node.disabled = entry.disabled; });
+        clearDeepOpen();
+        window.__STM_PRODUCT_ROUTE_FALLBACK = true;
+      };
       var categoryFallbackRestored = false;
       var restoreCategoryFallback = function () {
         if (isProductRoute || window.__STM_CATEGORY_ROUTE_READY || categoryFallbackRestored) return;
@@ -108,10 +122,10 @@
         if (isProductRoute) {
           var checkProductReady = function () {
             var page = document.getElementById('page-product');
-            var toast = document.getElementById('toast');
-            if ((page && page.classList.contains('open')) || (toast && toast.style.opacity === '1')) {
+            if (page && page.classList.contains('open')) {
               clearDeepOpen();
               observer.disconnect();
+              window.__STM_PRODUCT_ROUTE_READY = true;
               return true;
             }
             return false;
@@ -119,7 +133,10 @@
           var observer = new MutationObserver(checkProductReady);
           observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
           checkProductReady();   // The fast product lookup may have completed before the script load event.
-          setTimeout(function () { clearDeepOpen(); observer.disconnect(); }, 10000);
+          // A toast (for example, "product not found") is not a successful deep link.
+          // If catalogue lookup never opens the requested item, restore the original
+          // server-rendered product page instead of leaving the shopper on Home.
+          setTimeout(function () { observer.disconnect(); restoreProductFallback(); }, 12000);
         }
         return loadScript('/analytics.js').catch(function () {});
       }).catch(function (error) {
