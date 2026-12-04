@@ -65,8 +65,10 @@
       });
 
       var originalChildren = Array.prototype.map.call(document.body.childNodes, function (node) { return node.cloneNode(true); });
+      var categoryFallbackRestored = false;
       var restoreCategoryFallback = function () {
-        if (isProductRoute || window.__STM_CATEGORY_ROUTE_READY) return;
+        if (isProductRoute || window.__STM_CATEGORY_ROUTE_READY || categoryFallbackRestored) return;
+        categoryFallbackRestored = true;
         document.body.replaceChildren.apply(document.body, originalChildren);
         clearDeepOpen();
         window.__STM_CATEGORY_ROUTE_FALLBACK = null;
