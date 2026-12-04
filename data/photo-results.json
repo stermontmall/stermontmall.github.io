@@ -13688,5 +13688,11 @@
     "image_source": "https://botachem.com/static/img/Botachem.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "termitop-450ec-100ml-v8-20261204-jumia",
+    "source": "https://www.jumia.co.ke/generic-termitop-450-ec-328583194.html",
+    "ok": false,
+    "error": "blocked competitor photo source: www.jumia.co.ke"
   }
 ]
