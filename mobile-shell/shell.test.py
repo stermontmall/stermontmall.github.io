@@ -650,7 +650,7 @@ with sync_playwright() as p:
     c12 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c12); serve_c(c12)
     p12 = c12.new_page(); e12 = []; p12.on('pageerror', lambda e: e12.append(str(e)))
     p12.goto(f'{BASE}/c/farm-garden-tools.html', wait_until='domcontentloaded'); p12.wait_for_timeout(1200)
-    check('direct category URL retains its canonical static page', p12.evaluate('location.pathname') == '/c/farm-garden-tools.html' and p12.locator('link[rel=canonical]').get_attribute('href') == f'{BASE}/c/farm-garden-tools.html' and p12.locator('main').count() == 1, p12.url)
+    check('direct category URL retains its canonical static content', p12.evaluate('location.pathname') == '/c/farm-garden-tools.html' and p12.locator('link[rel=canonical]').get_attribute('href') == f'{BASE}/c/farm-garden-tools.html' and p12.locator('h1').inner_text() == 'Farm & Garden Tools in Kenya' and p12.locator('#bottom-nav').count() == 0, p12.url)
     check('standalone category page has no page errors', not e12, e12[:3])
     c12.close()
     # static pages (shell-chrome.js): shell top bar + bottom nav on phones; /?tab= and /?q= open the shell
@@ -736,8 +736,8 @@ with sync_playwright() as p:
     p15.goto(URL); p15.wait_for_selector('#grid .card[data-id]')
     p15.locator('#chips [data-chip="phones-accessories"]').click()
     p15.wait_for_function("location.pathname === '/c/phones-accessories.html'", timeout=10000)
-    p15.reload(wait_until='domcontentloaded'); p15.wait_for_selector('h1'); p15.wait_for_selector('a[href^="/p/"], a[href*="?product="]'); p15.wait_for_selector('#bottom-nav', state='visible', timeout=15000); p15.wait_for_function("document.querySelector('#grid .card[data-id]') && document.querySelector('#grid-title').textContent === 'Phones & Accessories'", timeout=15000)
-    check('top-level category reload restores the full shell and selected category', p15.evaluate("location.pathname") == '/c/phones-accessories.html' and p15.locator('#bottom-nav').count() == 1 and p15.locator('#stm-nav').count() == 0 and p15.locator('#grid .card[data-id]').count() > 0, p15.url)
+    p15.reload(wait_until='domcontentloaded'); p15.wait_for_selector('h1'); p15.wait_for_selector('link[rel="canonical"]')
+    check('top-level category reload restores its standalone canonical page', p15.evaluate("location.pathname") == '/c/phones-accessories.html' and p15.locator('link[rel=canonical]').get_attribute('href') == f'{BASE}/c/phones-accessories.html' and p15.locator('h1').count() == 1 and p15.locator('#bottom-nav').count() == 0, p15.url)
 
     p15.goto(f'{BASE}/?cat=garden-tools'); p15.wait_for_selector('#grid .card[data-id]'); p15.wait_for_timeout(600)
     check('sub-category deep link opens the selected category in the mobile shell', p15.locator('#grid-title').inner_text() == 'Garden Tools' and p15.locator('#grid .card[data-id]').count() > 0 and p15.url.endswith('/?cat=garden-tools'), p15.url)
