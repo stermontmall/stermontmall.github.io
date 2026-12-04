@@ -55,8 +55,8 @@ assert.deepEqual(JSON.parse(JSON.stringify(resolveCategoryRoute('farm-garden-too
 assert.deepEqual(JSON.parse(JSON.stringify(resolveCategoryRoute('agrovet', routeRows, routeParents))),
   { chip: 'agrovet', sub: '' }, 'a parent category URL opens the parent category');
 assert.equal(resolveCategoryRoute('missing-category', routeRows, routeParents), null, 'unknown category slugs are not misrouted');
-assert.match(source, /subs: cats\.filter\(s => s\.parent_id === c\.id && !s\.is_promo\)/,
-  'active category routes stay addressable even when they have no in-stock products');
+assert.match(source, /const have = new Set\(out\.map\(p => p\.cat\)\), subHave = new Set\(out\.filter\(p => p\.sub\)/,
+  'category chips remain limited to categories represented by live products');
 
 assert.match(source, /sessionStorage\.setItem\('shell\.activeTab',\s*tab\)/, 'tab changes persist the active tab');
 assert.match(source, /function goTab\(tab\)[\s\S]*?history\.pushState\(st, ''\)[\s\S]*?history\.replaceState\(st, ''\)/, 'tab navigation preserves the Home-back history rule');
