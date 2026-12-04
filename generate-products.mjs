@@ -1365,3 +1365,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 
 // V8 catalogue rebuild trigger: Termitop pack-family content and pricing refreshed from Neon on 2026-12-04.
 // V8 refresh: corrected Termitop contact details to the owner's current +254 748 888 230 number.
+// V8 rebuild: Termitop 450 EC 100ml pack published as STM-002652 on 2026-12-04.
