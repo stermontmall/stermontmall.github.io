@@ -6,9 +6,15 @@
   'use strict';
   var path = location.pathname;
   if (!/^\/(?:p|c)\/[A-Za-z0-9._~-]+\.html$/i.test(path) || window.__stmFullShellLoading) return;
-  window.__stmFullShellLoading = true;
 
-  var isProductRoute = /^\/p\//i.test(path);
+  // Product pages are complete, server-rendered documents. Keep them visible as-is:
+  // replacing them with the homepage shell before the async catalogue lookup finishes
+  // can strand visitors on Home when the lookup or app bootstrap fails. The product
+  // page already has WhatsApp ordering and a shell checkout link, so it needs no hydration.
+  if (/^\/p\//i.test(path)) return;
+
+  window.__stmFullShellLoading = true;
+  var isProductRoute = false;
   if (isProductRoute) document.documentElement.classList.add('deep-open');
   var clearDeepOpen = function () { document.documentElement.classList.remove('deep-open'); };
 
