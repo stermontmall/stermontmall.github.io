@@ -847,7 +847,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-04"
     },
     {
       "slug": "pest-control-checklist-for-new-businesses-kenya",
