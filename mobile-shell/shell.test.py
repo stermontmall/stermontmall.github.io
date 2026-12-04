@@ -643,7 +643,7 @@ with sync_playwright() as p:
         return open(os.path.join(ROOT, 'c', slug + '.html'), encoding='utf-8').read()
     def serve_c(ctx):
         def h(rt):
-            m = _re.search(r'/c/([a-z0-9-]+)\\.html', rt.request.url)
+            m = _re.search(r'/c/([a-z0-9-]+)\.html', rt.request.url)
             rt.fulfill(status=200, content_type='text/html', body=run_node('injectCat', cat_page(m.group(1)), m.group(1)))
         ctx.route('**/c/*.html*', h)
     check('generated category pages stay standalone', '/shell-route-loader.js' not in run_node('injectCat', cat_page('farm-garden-tools'), 'farm-garden-tools'))
