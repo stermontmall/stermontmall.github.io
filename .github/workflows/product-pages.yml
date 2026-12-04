@@ -31,6 +31,9 @@ on:
       - '.github/workflows/product-pages.yml'
       - 'no-static-share-links.test.mjs'
       - 'generate-products.mjs'
+      - 'data/old-url-redirects.csv'
+      - 'old-url-redirects.mjs'
+      - 'old-url-redirects.test.mjs'
       - 'seo-static-link-graph.mjs'
       - 'seo-crawl-links.mjs'
       - 'seo-crawl-links.test.mjs'
@@ -191,6 +194,9 @@ jobs:
 
       - name: Fetch historical product slugs and reviews from Neon (not the retired Supabase project)
         run: node neon-extras.mjs "$RUNNER_TEMP"
+
+      - name: Test legacy product URL redirects and rebuild trigger
+        run: node old-url-redirects.test.mjs
 
       - name: Build pages and sitemap from the live catalog
         run: node generate-products.mjs
