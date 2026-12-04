@@ -1370,3 +1370,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Rebuild trigger: refresh generated product pages after the Termitop 450 EC 100ml price update (2026-12-04).
 
 // V8 rebuild trigger: publish newly verified BM150 motorcycle spare parts STM-002653–STM-002655 (2026-12-04).
+
+// Rebuild trigger: correct three legacy motorcycle spare redirects to the motorcycle category (2026-12-04).
