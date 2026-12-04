@@ -148,10 +148,12 @@ function buildCatalog(rows, cats, names) {
     });
   });
   PRODUCTS = out; CATROWS = cats;
-  const have = new Set(out.map(p => p.cat)), subHave = new Set(out.filter(p => p.sub).map(p => p.cat + '|' + p.sub));
-  CATS = cats.filter(c => !c.parent_id && !c.is_promo && have.has(c.slug)).sort(byOrder)
+  // Keep every active category route addressable, even when it currently has no in-stock
+  // products. Legacy product redirects must land on the requested category, not fall back
+  // to the Home screen merely because a category's current product subset is empty.
+  CATS = cats.filter(c => !c.parent_id && !c.is_promo).sort(byOrder)
     .map(c => ({ id: c.slug, name: c.name, icon: ICONS[c.slug] || '🛍️',
-      subs: cats.filter(s => s.parent_id === c.id && subHave.has(c.slug + '|' + s.name)).sort(byOrder).map(s => s.name) }));
+      subs: cats.filter(s => s.parent_id === c.id && !s.is_promo).sort(byOrder).map(s => s.name) }));
 }
 let catalogP = null;
 let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the product link fast path in section 9b must never overwrite it)
@@ -1075,10 +1077,19 @@ function refreshDeep() {   // the full catalog is in: swap in the full product e
   if (stack.includes('page-product')) renderPP();
   renderQB();
 }
-function openCatLink(slug) {   // the Home grid filtered to a /?cat=<slug> address: a top-level category, or a sub-category (its top-level parent + the sub name)
-  const c = CATROWS.find(x => x.slug === slug), top = c && (c.parent_id ? CATROWS.find(x => x.id === c.parent_id) : c), t = top && CATS.find(x => x.id === top.slug);
-  if (!t) { toast('That category is no longer available'); return; }
-  selectCategory(t.id, c.parent_id && t.subs.includes(c.name) ? c.name : '');
+function resolveCategoryRoute(slug, rows, topCategories) {
+  const category = rows.find(x => x.slug === slug);
+  if (!category) return null;
+  const top = category.parent_id ? rows.find(x => x.id === category.parent_id) : category;
+  const parent = top && topCategories.find(x => x.id === top.slug);
+  if (!parent) return null;
+  return { chip: parent.id, sub: category.parent_id ? category.name : '' };
+}
+function openCatLink(slug) {   // resolve the requested category slug directly; never silently degrade a child route to its parent
+  const route = resolveCategoryRoute(slug, CATROWS, CATS);
+  if (!route) { toast('That category is no longer available'); return; }
+  selectCategory(route.chip, route.sub);
+  window.__STM_CATEGORY_ROUTE_READY = true;
 }
 $('#qb-sizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) { qb.size = b.dataset.size; renderQB(); } });
 $('#qb-plus').addEventListener('click', () => { qb.qty = Math.min(99, qb.qty + 1); renderQB(); });

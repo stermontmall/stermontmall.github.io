@@ -80,7 +80,18 @@
       window.__STM_PRODUCT_ROUTE_PATH = isProductRoute ? path : '';
       // The ImageKit helper (imagekit-url.js) must be present before app.js renders its first product card; the homepage loads it as a script tag, but this loader skips the homepage's scripts.
       // A failed helper load is harmless: app.js falls back to the original photo URLs when window.STM_IMAGE_URL is missing.
-      return loadScript('/imagekit-url.js').catch(function () {}).then(function () { return loadScript('/mobile-shell/app.js?v=60'); }).then(function () {
+      return loadScript('/imagekit-url.js').catch(function () {}).then(function () { return loadScript('/mobile-shell/app.js?v=61'); }).then(function () {
+        if (!isProductRoute) {
+          // A category route is successful only after the app resolves its exact slug and
+          // selects that category. If Neon/catalogue loading fails, restore the original
+          // server-rendered category page instead of leaving the visitor on Home.
+          setTimeout(function () {
+            if (!window.__STM_CATEGORY_ROUTE_READY) {
+              document.body.replaceChildren.apply(document.body, originalChildren);
+              clearDeepOpen();
+            }
+          }, 10000);
+        }
         if (isProductRoute) {
           var checkProductReady = function () {
             var page = document.getElementById('page-product');
