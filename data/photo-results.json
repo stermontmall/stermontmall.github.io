@@ -13672,5 +13672,21 @@
     "source": "https://mtolori.com/product/details/termitop-450ec-100mls-chlorpyrifos-17630842",
     "ok": false,
     "error": "blocked competitor photo source: mtolori.com"
+  },
+  {
+    "name": "termitop-450ec-100ml-v8-20261204-botachem",
+    "source": "https://botachem.com/product/26",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/termitop-450ec-100ml-v8-20261204-botachem_aKRzkZe-yJ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/termitop-450ec-100ml-v8-20261204-botachem_aKRzkZe-yJ.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 27035,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://botachem.com/static/img/Botachem.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
