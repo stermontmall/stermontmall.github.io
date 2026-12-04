@@ -36,7 +36,7 @@ CRITICAL EXECUTION MANDATE (NO STOPPING / NO QUESTIONS):
 - Store the verified HTTPS browser_url from ImageKit in Neon's images field alongside alt_text, source_page, and retrieval_date.
 
 6. SEO & 600-800 WORD PRODUCT DESCRIPTIONS
-- Write original 600-800 word descriptions with bold headings, short paragraphs, verified specs, Kenyan usage/buying guidance, pack-size advice, internal links (/c/pest-control-fumigation.html, /c/agrovet.html), Sarit Centre Westlands pickup & 47-county delivery details, M-Pesa checkout, WhatsApp +254 789 514 060, and 4 buyer FAQs.
+- Write original 600-800 word descriptions with bold headings, short paragraphs, verified specs, Kenyan usage/buying guidance, pack-size advice, internal links (/c/pest-control-fumigation.html, /c/agrovet.html), Sarit Centre Westlands pickup & 47-county delivery details, M-Pesa checkout, WhatsApp +254 748 888 230, and 4 buyer FAQs.
 - SEO fields: Meta title (<60 chars with "Price in Kenya"), Meta description (<155 chars with KSh price), 5-8 Kenyan search keywords, accurate pack-size unit.
 
 7. CATEGORY & SUBCATEGORY MAPPING
