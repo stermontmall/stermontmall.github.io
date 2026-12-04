@@ -13694,5 +13694,21 @@
     "source": "https://www.jumia.co.ke/generic-termitop-450-ec-328583194.html",
     "ok": false,
     "error": "blocked competitor photo source: www.jumia.co.ke"
+  },
+  {
+    "name": "termitop-450ec-100ml-v8-20261204-botachem-direct",
+    "source": "https://botachem.com/static/img/termitop.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/termitop-450ec-100ml-v8-20261204-botachem-direct_TG4OZnnJE.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/termitop-450ec-100ml-v8-20261204-botachem-direct_TG4OZnnJE.jpg",
+    "width": 477,
+    "height": 400,
+    "bytes": 18968,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://botachem.com/static/img/termitop.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
