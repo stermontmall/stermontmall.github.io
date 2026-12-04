@@ -598,17 +598,17 @@ with sync_playwright() as p:
     check('address: no page errors', not e9, e9[:3])
     c9.close()
 
-    # Product/category pages hydrate the real app in place while preserving canonical SEO HTML.
+    # Product pages hydrate the real app in place; category pages deliberately remain standalone SEO documents.
     import subprocess, re as _re
-    check('generated product pages have the in-place full-shell loader', '/shell-route-loader.js?v=2' in run_node('inject', REAL, 'abasi-5-ec'))
+    check('generated product pages have the in-place full-shell loader', '/shell-route-loader.js?v=5' in run_node('inject', REAL, 'abasi-5-ec'))
     page = '<!doctype html><html><head><title>t</title><link rel="canonical" href="https://stermontarcade.co.ke/p/t.html"></head><body>x</body></html>'
     new_page = run_node('inject', page, 'termidor-96-sc-1-litre')
-    check('product page stays canonical and receives in-place shell hydration', '/shell-route-loader.js?v=2' in new_page and 'location.replace' not in new_page and 'rel="canonical"' in new_page, new_page)
+    check('product page stays canonical and receives in-place shell hydration', '/shell-route-loader.js?v=5' in new_page and 'location.replace' not in new_page and 'rel="canonical"' in new_page, new_page)
     check('product shell bootstrap preserves SEO page metadata and is idempotent', '<title>t</title>' in new_page and run_node('inject', new_page, 'termidor-96-sc-1-litre') == new_page)
     stub = '<html><head><meta http-equiv="refresh" content="0;url=/p/x.html"></head></html>'
     check('redirect stubs (meta refresh) are left alone', run_node('inject', stub, 'extra-pack') == stub)
     new_cat = run_node('injectCat', page, 'farm-garden-tools')
-    check('category page stays canonical and receives in-place shell hydration', '/shell-route-loader.js?v=2' in new_cat and 'location.replace' not in new_cat and 'rel="canonical"' in new_cat, new_cat)
+    check('category page remains standalone and keeps canonical SEO content', '/shell-route-loader.js' not in new_cat and 'rel="canonical"' in new_cat and '<body>x</body>' in new_cat, new_cat)
     check('category route cleanup is idempotent', run_node('injectCat', new_cat, 'farm-garden-tools') == new_cat)
 
     def serve_p(ctx): pass
@@ -638,34 +638,21 @@ with sync_playwright() as p:
     check('shell product deep link sets the product SEO canonical', p10.evaluate("new URL(document.querySelector('link[rel=canonical]').href).pathname") == '/p/garden-set-250ml.html', p10.evaluate("document.querySelector('link[rel=canonical]').href"))
     c10.close()
 
+    # Category pages intentionally retain their static SEO document; do not expect the app's bottom navigation.
     def cat_page(slug):
         return open(os.path.join(ROOT, 'c', slug + '.html'), encoding='utf-8').read()
     def serve_c(ctx):
         def h(rt):
-            m = _re.search(r'/c/([a-z0-9-]+)\.html', rt.request.url)
+            m = _re.search(r'/c/([a-z0-9-]+)\\.html', rt.request.url)
             rt.fulfill(status=200, content_type='text/html', body=run_node('injectCat', cat_page(m.group(1)), m.group(1)))
         ctx.route('**/c/*.html*', h)
-    check('generated category pages receive the in-place full-shell loader', '/shell-route-loader.js?v=2' in run_node('injectCat', cat_page('farm-garden-tools'), 'farm-garden-tools'))
+    check('generated category pages stay standalone', '/shell-route-loader.js' not in run_node('injectCat', cat_page('farm-garden-tools'), 'farm-garden-tools'))
     c12 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c12); serve_c(c12)
     p12 = c12.new_page(); e12 = []; p12.on('pageerror', lambda e: e12.append(str(e)))
     p12.goto(f'{BASE}/c/farm-garden-tools.html', wait_until='domcontentloaded'); p12.wait_for_timeout(1200)
-    p12.wait_for_selector('#bottom-nav', state='visible', timeout=15000)
-    check('direct category URL opens the full shell at its canonical URL', p12.evaluate('location.pathname') == '/c/farm-garden-tools.html' and p12.locator('#bottom-nav').count() == 1 and p12.locator('#stm-nav').count() == 0 and p12.locator('#grid-title').inner_text() == 'Outdoor & Garden', p12.url)
-    check('category shell page has no page errors', not e12, e12[:3])
+    check('direct category URL retains its canonical static page', p12.evaluate('location.pathname') == '/c/farm-garden-tools.html' and p12.locator('link[rel=canonical]').get_attribute('href') == f'{BASE}/c/farm-garden-tools.html' and p12.locator('main').count() == 1, p12.url)
+    check('standalone category page has no page errors', not e12, e12[:3])
     c12.close()
-    for label, kw in [('Googlebot', dict(user_agent='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', viewport={'width': 390, 'height': 780})),
-                      ('WhatsApp', dict(user_agent='WhatsApp/2.23.20.0 A', viewport={'width': 390, 'height': 780})),
-                      ('a desktop screen', dict(viewport={'width': 1280, 'height': 800}))]:
-        cx = b.new_context(**kw); mock_network(cx); serve_c(cx)
-        px = cx.new_page(); px.goto(f'{BASE}/c/farm-garden-tools.html', wait_until='domcontentloaded'); px.wait_for_timeout(1200)
-        px.wait_for_selector('#bottom-nav', state='visible', timeout=15000)
-        check(f'{label} receives the same full-shell category view at the canonical URL', px.evaluate('location.pathname') == '/c/farm-garden-tools.html' and px.locator('#bottom-nav').count() == 1 and px.locator('#stm-nav').count() == 0, px.url)
-        cx.close()
-    cc2 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(cc2); serve_c(cc2)
-    pc2 = cc2.new_page(); pc2.goto(f'{BASE}/c/farm-garden-tools.html?classic=1', wait_until='domcontentloaded'); pc2.wait_for_timeout(1200)
-    pc2.wait_for_selector('#bottom-nav', state='visible', timeout=15000)
-    check('?classic=1 cannot bypass the full mobile shell on category pages', pc2.evaluate('location.pathname') == '/c/farm-garden-tools.html' and pc2.locator('#bottom-nav').count() == 1)
-    cc2.close()
     # static pages (shell-chrome.js): shell top bar + bottom nav on phones; /?tab= and /?q= open the shell
     PAGES = ['account', 'track', 'shipping', 'returns', 'contact', 'faq', 'about', 'privacy', 'terms']
     c13 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c13)
