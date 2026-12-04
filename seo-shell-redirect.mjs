@@ -33,7 +33,11 @@ function addFullShell(html) {
 }
 
 export function inject(html, _slug) { return addFullShell(html); }
-export function injectCat(html, _slug) { return addFullShell(html); }
+// Category documents already contain complete, crawlable product listings and must remain
+// standalone pages. Hydrating them by replacing the body with the homepage shell caused
+// deep category links (and legacy-product redirect destinations) to strand visitors on Home.
+// Keep the server-rendered category document; only remove obsolete redirect bootstraps.
+export function injectCat(html, _slug) { return stripRoute(normalizeDocumentOrder(html)); }
 
 // Root-level entry pages (notably index.html and generated products.html) also pass through
 // legacy HTML post-processors. Normalize every root HTML document after generation so
