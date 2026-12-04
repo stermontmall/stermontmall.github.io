@@ -22,7 +22,7 @@ function stripRoute(html) {
   return html.replace(LEGACY_ROUTE_RE, '');
 }
 
-const ROUTE_SCRIPT = '<script src="/shell-route-loader.js?v=3" defer></script>';
+const ROUTE_SCRIPT = '<script src="/shell-route-loader.js?v=4" defer></script>';
 
 function addFullShell(html) {
   const ordered = normalizeDocumentOrder(html);
