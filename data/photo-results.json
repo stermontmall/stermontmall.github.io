@@ -13666,5 +13666,11 @@
     "image_source": "https://www.safetyhub.co.ke/wp-content/uploads/2023/05/Spray-Overalls.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "termitop-450ec-100ml-v8-20261204",
+    "source": "https://mtolori.com/product/details/termitop-450ec-100mls-chlorpyrifos-17630842",
+    "ok": false,
+    "error": "blocked competitor photo source: mtolori.com"
   }
 ]
