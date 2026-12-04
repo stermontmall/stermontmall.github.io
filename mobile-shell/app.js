@@ -1089,6 +1089,7 @@ function openCatLink(slug) {   // resolve the requested category slug directly; 
   const route = resolveCategoryRoute(slug, CATROWS, CATS);
   if (!route) { toast('That category is no longer available'); return; }
   selectCategory(route.chip, route.sub);
+  window.__STM_CATEGORY_ROUTE_READY = true;
 }
 $('#qb-sizes').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) { qb.size = b.dataset.size; renderQB(); } });
 $('#qb-plus').addEventListener('click', () => { qb.qty = Math.min(99, qb.qty + 1); renderQB(); });
