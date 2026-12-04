@@ -28,4 +28,10 @@ rmSync(root, { recursive: true, force: true });
 assert.ok(parseRedirects(readFileSync(LIST, 'utf8')).size >= 797);
 const generator = readFileSync('generate-products.mjs', 'utf8');
 assert.ok(generator.indexOf('writeOldRedirects(') > generator.indexOf("writeFileSync('products.html'"), 'old redirects must be written after the real pages');
+// Redirect source edits must trigger the catalogue workflow, and the redirect test must run in it.
+const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+for (const path of [LIST, 'old-url-redirects.mjs', 'old-url-redirects.test.mjs']) {
+  assert.ok(workflow.includes(`- '${path}'`), `changes to ${path} must trigger the product-page rebuild`);
+}
+assert.ok(workflow.includes('run: node old-url-redirects.test.mjs'), 'the redirect regression test must run in every rebuild');
 console.log('Old URL redirects: checks passed.');
