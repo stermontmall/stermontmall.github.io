@@ -619,6 +619,19 @@ with sync_playwright() as p:
     check('direct product URL opens the full shell product view and restores its pack-size hash', p11.evaluate('location.pathname + location.hash') == '/p/garden-set-1Litre.html#garden-set-250ml' and p11.locator('#bottom-nav').count() == 1 and p11.locator('#stm-nav').count() == 0 and 'Garden Hose Connector Set' in p11.locator('#pp-name').inner_text() and p11.locator('#pp-price').inner_text() == 'KSh 1,550', p11.url)
     check('direct product shell page has no page errors', not e11, e11[:3])
     c11.close()
+    # Real generated motorcycle listing: exercise the exact JSON-LD and meta fields
+    # that customers receive, not only the synthetic garden fixture.
+    bajaj_slug = 'bajaj-boxer-bm150-cylinder-block-and-piston-assembly'
+    bajaj_file = os.path.join(ROOT, 'p', bajaj_slug + '.html')
+    bajaj_html = open(bajaj_file, encoding='utf-8').read()
+    cb = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(cb)
+    cb.route('**/p/' + bajaj_slug + '.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=run_node('inject', bajaj_html, bajaj_slug)))
+    pb = cb.new_page(); eb = []; pb.on('pageerror', lambda e: eb.append(str(e)))
+    pb.goto(f'{BASE}/p/{bajaj_slug}.html', wait_until='domcontentloaded')
+    pb.wait_for_selector('#page-product.open', timeout=20000)
+    check('real Bajaj Boxer generated URL opens the matching product, price and buy controls', pb.evaluate('location.pathname') == '/p/' + bajaj_slug + '.html' and 'Bajaj Boxer BM150 Cylinder Block' in pb.locator('#pp-name').inner_text() and pb.locator('#pp-price').inner_text() == 'KSh 4,950' and pb.locator('#qb-buy').count() == 1, pb.url)
+    check('real Bajaj Boxer deep link has no browser errors', not eb, eb[:3])
+    cb.close()
     for label, kw in [('Googlebot', dict(user_agent='Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', viewport={'width': 390, 'height': 780})),
                       ('WhatsApp', dict(user_agent='WhatsApp/2.23.20.0 A', viewport={'width': 390, 'height': 780})),
                       ('a desktop screen', dict(viewport={'width': 1280, 'height': 800}))]:
