@@ -148,12 +148,10 @@ function buildCatalog(rows, cats, names) {
     });
   });
   PRODUCTS = out; CATROWS = cats;
-  // Keep every active category route addressable, even when it currently has no in-stock
-  // products. Legacy product redirects must land on the requested category, not fall back
-  // to the Home screen merely because a category's current product subset is empty.
-  CATS = cats.filter(c => !c.parent_id && !c.is_promo).sort(byOrder)
+  const have = new Set(out.map(p => p.cat)), subHave = new Set(out.filter(p => p.sub).map(p => p.cat + '|' + p.sub));
+  CATS = cats.filter(c => !c.parent_id && !c.is_promo && have.has(c.slug)).sort(byOrder)
     .map(c => ({ id: c.slug, name: c.name, icon: ICONS[c.slug] || '🛍️',
-      subs: cats.filter(s => s.parent_id === c.id && !s.is_promo).sort(byOrder).map(s => s.name) }));
+      subs: cats.filter(s => s.parent_id === c.id && subHave.has(c.slug + '|' + s.name)).sort(byOrder).map(s => s.name) }));
 }
 let catalogP = null;
 let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the product link fast path in section 9b must never overwrite it)
