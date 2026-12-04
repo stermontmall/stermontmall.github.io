@@ -2991,6 +2991,18 @@
   "hash": "bf5c74048b654fd301c8a57842c56392f54aedfb",
   "lastmod": "2026-12-04T06:09:10.581Z"
  },
+ "/p/bajaj-boxer-bm150-cylinder-head-assembly-36pf0001.html": {
+  "hash": "031f2071ae08d930c0bae662b695176ee95abbb4",
+  "lastmod": "2026-12-04T06:51:19.865Z"
+ },
+ "/p/bajaj-boxer-bm150-crankshaft-assembly-pf531033.html": {
+  "hash": "55751c3feca70f98036bf44304ae7bd458e2e9ec",
+  "lastmod": "2026-12-04T06:51:19.865Z"
+ },
+ "/p/bajaj-boxer-bm150-cylinder-block-and-piston-assembly.html": {
+  "hash": "339af63ff8b387f4e1df66185cc6e54accc367d8",
+  "lastmod": "2026-12-04T06:51:19.865Z"
+ },
  "/c/televisions.html": {
   "hash": "19bd4dab6edae7e96f38ac41389a977c43c3de16",
   "lastmod": "2026-12-04"
@@ -3120,11 +3132,11 @@
   "lastmod": "2026-12-04"
  },
  "/c/": {
-  "hash": "e05ba0b2e0091ee143f0d9f76234b79c9698d122",
+  "hash": "28248d3a37f2e24975c0bc51ec4e0a27ab587706",
   "lastmod": "2026-12-04"
  },
  "/products.html": {
-  "hash": "844d54ad92b36cfe4ca3ecad06b4fdff4f5d39b2",
+  "hash": "f80e1953f8e4a2db69dcc821d635628b1825db81",
   "lastmod": "2026-12-04"
  }
 }
