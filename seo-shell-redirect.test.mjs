@@ -17,12 +17,12 @@ assert.ok(cleanOldProduct.includes('/shell-route-loader.js'), 'legacy product re
 const oldCategory = page.replace('</head>', '<!--stm-shell-cat--><script>location.replace("/?cat=example")</script></head>');
 const cleanOldCategory = injectCat(oldCategory, 'example');
 assert.ok(!cleanOldCategory.includes('location.replace'), 'legacy category redirect is stripped');
-assert.ok(cleanOldCategory.includes('/shell-route-loader.js'), 'legacy category redirect is replaced by in-place hydration');
+assert.ok(!cleanOldCategory.includes('/shell-route-loader.js'), 'legacy category redirect does not hydrate the homepage shell');
 const oldEarly = page.replace('</head>', '<!--stm-early--><script>location.replace("/?product=example")</script></head>');
 assert.ok(!inject(oldEarly, 'example').includes('location.replace'), 'older early redirect is stripped');
 
 const category = injectCat(page, 'fumigation-chemicals');
-assert.ok(category.includes(MARK) && category.includes('/shell-route-loader.js'), 'category page receives the full-shell route loader');
+assert.ok(!category.includes(MARK) && !category.includes('/shell-route-loader.js'), 'category page stays standalone and never replaces itself with the homepage shell');
 assert.ok(category.includes('rel="canonical"') && category.includes('SEO fallback'), 'category SEO content remains in the original document');
 
 const stub = '<html><head><meta http-equiv="refresh" content="0;url=/p/example.html"></head><body></body></html>';
@@ -33,8 +33,6 @@ assert.ok(loader.includes("fetch('/',"), 'loader fetches the actual homepage she
 assert.ok(loader.includes("querySelector('#appbar')") && loader.includes("querySelector('#bottom-nav')"), 'loader verifies the full shell, not just navigation chrome');
 assert.ok(loader.includes("originalMain.cloneNode(true)") && loader.includes("document.createElement('details')"), 'loader preserves server-rendered SEO content as an accessible fallback');
 assert.ok(loader.includes("loadScript('/mobile-shell/app.js"), 'loader starts the actual mobile-shell application');
-assert.ok(loader.includes('window.__STM_CATEGORY_ROUTE_FALLBACK = restoreCategoryFallback'), 'category route exposes an immediate static-page fallback');
-assert.ok(loader.includes('if (!window.__STM_CATEGORY_ROUTE_READY) restoreCategoryFallback()'), 'category timeout uses the same safe fallback');
 const app = readFileSync('mobile-shell/app.js', 'utf8');
 assert.ok(app.includes("window.__STM_CATEGORY_ROUTE_FALLBACK()"), 'catalogue failures immediately restore the original category page');
 assert.ok(app.includes('PRODUCT_PATH') && app.includes('CATEGORY_PATH'), 'the shell recognizes direct product and category paths without query redirects');
