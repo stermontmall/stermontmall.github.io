@@ -1368,3 +1368,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild: Termitop 450 EC 100ml pack published as STM-002652 on 2026-12-04.
 
 // Rebuild trigger: refresh generated product pages after the Termitop 450 EC 100ml price update (2026-12-04).
+
+// V8 rebuild trigger: publish newly verified BM150 motorcycle spare parts STM-002653–STM-002655 (2026-12-04).
