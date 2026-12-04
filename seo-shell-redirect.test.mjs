@@ -35,7 +35,7 @@ assert.ok(loader.includes("originalMain.cloneNode(true)") && loader.includes("do
 assert.ok(loader.includes("loadScript('/mobile-shell/app.js"), 'loader starts the actual mobile-shell application');
 assert.ok(loader.includes('window.__STM_CATEGORY_ROUTE_FALLBACK = restoreCategoryFallback'), 'category route exposes an immediate static-page fallback');
 assert.ok(loader.includes('if (!window.__STM_CATEGORY_ROUTE_READY) restoreCategoryFallback()'), 'category timeout uses the same safe fallback');
-assert.ok(app.includes("window.__STM_CATEGORY_ROUTE_FALLBACK()"), 'catalogue failures immediately restore the original category page');
 const app = readFileSync('mobile-shell/app.js', 'utf8');
+assert.ok(app.includes("window.__STM_CATEGORY_ROUTE_FALLBACK()"), 'catalogue failures immediately restore the original category page');
 assert.ok(app.includes('PRODUCT_PATH') && app.includes('CATEGORY_PATH'), 'the shell recognizes direct product and category paths without query redirects');
 console.log('seo-shell-redirect tests passed');
