@@ -1600,8 +1600,8 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/stainless-steel-bird-spikes-50cm-strip.html": {
-  "hash": "c82078372b4e90c21d34568d317cf4f6d59b154e",
-  "lastmod": "2026-12-03T23:54:47.241Z"
+  "hash": "37d5404fdc0909775c8378191e136adbefed5b00",
+  "lastmod": "2026-12-05T06:56:02.690Z"
  },
  "/p/greenlife-termiguard-200-sl-termiticide-1l.html": {
   "hash": "be0ab9591c05170881e97486a395fc1c0d4a78ed",
@@ -2748,15 +2748,15 @@
   "lastmod": "2026-12-01T15:23:01.347Z"
  },
  "/p/pareto-roach-spray-1l.html": {
-  "hash": "62d49c4934868f9ff5cbdaedeca48c33c8587169",
+  "hash": "db8dd42373baa29a0552d49fccd30046bdba97a1",
   "lastmod": "2026-12-01T15:23:01.347Z"
  },
  "/p/conqueror-100-sc-termiticide-1l.html": {
-  "hash": "38ebaae2f8aede43af6bf498866f7a36e32a4efc",
+  "hash": "4eb7f116f2742c96ffedc433b1ed71662d33471f",
   "lastmod": "2026-12-01T15:23:01.347Z"
  },
  "/p/medex-0-05-rb-cockroach-bait-gel-10g.html": {
-  "hash": "c170a3332d175420549df6728524fc14652ccdd9",
+  "hash": "9870a1c917c95f1a59670942d42a8a1ad65fcbe0",
   "lastmod": "2026-12-01T15:23:01.347Z"
  },
  "/p/omnilure-red-palm-weevil-aggregation-pheromone.html": {
@@ -2796,7 +2796,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/pest-reject-ultrasonic-mouse-roach-repeller.html": {
-  "hash": "321012a13d34ed5c2154d36ad22eacdaf555b54b",
+  "hash": "8663c7d0fd0758e4d1d3284dcdd3f1808d85a1ad",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/fogging-machine-pest-control-kejani.html": {
@@ -2832,7 +2832,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/pest-insect-repeller-indoor-ultrasonic-plug-in.html": {
-  "hash": "06934e95379ceb66d7502b20dc9935c266d3a07b",
+  "hash": "6a3eac844360e1517fa8f5329dc3de0a84e143c1",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/4pcs-sticky-ribbon-fly-catcher-trap.html": {
@@ -2948,7 +2948,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/resolve-6-dust-public-health-insecticide-12-10g.html": {
-  "hash": "e0715e5a7cbfabb28f77e2ca613c905481b27d3a",
+  "hash": "3306fa46ff5f411ba247b3744ed4b30491c08834",
   "lastmod": "2026-12-03T17:36:53.025Z"
  },
  "/p/eti-224-079-professional-moisture-meter-kit.html": {
@@ -3003,6 +3003,14 @@
   "hash": "4efefc851101c6766cd0382868c021ada31c21ce",
   "lastmod": "2026-12-04T06:51:19.865Z"
  },
+ "/p/2-in-1-foldable-electric-mosquito-swatter-uv-lamp.html": {
+  "hash": "4c204459e2ab95d62dd36d5bb7f8ba4b226e40ad",
+  "lastmod": "2026-12-05T07:17:37.015Z"
+ },
+ "/p/rechargeable-electric-mosquito-swatter-bat.html": {
+  "hash": "522f78ac31035b5f07790fc11f4519be099f1c0a",
+  "lastmod": "2026-12-05T07:17:37.015Z"
+ },
  "/c/televisions.html": {
   "hash": "19bd4dab6edae7e96f38ac41389a977c43c3de16",
   "lastmod": "2026-12-04"
@@ -3052,8 +3060,8 @@
   "lastmod": "2026-12-04"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "dc74f4008c6114ff3fc798feb18e350a0cf2a466",
-  "lastmod": "2026-12-04"
+  "hash": "5b01ac85d8d0b7b4aafc267e212baf2aa2add5a0",
+  "lastmod": "2026-12-05"
  },
  "/c/herbicides.html": {
   "hash": "88d28d481c152ac386e28a3ef0f7268f23fb03e6",
@@ -3132,11 +3140,11 @@
   "lastmod": "2026-12-04"
  },
  "/c/": {
-  "hash": "28248d3a37f2e24975c0bc51ec4e0a27ab587706",
-  "lastmod": "2026-12-04"
+  "hash": "7200f2cd0b9eb5a8fc9561e8cfe97120c605ab02",
+  "lastmod": "2026-12-05"
  },
  "/products.html": {
-  "hash": "f80e1953f8e4a2db69dcc821d635628b1825db81",
-  "lastmod": "2026-12-04"
+  "hash": "fa5d5f814d7a4a49731379a1e0e5dbb774704286",
+  "lastmod": "2026-12-05"
  }
 }
