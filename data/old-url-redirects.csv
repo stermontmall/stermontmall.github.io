@@ -7,7 +7,7 @@ old_slug,target
 20-litre-poultry-bucket-with-automatic-cup-drinkers,/c/agrovet.html
 2019-nissan-dayz-roox-highway-star-foreign-used-kenya,/c/stermont-cars-for-sale.html
 20kg-anti-spillage-poultry-feeder-uv-resistant-plastic,/c/agrovet.html
-20w-uv-electric-insect-killer,/c/insect-light-traps-uv-lamps.html
+20w-uv-electric-insect-killer,/p/20w-electric-fly-insect-killer.html
 24-hole-chicken-trough-feeder,/c/agrovet.html
 2l-calf-nursing-bottle-silicone-teat-and-measure-marks,/c/agrovet.html
 2l-self-filling-livestock-drinker-with-copper-valve,/c/agrovet.html
@@ -48,8 +48,8 @@ actellic-25ec-insecticide-1-litre,/c/crop-insecticides.html
 actellic-300-cs-public-health-insecticide-833ml,/c/pest-control-fumigation.html
 actellic-50ec-insecticide-1-litre,/p/actellic-50ec-insecticide-1l.html
 actellic-50ec-insecticide-100-ml,/p/actellic-50ec-insecticide-100ml.html
-actellic-50ec-insecticide-250-ml,/p/actellic-50ec-insecticide-100ml.html
-actellic-50ec-insecticide-500-ml,/p/actellic-50ec-insecticide-100ml.html
+actellic-50ec-insecticide-250-ml,/c/crop-insecticides.html
+actellic-50ec-insecticide-500-ml,/c/crop-insecticides.html
 actellic-gold-dust-1-kg,/c/pest-control-fumigation.html
 actellic-gold-dust-100-g,/c/pest-control-fumigation.html
 actellic-gold-dust-200g,/c/pest-control-fumigation.html
@@ -61,8 +61,8 @@ advance-termite-monitoring-bait-station-20261108,/c/termite-control.html
 african-daisy-mixed-colours-flower-seeds,/c/seeds-seedlings.html
 agil-100-ec-herbicide-1-litre,/c/herbicides.html
 agita-10-wg-fly-bait-80g,/c/mosquito-fly-control.html
-agita-1gb-fly-bait-100-g,/p/agita-1gb-fly-bait-20g.html
-agita-1gb-fly-bait-400-g,/p/agita-1gb-fly-bait-20g.html
+agita-1gb-fly-bait-100-g,/c/mosquito-fly-control.html
+agita-1gb-fly-bait-400-g,/c/mosquito-fly-control.html
 agita-1gb-granular-fly-bait-20g,/p/agita-1gb-fly-bait-20g.html
 agral-90-non-ionic-spray-adjuvant-1l,/c/adjuvants-growth-regulators.html
 agrimec-018ec-insecticide-100ml,/c/crop-insecticides.html
@@ -93,9 +93,9 @@ albafas-10-albendazole-drench-120-ml,/c/veterinary-drugs.html
 albafas-10-albendazole-drench-40-ml,/c/veterinary-drugs.html
 albafas-10-albendazole-drench-5-litres,/c/veterinary-drugs.html
 albafas-10-albendazole-drench-500-ml,/c/veterinary-drugs.html
-algreen-hynitro-42-high-nitrogen-foliar-fertilizer-1l,/c/fertilizers.html
+algreen-hynitro-42-high-nitrogen-foliar-fertilizer-1l,/p/algreen-hynitro-42-foliar-fertilizer-1l.html
 algreen-planta-p-liquid-foliar-fertilizer-1l,/p/algreen-planta-p-foliar-fertilizer-1l.html
-algreen-supa-k-high-potassium-foliar-fertilizer-1l,/c/fertilizers.html
+algreen-supa-k-high-potassium-foliar-fertilizer-1l,/p/algreen-supa-k-foliar-fertilizer-1l.html
 aliette-wg80-systemic-fungicide-1kg,/c/fungicides.html
 alligator-16-inch-heavy-duty-farm-sickle,/c/farm-garden-tools.html
 alligator-3-5lb-farm-axe-head,/c/farm-garden-tools.html
@@ -153,8 +153,8 @@ bactrolure-fruit-fly-lure-lynfield-trap,/c/pest-monitoring-inspection-tools.html
 balcan-700wg-insecticide-5g,/c/crop-insecticides.html
 balta-f1-pepper-seeds-500,/c/seeds-seedlings.html
 bandur-forte-sc-600-herbicide-1l,/c/herbicides.html
-baraki-rodenticide-pellets-10g,/c/rodent-control.html
-basagran-480-sl-herbicide-1l,/c/herbicides.html
+baraki-rodenticide-pellets-10g,/p/baraki-pellets-10g.html
+basagran-480-sl-herbicide-1l,/p/basagran-480sl-1l.html
 basf-fastac-10-ec-insecticide-1l,/c/crop-insecticides.html
 basf-goliath-cockroach-gel-bait-35g,/c/cockroach-ant-killers.html
 basf-trelona-atbs-16-stations,/c/termite-control.html
@@ -172,7 +172,7 @@ baygon-multi-insect-killer-aerosol-500ml,/c/mosquito-fly-control.html
 bazooka-18ec-insecticide-50ml,/c/crop-insecticides.html
 bedlam-200sl-insecticide-100-ml,/p/bedlam-200sl-insecticide-100ml.html
 bedlam-200sl-insecticide-15-ml,/c/pest-control-fumigation.html
-bedlam-200sl-insecticide-50-ml-2,/p/bedlam-200sl-insecticide-100ml.html
+bedlam-200sl-insecticide-50-ml-2,/p/bedlam-200sl-50ml.html
 bee-brush,/c/agrovet.html
 bee-frame-feeder-0-75l,/c/agrovet.html
 bee-swarm-lure,/c/agrovet.html
@@ -196,7 +196,7 @@ bigo-400-sc-fungicide-100ml,/c/fungicides.html
 billionaire-500wp-insecticide-100g,/c/crop-insecticides.html
 blackearth-85-wsg-humic-acid-fertilizer-1kg,/c/fertilizers.html
 blue-glue-roll-optiroll-15cm-100m,/c/pest-monitoring-inspection-tools.html
-blue-touch-jumbo-rat-glue-traps-2-pack,/c/rodent-control.html
+blue-touch-jumbo-rat-glue-traps-2-pack,/p/blue-touch-rat-glue-trap-jumbo-2-count.html
 boma-rhodes-1kg,/c/seeds-seedlings.html
 booster-foliar-fertilizer-500ml,/c/fertilizers.html
 bromarat-0-005-rb-rodent-bait-100-g,/c/rodent-control.html
@@ -237,7 +237,7 @@ cockrakill-paste-cockroach-bait-100g,/c/cockroach-ant-killers.html
 collapsible-live-capture-cage-trap,/c/pest-monitoring-inspection-tools.html
 collard-ahadi-f1-seeds-5g,/c/seeds-seedlings.html
 combat-rodent-bait-station,/p/combat-rodent-bait-station-1pc.html
-combat-rodent-bait-station-5-pack,/c/rodent-control.html
+combat-rodent-bait-station-5-pack,/p/combat-rodent-bait-station-5pcs.html
 companion-75-wp-fungicide-50g,/c/fungicides.html
 compliant-560-sc-fungicide-100ml,/c/fungicides.html
 confidor-200sl-insecticide-250ml,/c/crop-insecticides.html
@@ -299,7 +299,7 @@ dynasty-f1-courgette-seeds-5g,/c/seeds-seedlings.html
 early-purple-top-turnip-seeds-20g,/c/seeds-seedlings.html
 easygro-calcium-water-soluble-fertilizer-14-0-2-te,/c/fertilizers.html
 easygro-fruit-flower,/c/fertilizers.html
-easygro-vegetative-fertilizer-1kg,/c/fertilizers.html
+easygro-vegetative-fertilizer-1kg,/p/easygro-vegetative-1kg.html
 eazole-250ec-fungicide-1l,/c/fungicides.html
 eazole-250ec-fungicide-200ml,/c/fungicides.html
 econo-rat-bait-station,/p/econo-rat-bait-station-1pc.html
@@ -332,7 +332,7 @@ faya-dudu-dust-insecticide-50g,/c/pest-control-fumigation.html
 fenari-120sc-insecticide-1l,/c/crop-insecticides.html
 florida-broadleaf-mustard-spinach-seeds,/c/seeds-seedlings.html
 flower-ds-4-ec-natural-pyrethrum-biopesticide-1l,/c/crop-insecticides.html
-flower-floral-scented-mossi-chips-mosquito-killer-mats-30g,/c/mosquito-fly-control.html
+flower-floral-scented-mossi-chips-mosquito-killer-mats-30g,/p/flower-floral-mossi-chips-30g.html
 flower-perfumed-mosquito-coils-125g,/c/mosquito-fly-control.html
 fly-catcher-sticky-fly-paper-8-piece-pack,/c/mosquito-fly-control.html
 fly-glue-boards-15pcs,/c/mosquito-fly-control.html
@@ -386,7 +386,7 @@ greenlife-tormentor-0-05-cockroach-gel-bait-35g,/p/tormentor-0-05-cockroach-gel-
 grounded-diatomaceous-earth-powder-200g,/c/pest-control-fumigation.html
 growcal-mgb-calcium-foliar-fertilizer,/c/fertilizers.html
 guardian-bait-station-translucent-cover,/c/rodent-control.html
-guardian-rodent-bait-station-5-pack,/p/guardian-rodent-bait-station-1pc.html
+guardian-rodent-bait-station-5-pack,/c/rodent-control.html
 guardmax-bedbug-pillow-encasement-2pack,/c/bed-bug-killers.html
 guardmax-bedbug-pillow-encasement-2pack-20261108,/c/bed-bug-killers.html
 gut-bio-animal-feed-supplement-100-g,/c/agrovet.html
@@ -419,12 +419,12 @@ integra-organo-silicone-spray-adjuvant-1l,/c/adjuvants-growth-regulators.html
 ipcone-ip20lmn-20l-manual-knapsack-sprayer,/p/ipcone-20l-manual-knapsack-sprayer.html
 jacto-knapsack-sprayer-xp-16ltr,/p/jacto-xp-knapsack-sprayer-16l.html
 jacto-pjb-battery-knapsack-sprayer-20l,/c/sprayers-equipment.html
-jacto-pjm-25l-motorised-knapsack-sprayer-with-honda-4-stroke-engine,/c/sprayers-equipment.html
+jacto-pjm-25l-motorised-knapsack-sprayer-with-honda-4-stroke-engine,/p/jacto-pjm-25l-honda-4-stroke-motorized-sprayer.html
 jacto-xp-knapsack-sprayer-20l,/c/sprayers-equipment.html
 jade-premium-bio-pesticide-1-litre,/c/crop-insecticides.html
 jembe-star-500-sl-herbicide-1-litre,/p/jembe-star-500sl-herbicide-1-litre.html
 k-leaf-foliar-fertilizer-1kg,/c/fertilizers.html
-k-othrine-ec-15-public-health-insecticide-1l,/c/pest-control-fumigation.html
+k-othrine-ec-15-public-health-insecticide-1l,/p/k-othrine-ec-15-insecticide-1l.html
 k-s-solumap-map-12-61-0-fertilizer-25kg,/c/fertilizers.html
 kale-1000-headed-vegetable-seeds-100g,/c/seeds-seedlings.html
 kapi-flower-dust-natural-pyrethrum-insecticide-1kg,/c/pest-control-fumigation.html
@@ -436,7 +436,7 @@ kato-germany-kt767-4-25l-4-stroke-petrol-knapsack-sprayer,/c/sprayers-equipment.
 katrin-ec-insecticide-100ml,/c/crop-insecticides.html
 kekkila-peatmoss,/c/agrovet.html
 kelpak-seaweed-biostimulant-1l,/c/agrochemicals.html
-kelvin-dudu-dust-insecticide-200g,/p/kelvin-dudu-dust-100-g.html
+kelvin-dudu-dust-insecticide-200g,/c/pest-control-fumigation.html
 kenagro-20l-manual-and-electric-battery-knapsack-sprayer,/c/sprayers-equipment.html
 kenthalonil-720sc-fungicide-1l,/c/fungicides.html
 kenya-biologics-delta-trap,/c/pest-monitoring-inspection-tools.html
@@ -515,8 +515,8 @@ mos-kill-aerosol-insecticide-120g,/c/mosquito-fly-control.html
 mos-kill-aerosol-insecticide-spray-450ml,/c/mosquito-fly-control.html
 mos-kill-green-mosquito-coils-10pcs-125g,/c/mosquito-fly-control.html
 mos-kill-mat-vapouriser-electric-mosquito-heater,/c/mosquito-fly-control.html
-mos-n-roach-100ec-insecticide-100ml,/c/cockroach-ant-killers.html
-mos-n-roach-100ec-insecticide-1l,/c/cockroach-ant-killers.html
+mos-n-roach-100ec-insecticide-100ml,/p/mos-n-roach-100-ec-100ml.html
+mos-n-roach-100ec-insecticide-1l,/p/mos-n-roach-100ec-1l.html
 mos-n-roach-100ec-insecticide-20ml,/c/cockroach-ant-killers.html
 moskill-aerosol-750ml-jumbo-pack,/c/mosquito-fly-control.html
 moskill-aerosol-insecticide-spray-300ml,/p/moskill-aerosol-insecticide-300ml.html
@@ -591,7 +591,7 @@ premier-767-25l-2-stroke-petrol-knapsack-sprayer,/c/sprayers-equipment.html
 premier-767-25l-4-stroke-petrol-knapsack-sprayer,/c/sprayers-equipment.html
 premier-767-25l-two-stroke-engine-knapsack-sprayer,/c/sprayers-equipment.html
 premier-heavy-duty-16l-manual-knapsack-sprayer,/p/premier-16l-heavy-duty-manual-knapsack-sprayer.html
-premier-heavy-duty-20l-manual-knapsack-sprayer,/c/sprayers-equipment.html
+premier-heavy-duty-20l-manual-knapsack-sprayer,/p/premier-heavy-duty-knapsack-sprayer-20l.html
 premier-petrol-mist-sprayer-fogging-machine-fumigator,/c/fogging-ulv-machines.html
 premise-200-sc-termiticide-50-ml,/c/termite-control.html
 prequel-720-wp-fungicide-40g,/c/fungicides.html
@@ -685,7 +685,7 @@ stop-vermin-powder-50g,/c/pest-control-fumigation.html
 stopdew-250wp-fungicide-1kg,/c/fungicides.html
 storm-block-rodenticide-10g,/c/rodent-control.html
 storm-secure-rodenticide-block-20g,/p/storm-secure-block-20g.html
-storm-secure-rodenticide-blocks-3kg-tub,/p/storm-wax-block-bait-rodenticide-3kg.html
+storm-secure-rodenticide-blocks-3kg-tub,/c/rodent-control.html
 stufit-copper-mesh-rodent-exclusion-roll,/c/rodent-control.html
 stufit-copper-mesh-rodent-exclusion-roll-20261108,/c/rodent-control.html
 sulban-48ec-insecticide-1l,/c/crop-insecticides.html
@@ -739,7 +739,7 @@ toyota-land-cruiser-prado-j250-2024-brand-new-kenya,/c/stermont-cars-for-sale.ht
 toyota-rav4-hybrid-2026-brand-new-kenya,/c/stermont-cars-for-sale.html
 trevila-top-200sl-insecticide-100ml,/c/crop-insecticides.html
 trevin-dudu-dust-insecticide-100g,/p/trevin-dudu-dust-100g.html
-trevin-dudu-dust-insecticide-200g,/c/pest-control-fumigation.html
+trevin-dudu-dust-insecticide-200g,/p/trevin-dudu-dust-200g.html
 triger-5-ec-insecticide-50ml,/c/crop-insecticides.html
 trinity-gold-452wp-fungicide-100g,/c/fungicides.html
 trinity-gold-452wp-fungicide-1kg,/c/fungicides.html
@@ -907,7 +907,7 @@ mens-casual-sports-sneaker-black,/c/fashion.html
 air-chopper-7-5-sc-15ml,/p/air-chopper-7-5-sc-15ml.html
 hygienic-7-5-sc-100ml,/c/pest-control-fumigation.html
 punisher-8-5-ta-500g,/c/rodent-control.html
-hafeton-100-sc-1l,/c/pest-control-fumigation.html
+hafeton-100-sc-1l,/p/hafeton-100-sc-insecticide-1l.html
 water-pump-mhf15001-2hp,/c/water-tanks-irrigation.html
 apron-star-42-ws-10g,/c/pest-control-fumigation.html
 apron-star-42-ws-1kg,/c/pest-control-fumigation.html
@@ -1102,7 +1102,7 @@ wq-solar-powered-56-egg-incubator,/c/agrovet.html
 celebrat-a27-wireless-headphones,/c/rodent-control.html
 wq-acme-5-litre-poultry-drinker,/c/agrovet.html
 gaun-vertical-mineral-salt-block-holder,/c/agrovet.html
-wq-2-litre-hand-pressure-garden-sprayer,/c/protective-wear-safety.html
+wq-2-litre-hand-pressure-garden-sprayer,/p/2-litre-hand-pressure-sprayer-2-litres.html
 wq-str10l-10-litre-green-watering-can,/c/farm-garden-tools.html
 celebrat-tws-34-wireless-earbuds,/c/rodent-control.html
 oraimo-trumpet-3-e40-earphones,/c/phones-tablets.html
@@ -1184,9 +1184,9 @@ conical-honey-sieve-with-hook,/c/agrovet.html
 kenya-top-bar-beehive-ktbh,/c/agrovet.html
 cow-rubber-mattress-for-dairy-stall,/c/bed-bug-killers.html
 osho-deluxe-bucket-sprayer-manual-brass-stirrup-pump,/c/protective-wear-safety.html
-ryobi-42cc-20l-petrol-backpack-sprayer-2-9hp,/c/protective-wear-safety.html
-premier-3-in-1-25cc-20l-4-stroke-mist-blower,/c/sprayers-equipment.html
-ryobi-18v-12l-cordless-backpack-sprayer,/c/protective-wear-safety.html
+ryobi-42cc-20l-petrol-backpack-sprayer-2-9hp,/p/42cc-petrol-backpack-sprayer-20l.html
+premier-3-in-1-25cc-20l-4-stroke-mist-blower,/p/premier-4stroke-3in1-mist-blower-20l-25cc.html
+ryobi-18v-12l-cordless-backpack-sprayer,/p/18v-cordless-backpack-sprayer-12l.html
 stainless-steel-milking-bucket-15l,/c/agrovet.html
 honey-gate-valve,/c/agrovet.html
 jacto-sb-20-20l-lithium-battery-backpack-sprayer,/c/protective-wear-safety.html
