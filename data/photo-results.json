@@ -14310,5 +14310,37 @@
     "source": "https://www.jumia.co.ke/rechargeable-uv-light-2-in-1-fly-swatter-lamp-racket-mosquito-killer-generic-mpg10517810.html",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "2-in-1-rechargeable-mosquito-swatter-uv-lamp-v8-20261205",
+    "source": "https://i.ebayimg.com/images/g/rSoAAeSwxghpl9EZ/s-l1200.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/2-in-1-rechargeable-mosquito-swatter-uv-lamp-v8-20261205_6AuZw8h-x.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/2-in-1-rechargeable-mosquito-swatter-uv-lamp-v8-20261205_6AuZw8h-x.jpg",
+    "width": 1200,
+    "height": 1182,
+    "bytes": 142749,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://i.ebayimg.com/images/g/rSoAAeSwxghpl9EZ/s-l1200.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "rechargeable-electric-mosquito-swatter-bat-v8-20261205-alt",
+    "source": "https://i.ebayimg.com/images/g/-v0AAeSwPwtorntU/s-l1600.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/rechargeable-electric-mosquito-swatter-bat-v8-20261205-alt_iCNRDVD6Ip.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/rechargeable-electric-mosquito-swatter-bat-v8-20261205-alt_iCNRDVD6Ip.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 73709,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://i.ebayimg.com/images/g/-v0AAeSwPwtorntU/s-l1600.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
