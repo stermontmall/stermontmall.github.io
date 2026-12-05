@@ -888,7 +888,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-05"
     },
     {
       "slug": "how-to-pay-for-pest-control-products-with-mpesa-kenya",
