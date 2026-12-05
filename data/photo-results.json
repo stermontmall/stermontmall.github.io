@@ -14298,5 +14298,17 @@
     "image_source": "https://bajajeastafrica.com/wp-content/uploads/2021/12/facebook.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "rechargeable-electric-mosquito-swatter-bat-v8-20261205",
+    "source": "https://www.jumia.co.ke/mosquito-swatter-bat-killer-electric-generic-mpg10078731.html",
+    "ok": false,
+    "error": "blocked competitor photo source: www.jumia.co.ke"
+  },
+  {
+    "name": "rechargeable-uv-fly-swatter-lamp-racket-v8-20261205",
+    "source": "https://www.jumia.co.ke/generic-rechargeable-hand-held-uv-light-2-in-1-fly-swatter-lamp-racket-mosquito-killer-328054661.html",
+    "ok": false,
+    "error": "blocked competitor photo source: www.jumia.co.ke"
   }
 ]
