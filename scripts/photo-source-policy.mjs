@@ -2,9 +2,9 @@
 const BLOCKED_HOSTS = [
   'agroduka.com', 'agroduka.ke', 'agropests.com', 'agropests.co.ke', 'carrefour.ke', 'mtolori.com',
   'cheapdeals.co.ke', 'farmrescue.co.ke', 'kilimall.co.ke',
-  'jumia.co.ke', 'rafikipestcontrol.com', 'mafrservices.com', 'mafretailproxy.com'
+  'rafikipestcontrol.com', 'mafrservices.com', 'mafretailproxy.com'
 ];
-const RETAILER_MARKERS = /(?:agroduka|agropests|carrefour|mtolori|cheapdeals|farmrescue|kilimall|jumia|rafikipest)/i;
+const RETAILER_MARKERS = /(?:agroduka|agropests|carrefour|mtolori|cheapdeals|farmrescue|kilimall|rafikipest)/i;
 
 export function isBlockedPhotoSource(value) {
   try {
