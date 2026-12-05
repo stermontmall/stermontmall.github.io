@@ -1,3 +1,4 @@
+// V8: rebuild after publishing STM-002658 outdoor mesh fly-trap set in Neon on 2026-12-05.
 // V8: rebuild after publishing STM-002656 and STM-002657 in Neon on 2026-12-05.
 // 2026-12-03: rebuild after replacing the Actraz 12.5% EC 500ml competitor image with the Osho manufacturer photo in Neon.
 // Rebuild after third description cleanup: competitor-price references, stale price copy, malformed links and duplicated store/ordering text removed on 2026-11-27.
