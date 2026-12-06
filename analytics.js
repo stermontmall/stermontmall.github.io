@@ -12,7 +12,7 @@
   var CONFIG = { ga4: 'G-51B6TZQ0ZN', plausible: '', metaPixel: '' };
 
   if (!(CONFIG.ga4 || CONFIG.plausible || CONFIG.metaPixel)) return;
-  if (/^\/(admin|account)/.test(location.pathname)) return;
+  if (/^\/(?:admin|neon-admin|account)/.test(location.pathname)) return;
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
 
   function load(src, attrs) {
