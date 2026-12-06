@@ -7,7 +7,6 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
 const productLinks = createRequire(import.meta.url)('./product-links.js');
-const shellProductLink = productLinks.shellProductLink || productLinks;
 const crawlProductLink = productLinks.crawlProductLink;
 
 const SITE = 'https://stermontarcade.co.ke';
@@ -66,7 +65,7 @@ const normalizePostProductLinks = html => {
     try {
       const url = new URL(value), message = url.searchParams.get('text') || '';
       const next = message.replace(/https:\/\/stermontarcade\.co\.ke\/p\/([^/?#]+)\.html(?:#[^\s]*)?/g,
-        (match, productSlug) => shellProductLink(decodeURIComponent(productSlug)));
+        (match, productSlug) => crawlProductLink(decodeURIComponent(productSlug)));
       if (next !== message) url.searchParams.set('text', next);
       return 'href=' + quote + url.toString() + quote;
     } catch { return m; }
