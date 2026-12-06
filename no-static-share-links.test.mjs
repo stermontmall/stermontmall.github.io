@@ -31,7 +31,7 @@ const variantActionMarker = '$' + '{shellProductLink(v.slug || p.slug || p.id)}'
 assert.ok(generator.includes(categoryCardMarker), 'category product cards must use canonical crawl URLs');
 assert.ok(generator.includes(variantActionMarker), 'variant order actions retain the mobile-shell route');
 assert.ok(generator.includes('$' + '{normalizeCustomerProductLinks(body)}'));
-assert.ok(generator.includes('<a href="' + '
+assert.ok(generator.includes('<a href="' + '$' + '{crawlProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward directly to the canonical page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
 
 const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
