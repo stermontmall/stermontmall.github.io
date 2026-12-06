@@ -4,7 +4,7 @@
 #   - after a "Build product pages" run, ONLY if a sitemap file changed since the last successful ping,
 #     and at most once every COOLDOWN_HOURS (3) hours
 #   - on demand (Run workflow) and when this script or workflow changes
-# Before this change every 30-minute rebuild re-submitted all 5 sitemaps (about 20 pings an hour) even when nothing had changed.
+# Before this change every 30-minute rebuild re-submitted all 6 sitemaps (about 20 pings an hour) even when nothing had changed.
 # Needs the GSC_SERVICE_ACCOUNT_JSON and GSC_PROPERTY secrets (see seo-google-sitemaps.mjs). Does nothing until they are added.
 name: Google sitemap ping
 
