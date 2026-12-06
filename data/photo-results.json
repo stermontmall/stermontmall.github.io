@@ -14864,5 +14864,37 @@
     "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789056412798-993053451.webp&w=1200&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "termidor-96sc-termiticide-200ml-alt-kuza-v8-20261207",
+    "source": "https://kuzaagrochem.com/products/termidor-200ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/termidor-96sc-termiticide-200ml-alt-kuza-v8-20261207_xuRbx8b-4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/termidor-96sc-termiticide-200ml-alt-kuza-v8-20261207_xuRbx8b-4.jpg",
+    "width": 450,
+    "height": 600,
+    "bytes": 22743,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789060891589-615734370.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "premise-200sc-termiticide-50ml-alt-kuza-v8-20261207",
+    "source": "https://kuzaagrochem.com/products/premise-200sc-50ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/premise-200sc-termiticide-50ml-alt-kuza-v8-20261207_vivru_Fet.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/premise-200sc-termiticide-50ml-alt-kuza-v8-20261207_vivru_Fet.jpg",
+    "width": 450,
+    "height": 600,
+    "bytes": 24107,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789057909595-79233184.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
