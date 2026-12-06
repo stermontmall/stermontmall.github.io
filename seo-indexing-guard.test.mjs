@@ -7,6 +7,11 @@ import './seo-document-order.test.mjs'; // product pages must start with a valid
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+const homepage = readFileSync('index.html', 'utf8');
+const homeJsonLd = [...homepage.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)].map(match => JSON.parse(match[1]));
+const onlineStore = homeJsonLd.find(item => item['@type'] === 'OnlineStore');
+assert.ok(onlineStore, 'homepage must expose OnlineStore JSON-LD');
+assert.equal(onlineStore.areaServed.filter(item => item['@type'] === 'AdministrativeArea').length, 47, 'homepage Store schema must cover all 47 counties');
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
