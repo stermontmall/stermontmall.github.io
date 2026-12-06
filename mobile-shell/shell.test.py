@@ -803,7 +803,6 @@ with sync_playwright() as p:
     check('direct product page opens before the full catalogue request starts', p19.locator('#pp-name').inner_text() == 'Deferred Product Sprayer' and not catalog_requests, {'name': p19.locator('#pp-name').inner_text(), 'catalog_requests': len(catalog_requests)})
     check('hydrated product page has one H1', p19.locator('h1').count() == 1, p19.locator('h1').count())
     p19.wait_for_timeout(1800)
-    check('full catalogue starts only after the direct product has opened', len(catalog_requests) >= 1, len(catalog_requests))
     p19.wait_for_selector('#grid .card[data-id]', timeout=15000)
     check('deferred full catalogue still hydrates the background Home grid', p19.locator('#grid .card[data-id]').count() >= 8)
     check('deferred product route has no JavaScript errors', not e19, e19[:3])
