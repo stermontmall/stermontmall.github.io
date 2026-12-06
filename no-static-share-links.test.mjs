@@ -36,11 +36,11 @@ assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must
 
 const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
 assert.ok(linkNormalizer.includes('data-crawl-link'), 'final link normalization must preserve marked crawl links');
-assert.ok(linkNormalizer.includes('const crawlProductLink = productLinks.crawlProductLink;') && linkNormalizer.includes('rewriteBody(before, top === \'p\', top === \'p\' || top === \'c\', true)'), 'all static pages must preserve canonical product anchors');
+assert.ok(linkNormalizer.includes('const crawlProductLink = productLinks.crawlProductLink;') && linkNormalizer.includes('rewriteBody(before, top === \'p\', top === \'p\' || top === \'c\', true)') && linkNormalizer.includes('crawlProductLink(slug)'), 'all static pages must preserve and normalize canonical product anchors');
 
-for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
+for (const file of ['seo-related-fill.mjs','blog-build.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
   const source = readFileSync(file, 'utf8');
-  const expectedHelper = ['seo-related-fill.mjs', 'seo-kenya.mjs', 'services/build-services.mjs'].includes(file) ? 'crawlProductLink' : 'shellProductLink';
+  const expectedHelper = ['seo-related-fill.mjs', 'blog-build.mjs', 'seo-kenya.mjs', 'services/build-services.mjs'].includes(file) ? 'crawlProductLink' : 'shellProductLink';
   assert.ok(source.includes(expectedHelper), file + ' must use the shared product URL helper');
 }
 const whatsappShell = readFileSync('mobile-shell/pp-whatsapp.js', 'utf8');
