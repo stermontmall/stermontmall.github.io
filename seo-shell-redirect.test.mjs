@@ -29,6 +29,10 @@ const stub = '<html><head><meta http-equiv="refresh" content="0;url=/p/example.h
 assert.equal(inject(stub, 'extra-pack'), stub, 'intentional extra-pack redirect stubs remain untouched');
 
 const loader = readFileSync('shell-route-loader.js', 'utf8');
+const analytics = readFileSync('analytics.js', 'utf8');
+assert.ok(loader.includes("document.querySelector('script[src^=\"/analytics.js\"]')"), 'hydration does not load analytics.js a second time');
+assert.ok(analytics.includes('window.__STM_ANALYTICS_INITIALIZED'), 'analytics initialization is idempotent');
+assert.match(analytics, /neon-admin/, 'staff admin pages are excluded from visitor analytics');
 assert.ok(loader.includes("fetch('/',"), 'loader fetches the actual homepage shell');
 assert.ok(loader.includes("var isProductRoute = /^\\/p\\//i.test(path);"), 'direct product paths activate the in-place product route');
 assert.ok(!loader.includes("if (/^\\/p\\//i.test(path)) return;"), 'product paths are not skipped by the route loader');
