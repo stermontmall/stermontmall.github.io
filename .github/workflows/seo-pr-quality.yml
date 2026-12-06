@@ -65,6 +65,8 @@ on:
       - 'neon-admin-products.html'
       - 'neon-admin-v8.html'
       - 'neon-admin-orders.html'
+      - 'migrations/2026-12-06-record-sale-payment-guard.sql'
+      - 'record-sale-payment-guard.test.mjs'
       - 'order-emails.js'
       - 'track.html'
       - '*.html'
@@ -134,6 +136,8 @@ jobs:
         run: node product-codes.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/06-product-codes.log"
       - name: Test Version 8 admin PWA, product editor and order tracking
         run: node admin-app-quality.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/06a-admin-app.log"
+      - name: Test verified-payment sale recording guard
+        run: node record-sale-payment-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/06b-sale-payment-guard.log"
       - name: Check JavaScript syntax
         run: |
           {
