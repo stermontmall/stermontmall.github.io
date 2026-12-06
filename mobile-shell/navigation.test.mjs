@@ -75,5 +75,7 @@ assert.equal(cartLines('?cart=' + Array.from({ length: 80 }, (_, i) => 'p' + i +
 assert.deepEqual(cartLines('', JSON.stringify([{ rowId: 'kept', qty: 3 }])), [{ rowId: 'kept', qty: 3 }], 'a reload before the catalog loaded keeps the pending lines');
 assert.deepEqual(cartLines(''), [], 'no cart parameter means no shared lines');
 assert.match(source, /const TAB_DEEP = CART_DEEP\.length \? 'cart'/, 'a shared cart link opens the Cart tab');
-assert.match(source, /loadCatalog\(\)\.then\([^\n]*applySharedCart\(CART_DEEP\)/, 'shared lines are added once the catalog is loaded');
+assert.match(source, /const loadFullCatalog = \(\) => loadCatalog\(\)\.then\(\(\) => \{[\s\S]*?applySharedCart\(CART_DEEP\)/, 'shared lines are added once the catalog is loaded');
+assert.match(source, /quickDeepLink\(DEEP\)\.finally\(\(\) => setTimeout\(loadFullCatalog, 1500\)\)/, 'direct product pages open before the full catalogue is fetched');
+assert.match(source, /if \(!DEEP\) refreshGrid\(\)/, 'the Home grid does not trigger an early full catalogue load on a direct product route');
 console.log('OK: mobile shell tab persistence, reload restoration and deep-link precedence');
