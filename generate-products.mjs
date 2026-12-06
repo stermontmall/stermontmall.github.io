@@ -50,10 +50,15 @@ import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { renderHomeGridFallback } from './home-grid-ssr.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
-const SB = 'https://oewvtbnmyombbtggamor.supabase.co';
-const KEY = 'sb_publishable_CQiZr-INuot9C4fbdJDz1Q_4OiWEQL7';
 const WHATSAPP = '254748888230';
 const BRAND = 'Stermont Arcade';
+const KENYA_COUNTIES = [
+  'Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado',
+  'Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu',
+  'Machakos','Makueni','Mandera','Marsabit','Meru','Migori','Mombasa','Murang’a','Nairobi','Nakuru',
+  'Nandi','Narok','Nyamira','Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi',
+  'Trans Nzoia','Turkana','Uasin Gishu','Vihiga','Wajir','West Pokot'
+];
 // Hand-written, model-specific buying guidance. Only add entries after checking the live catalogue description.
 const PRODUCT_CONTENT = existsSync('product-content.json') ? JSON.parse(readFileSync('product-content.json', 'utf8')) : {};
 // Real product brand for Google. Add more brands here any time; if none matches, the store name is used.
@@ -86,7 +91,7 @@ const STORE_LD = {
     opens: '08:00',
     closes: '20:00'
   }],
-  areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'Country', name: 'Kenya' }],
+  areaServed: [{ '@type': 'Country', name: 'Kenya' }, ...KENYA_COUNTIES.map(name => ({ '@type': 'AdministrativeArea', name: name + ' County, Kenya' })), ...['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Kitale', 'Thika'].map(name => ({ '@type': 'City', name: name + ', Kenya' }))],
   paymentAccepted: 'M-Pesa',
   currenciesAccepted: 'KES'
 };
@@ -270,7 +275,7 @@ const shell = ({ title, desc, path, og, body, ld, ogType = 'website', extra = ''
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:alt" content="${esc(og ? title + ' product photo' : BRAND + ' logo')}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta name="twitter:image:alt" content="${esc(og ? title + ' product photo' : BRAND + ' logo')}">${extra}
 ${path.startsWith('/p/') && og ? '<link rel="preload" as="image" href="' + esc(og) + '" fetchpriority="high">' : ''}
-<meta name="theme-color" content="#7c3aed"><style>${CSS}</style>${ld || ''}</head><body>
+<meta name="theme-color" content="#7c3aed"><style>${CSS}</style>${jsonLd(STORE_LD)}${ld || ''}</head><body>
 <header><a href="${SITE}/">${BRAND}</a></header><main>${normalizeCustomerProductLinks(body)}</main>
 <footer>${BRAND} · Online store serving all of Kenya · Pay by M-Pesa · Delivery to all 47 counties · <a href="https://wa.me/${WHATSAPP}">WhatsApp +254 748 888 230</a>
 · <a href="${SITE}/c/">All categories</a> · <a href="${SITE}/about.html">About</a> · <a href="${SITE}/shipping.html">Shipping</a> · <a href="${SITE}/returns.html">Returns &amp; Warranty</a> · <a href="${SITE}/privacy-policy.html">Privacy</a> · <a href="${SITE}/terms.html">Terms</a></footer><script src="/product-links.js" defer></script><script src="/img-protect.js" defer></script><script src="/analytics.js" defer></script></body></html>`;
@@ -293,7 +298,12 @@ console.log('[index-readiness] ' + readiness.count + ' product rows passed struc
 async function getReviews() {
   try {
     if (process.env.REVIEWS_JSON) return JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8'));
-    const r = await fetch(`${SB}/rest/v1/reviews?status=eq.approved&select=product_name,rating,body,reviewer,created_at&order=created_at.desc&limit=1000`, { headers: { apikey: KEY } });
+    // Reviews live in Neon too. Do not contact the retired Supabase project during a product build.
+    if (!neonToken) return [];
+    const r = await fetch(`${NEON_REST}reviews?status=eq.approved&select=product_name,rating,body,reviewer,created_at&order=created_at.desc&limit=1000`, {
+      headers: { Authorization: 'Bearer ' + neonToken, accept: 'application/json' },
+      signal: AbortSignal.timeout(20000)
+    });
     return r.ok ? await r.json() : [];
   } catch { return []; }
 }
@@ -761,7 +771,8 @@ for (const p of pageProducts) {
   const pageSlug = sl(p.id);
   const path = `/p/${encodeURIComponent(pageSlug)}.html`, cat = p.categories, img = (p.images || []).filter(Boolean).map(u => optimizedImageUrl(u, 900));
   const inStock = p.stock == null || Number(p.stock) > 0, hasOld = Number(p.old_price) > Number(p.price);
-  if (Number(p.stock) > 0) sitemapEligibleProductPaths.add(path);
+  // Every active product receives a full canonical page and sitemap entry, including temporarily out-of-stock products.
+  sitemapEligibleProductPaths.add(path);
   const revs = reviewsFor(p), rLd = reviewLd(revs);
   // Meta title (max 60 chars) and description (max 155 chars) come from seo-meta.mjs: "[Original] <name> \u2013 Price in Kenya | Stermont Arcade".
   // "Original / genuine" is only claimed for known brands and farm inputs; the price stays in the Product schema and on the page.
@@ -820,7 +831,7 @@ for (const p of pageProducts) {
   }) : '';
   const productFaq = extractProductFaq(p.description);
   const productFaqLd = productFaq.length === 4 ? jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
-  const ld = (p.variants ? ldGroup : ldOne) + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
+  const ld = (p.variants ? ldGroup : ldOne) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
   const defaultVariant = p.variants?.find(v => v.id === p.id) || p.variants?.find(inS) || p.variants?.[0] || null;
   const variantWa = v => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.variant_base_name || p.name} – ${v.variant_label} (${money(v.price)}) ${shellProductLink(v.slug || p.slug || p.id)}`)}`;
   const variantCrawlLinks = p.variants?.length > 1
@@ -1118,9 +1129,12 @@ for (const u of sitemapUrls) {
   const hash = createHash('sha1').update(readFileSync(file)).digest('hex');
   const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
   const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
-  const neonContentChanged = productRow?.content_updated_at || productRow?.created_at || null;
-  const lastmod = productRow && neonContentChanged
-    ? new Date(neonContentChanged).toISOString()
+  // The rendered PDP changes when its price/stock row changes as well as when editorial content changes.
+  // Use the newest real Neon timestamp so the sitemap does not retain an older content_updated_at after a price/availability update.
+  const neonPageChanges = [productRow?.content_updated_at, productRow?.updated_at, productRow?.created_at]
+    .filter(Boolean).map(value => Date.parse(value)).filter(Number.isFinite);
+  const lastmod = productRow && neonPageChanges.length
+    ? new Date(Math.max(...neonPageChanges)).toISOString()
     : (prev[u] && prev[u].hash === hash ? prev[u].lastmod : today);
   next[u] = { hash, lastmod };
 }
