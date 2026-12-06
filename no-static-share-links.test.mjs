@@ -17,8 +17,10 @@ const homepage = readFileSync('index.html', 'utf8');
 assert.ok(homepage.includes('<link rel="canonical" href="https://stermontarcade.co.ke/">'));
 assert.ok(!homepage.includes("location.replace('/?product='"), 'product pages must not redirect away from /p/ URLs');
 const homeGridRenderer = readFileSync('home-grid-ssr.mjs', 'utf8');
-assert.ok(homeGridRenderer.includes('\\?product='), 'homepage SSR cards retain their functional mobile-shell route');
-assert.ok(!homeGridRenderer.includes('\\/p\\/'), 'homepage SSR fallback does not accidentally become a product SEO crawl list');
+assert.ok(homeGridRenderer.includes('\\?product='), 'SSR renderer accepts legacy shell-style product inputs');
+assert.ok(homeGridRenderer.includes('\\/p\\/') && homeGridRenderer.includes('crawlProductLink'), 'homepage SSR cards are emitted as canonical product crawl links');
+assert.ok(/href=\"https:\/\/stermontarcade\.co\.ke\/p\//.test(homepage), 'homepage SSR product cards use absolute canonical product URLs');
+assert.ok(!/<a[^>]+href=\"https:\/\/stermontarcade\.co\.ke\/\?product=/.test(homepage), 'homepage static product anchors must not use the mobile-shell query route');
 assert.ok(homepage.includes('<!-- seo-links:start -->') && homepage.includes('<!-- seo-links:end -->'));
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
@@ -38,7 +40,7 @@ assert.ok(linkNormalizer.includes("top === 'blog' || top === 'p' || top === 'c'"
 
 for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
   const source = readFileSync(file, 'utf8');
-  const expectedHelper = file === 'seo-related-fill.mjs' ? 'crawlProductLink' : 'shellProductLink';
+  const expectedHelper = ['seo-related-fill.mjs', 'seo-kenya.mjs', 'services/build-services.mjs'].includes(file) ? 'crawlProductLink' : 'shellProductLink';
   assert.ok(source.includes(expectedHelper), file + ' must use the shared product URL helper');
 }
 const whatsappShell = readFileSync('mobile-shell/pp-whatsapp.js', 'utf8');
