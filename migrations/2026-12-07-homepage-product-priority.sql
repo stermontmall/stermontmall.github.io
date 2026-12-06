@@ -2,8 +2,11 @@
 -- Safe additive migration: preserves all product data and defaults ordinary products to zero priority.
 ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS priority_score integer NOT NULL DEFAULT 0;
-ALTER TABLE public.products
-  ADD CONSTRAINT products_priority_score_range CHECK (priority_score BETWEEN 0 AND 100) NOT VALID;
+DO $ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_priority_score_range' AND conrelid = 'public.products'::regclass) THEN
+    ALTER TABLE public.products ADD CONSTRAINT products_priority_score_range CHECK (priority_score BETWEEN 0 AND 100) NOT VALID;
+  END IF;
+END $;
 ALTER TABLE public.products VALIDATE CONSTRAINT products_priority_score_range;
 
 -- Explicit owner-requested Kenya flagship ranking. Pack-specific rows are selected by exact slug.
@@ -28,7 +31,8 @@ SET priority_score = GREATEST(priority_score, CASE slug
   WHEN 'promax-20ec-insecticide-100ml' THEN 20
   WHEN 'promax-20ec-insecticide-250ml' THEN 15
   WHEN 'storm-rodenticide-wax-block-bait-3kg' THEN 10
-  ELSE 0 END)
+  ELSE 0 END),
+    featured = CASE WHEN slug IN ('bedlam-200sl-insecticide-100ml','fendona-60sc-insecticide-1-litre','kungunil-200sl-insecticide-1l','navigator-100-sc-insecticide-1-litre','promax-20ec-insecticide-1-litre','k-othrine-wg-250-insecticide-20-g','bipronex-cockroach-gel-bait-5g','baraki-pellets-10g','storm-wax-block-bait-rodenticide-3kg','termitop-450ec-termiticide-1l','premise-200sc-termiticide-1l','navigator-100sc-insecticide-1l','fendona-60-sc-insecticide-250ml','bedlam-200sl-15ml','bedlam-200sl-insecticide-50ml','kungunil-200sl-insecticide-100ml','promax-20ec-insecticide-100ml','promax-20ec-insecticide-250ml','storm-rodenticide-wax-block-bait-3kg') THEN true ELSE featured END
 WHERE active = true;
 
 -- Boost from recorded product sales (if present); keep the score capped at 100.
