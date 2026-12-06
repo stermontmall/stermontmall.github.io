@@ -28,6 +28,13 @@
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
       window.gtag('config', CONFIG.ga4);
+      window.STMAnalytics = {
+        track: function (eventName, params) {
+          if (typeof window.gtag !== 'function') return false;
+          window.gtag('event', eventName, params || {});
+          return true;
+        }
+      };
       load('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(CONFIG.ga4));
     }
     if (CONFIG.plausible) {
