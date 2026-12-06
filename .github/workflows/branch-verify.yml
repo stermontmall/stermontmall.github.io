@@ -164,3 +164,4 @@ jobs:
             sitemap-state.json
             product-names.json
             merchant-feed.xml
+            index.html
