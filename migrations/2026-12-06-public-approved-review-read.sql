@@ -9,6 +9,7 @@ BEGIN
       AND policyname = 'reviews_public_read'
       AND cmd = 'SELECT'
       AND roles @> ARRAY['anonymous']::name[]
+      AND qual ILIKE '%approved%'
   ) THEN
     RAISE EXCEPTION 'Expected reviews_public_read RLS policy for anonymous SELECT; refusing to grant table access';
   END IF;
