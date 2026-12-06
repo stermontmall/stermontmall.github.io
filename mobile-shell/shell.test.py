@@ -789,7 +789,33 @@ with sync_playwright() as p:
     FAIL[0] = False
     c17.close()
 
-    # Tapping a product card loads its description over REST; with HTTP 402 it must come from the card's published /p/ page instead.
+    # Direct product routes must paint the published product before loading/building the full catalogue.
+    c19 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block')
+    mock_network(c19)
+    deferred_html = '''<!doctype html><html><head><meta name="stm-id" content="deferred-product"><link rel="canonical" href="https://stermontarcade.co.ke/p/deferred-product.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Deferred Product Sprayer","image":["https://img.test/ok.png"],"sku":"STM-DEFER-01","offers":{"@type":"Offer","priceCurrency":"KES","price":1499,"availability":"https://schema.org/InStock"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://stermontarcade.co.ke/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"https://stermontarcade.co.ke/c/garden-tools.html"},{"@type":"ListItem","position":3,"name":"Deferred Product Sprayer","item":"https://stermontarcade.co.ke/p/deferred-product.html"}]}</script></head><body><main><h1>Deferred Product Sprayer</h1><div class="product-description"><section class="pd-sec"><h3>Product Overview</h3><p>Published product details are immediately available.</p></section></div></main></body></html>'''
+    deferred_html = run_node('inject', deferred_html, 'deferred-product')
+    p19 = c19.new_page(); e19 = []; p19.on('pageerror', lambda e: e19.append(str(e)))
+    p19.route('**/p/deferred-product.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=deferred_html))
+    parked_catalog = []
+    def park_full_catalog(rt):
+        if 'order=id.asc' in rt.request.url:
+            parked_catalog.append(rt)
+        else:
+            on_neon(rt)
+    p19.route('**/storefront_products*', park_full_catalog)
+    p19.goto(f'{BASE}/p/deferred-product.html', wait_until='domcontentloaded')
+    p19.wait_for_selector('#page-product.open', timeout=15000)
+    check('direct product page opens before the full catalogue request starts', p19.locator('#pp-name').inner_text() == 'Deferred Product Sprayer' and not parked_catalog, {'name': p19.locator('#pp-name').inner_text(), 'catalog_requests': len(parked_catalog)})
+    check('hydrated product page has one H1', p19.locator('h1').count() == 1, p19.locator('h1').count())
+    p19.wait_for_timeout(1800)
+    check('full catalogue starts only after the direct product has opened', len(parked_catalog) == 1, len(parked_catalog))
+    if parked_catalog: on_neon(parked_catalog.pop(0))
+    p19.wait_for_selector('#grid .card[data-id]', timeout=15000)
+    check('deferred full catalogue still hydrates the background Home grid', p19.locator('#grid .card[data-id]').count() >= 8)
+    check('deferred product route has no JavaScript errors', not e19, e19[:3])
+    c19.close()
+
+    # Tapping a product card loads its description over REST; with HTTP 402 it must come from the card's published /p/ page instead; with HTTP 402 it must come from the card's published /p/ page instead.
     c18 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c18)
     card_html = '''<!doctype html><html><head></head><body><div class="product-description"><section class="pd-sec"><h3>Product Overview &amp; Key Benefits</h3><p>Card description comes from the published page.</p><ul><li>Second line item</li></ul></section></div><script type="application/ld+json">{"@type":"Product","offers":{"availability":"https://schema.org/InStock"}}</script></body></html>'''
     c18.route('**/p/home-1.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=card_html))
