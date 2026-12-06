@@ -149,7 +149,12 @@
           // server-rendered product page instead of leaving the shopper on Home.
           setTimeout(function () { observer.disconnect(); restoreProductFallback(); }, 12000);
         }
-        return loadScript('/analytics.js').catch(function () {});
+        // Product pages already include analytics.js before this deferred loader runs.
+        // Loading it again injects duplicate gtag.js requests and repeats all analytics listeners.
+        if (!document.querySelector('script[src^="/analytics.js"]')) {
+          return loadScript('/analytics.js').catch(function () {});
+        }
+        return Promise.resolve();
       }).catch(function (error) {
         // Never strand a shopper on an inert shell if its app bundle cannot load.
         document.body.replaceChildren.apply(document.body, originalChildren);
