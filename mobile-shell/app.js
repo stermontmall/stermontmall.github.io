@@ -477,7 +477,7 @@ async function loadPage(reset) {
   $$('.card[aria-hidden="true"]', grid).forEach(n => n.remove());
   const keepFallback = keepSSR && items.length === 0 && !!grid.querySelector('.ssr-product-card');
   if (!keepFallback) {
-    $('.ssr-product-card', grid).forEach(n => n.remove()); // replace SSR only after a successful response with usable products
+    $$('.ssr-product-card', grid).forEach(n => n.remove()); // replace SSR only after a successful response with usable products
     items.forEach(p => feed.items.set(p.id, p));
     const categoryView = query().cat !== 'all';
     grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
