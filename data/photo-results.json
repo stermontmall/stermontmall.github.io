@@ -15270,5 +15270,21 @@
     "image_source": "https://agrijibu.co.ke/wp-content/uploads/2025/04/40-Litre-Poultry-Drinking-Bucket-300x300.webp",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "agrimec-18-ec-1l-v8-20261207",
+    "source": "https://agriguardagrovet.co.ke/product/agrimec-18-ec/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/agrimec-18-ec-1l-v8-20261207_8ej0egx8r.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/agrimec-18-ec-1l-v8-20261207_8ej0egx8r.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 15198,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/3.-Agrimec-18-EC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
