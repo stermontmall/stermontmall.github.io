@@ -57,7 +57,7 @@ function patchFor(state,x){const now=new Date().toISOString(),p={handled_at:now,
 function hasUnmappedProductLines(o){
   return Array.isArray(o?.items)&&o.items.some(item=>{
     const name=String(item?.name||"").trim();
-    return name&&!/^delivery fee\\b/i.test(name)&&!String(item?.product_id||"").trim();
+    return name&&!/^delivery fee\b/i.test(name)&&!String(item?.product_id||"").trim();
   });
 }
 
