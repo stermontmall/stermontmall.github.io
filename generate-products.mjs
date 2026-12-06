@@ -1081,8 +1081,9 @@ ${B}`;
     if (markerStart < 0 || markerEnd < markerStart) throw new Error('Homepage static product markers missing; refusing to skip flagship rendering.');
     const eligible = rows.filter(p => Number(p.stock) > 0 && Number(p.price) > 0 &&
       Array.isArray(p.images) && p.images.some(u => /^https:\/\//i.test(String(u))) && p.slug);
-    const bySales = p => Number(p.sold || p.sales_sold || 0);\n    const effectivePriority = p => Number(p.priority_score || 0) + Math.min(100, bySales(p));
-    const byPriority = (x, y) => Number(y.priority_score || 0) - Number(x.priority_score || 0) ||
+    const bySales = p => Number(p.sold || p.sales_sold || 0);
+    const effectivePriority = p => Number(p.priority_score || 0) + Math.min(100, bySales(p));
+    const byPriority = (x, y) => effectivePriority(y) - effectivePriority(x) ||
       bySales(y) - bySales(x) || (Date.parse(y.updated_at) || 0) - (Date.parse(x.updated_at) || 0) ||
       String(x.name).localeCompare(String(y.name));
     const topSellers = [...eligible].sort(byPriority).slice(0, 8);
