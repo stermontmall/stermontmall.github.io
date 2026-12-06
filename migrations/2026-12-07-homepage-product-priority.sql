@@ -40,6 +40,9 @@ SET priority_score = GREATEST(priority_score, CASE slug
     featured = CASE WHEN slug IN ('bedlam-200sl-insecticide-100ml','fendona-60sc-insecticide-1-litre','kungunil-200sl-insecticide-1l','navigator-100-sc-insecticide-1-litre','promax-20ec-insecticide-1-litre','k-othrine-wg-250-insecticide-20-g','bipronex-cockroach-gel-bait-5g','baraki-pellets-10g','storm-wax-block-bait-rodenticide-3kg','termitop-450ec-termiticide-1l','termitop-450ec-500ml','termitop-450ec-100ml','premise-200sc-termiticide-1l','premise-200sc-termiticide-50ml','navigator-100sc-insecticide-1l','fendona-60-sc-insecticide-250ml','bedlam-200sl-15ml','bedlam-200sl-insecticide-50ml','bedlam-200sl-insecticide-1l','kungunil-200sl-insecticide-100ml','promax-20ec-insecticide-100ml','promax-20ec-insecticide-250ml','storm-rodenticide-wax-block-bait-3kg','ridomil-gold-mz-68wg-fungicide-1kg') THEN true ELSE featured END
 WHERE active = true;
 
+-- Expose only aggregate product sales counts to the public catalogue build (no customer/order fields).
+GRANT SELECT ON public.product_stats TO anonymous;
+
 -- Boost from recorded product sales (if present); keep the score capped at 100.
 -- The current product_stats table is retained as the sales source; absent rows count as zero.
 UPDATE public.products p
