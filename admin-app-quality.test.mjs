@@ -48,7 +48,7 @@ assert.match(v8, /id="logout"/);
 assert.match(v8, /auth\.signOut\(\)/);
 
 assert.match(orders, /Approve/);
-assert.match(orders, /rpc\\/record_sale/);
+assert.ok(orders.includes("rpc/record_sale"));
 assert.match(orders, /Payment verification is missing/);
 assert.match(orders, /Record sale & update stock/);
 assert.match(orders, /Reject/);
