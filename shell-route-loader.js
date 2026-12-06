@@ -44,7 +44,18 @@
         var summary = document.createElement('summary');
         summary.textContent = 'Read the full product or category information';
         fallback.appendChild(summary);
-        fallback.appendChild(originalMain.cloneNode(true));
+        var fallbackContent = originalMain.cloneNode(true);
+        // The hydrated storefront supplies the visible product H1. The collapsed SEO fallback is
+        // supplementary content, so demote its copied H1 to H2 to avoid duplicate H1s in the DOM.
+        Array.prototype.forEach.call(fallbackContent.querySelectorAll('h1'), function (heading) {
+          var replacement = document.createElement('h2');
+          Array.prototype.forEach.call(heading.attributes, function (attribute) {
+            replacement.setAttribute(attribute.name, attribute.value);
+          });
+          while (heading.firstChild) replacement.appendChild(heading.firstChild);
+          heading.parentNode.replaceChild(replacement, heading);
+        });
+        fallback.appendChild(fallbackContent);
       }
 
       // Snapshot the original page styles before changing anything so a failed product
