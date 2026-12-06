@@ -1015,6 +1015,9 @@ async function openStaticProductFallback(slug) {
   }
   const offer = Array.isArray(product && product.offers) ? product.offers[0] : product && product.offers;
   const price = Number(offer && offer.price);
+  const oldPriceText = doc.querySelector('[data-pack-old-price]')?.textContent || '';
+  const oldPrice = Number(oldPriceText.replace(/[^0-9.]/g, '')) || 0;
+  const validOldPrice = oldPrice > price ? oldPrice : 0;
   if (!product || !product.name || !(price > 0)) throw new Error('Published page has no usable Product schema');
   const id = doc.querySelector('meta[name="stm-id"]')?.content || slug;
   const photos = [...new Set((Array.isArray(product.image) ? product.image : [product.image]).filter(x => typeof x === 'string' && x.trim()))];
@@ -1035,8 +1038,8 @@ async function openStaticProductFallback(slug) {
   staticDetails.set(id, { description, unit, stock, low_at: 5, slug: id, images: photos, product_code: code });
   const label = doc.querySelector('[data-pack-label]')?.textContent.trim() || 'Standard';
   const p = { id, slug, cat: categorySlug || 'others', catName: category?.name || 'Products', sub: crumbData.length > 3 ? crumbData[crumbData.length - 2].name : '',
-    name: product.name, img: photos[0] || '', photos, emoji: '🛍️', bg: BGS[hashStr(id) % BGS.length], price, old: 0,
-    sizes: [{ rowId: id, slug, label, price, old: 0 }], featured: false, rating: 0, reviews: 0 };
+    name: product.name, img: photos[0] || '', photos, emoji: '🛍️', bg: BGS[hashStr(id) % BGS.length], price, old: validOldPrice,
+    sizes: [{ rowId: id, slug, label, price, old: validOldPrice }], featured: false, rating: 0, reviews: 0 };
   PRODUCTS = [p, ...PRODUCTS.filter(x => x.id !== id)];
   openDeepLink(slug);
 }
