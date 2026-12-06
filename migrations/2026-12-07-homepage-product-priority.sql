@@ -2,11 +2,11 @@
 -- Safe additive migration: preserves all product data and defaults ordinary products to zero priority.
 ALTER TABLE public.products
   ADD COLUMN IF NOT EXISTS priority_score integer NOT NULL DEFAULT 0;
-DO $ BEGIN
+DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'products_priority_score_range' AND conrelid = 'public.products'::regclass) THEN
     ALTER TABLE public.products ADD CONSTRAINT products_priority_score_range CHECK (priority_score BETWEEN 0 AND 100) NOT VALID;
   END IF;
-END $;
+END $$;
 ALTER TABLE public.products VALIDATE CONSTRAINT products_priority_score_range;
 
 -- Explicit owner-requested Kenya flagship ranking. Pack-specific rows are selected by exact slug.
