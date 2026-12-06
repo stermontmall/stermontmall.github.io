@@ -11,7 +11,7 @@ const html = renderHomeGridFallback(rows, { limit: 8 });
 assert.equal((html.match(/ssr-product-card/g) || []).length, 2);
 assert.ok(html.includes('href="https://stermontarcade.co.ke/p/bedlam-100.html"'));
 assert.ok(html.includes('href="https://stermontarcade.co.ke/p/second.html"'));
-assert.doesNotMatch(html, /href="[^"]*\\?product=/);
+assert.doesNotMatch(html, /href="[^"]*\?product=/);
 assert.match(html, /Bedlam 200SL Insecticide 100ml/);
 assert.doesNotMatch(html, /Buy Bedlam/);
 assert.match(html, /KSh 700/);
