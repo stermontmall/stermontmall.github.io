@@ -172,6 +172,7 @@ const discOf = p => p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
 const sizeOf = (p, label) => p.sizes.find(s => s.label === label) || p.sizes[0];
 /* Product images never fall back to emoji. If a lead photo fails, try the next genuine gallery photo before showing a neutral unavailable-photo label. */
 const thumb = (p, eager = false) => {
+  const productName = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product';
   const photos = [...new Set([p.img, ...(Array.isArray(p.photos) ? p.photos : [])].filter(u => typeof u === 'string' && u.trim()))];
   if (!photos.length) return '<span class="photo-unavailable" role="img" aria-label="Product photo unavailable" style="display:grid;place-items:center;width:100%;height:100%;padding:8px;color:#64748b;background:#f8fafc;font:12px/1.4 system-ui;text-align:center">Photo unavailable</span>';
   // Use a real src on every product image. The old data-src + custom IntersectionObserver path
@@ -179,7 +180,7 @@ const thumb = (p, eager = false) => {
   const original = photos[0];
   const delivered = window.STM_IMAGE_URL ? window.STM_IMAGE_URL(original, 480) : original;
   const source = eager ? `src="${esc(delivered)}" fetchpriority="high" loading="eager"` : `src="${esc(delivered)}" loading="lazy"`;
-  return `<img ${source} alt="${esc(p.name)} product photo" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
+  return `<img ${source} alt="${esc(productName)} product photo" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
 };
 
 /* Resolves {items, hasMore}; rejects when Neon cannot be reached (the grid shows a retry link). */
@@ -437,7 +438,13 @@ const SKELETON = `<li class="card pointer-events-none" aria-hidden="true"><div c
 const skeletons = n => SKELETON.repeat(n);
 
 const grid = $('#grid'), sentinel = $('#sentinel'), EMPTY_TEXT = $('#grid-empty').textContent;
-function showGridError() { const el = $('#grid-empty'); el.innerHTML = 'Could not load products. <button class="underline text-brand" data-retry>Try again</button><br><a class="underline text-brand" href="/">Reload the shell</a>'; el.hidden = false; }
+function showGridError() {
+  const el = $('#grid-empty');
+  // A failed live refresh must not label a still-visible server-rendered catalogue as empty.
+  if (grid.querySelector('.ssr-product-card')) { el.textContent = EMPTY_TEXT; el.hidden = true; return; }
+  el.innerHTML = 'Could not load products. <button class="underline text-brand" data-retry>Try again</button><br><a class="underline text-brand" href="/">Reload the shell</a>';
+  el.hidden = false;
+}
 const feed = { page: 1, hasMore: true, loading: false, token: 0, items: new Map() };
 
 function query() {
@@ -446,10 +453,11 @@ function query() {
 }
 async function loadPage(reset) {
   if (feed.loading && !reset) return;
+  let keepSSR = false;
   if (reset) {
     feed.page = 1; feed.hasMore = true; feed.token++;
     const q = query();
-    const keepSSR = q.cat === 'all' && !q.sub && !q.q && q.sort === 'rec' && !q.disc && !q.min && !q.max && grid.querySelector('.ssr-product-card');
+    keepSSR = q.cat === 'all' && !q.sub && !q.q && q.sort === 'rec' && !q.disc && !q.min && !q.max && !!grid.querySelector('.ssr-product-card');
     if (!keepSSR) grid.innerHTML = ''; // preserve crawlable cards for the default home view until the live response succeeds
     $('#grid-empty').hidden = true;
   }
@@ -467,12 +475,15 @@ async function loadPage(reset) {
   if (token !== feed.token) return;            // a newer query started: drop this stale answer
   const { items, hasMore } = res;
   $$('.card[aria-hidden="true"]', grid).forEach(n => n.remove());
-  $$('.ssr-product-card', grid).forEach(n => n.remove()); // live cards replace the build-time fallback only after a successful response
-  items.forEach(p => feed.items.set(p.id, p));
-  const categoryView = query().cat !== 'all';
-  grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
+  const keepFallback = keepSSR && items.length === 0 && !!grid.querySelector('.ssr-product-card');
+  if (!keepFallback) {
+    $('.ssr-product-card', grid).forEach(n => n.remove()); // replace SSR only after a successful response with usable products
+    items.forEach(p => feed.items.set(p.id, p));
+    const categoryView = query().cat !== 'all';
+    grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
+  }
   feed.page++; feed.hasMore = hasMore; feed.loading = false;
-  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = grid.children.length > 0;
+  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = !!grid.querySelector('.ssr-product-card') || feed.items.size > 0 || items.length > 0;
   if (feed.hasMore && store.get().tab === 'home' && sentinel.getBoundingClientRect().top < innerHeight + 400) loadPage(false);
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting && store.get().tab === 'home') loadPage(false); }, { rootMargin: '400px' }).observe(sentinel);
