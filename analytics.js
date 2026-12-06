@@ -7,6 +7,8 @@
    Also records taps on WhatsApp order links, so you can see which pages bring enquiries. */
 (function () {
   'use strict';
+  if (window.__STM_ANALYTICS_INITIALIZED) return;
+  window.__STM_ANALYTICS_INITIALIZED = true;
   var CONFIG = { ga4: 'G-51B6TZQ0ZN', plausible: '', metaPixel: '' };
 
   if (!(CONFIG.ga4 || CONFIG.plausible || CONFIG.metaPixel)) return;
