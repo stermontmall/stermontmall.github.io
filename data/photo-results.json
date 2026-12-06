@@ -15222,5 +15222,21 @@
     "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789057688434-979084366.webp&w=1200&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "mortein-doom-powergard-odourless-insect-killer-300ml-alt-instasoko-v8-20261207",
+    "source": "https://instasoko.world/ke/en/nairobi/p/nbo-doom-odourless-300/mortein-doom-powergard-all-insect-killer-odourless-300-ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-doom-powergard-odourless-insect-killer-300ml-alt-instasoko-v8-20261207_Af_2JGOMb.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-doom-powergard-odourless-insect-killer-300ml-alt-instasoko-v8-20261207_Af_2JGOMb.jpg",
+    "width": 585,
+    "height": 1280,
+    "bytes": 54857,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://firebasestorage.googleapis.com/v0/b/instasokoworld.firebasestorage.app/o/catalog%2FKE%2Fproducts%2Fnbo-doom-odourless-300%2Fseed-92c71602-full.webp?alt=media&token=34652cec-ef39-4afa-a162-036af98fbd1e",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
