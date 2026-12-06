@@ -26,5 +26,5 @@ export function renderHomeGridFallback(products, { limit = 8 } = {}) {
         <div class="relative aspect-square grid place-items-center" style="background:#fff;overflow:hidden">${image}${discount ? `<span class="absolute top-2 left-2 rounded bg-red-600 px-2 py-1 text-xs font-bold text-white">${discount}% OFF</span>` : ''}</div>
         <div class="p-2"><p class="text-xs leading-4 line-clamp-2 min-h-8">${esc(title)}</p><p class="mt-1"><span class="text-sale font-bold text-sm">KSh ${price}</span>${discount ? ` <s class="text-xs text-gray-500">KSh ${Math.round(oldPrice).toLocaleString('en-KE')}</s>` : ''}</p></div>
       </a></li>`;
-    }).join('\\n');
+    }).join('\n');
 }
