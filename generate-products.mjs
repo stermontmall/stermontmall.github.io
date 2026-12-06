@@ -132,17 +132,17 @@ async function getProducts() {
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
   const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
                 // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
                 // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,stock,images,description,categories(name,slug)'];
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'];
   const PAGE_SIZE = 200;
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   let lastError = 'No request attempted';
