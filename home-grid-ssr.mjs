@@ -10,13 +10,13 @@ const canonicalHref = href => {
   return shell ? crawlProductLink(shell[1]) : '';
 };
 const cleanCardTitle = value => String(value || '').replace(/^\s*buy\s+/i, '').replace(/\s+/g, ' ').trim();
-export function renderHomeGridFallback(products, { limit = 8 } = {}) {
+export function renderHomeGridFallback(products, { limit = 8, eagerFirst = false } = {}) {
   if (!Array.isArray(products) || !Number.isInteger(limit) || limit < 1) return '';
   return products.filter(p => p && p.name && Number(p.stock) > 0 && Number(p.price) > 0 && canonicalHref(p.href))
-    .slice(0, limit).map(p => {
+    .slice(0, limit).map((p, index) => {
       const title = cleanCardTitle(p.name);
       const image = typeof p.image === 'string' && /^https:\/\//i.test(p.image)
-        ? `<img src="${esc(p.image)}" alt="${esc(title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+        ? `<img src="${esc(p.image)}" alt="${esc(title)}" loading="${eagerFirst && index < 2 ? 'eager' : 'lazy'}" fetchpriority="${eagerFirst && index === 0 ? 'high' : 'auto'}" decoding="async" style="width:100%;height:100%;object-fit:contain;background:#fff">`
         : '<span class="text-sm text-mute">Product details</span>';
       const price = Math.round(Number(p.price)).toLocaleString('en-KE');
       const oldPrice = Number(p.old_price);
