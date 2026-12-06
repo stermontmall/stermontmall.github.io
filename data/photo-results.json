@@ -14796,5 +14796,29 @@
     "image_source": "https://agrijibu.co.ke/wp-content/uploads/2025/11/Nyota-Bean.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "termidor-96sc-termiticide-200ml-v8-20261207",
+    "source": "https://www.jumia.co.ke/basf-termidor-for-termites-ants-200ml-202493571.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "premise-200sc-termiticide-50ml-v8-20261207",
+    "source": "https://www.jumia.co.ke/bayer-premise-200-sc-50ml-for-ants-252404912.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "neocidol-600ew-insecticide-28ml-v8-20261207",
+    "source": "https://www.jumia.co.ke/ultravetis-neocidol-600-ew-28ml-160196175.html",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "mos-n-roach-100ec-insecticide-20ml-v8-20261207",
+    "source": "https://www.jumia.co.ke/juanco-mos-n-roach-100ec-20ml-174977682.html",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
