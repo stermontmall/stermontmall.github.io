@@ -438,6 +438,13 @@ $('form').addEventListener('submit',async e=>{
   if(!data.ok)throw new Error(data.reason||'We could not create your order.');
   if(Number(data.subtotal)>amount)throw new Error('The database-calculated total is higher than the amount entered. Please contact us before paying again.');
   try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
+  try{
+   if(window.STMAnalytics)window.STMAnalytics.track('order_submitted',{
+    transaction_id:data.ref||orderRef,currency:'KES',
+    value:clean.reduce((sum,i)=>sum+(Number(i.price)||0)*(Number(i.qty)||0),0),
+    items:clean.map(i=>({item_id:String(i.rowId),item_name:i.name,item_variant:i.size,price:Number(i.price)||0,quantity:Number(i.qty)||0}))
+   });
+  }catch{}
   $('form').classList.add('hidden');$('ref').textContent=data.ref||orderRef;$('track').href='/track.html?ref='+encodeURIComponent(data.ref||orderRef);$('success').classList.remove('hidden');
   document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
   window.scrollTo({top:0,behavior:'smooth'});
