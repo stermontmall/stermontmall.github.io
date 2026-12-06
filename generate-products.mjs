@@ -1141,10 +1141,10 @@ for (const u of sitemapUrls) {
 writeFileSync('product-names.json', JSON.stringify(NAMES));
 writeFileSync(STATE, JSON.stringify(next, null, 1));
 // Keep product and category sitemap files semantically separate; the root sitemap below remains the complete sitemap.
-const productSitemapUrls = sitemapUrls.filter(u => /^\\/p\\/[^/]+\\.html$/.test(u));
-const categorySitemapUrls = sitemapUrls.filter(u => /^\\/c\\/(?:[^/]+\\.html)?$/.test(u));
-const sitemapXml = list => `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n` +
-  list.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\\n') + `\\n</urlset>\\n`;
+const productSitemapUrls = sitemapUrls.filter(u => /^\/p\/[^/]+\.html$/.test(u));
+const categorySitemapUrls = sitemapUrls.filter(u => /^\/c\/(?:[^/]+\.html)?$/.test(u));
+const sitemapXml = list => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  list.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\n') + `\n</urlset>\n`;
 writeFileSync('sitemap-products.xml', sitemapXml(productSitemapUrls));
 writeFileSync('sitemap-categories.xml', sitemapXml(categorySitemapUrls));
 
