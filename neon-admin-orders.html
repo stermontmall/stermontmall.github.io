@@ -103,7 +103,8 @@ async function reconcileLegacyPaidOrder(o,btns){
   const entered=prompt("First check the Safaricom M-Pesa statement. Enter the exact transaction code shown on the statement for "+o.ref+" (expected amount "+money(o.subtotal)+"). This will "+action+".");
   if(entered===null)return;
   if(String(entered).trim().toUpperCase()!==expected){say("The code does not match this order. Nothing was changed.",false);return}
-  if(!confirm("You have checked the actual M-Pesa statement and confirmed code "+expected+" for "+money(o.pay_amount)+". Record payment verification and update sales/stock now?"))return;
+  const confirmText=unmapped?"You have checked the actual M-Pesa statement and confirmed code "+expected+" for "+money(o.pay_amount)+". Mark payment verified only? Sales and stock will remain unchanged until the legacy product lines are mapped.":"You have checked the actual M-Pesa statement and confirmed code "+expected+" for "+money(o.pay_amount)+". Record payment verification and update sales/stock now?";
+  if(!confirm(confirmText))return;
   btns.forEach(b=>b.disabled=true);
   try{
     const rows=await data("orders?id=eq."+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify({pay_verified:true,updated_at:new Date().toISOString()})});
