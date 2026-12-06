@@ -1255,9 +1255,37 @@ $('#cat-share')?.addEventListener('click', async () => {
 if (Q_DEEP && !DEEP && !CAT_DEEP) { store.set({ q: Q_DEEP }); $('#search').value = Q_DEEP; }   // a search typed on a static page
 const RESTORE_CAT = !DEEP && !CAT_DEEP && !Q_DEEP && !CART_DEEP.length && SAVED_CAT;   // a reload keeps the chosen category (checked against the live categories once they load)
 if (RESTORE_CAT) store.set({ chip: SAVED_CAT.chip, sub: SAVED_CAT.sub });
-if (DEEP) quickDeepLink(DEEP);   // product link: start the one-product fast path BEFORE the full catalog request below, so it is first in line
-syncFilterUI(); refreshGrid(); // Start a product request immediately; loadPage's request token discards this Home result if category restoration starts a newer request.
-if (START_TAB !== 'home') showTab(START_TAB);   // a reload on Categories / Deals / Cart / Account stays there (the Home grid still loads underneath)
+const loadFullCatalog = () => loadCatalog().then(() => {
+  // A direct product page already has its own published data and opens from that page first.
+  // Populate the background Home grid only after the product is visible.
+  if (DEEP) refreshGrid();
+  if (RESTORE_CAT) {
+    const t = CATS.find(c => c.id === store.get().chip);
+    if (!t) { store.set({ chip: 'all', sub: '' }); refreshGrid(); }
+    else {
+      if (store.get().sub && !t.subs.includes(store.get().sub)) store.set({ sub: '' });
+      $('#grid-title').textContent = store.get().sub || t.name;
+      refreshGrid();
+    }
+  }
+  renderChips(); renderCategoriesView(); renderDrawer(); syncDealsBadge(); syncProductMeta();
+  if (CART_DEEP.length) applySharedCart(CART_DEEP);
+  if (DEEP) { if (deepOpen) refreshDeep(); else openDeepLink(DEEP); }
+  else if (CAT_DEEP) openCatLink(CAT_DEEP);
+}).catch(e => {
+  console.error('Storefront catalogue failed to load:', e);
+  if (CAT_DEEP && typeof window.__STM_CATEGORY_ROUTE_FALLBACK === 'function') window.__STM_CATEGORY_ROUTE_FALLBACK();
+}); // Never silently leave a category deep link unresponsive.
+
+if (DEEP) {
+  // The published /p/ page is enough to show the product and accept an order. Do not fetch and
+  // build all 764+ catalogue rows until the product view has opened and had time to paint.
+  quickDeepLink(DEEP).finally(() => setTimeout(loadFullCatalog, 1500));
+} else {
+  loadFullCatalog();
+}
+syncFilterUI();
+if (!DEEP) refreshGrid();
+if (START_TAB !== 'home') showTab(START_TAB);
 if (CART_DEEP.length) toast('Loading shared cart...');
-loadCatalog().then(() => { if (RESTORE_CAT) { const t = CATS.find(c => c.id === store.get().chip); if (!t) { store.set({ chip: 'all', sub: '' }); refreshGrid(); } else { if (store.get().sub && !t.subs.includes(store.get().sub)) store.set({ sub: '' }); $('#grid-title').textContent = store.get().sub || t.name; refreshGrid(); } } renderChips(); renderCategoriesView(); renderDrawer(); syncDealsBadge(); syncProductMeta(); if (CART_DEEP.length) applySharedCart(CART_DEEP); if (DEEP) { if (deepOpen) refreshDeep(); else openDeepLink(DEEP); } else if (CAT_DEEP) openCatLink(CAT_DEEP); }).catch(e => { console.error('Storefront catalogue failed to load:', e); if (CAT_DEEP && typeof window.__STM_CATEGORY_ROUTE_FALLBACK === 'function') window.__STM_CATEGORY_ROUTE_FALLBACK(); });   // Never silently leave a category deep link unresponsive.
 })();
