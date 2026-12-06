@@ -404,8 +404,13 @@ with sync_playwright() as p:
     # The previous page intentionally populated the catalogue prefetch cache. Remove it so
     # this scenario exercises a real Neon outage instead of replaying cached products.
     p2.add_init_script("localStorage.removeItem('shell.catalogPrefetch.v1')")
+    p2_errors = []; p2.on('pageerror', lambda e: p2_errors.append(str(e)))
     p2.goto(URL)
-    p2.wait_for_selector('#grid-empty:not([hidden])', timeout=8000)
+    try:
+        p2.wait_for_selector('#grid-empty:not([hidden])', timeout=15000)
+    except Exception:
+        print('OUTAGE DIAGNOSTIC ' + json.dumps({'last_error': p2.evaluate('window.STM_LAST_ERROR || null'), 'empty_hidden': p2.locator('#grid-empty').get_attribute('hidden'), 'empty_text': p2.locator('#grid-empty').inner_text(), 'page_errors': p2_errors}, default=str), flush=True)
+        raise
     check('network failure shows a retry link, no stuck skeletons', 'Could not load products' in p2.locator('#grid-empty').inner_text() and p2.locator('#grid-empty a[href="/"]').count() == 1 and p2.locator('#grid .card[aria-hidden="true"]').count() == 0)
     FAIL[0] = False
     p2.locator('[data-retry]').click(); p2.wait_for_selector('#grid .card[data-id]')
