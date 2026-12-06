@@ -47,8 +47,8 @@ assert.doesNotMatch(robots, /^Disallow: \/(p|c|blog|guides)\//m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap\.xml$/m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-products\.xml$/m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-categories\.xml$/m);
-assert.match(generator, /writeFileSync\('sitemap-products\\.xml'/);
-assert.match(generator, /writeFileSync\('sitemap-categories\\.xml'/);
+assert.ok(generator.includes("writeFileSync('sitemap-products.xml'"));
+assert.ok(generator.includes("writeFileSync('sitemap-categories.xml'"));
 assert.match(generator, /const productSitemapUrls = sitemapUrls\.filter/);
 assert.match(generator, /const categorySitemapUrls = sitemapUrls\.filter/);
 // The build must rebuild the root sitemap from current active catalogue page outputs,
