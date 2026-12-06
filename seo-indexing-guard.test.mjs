@@ -12,6 +12,10 @@ const homeJsonLd = [...homepage.matchAll(/<script type="application\/ld\+json">(
 const onlineStore = homeJsonLd.find(item => item['@type'] === 'OnlineStore');
 assert.ok(onlineStore, 'homepage must expose OnlineStore JSON-LD');
 assert.equal(onlineStore.areaServed.filter(item => item['@type'] === 'AdministrativeArea').length, 47, 'homepage Store schema must cover all 47 counties');
+const reviewMigration = readFileSync('migrations/2026-12-06-public-approved-review-read.sql', 'utf8');
+assert.match(reviewMigration, /reviews_public_read/);
+assert.match(reviewMigration, /GRANT SELECT ON TABLE public\\.reviews TO anonymous/);
+assert.doesNotMatch(reviewMigration, /GRANT (?:INSERT|UPDATE|DELETE|ALL)/i, 'anonymous review access must remain read-only');
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
