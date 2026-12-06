@@ -1087,7 +1087,7 @@ ${B}`;
   <h2 id="new-arrivals-title" class="px-1 pb-2 text-sm font-semibold">New Arrivals</h2>
   <ul class="grid grid-cols-2 gap-2">${arrivalsHtml}</ul>
 </section>`;
-    const out = current.slice(0, markerStart + A.length) + '\\n' + sections + '\\n' + current.slice(markerEnd);
+    const out = current.slice(0, markerStart + A.length) + '\n' + sections + '\n' + current.slice(markerEnd);
     if (out !== current) writeFileSync(HOME, out);
     console.log(`Homepage static flagship grid: ${topSellers.length}; separate static new arrivals: ${newArrivals.length}.`);
   }
