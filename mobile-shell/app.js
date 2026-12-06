@@ -483,7 +483,7 @@ async function loadPage(reset) {
     grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
   }
   feed.page++; feed.hasMore = hasMore; feed.loading = false;
-  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = !!grid.querySelector('.ssr-product-card') || feed.items.size > 0 || items.length > 0;
+  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = !!grid.querySelector('.card:not([aria-hidden="true"])');
   if (feed.hasMore && store.get().tab === 'home' && sentinel.getBoundingClientRect().top < innerHeight + 400) loadPage(false);
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting && store.get().tab === 'home') loadPage(false); }, { rootMargin: '400px' }).observe(sentinel);
