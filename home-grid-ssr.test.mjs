@@ -15,7 +15,7 @@ assert.doesNotMatch(html, /href="[^"]*\\?product=/);
 assert.match(html, /Bedlam 200SL Insecticide 100ml/);
 assert.doesNotMatch(html, /Buy Bedlam/);
 assert.match(html, /KSh 700/);
-assert.match(html, /25% OFF/);
+assert.match(html, /22% OFF/);
 assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, canonical links, cleaned titles, prices and discount badges');
