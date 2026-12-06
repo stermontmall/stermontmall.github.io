@@ -7,6 +7,7 @@ on:
       - 'services/services-more.json'
       - 'services/pests-src/**'
       - 'services/build-services.mjs'
+      - '.github/workflows/services-build.yml'
   workflow_dispatch:
 permissions:
   contents: write
