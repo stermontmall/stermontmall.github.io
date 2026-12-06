@@ -1161,7 +1161,7 @@ const staticEntries = [...previousSitemap.matchAll(/<url>[\s\S]*?<\/url>/g)]
     return !loc.startsWith(SITE + '/p/') && !loc.startsWith(SITE + '/c/') && (!loc.startsWith(SITE + '/') || mayList(loc.slice(SITE.length)));
   });
 const catalogEntries = sitemapUrls.map(u => {
-  const productMatch = u.match(/^\\/p\\/([^/]+)\\.html$/);
+  const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
   const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
   const priority = Number(productRow?.priority_score || 0) > 0 ? '0.9' : '0.8';
   return '  <url><loc>' + SITE + u + '</loc><lastmod>' + next[u].lastmod + '</lastmod><priority>' + priority + '</priority></url>';
