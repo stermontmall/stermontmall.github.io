@@ -814,3 +814,7 @@ termidor-96sc-termiticide-200ml-v8-20261207|https://www.jumia.co.ke/basf-termido
 premise-200sc-termiticide-50ml-v8-20261207|https://www.jumia.co.ke/bayer-premise-200-sc-50ml-for-ants-252404912.html
 neocidol-600ew-insecticide-28ml-v8-20261207|https://www.jumia.co.ke/ultravetis-neocidol-600-ew-28ml-160196175.html
 mos-n-roach-100ec-insecticide-20ml-v8-20261207|https://www.jumia.co.ke/juanco-mos-n-roach-100ec-20ml-174977682.html
+termidor-96sc-termiticide-200ml-alt-agropests-v8-20261207|https://agropests.com/products/termidor%20200ml
+premise-200sc-termiticide-50ml-alt-agropests-v8-20261207|https://agropests.com/products/premise-200sc-termiticide-50ml
+neocidol-600ew-insecticide-28ml-alt-agriguard-v8-20261207|https://agriguardagrovet.co.ke/product/neocidal-600-ew/
+mos-n-roach-100ec-insecticide-20ml-alt-kuza-v8-20261207|https://kuzaagrochem.com/products/mos-n-roach-100ec-20ml
