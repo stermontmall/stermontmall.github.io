@@ -54,6 +54,13 @@ function patchFor(state,x){const now=new Date().toISOString(),p={handled_at:now,
   if(x.note!==undefined&&state!=="declined")p.tracking_note=x.note||null;
   return p}
 
+function hasUnmappedProductLines(o){
+  return Array.isArray(o?.items)&&o.items.some(item=>{
+    const name=String(item?.name||"").trim();
+    return name&&!/^delivery fee\\b/i.test(name)&&!String(item?.product_id||"").trim();
+  });
+}
+
 /* One path for approve, reject and every tracking step: saves the order, writes the tracking history, audits, emails the customer. */
 async function apply(o,state,x,btns){
   x=x||{};btns.forEach(b=>b.disabled=true);
@@ -64,11 +71,15 @@ async function apply(o,state,x,btns){
     // Payment approval is the point at which this manually verified M-Pesa order becomes a sale.
     // record_sale is idempotent: it writes sales lines and decrements stock exactly once.
     if(state==="confirmed"){
-      try{
-        const sale=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:u.ref})});
-        if(!sale?.ok)notes.push("Payment was verified, but sale/stock recording failed: "+(sale?.reason||"Unknown database response"));
-        else if(!sale.already_recorded&&Number(sale.lines_recorded||0)===0)notes.push("Payment was verified, but no product sale lines were recorded. Review the order items and stock.");
-      }catch(e){notes.push("Payment was verified, but sale/stock recording failed: "+e.message)}
+      if(hasUnmappedProductLines(u)){
+        notes.push("Payment was verified, but this legacy order has product lines without catalogue IDs. Map each line to the correct current product before recording sales or stock.");
+      }else{
+        try{
+          const sale=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:u.ref})});
+          if(!sale?.ok)notes.push("Payment was verified, but sale/stock recording failed: "+(sale?.reason||"Unknown database response"));
+          else if(!sale.already_recorded&&Number(sale.lines_recorded||0)===0)notes.push("Payment was verified, but no product sale lines were recorded. Review the order items and stock.");
+        }catch(e){notes.push("Payment was verified, but sale/stock recording failed: "+e.message)}
+      }
     }
     try{await data("order_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({order_id:u.id,order_ref:u.ref,stage:state,note:x.note||null,public_visible:true,actor_email:me?.email||null})})}
     catch(e){notes.push("The status was saved but the tracking history entry failed: "+e.message)}
@@ -86,8 +97,10 @@ async function apply(o,state,x,btns){
 }
 async function reconcileLegacyPaidOrder(o,btns){
   const expected=String(o.pay_code||"").trim().toUpperCase();
+  const unmapped=hasUnmappedProductLines(o);
   if(!expected){say("This order has no M-Pesa transaction code. Do not reconcile it without a receipt.",false);return}
-  const entered=prompt("First check the Safaricom M-Pesa statement. Enter the exact transaction code shown on the statement for "+o.ref+" (expected amount "+money(o.subtotal)+"). This will mark payment verified, record the sale and deduct stock.");
+  const action=unmapped?"mark payment verified only; product sales and stock will remain unchanged until the legacy lines are mapped":"mark payment verified, record the sale and deduct stock";
+  const entered=prompt("First check the Safaricom M-Pesa statement. Enter the exact transaction code shown on the statement for "+o.ref+" (expected amount "+money(o.subtotal)+"). This will "+action+".");
   if(entered===null)return;
   if(String(entered).trim().toUpperCase()!==expected){say("The code does not match this order. Nothing was changed.",false);return}
   if(!confirm("You have checked the actual M-Pesa statement and confirmed code "+expected+" for "+money(o.pay_amount)+". Record payment verification and update sales/stock now?"))return;
@@ -95,6 +108,11 @@ async function reconcileLegacyPaidOrder(o,btns){
   try{
     const rows=await data("orders?id=eq."+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify({pay_verified:true,updated_at:new Date().toISOString()})});
     if(!rows||!rows.length)throw new Error("Could not mark the payment verified.");
+    if(unmapped){
+      try{await data("order_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({order_id:o.id,order_ref:o.ref,stage:"confirmed",note:"M-Pesa receipt manually checked; legacy product lines need catalogue mapping before sale/stock recording",public_visible:true,actor_email:me?.email||null})})}catch(e){}
+      data("admin_audit_log",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({actor_email:me?.email||null,action:"order.payment.verified_legacy_unmapped",entity_type:"order",entity_id:o.ref,details:{pay_code:expected,amount:o.pay_amount}})}).catch(()=>{});
+      await load();say("Payment verified. Sales and stock were left unchanged because this legacy order has product lines without catalogue IDs. Map the lines to the correct current products before recording the sale.",false);return;
+    }
     const sale=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:o.ref})});
     if(!sale?.ok)throw new Error(sale?.reason||"Payment was verified, but the sale/stock update failed.");
     try{await data("order_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({order_id:o.id,order_ref:o.ref,stage:"confirmed",note:"Legacy M-Pesa receipt manually checked; sale and stock reconciled",public_visible:true,actor_email:me?.email||null})})}catch(e){}
@@ -145,16 +163,17 @@ function card(o){
   const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));c.append(pm);
   if(o.notes)c.append(el("p","muted","Notes: "+o.notes));
   if(o.status==="paid"&&!o.pay_verified)c.append(el("div","reason","Payment verification is missing. Check the original M-Pesa receipt before treating this order as a confirmed sale."));
-  if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded)c.append(el("div","reason","Payment is verified, but this sale has not yet been recorded and stock has not been updated."));
+  if(o.status==="paid"&&!o.sales_recorded&&hasUnmappedProductLines(o))c.append(el("div","reason","Legacy product lines are missing catalogue IDs. Sales and stock updates are blocked until each line is matched to the correct current product."));
+  else if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded)c.append(el("div","reason","Payment is verified, but this sale has not yet been recorded and stock has not been updated."));
   if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
   if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
   const row=el("div","row"),btns=[];
   if(o.status==="paid"&&!o.pay_verified){
-    const verifyBtn=el("button","green","Verify receipt & reconcile sale");
+    const verifyBtn=el("button","green",hasUnmappedProductLines(o)?"Verify M-Pesa receipt only":"Verify receipt & reconcile sale");
     verifyBtn.onclick=()=>reconcileLegacyPaidOrder(o,btns);
     btns.push(verifyBtn);row.append(verifyBtn);
   }
-  if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded){
+  if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded&&!hasUnmappedProductLines(o)){
     const saleBtn=el("button","green","Record sale & update stock");
     saleBtn.onclick=async()=>{if(!confirm("Record the already verified payment for "+o.ref+" and deduct the ordered quantities from stock?"))return;saleBtn.disabled=true;try{const result=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:o.ref})});if(!result?.ok)throw new Error(result?.reason||"The sale could not be recorded.");await load();say("Sale recorded and stock updated for "+o.ref+".",true)}catch(e){say(e.message);saleBtn.disabled=false}};
     btns.push(saleBtn);row.append(saleBtn);
