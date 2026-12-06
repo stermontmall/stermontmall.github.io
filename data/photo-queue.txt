@@ -818,3 +818,5 @@ termidor-96sc-termiticide-200ml-alt-agropests-v8-20261207|https://agropests.com/
 premise-200sc-termiticide-50ml-alt-agropests-v8-20261207|https://agropests.com/products/premise-200sc-termiticide-50ml
 neocidol-600ew-insecticide-28ml-alt-agriguard-v8-20261207|https://agriguardagrovet.co.ke/product/neocidal-600-ew/
 mos-n-roach-100ec-insecticide-20ml-alt-kuza-v8-20261207|https://kuzaagrochem.com/products/mos-n-roach-100ec-20ml
+termidor-96sc-termiticide-200ml-alt-kuza-v8-20261207|https://kuzaagrochem.com/products/termidor-200ml
+premise-200sc-termiticide-50ml-alt-kuza-v8-20261207|https://kuzaagrochem.com/products/premise-200sc-50ml
