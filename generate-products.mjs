@@ -1052,24 +1052,25 @@ ${B}`;
   } else console.log('Homepage markers not found - skipped homepage links.');
 }
 
-// Render deterministic flagship and new-arrival product sections directly into index.html.
-// Flagship priority is maintained in Neon; ties use paid sales data where present, then latest updates.
+// Render dedicated static homepage product sections outside the JavaScript-hydrated catalogue grid.
 {
   const HOME = 'index.html';
-  const OPEN = '<ul id="grid" class="grid grid-cols-2 gap-2 px-2">';
+  const A = '<!-- stm-home-static-products:start -->', B = '<!-- stm-home-static-products:end -->';
   if (existsSync(HOME)) {
     const current = readFileSync(HOME, 'utf8');
-    const start = current.indexOf(OPEN), close = start < 0 ? -1 : current.indexOf('</ul>', start);
-    if (start < 0 || close < 0) throw new Error('Homepage #grid markers missing; refusing to skip static bestseller rendering.');
+    const markerStart = current.indexOf(A), markerEnd = current.indexOf(B);
+    if (markerStart < 0 || markerEnd < markerStart) throw new Error('Homepage static product markers missing; refusing to skip flagship rendering.');
     const eligible = rows.filter(p => Number(p.stock) > 0 && Number(p.price) > 0 &&
       Array.isArray(p.images) && p.images.some(u => /^https:\/\//i.test(String(u))) && p.slug);
-    const bySales = (p) => Number(p.sold || p.sales_sold || 0);
-    const byPriority = (a, b) => Number(b.priority_score || 0) - Number(a.priority_score || 0) ||
-      bySales(b) - bySales(a) || (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0) ||
-      String(a.name).localeCompare(String(b.name));
+    const bySales = p => Number(p.sold || p.sales_sold || 0);
+    const byPriority = (x, y) => Number(y.priority_score || 0) - Number(x.priority_score || 0) ||
+      bySales(y) - bySales(x) || (Date.parse(y.updated_at) || 0) - (Date.parse(x.updated_at) || 0) ||
+      String(x.name).localeCompare(String(y.name));
     const topSellers = [...eligible].sort(byPriority).slice(0, 8);
-    const newArrivals = [...eligible].sort((a, b) => (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0) ||
-      String(a.name).localeCompare(String(b.name))).slice(0, 20);
+    const topIds = new Set(topSellers.map(p => p.id));
+    const newArrivals = eligible.filter(p => !topIds.has(p.id))
+      .sort((x, y) => (Date.parse(y.created_at) || 0) - (Date.parse(x.created_at) || 0) ||
+        String(x.name).localeCompare(String(y.name))).slice(0, 20);
     const cardData = p => ({
       name: p.seo_name || p.name, price: p.price, old_price: p.old_price, stock: p.stock,
       image: optimizedImageUrl(p.images.find(u => /^https:\/\//i.test(String(u))), 480),
@@ -1078,26 +1079,17 @@ ${B}`;
     const topHtml = renderHomeGridFallback(topSellers.map(cardData), { limit: 8 });
     const arrivalsHtml = renderHomeGridFallback(newArrivals.map(cardData), { limit: 20 });
     if (!topHtml) throw new Error('No eligible static homepage flagship products were available.');
-    const updatedGrid = current.slice(0, start) + OPEN + topHtml + current.slice(close + '</ul>'.length);
-    const sectionStart = '<!-- stm-home-new-arrivals:start -->';
-    const sectionEnd = '<!-- stm-home-new-arrivals:end -->';
-    const arrivalsSection = `${sectionStart}
+    const sections = `<section id="homepage-top-sellers" aria-labelledby="homepage-top-sellers-title" class="px-2 pt-3">
+  <h2 id="homepage-top-sellers-title" class="px-1 pb-2 text-sm font-semibold">Top Selling &amp; Recommended in Kenya</h2>
+  <ul class="grid grid-cols-2 gap-2">${topHtml}</ul>
+</section>
 <section id="new-arrivals" aria-labelledby="new-arrivals-title" class="px-2 pt-4">
   <h2 id="new-arrivals-title" class="px-1 pb-2 text-sm font-semibold">New Arrivals</h2>
   <ul class="grid grid-cols-2 gap-2">${arrivalsHtml}</ul>
-</section>
-${sectionEnd}`;
-    let out = updatedGrid;
-    const markerA = out.indexOf(sectionStart), markerB = out.indexOf(sectionEnd);
-    if (markerA >= 0 && markerB >= markerA) out = out.slice(0, markerA) + arrivalsSection + out.slice(markerB + sectionEnd.length);
-    else {
-      const gridEnd = out.indexOf('</ul>', out.indexOf(OPEN)) + '</ul>'.length;
-      out = out.slice(0, gridEnd) + '\n' + arrivalsSection + out.slice(gridEnd);
-    }
-    out = out.replace('id="grid-title" class="text-sm font-semibold">Recommended for you',
-      'id="grid-title" class="text-sm font-semibold">Top Selling &amp; Recommended in Kenya');
+</section>`;
+    const out = current.slice(0, markerStart + A.length) + '\\n' + sections + '\\n' + current.slice(markerEnd);
     if (out !== current) writeFileSync(HOME, out);
-    console.log(`Homepage static flagship grid: ${topSellers.length}; static new arrivals: ${newArrivals.length}.`);
+    console.log(`Homepage static flagship grid: ${topSellers.length}; separate static new arrivals: ${newArrivals.length}.`);
   }
 }
 
