@@ -48,6 +48,12 @@ assert.match(v8, /id="logout"/);
 assert.match(v8, /auth\.signOut\(\)/);
 
 assert.match(orders, /Approve/);
+assert.ok(orders.includes("rpc/record_sale"));
+assert.match(orders, /Payment verification is missing/);
+assert.match(orders, /Record sale & update stock/);
+assert.match(orders, /Verify receipt & reconcile sale/);
+assert.match(orders, /Safaricom M-Pesa statement/);
+assert.match(orders, /order\.payment\.reconciled/);
 assert.match(orders, /Reject/);
 assert.match(orders, /Tracking & updates/);
 assert.match(orders, /dispatched/);

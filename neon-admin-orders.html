@@ -61,6 +61,15 @@ async function apply(o,state,x,btns){
     const rows=await data("orders?id=eq."+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify(patchFor(state,x))});
     if(!rows||!rows.length)throw new Error("The order was not updated. Check that your account is an approved admin.");
     const u=rows[0],notes=[];
+    // Payment approval is the point at which this manually verified M-Pesa order becomes a sale.
+    // record_sale is idempotent: it writes sales lines and decrements stock exactly once.
+    if(state==="confirmed"){
+      try{
+        const sale=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:u.ref})});
+        if(!sale?.ok)notes.push("Payment was verified, but sale/stock recording failed: "+(sale?.reason||"Unknown database response"));
+        else if(!sale.already_recorded&&Number(sale.lines_recorded||0)===0)notes.push("Payment was verified, but no product sale lines were recorded. Review the order items and stock.");
+      }catch(e){notes.push("Payment was verified, but sale/stock recording failed: "+e.message)}
+    }
     try{await data("order_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({order_id:u.id,order_ref:u.ref,stage:state,note:x.note||null,public_visible:true,actor_email:me?.email||null})})}
     catch(e){notes.push("The status was saved but the tracking history entry failed: "+e.message)}
     data("admin_audit_log",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({actor_email:me?.email||null,action:"order."+state,entity_type:"order",entity_id:u.ref,details:{note:x.note||null,courier:x.courier||null,tracking_code:x.tracking_code||null,eta:x.eta||null}})}).catch(()=>{});
@@ -74,6 +83,24 @@ async function apply(o,state,x,btns){
     await load();
     say("Order "+o.ref+" is now "+(LABEL[state]||state).toLowerCase()+". "+mail+(notes.length?"\n"+notes.join("\n"):""),!notes.length);
   }catch(e){say(e.message);btns.forEach(b=>b.disabled=false)}
+}
+async function reconcileLegacyPaidOrder(o,btns){
+  const expected=String(o.pay_code||"").trim().toUpperCase();
+  if(!expected){say("This order has no M-Pesa transaction code. Do not reconcile it without a receipt.",false);return}
+  const entered=prompt("First check the Safaricom M-Pesa statement. Enter the exact transaction code shown on the statement for "+o.ref+" (expected amount "+money(o.subtotal)+"). This will mark payment verified, record the sale and deduct stock.");
+  if(entered===null)return;
+  if(String(entered).trim().toUpperCase()!==expected){say("The code does not match this order. Nothing was changed.",false);return}
+  if(!confirm("You have checked the actual M-Pesa statement and confirmed code "+expected+" for "+money(o.pay_amount)+". Record payment verification and update sales/stock now?"))return;
+  btns.forEach(b=>b.disabled=true);
+  try{
+    const rows=await data("orders?id=eq."+encodeURIComponent(o.id),{method:"PATCH",body:JSON.stringify({pay_verified:true,updated_at:new Date().toISOString()})});
+    if(!rows||!rows.length)throw new Error("Could not mark the payment verified.");
+    const sale=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:o.ref})});
+    if(!sale?.ok)throw new Error(sale?.reason||"Payment was verified, but the sale/stock update failed.");
+    try{await data("order_events",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({order_id:o.id,order_ref:o.ref,stage:"confirmed",note:"Legacy M-Pesa receipt manually checked; sale and stock reconciled",public_visible:true,actor_email:me?.email||null})})}catch(e){}
+    data("admin_audit_log",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({actor_email:me?.email||null,action:"order.payment.reconciled",entity_type:"order",entity_id:o.ref,details:{pay_code:expected,amount:o.pay_amount,lines_recorded:sale.lines_recorded||0}})}).catch(()=>{});
+    await load();say("Payment verified and sale/stock reconciled for "+o.ref+".",true);
+  }catch(e){say("Reconciliation incomplete: "+e.message+". Refresh the order and check its payment/sales flags before retrying.",false);btns.forEach(b=>b.disabled=false)}
 }
 function approve(o,btns){
   if(!confirm("Approve order "+o.ref+"?\nOnly approve after you have seen the M-Pesa payment of "+money(o.subtotal)+" (code "+(o.pay_code||"none")+")."))return;
@@ -117,9 +144,21 @@ function card(o){
   const p=el("p",null);p.append("Customer: "+o.customer_name+" · ");const a=el("a",null,o.phone);a.href="tel:"+o.phone;p.append(a);p.append(o.email?" · "+o.email:" · no email");c.append(p);
   const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));c.append(pm);
   if(o.notes)c.append(el("p","muted","Notes: "+o.notes));
+  if(o.status==="paid"&&!o.pay_verified)c.append(el("div","reason","Payment verification is missing. Check the original M-Pesa receipt before treating this order as a confirmed sale."));
+  if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded)c.append(el("div","reason","Payment is verified, but this sale has not yet been recorded and stock has not been updated."));
   if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
   if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
   const row=el("div","row"),btns=[];
+  if(o.status==="paid"&&!o.pay_verified){
+    const verifyBtn=el("button","green","Verify receipt & reconcile sale");
+    verifyBtn.onclick=()=>reconcileLegacyPaidOrder(o,btns);
+    btns.push(verifyBtn);row.append(verifyBtn);
+  }
+  if(o.status==="paid"&&o.pay_verified&&!o.sales_recorded){
+    const saleBtn=el("button","green","Record sale & update stock");
+    saleBtn.onclick=async()=>{if(!confirm("Record the already verified payment for "+o.ref+" and deduct the ordered quantities from stock?"))return;saleBtn.disabled=true;try{const result=await data("rpc/record_sale",{method:"POST",body:JSON.stringify({p_ref:o.ref})});if(!result?.ok)throw new Error(result?.reason||"The sale could not be recorded.");await load();say("Sale recorded and stock updated for "+o.ref+".",true)}catch(e){say(e.message);saleBtn.disabled=false}};
+    btns.push(saleBtn);row.append(saleBtn);
+  }
   if(st==="pending"||st==="declined"){const b=el("button","green",st==="declined"?"Approve after all":"Approve");b.onclick=()=>approve(o,btns);btns.push(b);row.append(b)}
   if(st!=="declined"){const b=el("button","red","Reject");b.onclick=()=>reject(o,btns);btns.push(b);row.append(b)}
   const nx=nextStep(o,st);if(nx){const b=el("button",null,nx[1]);b.onclick=()=>apply(o,nx[0],{},btns);btns.push(b);row.append(b)}
