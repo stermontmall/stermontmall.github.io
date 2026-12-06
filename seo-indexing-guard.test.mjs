@@ -14,6 +14,18 @@ assert.match(generator, /<link rel="canonical" href="\$\{SITE\}\$\{path\}">/);
 // The generator uses a shared template: verify its indexable default and that the
 // resulting robots meta tag is populated from that option (not a brittle literal).
 assert.ok(generator.includes("robots = 'index, follow, max-image-preview:large'"), 'generated pages must default to index, follow and large image previews');
+// The product build must use Neon for every catalogue-side dependency; the retired Supabase project is not a fallback.
+assert.doesNotMatch(generator, /supabase\\.co|sb_publishable|\\bSB\\}/i, 'the generator must not contact or embed retired Supabase credentials');
+assert.match(generator, /NEON_REST}reviews\\?status=eq\\.approved/, 'approved reviews must be read from Neon');
+// Every active product gets a canonical page and sitemap entry, even when temporarily out of stock.
+assert.match(generator, /Every active product receives a full canonical page and sitemap entry/);
+assert.doesNotMatch(generator, /if \\(Number\\(p\\.stock\\) > 0\\) sitemapEligibleProductPaths\\.add\\(path\\)/);
+// Product lastmod reflects the latest rendered page data, including price/availability row updates.
+assert.match(generator, /productRow\\?\\.content_updated_at, productRow\\?\\.updated_at, productRow\\?\\.created_at/);
+// Store trust/schema details are available from the shared static page template, not only PDPs.
+assert.match(generator, /\\$\\{jsonLd\\(STORE_LD\\)\\}\\$\\{ld \\|\\| ''\\}/);
+assert.match(generator, /KENYA_COUNTIES/);
+assert.match(generator, /AdministrativeArea/);
 assert.ok(generator.includes('<meta name="robots" content="${esc(robots)}">'), 'generated pages must render the configured robots directive');
 assert.match(generator, /\["search","sort","filter"\]/);
 assert.match(generator, /noindex,follow/);
