@@ -32,6 +32,8 @@ function jsonLd(html, page) {
 const productUrls = readSitemap('sitemap-products.xml', /^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html$/);
 const categoryUrls = readSitemap('sitemap-categories.xml', /^https:\/\/stermontarcade\.co\.ke\/c\/(?:[a-z0-9-]+\.html)?$/);
 const rootUrls = readSitemap('sitemap.xml', /^https:\/\/stermontarcade\.co\.ke\//);
+const robots = readFileSync('robots.txt', 'utf8');
+assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-categories\.xml$/m, 'robots.txt must advertise the generated category sitemap');
 assert.ok(productUrls.length > 0, 'product sitemap must not be empty');
 assert.ok(categoryUrls.length > 0, 'category sitemap must not be empty');
 for (const url of [...productUrls, ...categoryUrls]) assert.ok(rootUrls.includes(url), 'root sitemap must include ' + url);
