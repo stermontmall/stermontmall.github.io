@@ -1098,7 +1098,7 @@ function addToCart(p, size, qty) {
   store.set({ cart });
   if (window.STMAnalytics) window.STMAnalytics.track('add_to_cart', {
     currency: 'KES', value: Number(sz.price) * Number(qty),
-    items: [{ item_id: String(p.id), item_name: p.name, item_variant: sz.label, price: Number(sz.price), quantity: Number(qty) }]
+    items: [{ item_id: String(sz.rowId || p.id), item_name: p.name, item_variant: sz.label, price: Number(sz.price), quantity: Number(qty) }]
   });
 }
 $('#qb-add').addEventListener('click', () => { addToCart(qb.p, qb.size, qb.qty); toast('Added to cart'); closeTop(); });
@@ -1159,7 +1159,7 @@ function openCheckout() {
   if (coFrame) return;
   const cartForAnalytics = store.get().cart || [];
   if (cartForAnalytics.length && window.STMAnalytics) {
-    const items = cartForAnalytics.map(i => ({ item_id: String(i.id || i.rowId), item_name: i.name, item_variant: i.size, price: Number(i.price) || 0, quantity: Number(i.qty) || 1 }));
+    const items = cartForAnalytics.map(i => ({ item_id: String(i.rowId || i.id), item_name: i.name, item_variant: i.size, price: Number(i.price) || 0, quantity: Number(i.qty) || 1 }));
     window.STMAnalytics.track('begin_checkout', { currency: 'KES', value: items.reduce((sum, i) => sum + i.price * i.quantity, 0), items });
   }
   const f = document.createElement('iframe');
