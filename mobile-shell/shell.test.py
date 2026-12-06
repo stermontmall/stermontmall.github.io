@@ -823,8 +823,8 @@ with sync_playwright() as p:
     FAIL[0] = False
     c18.close()
 
-    co = open(os.path.join(ROOT, 'checkout-deferred.js'), encoding='utf-8').read()
-    check('card box is switched off until Paystack is live (CFG.card false, rCard guarded)', 'card: false,' in co and 'function rCard(b, T) {\n        if (CFG.card !== true) return;' in co)
+    co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
+    check('checkout submits orders through Neon without a Supabase endpoint', 'rpc/create_guest_order' in co and '.supabase.co' not in co)
     check('no console/page errors or unexpected failed requests', not errors and not failed_requests, {'console_or_page_errors': errors[:3], 'script_404s': script_404s[:5], 'failed_requests': failed_requests[:5]})
     b.close()
 
