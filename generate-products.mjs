@@ -1076,7 +1076,7 @@ ${B}`;
       image: optimizedImageUrl(p.images.find(u => /^https:\/\//i.test(String(u))), 480),
       href: crawlProductLink(sl(p.id))
     });
-    const topHtml = renderHomeGridFallback(topSellers.map(cardData), { limit: 8 });
+    const topHtml = renderHomeGridFallback(topSellers.map(cardData), { limit: 8, eagerFirst: true });
     const arrivalsHtml = renderHomeGridFallback(newArrivals.map(cardData), { limit: 20 });
     if (!topHtml) throw new Error('No eligible static homepage flagship products were available.');
     const sections = `<section id="homepage-top-sellers" aria-labelledby="homepage-top-sellers-title" class="px-2 pt-3">
