@@ -11,7 +11,7 @@
   'use strict';
   var CFG = {
     key: 'PayiXKhM6gVQLHYAE', service: 'service_zoho', tpl: 'template_n60yao4',
-    staff: 'support@stermontarcade.co.ke', site: 'https://stermontarcade.co.ke', wa: '254748888230'
+    staff: 'support@stermontarcade.co.ke', site: 'https://stermontarcade.co.ke', wa: '254789514060'
   };
   var F = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;";
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -29,7 +29,7 @@
       '<tr><td align="center" bgcolor="#5b21b6" style="background:#5b21b6;padding:28px 22px;"><div style="' + F + 'font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#e9ddff;">Stermont Arcade</div>' +
       '<div style="' + F + 'font-size:26px;font-weight:900;color:#ffffff;padding-top:14px;">' + title + '</div>' +
       '<div style="' + F + 'font-size:15px;color:#e9ddff;padding-top:8px;">' + sub + '</div></td></tr>' + inner +
-      '<tr><td align="center" bgcolor="#2a0e5c" style="background:#2a0e5c;padding:18px 22px;' + F + 'font-size:12px;line-height:1.7;color:#cdbdf3;">Stermont Arcade &middot; +254 748 888 230 &middot; support@stermontarcade.co.ke<br><a href="' + CFG.site + '" style="color:#c8f31d;text-decoration:none;">stermontarcade.co.ke</a></td></tr></table></div>';
+      '<tr><td align="center" bgcolor="#2a0e5c" style="background:#2a0e5c;padding:18px 22px;' + F + 'font-size:12px;line-height:1.7;color:#cdbdf3;">Stermont Arcade &middot; +254 789 514 060 &middot; support@stermontarcade.co.ke<br><a href="' + CFG.site + '" style="color:#c8f31d;text-decoration:none;">stermontarcade.co.ke</a></td></tr></table></div>';
   }
   function btn(href, label, bg, fg) {
     return '<a href="' + href + '" style="display:inline-block;background:' + bg + ';color:' + fg + ';' + F + 'font-size:15px;font-weight:800;text-decoration:none;padding:13px 22px;border-radius:12px;margin:4px;">' + label + '</a>';
@@ -63,7 +63,7 @@
         to_email: p.p_email, reply_to: CFG.staff, subject: 'We received your order ' + ref, business: 'Stermont Arcade', order_ref: ref,
         name: p.p_customer_name, headline: 'We received your order', items: itemText, total: total, order_items: itemText, order_total: total,
         customer_name: p.p_customer_name, customer_phone: p.p_phone, delivery: where, mpesa_code: p.p_pay_code,
-        message: 'Thank you for your order ' + ref + '. Track it here: ' + track, buttons: '', phone: '+254 748 888 230', web: 'stermontarcade.co.ke',
+        message: 'Thank you for your order ' + ref + '. Track it here: ' + track, buttons: '', phone: '+254 789 514 060', web: 'stermontarcade.co.ke',
         html_body: shell('We received your order', 'Order <b style="color:#c8f31d;">' + esc(ref) + '</b> is being verified', custInner)
       }));
     }
@@ -81,7 +81,7 @@
       to_email: CFG.staff, reply_to: p.p_email || CFG.staff, subject: 'New order ' + total + ' - ' + p.p_customer_name + ' (' + ref + ')', business: 'Stermont Arcade', order_ref: ref,
       name: 'Stermont team', headline: 'New order to verify', items: itemText, total: total, order_items: itemText, order_total: total,
       customer_name: p.p_customer_name, customer_phone: p.p_phone, delivery: where, mpesa_code: p.p_pay_code,
-      message: 'New order ' + ref + ' from ' + p.p_customer_name + ' ' + p.p_phone + '. M-Pesa code ' + p.p_pay_code + '.', buttons: '', phone: '+254 748 888 230', web: 'stermontarcade.co.ke',
+      message: 'New order ' + ref + ' from ' + p.p_customer_name + ' ' + p.p_phone + '. M-Pesa code ' + p.p_pay_code + '.', buttons: '', phone: '+254 789 514 060', web: 'stermontarcade.co.ke',
       html_body: shell('New order!', 'Order <b style="color:#c8f31d;">' + esc(ref) + '</b> &middot; ' + esc(total), staffInner)
     }));
     return Promise.all(jobs);
@@ -126,7 +126,7 @@
       to_email: o.email, reply_to: CFG.staff, subject: T[1] + ' - order ' + ref, business: 'Stermont Arcade', order_ref: ref, name: o.customer_name,
       headline: T[1], items: itemText, total: money(o.subtotal), order_items: itemText, order_total: money(o.subtotal), customer_name: o.customer_name,
       customer_phone: o.phone, delivery: pick ? 'Collection' : 'Delivery to ' + (o.address || '') + ', ' + (o.county || ''), mpesa_code: o.pay_code || '',
-      message: T[2] + (detText ? ' ' + detText + '.' : '') + ' Track it here: ' + track, buttons: '', phone: '+254 748 888 230', web: 'stermontarcade.co.ke',
+      message: T[2] + (detText ? ' ' + detText + '.' : '') + ' Track it here: ' + track, buttons: '', phone: '+254 789 514 060', web: 'stermontarcade.co.ke',
       html_body: shell(T[1], 'Order <b style="color:#c8f31d;">' + esc(ref) + '</b> &middot; ' + esc(T[0]), inner)
     });
   }

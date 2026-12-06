@@ -13,10 +13,11 @@ import { catTitle, catDescription } from './seo-meta.mjs';
 import { createRequire } from 'node:module';
 import { normalizeGeneratedProductPages } from './product-link-normalizer.mjs';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const crawlProductLink = productLinks.crawlProductLink;
 
 const SITE = 'https://stermontarcade.co.ke';
-const WA = 'https://wa.me/254748888230';
+const WA = 'https://wa.me/254789514060';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const unesc = s => String(s ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const clip = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
@@ -212,7 +213,7 @@ if (existsSync('c')) for (const f of readdirSync('c').filter(f => f.endsWith('.h
 console.log(`Kenya titles and descriptions set on ${cDone} category page(s).`);
 
 const STYLE = `<style>.answer{background:#f1ebff;border-left:4px solid #7c3aed;border-radius:10px;padding:.8rem 1rem;margin:1rem 0}.tw{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.95rem}caption{text-align:left;font-weight:700;padding:.3rem 0}th,td{border:1px solid #e6e1f5;padding:.5rem .6rem;text-align:left;vertical-align:top}th{background:#f1ebff}h3{font-size:1.05rem;margin:1.1rem 0 .2rem}</style>`;
-const FOOT = `<footer>Stermont Arcade · Online store serving all of Kenya · Pay by M-Pesa · Delivery to all 47 counties · <a href='${WA}'>WhatsApp +254 748 888 230</a> · <a href='/shipping.html'>Shipping</a> · <a href='/returns.html'>Returns</a> · <a href='/privacy-policy.html'>Privacy</a></footer><script src="/analytics.js" defer></script>`;
+const FOOT = `<footer>Stermont Arcade · Online store serving all of Kenya · Pay by M-Pesa · Delivery to all 47 counties · <a href='${WA}'>WhatsApp +254 789 514 060</a> · <a href='/shipping.html'>Shipping</a> · <a href='/returns.html'>Returns</a> · <a href='/privacy-policy.html'>Privacy</a></footer><script src="/analytics.js" defer></script>`;
 const shell = ({ title, desc, path, ld, body }) => `<!doctype html>
 <html lang='en-KE'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>${esc(title)}</title><meta name='description' content='${esc(desc)}'>
@@ -250,7 +251,7 @@ for (const c of cats) {
       ['Do you deliver outside Nairobi?', 'Yes, we deliver to all 47 counties, typically within 1 to 3 days. You can also pick up at The Sarit Centre, Westlands, Nairobi.']
     ];
     if (sw) faq.push([`${cap(sw)} bei gani Kenya?`, `Bei ya ${sw} hapa Stermont Arcade inaanzia ${ksh(min)} hadi ${ksh(max)}. Unaweza kulipa kwa M-Pesa na tunafikisha kaunti zote 47.`]);
-    const rows = top.map((i, n) => `<tr><td>${n + 1}</td><td><a href='${shellProductLink(i.slug)}'>${i.name}</a></td><td>${ksh(i.price)}</td></tr>`).join('\n');
+    const rows = top.map((i, n) => `<tr><td>${n + 1}</td><td><a href='${crawlProductLink(i.slug)}'>${i.name}</a></td><td>${ksh(i.price)}</td></tr>`).join('\n');
     const build = (pub, mod) => shell({
       title, desc, path,
       ld: { '@context': 'https://schema.org', '@graph': [

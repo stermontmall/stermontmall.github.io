@@ -50,9 +50,7 @@ import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { renderHomeGridFallback } from './home-grid-ssr.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
-const SB = 'https://oewvtbnmyombbtggamor.supabase.co';
-const KEY = 'sb_publishable_CQiZr-INuot9C4fbdJDz1Q_4OiWEQL7';
-const WHATSAPP = '254748888230';
+const WHATSAPP = '254789514060';
 const BRAND = 'Stermont Arcade';
 // Hand-written, model-specific buying guidance. Only add entries after checking the live catalogue description.
 const PRODUCT_CONTENT = existsSync('product-content.json') ? JSON.parse(readFileSync('product-content.json', 'utf8')) : {};
@@ -62,7 +60,8 @@ const BRANDS = ['Alagzi', 'Kungu Nil', 'Greenlife', 'Zagro', 'Alonze', 'Pentagon
 const brandOf = (name, attributes = {}) => { const explicit = String(attributes?.product_brand || '').trim(); if (explicit) return explicit; const n = ` ${String(name).toLowerCase()} `; const hit = BRANDS.filter(b => n.includes(` ${b.toLowerCase()} `)).sort((a, b) => b.length - a.length)[0]; return hit || 'Unbranded'; };
 const RETURNS = { '@type': 'MerchantReturnPolicy', applicableCountry: 'KE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, url: 'https://stermontarcade.co.ke/returns.html' };
 // Delivery facts from shipping.html: all of Kenya, usually 1 to 3 days. The fee depends on location and is confirmed before payment, so no fixed rate is claimed here.
-const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'KE' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } };
+const PICKUP_PLACE = { '@type': 'Place', name: 'Stermont Arcade pickup at Sarit Centre, Westlands, Nairobi', address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road', addressLocality: 'Westlands, Nairobi', postalCode: '00800', addressCountry: 'KE' } };
+const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } };
 // Store facts match the live Nairobi pickup page and returns/shipping policies.
 const STORE_LD = {
   '@context': 'https://schema.org',
@@ -70,7 +69,7 @@ const STORE_LD = {
   '@id': `${SITE}/#store`,
   name: BRAND,
   url: SITE + '/',
-  telephone: '+254748888230',
+  telephone: '+254789514060',
   email: 'support@stermontarcade.co.ke',
   address: {
     '@type': 'PostalAddress',
@@ -255,7 +254,7 @@ const normalizeCustomerProductLinks = html => {
     (_match, prefix, quote, rawSlug) => {
       let slug = rawSlug;
       try { slug = decodeURIComponent(slug); } catch {}
-      return prefix + quote + esc(shellProductLink(slug)) + quote;
+      return prefix + quote + esc(crawlProductLink(slug)) + quote;
     }
   );
   return out.replace(/__STM_CRAWL_LINK_(\d+)__/g, (match, index) => preserved[Number(index)] || match);
@@ -272,7 +271,7 @@ const shell = ({ title, desc, path, og, body, ld, ogType = 'website', extra = ''
 ${path.startsWith('/p/') && og ? '<link rel="preload" as="image" href="' + esc(og) + '" fetchpriority="high">' : ''}
 <meta name="theme-color" content="#7c3aed"><style>${CSS}</style>${ld || ''}</head><body>
 <header><a href="${SITE}/">${BRAND}</a></header><main>${normalizeCustomerProductLinks(body)}</main>
-<footer>${BRAND} · Online store serving all of Kenya · Pay by M-Pesa · Delivery to all 47 counties · <a href="https://wa.me/${WHATSAPP}">WhatsApp +254 748 888 230</a>
+<footer>${BRAND} · Online store serving all of Kenya · Pay by M-Pesa · Delivery to all 47 counties · <a href="https://wa.me/${WHATSAPP}">WhatsApp +254 789 514 060</a>
 · <a href="${SITE}/c/">All categories</a> · <a href="${SITE}/about.html">About</a> · <a href="${SITE}/shipping.html">Shipping</a> · <a href="${SITE}/returns.html">Returns &amp; Warranty</a> · <a href="${SITE}/privacy-policy.html">Privacy</a> · <a href="${SITE}/terms.html">Terms</a></footer><script src="/product-links.js" defer></script><script src="/img-protect.js" defer></script><script src="/analytics.js" defer></script></body></html>`;
 
 // Tidy names: drop any "| Stermont Arcade Kenya" / "| Buy in Kenya" tail (the page title adds its own wording).
@@ -289,17 +288,15 @@ const readiness = auditProducts(rows);
 for (const warning of readiness.warnings) console.warn('[index-readiness] ' + warning);
 if (readiness.errors.length) throw new Error('Product indexing readiness failed: ' + readiness.errors.join('; '));
 console.log('[index-readiness] ' + readiness.count + ' product rows passed structural publishing checks.');
-// Approved customer reviews (public read). Failure or a missing table just means no review markup.
-async function getReviews() {
-  try {
-    if (process.env.REVIEWS_JSON) return JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8'));
-    const r = await fetch(`${SB}/rest/v1/reviews?status=eq.approved&select=product_name,rating,body,reviewer,created_at&order=created_at.desc&limit=1000`, { headers: { apikey: KEY } });
-    return r.ok ? await r.json() : [];
-  } catch { return []; }
+// Reviews are included only when an explicitly supplied, approved local export exists.
+// No legacy Supabase API is queried; absent verified review data means no rating/review markup.
+function getReviews() {
+  try { return process.env.REVIEWS_JSON ? JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8')) : []; }
+  catch { return []; }
 }
 const normName = n => tidy(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const reviewMap = {};
-(await getReviews()).forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
+getReviews().forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
 const reviewsFor = p => [...new Set([p.name, ...(p.variants || []).map(v => v.name)].map(normName))].flatMap(k => reviewMap[k] || []);
 const reviewLd = list => list.length ? {
   aggregateRating: { '@type': 'AggregateRating', ratingValue: (list.reduce((a, r) => a + Number(r.rating), 0) / list.length).toFixed(1), reviewCount: String(list.length), bestRating: '5', worstRating: '1' },
@@ -625,10 +622,10 @@ const INFO = {
 <h2>General sanitation at home or work</h2>
 <p>For toilets, washable floors, drains and other household or workplace surfaces, use only products whose labels list those settings. Confirm whether the surface must be rinsed after treatment, especially where people prepare food or touch the surface frequently. Do not assume that a farm disinfectant is suitable for every household use. Keep the original container and label available so the product can be identified and handled correctly.</p>
 <h2>How to compare Kerol and Zagro Ultraxide</h2>
-<p>Compare the exact formulation and labelled application, not just the brand name or price. <a href="${shellProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is a different product; its current listing is not present in the active catalogue, so confirm its availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
+<p>Compare the exact formulation and labelled application, not just the brand name or price. <a data-crawl-link href="${crawlProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is a different product; its current listing is not present in the active catalogue, so confirm its availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
 <h2>Safety checks before use</h2>
 <ul><li>Wear the gloves, eye protection, protective clothing and other PPE specified on the label.</li><li>Never mix disinfectants with other cleaners or chemicals unless the label expressly permits it.</li><li>Keep children, pets, livestock, feed and drinking water away during treatment as directed.</li><li>Provide the ventilation required by the label and avoid breathing spray or mist.</li><li>Store the closed original container in the conditions stated on the label and dispose of leftover product safely.</li></ul>
-<p>For application equipment, compare the <a href="${shellProductLink('2-litre-hand-pressure-sprayer-2-litres')}">2-litre hand pressure sprayer</a> and <a href="/c/sprayers-equipment.html">sprayers and application equipment</a>. Confirm that the sprayer materials and use are compatible with the disinfectant label.</p>`,
+<p>For application equipment, compare the <a data-crawl-link href="${crawlProductLink('2-litre-hand-pressure-sprayer-2-litres')}">2-litre hand pressure sprayer</a> and <a href="/c/sprayers-equipment.html">sprayers and application equipment</a>. Confirm that the sprayer materials and use are compatible with the disinfectant label.</p>`,
     faq: [
       ['How do I dilute a farm disinfectant?', 'Use the dilution printed on the exact product label for the intended application. Concentrations and contact times differ between brands and uses; do not copy a rate from another disinfectant.'],
       ['Can I use a poultry-house disinfectant while birds are inside?', 'Only if the product label expressly allows that application around live birds. Otherwise remove birds, feed and water, then follow the label for contact time, drying, ventilation and re-entry.'],
@@ -643,7 +640,8 @@ rmSync('p', { recursive: true, force: true }); rmSync('c', { recursive: true, fo
 mkdirSync('p', { recursive: true }); mkdirSync('c', { recursive: true });
 const urls = [];
 
-const thumb = p => { const u = (p.images || []).filter(Boolean)[0]; return u ? `<img src="${esc(optimizedImageUrl(u, 320))}" alt="${esc(p.alt_text || (p.name + ' product photo'))}" width="320" height="320" loading="lazy" decoding="async">` : ''; };
+const productPhotoAlt = p => { const name = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product'; const supplied = typeof p?.alt_text === 'string' ? p.alt_text.trim() : ''; return esc(supplied && !/^undefined(?:\s+product photo)?$/i.test(supplied) ? supplied : name + ' product photo'); };
+const thumb = p => { const u = (p.images || []).filter(Boolean)[0]; return u ? `<img src="${esc(optimizedImageUrl(u, 320))}" alt="${productPhotoAlt(p)}" width="320" height="320" loading="lazy" decoding="async">` : ''; };
 const card = p => `<li data-name="${esc(p.name)}" data-price="${Math.max(0, Number(p.price) || 0)}"><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${thumb(p)}${esc(p.name)}</a><span>${p.variants ? 'From ' : ''}${money(p.price)}</span></li>`;
 
 // Helpful, category-specific buying checks. Avoid inventing product specifications, certifications or warranty terms.
@@ -804,7 +802,7 @@ for (const p of pageProducts) {
     brand: { '@type': 'Brand', name: brandOf(p.name, p.attributes) }, ...productIdentifiers(p),
     offers: { '@type': 'Offer', url: SITE + path, priceCurrency: 'KES', price: Number(Math.round(Number(p.price) || 0)),
       availability: 'https://schema.org/' + (inStock ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(p), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
-      seller: { '@id': `${SITE}/#store` } },
+      availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } },
     ...rLd
   });
   const ldGroup = p.variants ? jsonLd({
@@ -816,7 +814,7 @@ for (const p of pageProducts) {
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
       offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
-        seller: { '@id': `${SITE}/#store` } } }))
+        availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } } }))
   }) : '';
   const productFaq = extractProductFaq(p.description);
   const productFaqLd = productFaq.length === 4 ? jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
@@ -842,7 +840,7 @@ for (const p of pageProducts) {
   const productDescription = catalogDescription.length >= 100 ? catalogDescription : [catalogDescription, detailFallback].filter(Boolean).join(' ');
   const buyerNotes = productBuyingNotes(p, cat);
   const body = `<a class="btn ask" href="${esc(ask)}" rel="noopener">\u{1F4AC} Ask about this item on WhatsApp</a>\n<nav class="bc"><a href="${SITE}/">Home</a>${cat ? ` › <a href="/c/${encodeURIComponent(cat.slug)}.html">${esc(cat.name)}</a>` : ''} › ${esc(p.name)}</nav>
-<div class="pg"><div>${img[0] ? `<img src="${esc(img[0])}" alt="${esc(p.alt_text || (p.name + ' - product photo'))}" fetchpriority="high" loading="eager" decoding="async" width="720" height="720" data-fallbacks="${esc(JSON.stringify(img.slice(1)))}">` : `<img src="/placeholder.svg" alt="${esc(p.name)} - photo coming soon" width="720" height="720"><p style="text-align:center;margin-top:.5rem"><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, please send me a photo of ${p.name} ${shellProductLink(sl(p.id))}`)}">Ask for a photo on WhatsApp</a></p>`}</div>
+<div class="pg"><div>${img[0] ? `<img src="${esc(img[0])}" alt="${productPhotoAlt(p)}" fetchpriority="high" loading="eager" decoding="async" width="720" height="720" data-fallbacks="${esc(JSON.stringify(img.slice(1)))}">` : `<img src="/placeholder.svg" alt="${productPhotoAlt(p)}" width="720" height="720"><p style="text-align:center;margin-top:.5rem"><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, please send me a photo of ${p.name} ${shellProductLink(sl(p.id))}`)}">Ask for a photo on WhatsApp</a></p>`}</div>
 <div><h1>${esc(h1)}</h1><p class="tagline" style="margin:.1rem 0 .6rem;color:#5b21b6;font-weight:600">${esc(tagline)}</p><div class="pr" data-pack-price>${money(defaultVariant ? defaultVariant.price : p.price)}${!p.variants && p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>
 <p class="${(defaultVariant ? inS(defaultVariant) : inStock) ? 'ok' : 'no'}" data-pack-stock>${(defaultVariant ? inS(defaultVariant) : inStock) ? 'In stock' : 'Currently sold out'}</p><p class="product-code"><b>Product code:</b> <span data-pack-code>${esc(defaultVariant?.product_code || defaultVariant?.id || p.product_code || p.id)}</span></p>
 
@@ -866,7 +864,7 @@ for (const a of aliases) {
   const target = productById.get(a.to);
   if (!target || a.id === sl(target.id)) continue;   // a real page already lives at this address
   const from = `/p/${encodeURIComponent(a.id)}.html`, to = `${SITE}/p/${encodeURIComponent(sl(a.to))}.html`;
-  writeFileSync(fileOf(from), `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><title>Redirecting\u2026</title><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0;url=${to}"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><p>This product moved. <a href="${shellProductLink(sl(a.to))}">Continue to the product page</a>.</p></body></html>`);
+  writeFileSync(fileOf(from), `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><title>Redirecting\u2026</title><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0;url=${to}"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><p>This product moved. <a href="${crawlProductLink(sl(a.to))}">Continue to the product page</a>.</p></body></html>`);
 }
 
 for (const [slug, c] of Object.entries(byCat)) {
@@ -1008,7 +1006,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
       const image = (p.images || []).find(u => typeof u === 'string' && /^https:\/\//i.test(u));
       if (!image) continue;
       seen.add(category);
-      picks.push({ name: p.name, price: p.price, stock: p.stock, image, href: shellProductLink(sl(p.id)), category });
+      picks.push({ name: p.name, price: p.price, stock: p.stock, image, href: crawlProductLink(sl(p.id)), category });
     }
     picks.sort((a, b) => (b.category === 'pest-control-fumigation') - (a.category === 'pest-control-fumigation'));
     const cards = renderHomeGridFallback(picks, { limit: 8 });
@@ -1038,12 +1036,12 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 <h2 id="seo-cats">Shop by category</h2>
 <ul>${catsAll.map(([slug, c]) => `<li><a href="/c/${encodeURIComponent(slug)}.html">${esc(c.name)}</a></li>`).join('')}</ul>
 <h2>Popular products</h2>
-<ul>${picks.slice(0, 12).map(p => `<li><a href="${shellProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
+<ul>${picks.slice(0, 12).map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <h2>Professional services and business orders</h2>
 <p>Looking for pest-control treatment information, or buying for a hotel, school, farm, office or rental property?</p>
 <ul><li><a href="/services/">Explore Stermont service information</a></li><li><a href="/services/pest-control-fumigation-nairobi.html">Pest control and fumigation service information</a></li><li><a href="/services/pests/termites.html">Termite control information</a></li><li><a href="/services/pests/bed-bugs.html">Bed bug control information</a></li><li><a href="/bulk-quote.html">Request a bulk product quote</a></li><li><a href="/nairobi.html">Nairobi shop, pickup and delivery information</a></li></ul>
 <h2>New arrivals</h2>
-<ul>${[...products].reverse().slice(0, 16).map(p => `<li><a href="${shellProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
+<ul>${[...products].reverse().slice(0, 16).map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <p><a href="/products.html">View all ${products.length} products</a> &middot; <a href="/c/">All categories</a></p>
 </div></section>
 ${B}`;
@@ -1366,7 +1364,7 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: replace seven PPE product photos with user-supplied clean ImageKit images (2026-12-04).
 
 // V8 catalogue rebuild trigger: Termitop pack-family content and pricing refreshed from Neon on 2026-12-04.
-// V8 refresh: corrected Termitop contact details to the owner's current +254 748 888 230 number.
+// V8 refresh: corrected Termitop contact details to the owner's current +254 789 514 060 number.
 // V8 rebuild: Termitop 450 EC 100ml pack published as STM-002652 on 2026-12-04.
 
 // Rebuild trigger: refresh generated product pages after the Termitop 450 EC 100ml price update (2026-12-04).

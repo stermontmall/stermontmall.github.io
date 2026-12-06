@@ -81,7 +81,7 @@ export const trustName = (name, ctx) => (isGenuine(ctx) && !hasTrustWord(name) ?
 // "Buy" in front of the VISIBLE product name (page H1, shop list, shop product view). Owner request 2026-10-30: "Buy" before every product name.
 // Idempotent (a name that already starts with "Buy" is left alone). Deliberately NOT applied to <title>/meta (the 60-character title limit and the owner's exact
 // Google titles win), JSON-LD names, breadcrumbs or the Merchant Center feed (Google Shopping rejects promotional words in feed titles).
-// Cart, order, e-mail and WhatsApp lines strip it again (checkout-deferred.js info(), storefront-live.js enquiry text), so orders keep the plain product name.
+// Cart, order, e-mail and WhatsApp lines strip it again (checkout.html order summary and storefront-live.js enquiry text), so orders keep the plain product name.
 export const buyName = n => { const s = String(n || '').replace(/\s+/g, ' ').trim(); return !s || /^buy\b/i.test(s) ? s : `Buy ${s}`; };
 
 // Visible H1 on the product page. No length limit here, so it carries BOTH words: "Original" when it is true (known brand or farm input)

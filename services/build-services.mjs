@@ -10,7 +10,8 @@
 // OWNER RULE: the word "Kitale" must never appear in a generated page. The build fails if it does.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-const shellProductLink = createRequire(import.meta.url)('../product-links.js');
+const productLinks = createRequire(import.meta.url)('../product-links.js');
+const crawlProductLink = productLinks.crawlProductLink;
 import { normalizeGeneratedProductPages } from '../product-link-normalizer.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,7 +52,7 @@ for (const g of data.guides) {
 const normFaq = f => Array.isArray(f) ? { q: f[0], a: f[1] } : f;
 for (const list of [data.services, data.guides, data.pests || []]) for (const item of list) if (Array.isArray(item.faqs)) item.faqs = item.faqs.map(normFaq);
 const SITE = 'https://stermontarcade.co.ke';
-const WA = '254748888230';
+const WA = '254789514060';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kes = n => 'KSh ' + Number(n).toLocaleString('en-US');
 const wa = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -158,7 +159,7 @@ function head({ title, desc, url, extra = '' }) {
 <link rel="icon" href="/favicon.png">
 <style>${CSS}</style>${extra}<script src="/shell-chrome.js?v=1" defer></script><script src="/services/page.js?v=1" defer></script></head><body><main>`;
 }
-const foot = `<footer>Stermont Arcade, head office: The Sarit Centre, Karuna Road, Westlands, Nairobi. WhatsApp <a href="${wa('Hello Stermont Arcade, I need a service quote.')}">+254 748 888 230</a>. Pay by M-Pesa. Prices are estimates and are confirmed after inspection. <a href="/services/">All services</a> · <a href="/services/guides/">Guides</a> · <a href="/">Shop</a></footer></main></body></html>`;
+const foot = `<footer>Stermont Arcade, head office: The Sarit Centre, Karuna Road, Westlands, Nairobi. WhatsApp <a href="${wa('Hello Stermont Arcade, I need a service quote.')}">+254 789 514 060</a>. Pay by M-Pesa. Prices are estimates and are confirmed after inspection. <a href="/services/">All services</a> · <a href="/services/guides/">Guides</a> · <a href="/">Shop</a></footer></main></body></html>`;
 
 // Coverage (owner, 2026-10-31): services are bookable from ALL 47 counties; Nairobi and the big cities come first.
 // Order: Nairobi, then the counties of the big cities, then the other counties A to Z. The build fails unless there are exactly 47.
@@ -171,7 +172,7 @@ const coverageBlock = name => `<h2>${esc(name)} in all 47 counties</h2><p>We tak
 
 const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Stermont Arcade', url: SITE + '/',
-  telephone: '+254748888230', priceRange: 'KES',
+  telephone: '+254789514060', priceRange: 'KES',
   areaServed: [{ '@type': 'City', name: 'Nairobi' }, ...COUNTIES.filter(c => c !== 'Nairobi').map(c => ({ '@type': 'AdministrativeArea', name: c + ' County' })), { '@type': 'Country', name: 'Kenya' }],
   address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
 };
@@ -338,7 +339,7 @@ ${p.intro.map(x => `<p>${esc(x)}</p>`).join('')}
 <h2>How to prevent ${esc(lc)}</h2><ul class="checks">${p.prevent.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
 ${p.scope ? `<h2>What we do and what we do not do</h2><p>${esc(p.scope)}</p>` : ''}
 <h2>How we deal with ${esc(lc)}</h2>${p.approach.map(x => `<p>${esc(x)}</p>`).join('')}<ol class="steps">${parent.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>
-${p.shop && fs.existsSync(path.join(dir, '..', p.shop.href.replace(/^\//, ''))) ? `<p>Prefer to start yourself? See our <a href="${p.shop.href.startsWith('/p/') ? shellProductLink(p.shop.href.slice(3).replace(/\.html$/i, '')) : p.shop.href}">${esc(p.shop.label)}</a> in the shop, and read the label before you use any product.</p>` : ''}
+${p.shop && fs.existsSync(path.join(dir, '..', p.shop.href.replace(/^\//, ''))) ? `<p>Prefer to start yourself? See our <a href="${p.shop.href.startsWith('/p/') ? crawlProductLink(p.shop.href.slice(3).replace(/\.html$/i, '')) : p.shop.href}">${esc(p.shop.label)}</a> in the shop, and read the label before you use any product.</p>` : ''}
 <h2>What it costs</h2><p>Pest control and fumigation at Stermont Arcade ranges from ${kes(parent.priceMin)} to ${kes(parent.priceMax)}${parent.priceOpen ? '+' : ''}. The price for ${esc(lc)} depends on the pest, the size of the property and how many visits are needed, and you get the exact price after inspection. See the <a href="${parentUrl}">full pest control service page</a>${costGuide ? ` and our guide, <a href="/services/guides/${costGuide.slug}.html">${esc(costGuide.title)}</a>` : ''}.</p>
 ${pestCoverage(p)}
 <h2 id="faq">Frequently asked questions about ${esc(lc)}</h2>${p.faqs.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}
@@ -384,7 +385,7 @@ const normalizeServiceProductLinks = html => String(html || '').replace(
   (_match, prefix, quote, rawSlug) => {
     let slug = rawSlug;
     try { slug = decodeURIComponent(slug); } catch {}
-    return prefix + quote + shellProductLink(slug) + quote;
+    return prefix + quote + crawlProductLink(slug) + quote;
   }
 );
 for (const rel of out.filter(file => file.endsWith('.html'))) {

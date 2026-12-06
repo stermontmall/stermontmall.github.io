@@ -7,9 +7,15 @@ on:
       - 'services/services-more.json'
       - 'services/pests-src/**'
       - 'services/build-services.mjs'
+      - '.github/workflows/services-build.yml'
   workflow_dispatch:
 permissions:
   contents: write
+# A newer service build on the same branch supersedes an older one.
+# Separate branches can still build independently.
+concurrency:
+  group: services-pages-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,5 +30,28 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add services
-          git diff --cached --quiet || (git commit -m "Build services pages" && git pull --rebase origin "$GITHUB_REF_NAME" && git push)
+
+          # build-services.mjs finishes by calling normalizeGeneratedProductPages(),
+          # which can update generated HTML outside services/. Stage every output
+          # root that this shared normalizer is allowed to rewrite.
+          git add -A -- services p c guides blog pest-control index.html products.html fashion.html cars-for-sale.html checkout.html
+
+          # Fail visibly rather than attempting a rebase with any tracked output
+          # left unstaged outside the declared generated-page roots.
+          if ! git diff --quiet; then
+            echo "ERROR: generated build left tracked changes unstaged:"
+            git status --short
+            exit 1
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No generated page changes to commit."
+            exit 0
+          fi
+
+          git commit -m "Build services pages"
+
+          # Protect any future generator output not covered by the explicit staging
+          # list, and rebase the generated commit onto the latest branch head.
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

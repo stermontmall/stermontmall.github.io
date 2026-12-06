@@ -17,8 +17,10 @@ const homepage = readFileSync('index.html', 'utf8');
 assert.ok(homepage.includes('<link rel="canonical" href="https://stermontarcade.co.ke/">'));
 assert.ok(!homepage.includes("location.replace('/?product='"), 'product pages must not redirect away from /p/ URLs');
 const homeGridRenderer = readFileSync('home-grid-ssr.mjs', 'utf8');
-assert.ok(homeGridRenderer.includes('\\?product='), 'homepage SSR cards retain their functional mobile-shell route');
-assert.ok(!homeGridRenderer.includes('\\/p\\/'), 'homepage SSR fallback does not accidentally become a product SEO crawl list');
+assert.ok(homeGridRenderer.includes('\\?product='), 'SSR renderer accepts legacy shell-style product inputs');
+assert.ok(homeGridRenderer.includes('\\/p\\/') && homeGridRenderer.includes('crawlProductLink'), 'homepage SSR cards are emitted as canonical product crawl links');
+assert.ok(/href=\"https:\/\/stermontarcade\.co\.ke\/p\//.test(homepage), 'homepage SSR product cards use absolute canonical product URLs');
+assert.ok(!/<a[^>]+href=\"https:\/\/stermontarcade\.co\.ke\/\?product=/.test(homepage), 'homepage static product anchors must not use the mobile-shell query route');
 assert.ok(homepage.includes('<!-- seo-links:start -->') && homepage.includes('<!-- seo-links:end -->'));
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
@@ -29,16 +31,16 @@ const variantActionMarker = '$' + '{shellProductLink(v.slug || p.slug || p.id)}'
 assert.ok(generator.includes(categoryCardMarker), 'category product cards must use canonical crawl URLs');
 assert.ok(generator.includes(variantActionMarker), 'variant order actions retain the mobile-shell route');
 assert.ok(generator.includes('$' + '{normalizeCustomerProductLinks(body)}'));
-assert.ok(generator.includes('<a href="' + '$' + '{shellProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward to the current page');
+assert.ok(generator.includes('<a href="' + '$' + '{crawlProductLink(sl(a.to))}">Continue to the product page</a>'), 'old product addresses must forward directly to the canonical page');
 assert.ok(!generator.includes('legacyPageProducts'), 'old product addresses must not be generated as duplicate full product pages');
 
 const linkNormalizer = readFileSync('product-link-normalizer.mjs', 'utf8');
 assert.ok(linkNormalizer.includes('data-crawl-link'), 'final link normalization must preserve marked crawl links');
-assert.ok(linkNormalizer.includes("top === 'blog' || top === 'p' || top === 'c'"), 'blog, product and category pages must retain canonical /p/ product links');
+assert.ok(linkNormalizer.includes('const crawlProductLink = productLinks.crawlProductLink;') && linkNormalizer.includes('rewriteBody(before, top === \'p\', top === \'p\' || top === \'c\', true)') && linkNormalizer.includes('crawlProductLink(slug)'), 'all static pages must preserve and normalize canonical product anchors');
 
-for (const file of ['seo-related-fill.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
+for (const file of ['seo-related-fill.mjs','blog-build.mjs','seo-pest/blog-build.mjs','blog-write.mjs','seo-kenya.mjs','services/build-services.mjs','wa-float.js']) {
   const source = readFileSync(file, 'utf8');
-  const expectedHelper = file === 'seo-related-fill.mjs' ? 'crawlProductLink' : 'shellProductLink';
+  const expectedHelper = ['seo-related-fill.mjs', 'blog-build.mjs', 'seo-kenya.mjs', 'services/build-services.mjs'].includes(file) ? 'crawlProductLink' : 'shellProductLink';
   assert.ok(source.includes(expectedHelper), file + ' must use the shared product URL helper');
 }
 const whatsappShell = readFileSync('mobile-shell/pp-whatsapp.js', 'utf8');
@@ -98,7 +100,8 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
       }
       if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) {
         if (!/^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': product crawl URL is not absolute canonical: ' + href);
-        if (!file.startsWith('p/') && !file.startsWith('c/') && !file.startsWith('blog/')) bad.push(file + ': product link outside an approved product/category/editorial page: ' + href);
+        const approvedProductLinkPage = file === 'index.html' || file === 'products.html' || ['p/', 'c/', 'blog/', 'guides/', 'services/', 'pest-control/'].some(prefix => file.startsWith(prefix));
+        if (!approvedProductLinkPage) bad.push(file + ': product link outside an approved product/category/editorial page: ' + href);
       }
       if (/wa\.me|whatsapp/i.test(href)) {
         try {

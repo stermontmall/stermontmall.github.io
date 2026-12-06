@@ -8,7 +8,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { normalizeCategoryLinks } from './category-link-normalizer.mjs';
 import { normalizeDocumentOrder } from './seo-shell-redirect.mjs';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const crawlProductLink = productLinks.crawlProductLink;
 
 const ROOTS = ['p', 'c', 'guides', 'blog', 'services', 'pest-control'];
 const ROOT_FILES = ['index.html', 'products.html', 'fashion.html', 'cars-for-sale.html', 'checkout.html'];
@@ -35,17 +36,17 @@ const rewriteBody = (html, categories = false, products = false, canonicalProduc
     const match = href.match(/^(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/p\/([^/?#]+)\.html(?:[?#].*)?$/i);
     if (!match) return all;
     let slug = match[1]; try { slug = decodeURIComponent(slug); } catch {}
-    return `<a${before}href=${quote}${shellProductLink(slug)}${quote}${after}>`;
+    return `<a${before}href=${quote}${crawlProductLink(slug)}${quote}${after}>`;
   });
-  // Normalize legacy human-facing query links in existing guides/blogs through the shared mobile-shell helper.
-  // Cart actions are intentionally excluded because they are functional controls with their own route state.
+  // Normalize unmarked static product query links to canonical product documents.
+  // Explicit cart controls are intentionally excluded because they need the mobile-shell route state.
   body = body.replace(/<a\b([^>]*?)\bhref=(["'])([^"']+)\2([^>]*)>([\s\S]*?)<\/a>/gi, (all, before, quote, href, after, label) => {
     if (/\bdata-pack-cart\b/i.test(before + after)) return all;
     const query = href.match(/^(?:https?:\/\/(?:www\.)?stermontarcade\.co\.ke)?\/\?product=([a-z0-9][a-z0-9-]*)(?:[&#].*)?$/i);
     if (!query) return all;
     let slug = query[1]; try { slug = decodeURIComponent(slug); } catch {}
     return fs.existsSync(path.join('p', slug + '.html'))
-      ? '<a' + before + 'href=' + quote + shellProductLink(slug) + quote + after + '>' + label + '</a>'
+      ? '<a' + before + 'href=' + quote + crawlProductLink(slug) + quote + after + '>' + label + '</a>'
       : label;
   });
   if (categories) body = normalizeCategoryLinks(body);
@@ -68,7 +69,7 @@ export function normalizeGeneratedProductPages() {
   for (const file of files) {
     const before = fs.readFileSync(file, 'utf8');
     const top = file.split(path.sep)[0];
-    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', top === 'blog' || top === 'p' || top === 'c');
+    const after = rewriteBody(before, top === 'p', top === 'p' || top === 'c', true);
     if (after !== before) { fs.writeFileSync(file, after); changed++; }
   }
   console.log(`Normalized visible product links on ${changed} generated page(s); canonical and SEO crawl URLs preserved.`);
