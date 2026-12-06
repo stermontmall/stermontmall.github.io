@@ -204,6 +204,25 @@ async function getProducts() {
     }
     if (!failed) {
       console.log(`Loaded ${all.length} active products from Neon using ${PAGE_SIZE}-row pages.`);
+      // Sales stats are optional and non-blocking; a missing/empty table must never block publishing.
+      try {
+        const statsUrl = `${NEON_REST}product_stats?select=product_id,sold,sales&order=sold.desc&limit=5000`;
+        const statsResponse = await fetch(statsUrl, {
+          headers: { Authorization: 'Bearer ' + token, accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (statsResponse.ok) {
+          const stats = await statsResponse.json();
+          const byId = new Map(Array.isArray(stats) ? stats.map(s => [String(s.product_id), s]) : []);
+          for (const p of all) {
+            const s = byId.get(String(p.id));
+            if (s) { p.sold = Number(s.sold || 0); p.sales = Number(s.sales || 0); }
+          }
+          console.log(`Loaded optional sales stats for ${byId.size} products.`);
+        } else console.warn(`Optional product sales stats unavailable (HTTP ${statsResponse.status}); using Neon priority scores only.`);
+      } catch (error) {
+        console.warn('Optional product sales stats unavailable; using Neon priority scores only:', String(error?.message || error).slice(0, 180));
+      }
       return fixProducts(all);
     }
   }
@@ -1062,7 +1081,7 @@ ${B}`;
     if (markerStart < 0 || markerEnd < markerStart) throw new Error('Homepage static product markers missing; refusing to skip flagship rendering.');
     const eligible = rows.filter(p => Number(p.stock) > 0 && Number(p.price) > 0 &&
       Array.isArray(p.images) && p.images.some(u => /^https:\/\//i.test(String(u))) && p.slug);
-    const bySales = p => Number(p.sold || p.sales_sold || 0);
+    const bySales = p => Number(p.sold || p.sales_sold || 0);\n    const effectivePriority = p => Number(p.priority_score || 0) + Math.min(100, bySales(p));
     const byPriority = (x, y) => Number(y.priority_score || 0) - Number(x.priority_score || 0) ||
       bySales(y) - bySales(x) || (Date.parse(y.updated_at) || 0) - (Date.parse(x.updated_at) || 0) ||
       String(x.name).localeCompare(String(y.name));
