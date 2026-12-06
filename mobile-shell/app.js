@@ -440,8 +440,7 @@ const skeletons = n => SKELETON.repeat(n);
 const grid = $('#grid'), sentinel = $('#sentinel'), EMPTY_TEXT = $('#grid-empty').textContent;
 function showGridError() {
   const el = $('#grid-empty');
-  // A failed live refresh must not label a still-visible server-rendered catalogue as empty.
-  if (grid.querySelector('.ssr-product-card')) { el.textContent = EMPTY_TEXT; el.hidden = true; return; }
+  // This is an explicit network-error message, not the no-results empty state; SSR cards remain visible beneath it.
   el.innerHTML = 'Could not load products. <button class="underline text-brand" data-retry>Try again</button><br><a class="underline text-brand" href="/">Reload the shell</a>';
   el.hidden = false;
 }
