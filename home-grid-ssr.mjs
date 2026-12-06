@@ -8,7 +8,7 @@ const canonicalHref = href => {
   const value = String(href || '');
   const canonical = value.match(/^(?:https:\/\/stermontarcade\.co\.ke)?\/p\/([a-z0-9][a-z0-9-]*)\.html$/i);
   if (canonical) return crawlProductLink(canonical[1]);
-  const shell = value.match(/^(?:https:\/\/stermontarcade\\.co\\.ke)?\/\?product=([a-z0-9][a-z0-9-]*)$/i);
+  const shell = value.match(/^(?:https:\/\/stermontarcade\.co\.ke)?\/\?product=([a-z0-9][a-z0-9-]*)$/i);
   return shell ? crawlProductLink(shell[1]) : '';
 };
 
