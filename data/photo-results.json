@@ -14684,5 +14684,37 @@
     "source": "https://mtolori.com/product/details/matabi-super-green-pump-16ltr-murphy-17648629",
     "ok": false,
     "error": "blocked competitor photo source: mtolori.com"
+  },
+  {
+    "name": "matabi-super-green-16l-knapsack-sprayer-v8-20261207-alt",
+    "source": "https://www.matabi.com/en/super-green-16-83947.html",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/matabi-super-green-16l-knapsack-sprayer-v8-20261207-alt_tHeuoFfhN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/matabi-super-green-16l-knapsack-sprayer-v8-20261207-alt_tHeuoFfhN.jpg",
+    "width": 1440,
+    "height": 571,
+    "bytes": 56143,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://static.matabi.com/media/magicproduct/img-bm-super-green-16.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "agroz-bag-plus-hermetic-grain-storage-bag-100kg-v8-20261207",
+    "source": "https://agrijibu.co.ke/agroz-bag-plus-hermetic-grain-storage-bag-100kg/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/agroz-bag-plus-hermetic-grain-storage-bag-100kg-v8-20261207_4kE5HHpbf.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/agroz-bag-plus-hermetic-grain-storage-bag-100kg-v8-20261207_4kE5HHpbf.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 23322,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://agrijibu.co.ke/wp-content/uploads/2026/03/AgroZ-bag-Plus.avif",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
