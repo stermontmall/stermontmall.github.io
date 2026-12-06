@@ -38,7 +38,7 @@ if (!tok.access_token) { console.error('Google sign-in failed:', JSON.stringify(
 // ---- Collect the URLs to check: products first (they matter most), then the other pages ----
 const sitemapEntries = f => (existsSync(f) ? [...readFileSync(f, 'utf8').matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g)].map(m => ({ url: m[1], lastmod: m[2] || null })) : []);
 const productEntries = sitemapEntries('sitemap-products.xml').filter(e => e.url.includes('/p/'));
-const otherEntries = [...sitemapEntries('sitemap.xml'), ...sitemapEntries('sitemap-products.xml').filter(e => !e.url.includes('/p/'))];
+const otherEntries = [...sitemapEntries('sitemap.xml'), ...sitemapEntries('sitemap-categories.xml'), ...sitemapEntries('sitemap-products.xml').filter(e => !e.url.includes('/p/'))];
 const allEntries = [...productEntries, ...otherEntries];
 const allUrls = [...new Set(allEntries.map(e => e.url))];
 const sitemapLastmod = new Map();
@@ -46,7 +46,7 @@ for (const entry of allEntries) if (entry.lastmod) {
   const previous = sitemapLastmod.get(entry.url);
   if (!previous || Date.parse(entry.lastmod) > Date.parse(previous)) sitemapLastmod.set(entry.url, entry.lastmod);
 }
-if (!allUrls.length) { console.error('No URLs found in sitemap.xml or sitemap-products.xml.'); process.exit(1); }
+if (!allUrls.length) { console.error('No URLs found in the root, product or category sitemaps.'); process.exit(1); }
 // Rotate the batch so pages beyond the per-run limit are not starved forever.
 // On GitHub each run takes the next MAX_URLS pages in the list. Run by hand, the batch changes every ROTATE_HOURS.
 const ROTATE_MS = (Number(process.env.ROTATE_HOURS) || 24) * 3600000;
