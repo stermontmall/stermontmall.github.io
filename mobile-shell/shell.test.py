@@ -398,11 +398,11 @@ with sync_playwright() as p:
     check('reload while sheet open lands clean', pg.locator('#sheet-quickbuy.open').count() == 0)
     check('deals badge stays cleared after reload (nothing new since the visit to Deals)', pg.locator('#bottom-nav [data-badge="deals"]').is_hidden())
 
-    # Supabase down: the grid offers a retry instead of hanging on skeletons, and recovers
+    # Neon unavailable: the grid offers a retry instead of hanging on skeletons, and recovers
     FAIL[0] = True
     p2 = ctx.new_page()
     # The previous page intentionally populated the catalogue prefetch cache. Remove it so
-    # this scenario exercises a real Supabase outage instead of replaying cached products.
+    # this scenario exercises a real Neon outage instead of replaying cached products.
     p2.add_init_script("localStorage.removeItem('shell.catalogPrefetch.v1')")
     p2.goto(URL)
     p2.wait_for_selector('#grid-empty:not([hidden])', timeout=8000)
@@ -773,7 +773,7 @@ with sync_playwright() as p:
     check('a fresh visit still starts on For you', p16.locator('#grid-title').inner_text() == 'Recommended for you')
     c16.close()
 
-    # Published SEO product pages are the read-only fallback when Supabase REST is restricted.
+    # Published SEO product pages are the read-only fallback when Neon REST is restricted.
     c17 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block'); mock_network(c17)
     FAIL[0] = True  # simulate the Neon 402 quota restriction for every REST request
     fallback_html = '''<!doctype html><html><head><meta name="stm-id" content="static-fallback"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Static Fallback Sprayer","image":["https://img.test/ok.png"],"sku":"STM-TEST-402","offers":{"@type":"Offer","priceCurrency":"KES","price":1234,"availability":"https://schema.org/InStock"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"http://test/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"http://test/c/garden-tools.html"},{"@type":"ListItem","position":3,"name":"Static Fallback Sprayer","item":"http://test/p/static-fallback.html"}]}</script></head><body><div class="product-description"><section class="pd-sec"><h3>Product Overview &amp; Key Benefits</h3><p>Published description survives a database outage.</p></section></div></body></html>'''
@@ -814,10 +814,10 @@ with sync_playwright() as p:
     c18.route('**/p/home-1.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=card_html))
     p18 = c18.new_page(); e18 = []; p18.on('pageerror', lambda e: e18.append(str(e)))
     p18.goto(URL); p18.wait_for_selector('#grid .card[data-id="home-1"]')
-    FAIL[0] = True  # Supabase REST now returns 402 for the details request
+    FAIL[0] = True  # Neon REST now returns 402 for the details request
     p18.locator('#grid .card[data-id="home-1"]').click(); p18.wait_for_selector('#page-product.open', timeout=15000)
     p18.wait_for_function("document.querySelector('#pp-desc')?.textContent.includes('Card description comes from the published page.')", timeout=8000)
-    check('tapping a card shows its description from the published page when Supabase REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
+    check('tapping a card shows its description from the published page when Neon REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
     check('card-tap fallback marks the product in stock and shows no load error', 'In stock' in p18.locator('#pp-meta').inner_text() and 'Could not load' not in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-meta').inner_text())
     check('card-tap description fallback has no JavaScript errors', not e18, e18[:3])
     FAIL[0] = False
