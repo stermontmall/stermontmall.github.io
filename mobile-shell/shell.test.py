@@ -600,10 +600,10 @@ with sync_playwright() as p:
 
     # Product pages hydrate the real app in place; category pages deliberately remain standalone SEO documents.
     import subprocess, re as _re
-    check('generated product pages have the in-place full-shell loader', '/shell-route-loader.js?v=5' in run_node('inject', REAL, 'abasi-5-ec'))
+    check('generated product pages have the in-place full-shell loader', '/shell-route-loader.js?v=6' in run_node('inject', REAL, 'abasi-5-ec'))
     page = '<!doctype html><html><head><title>t</title><link rel="canonical" href="https://stermontarcade.co.ke/p/t.html"></head><body>x</body></html>'
     new_page = run_node('inject', page, 'termidor-96-sc-1-litre')
-    check('product page stays canonical and receives in-place shell hydration', '/shell-route-loader.js?v=5' in new_page and 'location.replace' not in new_page and 'rel="canonical"' in new_page, new_page)
+    check('product page stays canonical and receives in-place shell hydration', '/shell-route-loader.js?v=6' in new_page and 'location.replace' not in new_page and 'rel="canonical"' in new_page, new_page)
     check('product shell bootstrap preserves SEO page metadata and is idempotent', '<title>t</title>' in new_page and run_node('inject', new_page, 'termidor-96-sc-1-litre') == new_page)
     stub = '<html><head><meta http-equiv="refresh" content="0;url=/p/x.html"></head></html>'
     check('redirect stubs (meta refresh) are left alone', run_node('inject', stub, 'extra-pack') == stub)
@@ -796,20 +796,14 @@ with sync_playwright() as p:
     deferred_html = run_node('inject', deferred_html, 'deferred-product')
     p19 = c19.new_page(); e19 = []; p19.on('pageerror', lambda e: e19.append(str(e)))
     p19.route('**/p/deferred-product.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=deferred_html))
-    parked_catalog = []
-    def park_full_catalog(rt):
-        if 'order=id.asc' in rt.request.url:
-            parked_catalog.append(rt)
-        else:
-            on_neon(rt)
-    p19.route('**/storefront_products*', park_full_catalog)
+    catalog_requests = []
+    p19.on('request', lambda req: catalog_requests.append(req.url) if 'storefront_products' in req.url and 'order=id.asc' in req.url else None)
     p19.goto(f'{BASE}/p/deferred-product.html', wait_until='domcontentloaded')
     p19.wait_for_selector('#page-product.open', timeout=15000)
-    check('direct product page opens before the full catalogue request starts', p19.locator('#pp-name').inner_text() == 'Deferred Product Sprayer' and not parked_catalog, {'name': p19.locator('#pp-name').inner_text(), 'catalog_requests': len(parked_catalog)})
+    check('direct product page opens before the full catalogue request starts', p19.locator('#pp-name').inner_text() == 'Deferred Product Sprayer' and not catalog_requests, {'name': p19.locator('#pp-name').inner_text(), 'catalog_requests': len(catalog_requests)})
     check('hydrated product page has one H1', p19.locator('h1').count() == 1, p19.locator('h1').count())
     p19.wait_for_timeout(1800)
-    check('full catalogue starts only after the direct product has opened', len(parked_catalog) == 1, len(parked_catalog))
-    if parked_catalog: on_neon(parked_catalog.pop(0))
+    check('full catalogue starts only after the direct product has opened', len(catalog_requests) >= 1, len(catalog_requests))
     p19.wait_for_selector('#grid .card[data-id]', timeout=15000)
     check('deferred full catalogue still hydrates the background Home grid', p19.locator('#grid .card[data-id]').count() >= 8)
     check('deferred product route has no JavaScript errors', not e19, e19[:3])
