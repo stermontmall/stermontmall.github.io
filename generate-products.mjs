@@ -1140,8 +1140,13 @@ for (const u of sitemapUrls) {
 }
 writeFileSync('product-names.json', JSON.stringify(NAMES));
 writeFileSync(STATE, JSON.stringify(next, null, 1));
-writeFileSync('sitemap-products.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  sitemapUrls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\n') + `\n</urlset>\n`);
+// Keep product and category sitemap files semantically separate; the root sitemap below remains the complete sitemap.
+const productSitemapUrls = sitemapUrls.filter(u => /^\\/p\\/[^/]+\\.html$/.test(u));
+const categorySitemapUrls = sitemapUrls.filter(u => /^\\/c\\/(?:[^/]+\\.html)?$/.test(u));
+const sitemapXml = list => `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n` +
+  list.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\\n') + `\\n</urlset>\\n`;
+writeFileSync('sitemap-products.xml', sitemapXml(productSitemapUrls));
+writeFileSync('sitemap-categories.xml', sitemapXml(categorySitemapUrls));
 
 // Rebuild the primary sitemap on every catalogue build. Keep the hand-maintained
 // blog, guide, service and static-page entries, but replace any old product/category
@@ -1178,6 +1183,7 @@ writeFileSync('robots.txt', [
   '',
   'Sitemap: https://stermontarcade.co.ke/sitemap.xml',
   'Sitemap: https://stermontarcade.co.ke/sitemap-products.xml',
+  'Sitemap: https://stermontarcade.co.ke/sitemap-categories.xml',
   'Sitemap: https://stermontarcade.co.ke/sitemap-images.xml',
   'Sitemap: https://stermontarcade.co.ke/services/sitemap-services.xml',
   'Sitemap: https://stermontarcade.co.ke/pest-control/sitemap.xml',
