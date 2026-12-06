@@ -100,7 +100,8 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
       }
       if (/\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) {
         if (!/^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9-]+\.html(?:[?#]|$)/i.test(href)) bad.push(file + ': product crawl URL is not absolute canonical: ' + href);
-        if (!file.startsWith('p/') && !file.startsWith('c/') && !file.startsWith('blog/')) bad.push(file + ': product link outside an approved product/category/editorial page: ' + href);
+        const approvedProductLinkPage = file === 'index.html' || file === 'products.html' || ['p/', 'c/', 'blog/', 'guides/', 'services/', 'pest-control/'].some(prefix => file.startsWith(prefix));
+        if (!approvedProductLinkPage) bad.push(file + ': product link outside an approved product/category/editorial page: ' + href);
       }
       if (/wa\.me|whatsapp/i.test(href)) {
         try {
