@@ -1092,7 +1092,7 @@ ${sectionEnd}`;
     if (markerA >= 0 && markerB >= markerA) out = out.slice(0, markerA) + arrivalsSection + out.slice(markerB + sectionEnd.length);
     else {
       const gridEnd = out.indexOf('</ul>', out.indexOf(OPEN)) + '</ul>'.length;
-      out = out.slice(0, gridEnd) + '\\n' + arrivalsSection + out.slice(gridEnd);
+      out = out.slice(0, gridEnd) + '\n' + arrivalsSection + out.slice(gridEnd);
     }
     out = out.replace('id="grid-title" class="text-sm font-semibold">Recommended for you',
       'id="grid-title" class="text-sm font-semibold">Top Selling &amp; Recommended in Kenya');
