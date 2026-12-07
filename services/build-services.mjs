@@ -7,7 +7,7 @@
 //   services/word-counts.json       words of the main copy of every page (target 600 or more)
 // LOOK: every page uses the shop's mobile shell on phones (/shell-chrome.js top bar + bottom nav, /services/page.js) and the
 // same violet hero as the hub. Desktop keeps the plain full page. Never hand-edit the generated pages; edit this file.
-// OWNER RULE: the word "Kitale" must never appear in a generated page. The build fails if it does.
+// Owner update 2026-12-07: include Kitale in nationwide service coverage.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const productLinks = createRequire(import.meta.url)('../product-links.js');
@@ -52,7 +52,7 @@ for (const g of data.guides) {
 const normFaq = f => Array.isArray(f) ? { q: f[0], a: f[1] } : f;
 for (const list of [data.services, data.guides, data.pests || []]) for (const item of list) if (Array.isArray(item.faqs)) item.faqs = item.faqs.map(normFaq);
 const SITE = 'https://stermontarcade.co.ke';
-const WA = '254789514060';
+const WA = '254748888230';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kes = n => 'KSh ' + Number(n).toLocaleString('en-US');
 const wa = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -85,6 +85,7 @@ a{color:var(--link)}
 h2{font-size:1.2rem;line-height:1.3;margin:1.7em 0 .6em;color:var(--link);border-left:4px solid var(--brand);padding-left:10px}
 h3{font-size:1.05rem;margin:1em 0 .3em}
 p{margin:.7em 0}
+.service-pricing,.service-products,.service-coverage{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--card)}.service-pricing h2,.service-products h2,.service-coverage h2{margin:.2rem 0 .55rem}.table-wrap{overflow-x:auto}.service-pricing table{width:100%;border-collapse:collapse}.service-pricing th,.service-pricing td{padding:.65rem;text-align:left;border-bottom:1px solid var(--line)}.service-product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.65rem}.service-product-card{display:flex;flex-direction:column;gap:.35rem;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-decoration:none}.service-product-card span{font-size:.85rem;color:var(--mut)}
 .price{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:20px 0}
 .price b{font-size:1.2rem;color:var(--link)}
 ul,ol{padding-left:1.2em}li{margin:.3em 0}
@@ -163,7 +164,7 @@ const foot = `<footer>Stermont Arcade, head office: The Sarit Centre, Karuna Roa
 
 // Coverage (owner, 2026-10-31): services are bookable from ALL 47 counties; Nairobi and the big cities come first.
 // Order: Nairobi, then the counties of the big cities, then the other counties A to Z. The build fails unless there are exactly 47.
-const BIG_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Thika', 'Nyeri', 'Meru', 'Machakos', 'Naivasha', 'Kisii', 'Kakamega', 'Malindi'];
+const BIG_CITIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Kitale', 'Thika', 'Nyeri', 'Meru', 'Machakos', 'Naivasha', 'Kisii', 'Kakamega', 'Malindi'];
 const FIRST_COUNTIES = ['Nairobi', 'Mombasa', 'Kisumu', 'Nakuru', 'Uasin Gishu', 'Kiambu', 'Machakos', 'Kajiado', 'Nyeri', 'Meru', 'Kisii', 'Kakamega', 'Kilifi'];
 const OTHER_COUNTIES = ['Baringo', 'Bomet', 'Bungoma', 'Busia', 'Elgeyo-Marakwet', 'Embu', 'Garissa', 'Homa Bay', 'Isiolo', 'Kericho', 'Kirinyaga', 'Kitui', 'Kwale', 'Laikipia', 'Lamu', 'Makueni', 'Mandera', 'Marsabit', 'Migori', "Murang'a", 'Nandi', 'Narok', 'Nyamira', 'Nyandarua', 'Samburu', 'Siaya', 'Taita-Taveta', 'Tana River', 'Tharaka-Nithi', 'Trans Nzoia', 'Turkana', 'Vihiga', 'Wajir', 'West Pokot'];
 const COUNTIES = [...FIRST_COUNTIES, ...OTHER_COUNTIES];
@@ -172,9 +173,80 @@ const coverageBlock = name => `<h2>${esc(name)} in all 47 counties</h2><p>We tak
 
 const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Stermont Arcade', url: SITE + '/',
-  telephone: '+254789514060', priceRange: 'KES',
+  telephone: '+254748888230', priceRange: 'KES',
   areaServed: [{ '@type': 'City', name: 'Nairobi' }, ...COUNTIES.filter(c => c !== 'Nairobi').map(c => ({ '@type': 'AdministrativeArea', name: c + ' County' })), { '@type': 'Country', name: 'Kenya' }],
   address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
+};
+
+
+const PEST_SERVICE_MATCH = /pest|fumigation|bed-bug|cockroach|termite|rodent/i;
+const PEST_PRICING_SLUGS = new Set(['pest-control-fumigation-nairobi','bed-bug-fumigation-nairobi','cockroach-control-kenya','termite-control-kenya','rodent-control-kenya']);
+const PEST_SERVICE_FAQS = [
+  { q: 'How much does home fumigation cost in Nairobi?', a: 'Starting prices are KSh 2,500 for a bedsitter or studio, KSh 3,500 for a one-bedroom apartment, KSh 4,500 for a two-bedroom apartment and KSh 6,000 for a three-bedroom house or maisonette. The final quote depends on the pest, inspection findings, property condition and treatment scope.' },
+  { q: 'Are fumigation chemicals safe for children and pets?', a: 'Safety depends on the exact product, label directions, application site and exposure controls. Children, pets and other occupants must stay away for the period specified by the product label and technician. We provide site-specific preparation, ventilation and re-entry instructions before treatment.' },
+  { q: 'How long should I stay out of the house after spraying?', a: 'There is no single re-entry time for every product or room. Follow the exact label and the technician’s written instructions for the treatment used, including ventilation and cleaning requirements. Do not re-enter until the stated time has passed.' },
+  { q: 'Do you issue Public Health fumigation certificates for businesses?', a: 'Tell us the county, premises type and the documentation required by your regulator or client. We will confirm in writing before booking which service records or certificates can be provided for that specific job.' },
+  { q: 'Do you serve areas outside Westlands and Nairobi?', a: 'We take enquiries across Nairobi and Kenya, including Mombasa, Kisumu, Nakuru, Eldoret and Kitale. Availability, inspection arrangements and any travel costs are confirmed for the exact location before booking.' }
+];
+const RESIDENTIAL_PRICES = [
+  ['Bedsitter / Studio Fumigation', 2500],
+  ['1-Bedroom Apartment Fumigation', 3500],
+  ['2-Bedroom Apartment Fumigation', 4500],
+  ['3-Bedroom House / Maisonette', 6000]
+];
+const SERVICE_AREAS_HTML = `<section class="service-coverage"><h2>Nairobi neighbourhoods and nationwide service coverage</h2>
+<p>Dispatch and enquiries from Sarit Centre, Westlands, with service requests across Westlands, Kilimani, Kileleshwa, Lavington, Parklands, Karen, Runda, South B/C, Lang'ata, Embakasi, Kasarani, Ruaka, Kiambu and Thika. Nationwide enquiries include Mombasa, Kisumu, Nakuru, Eldoret and Kitale. Availability and travel arrangements are confirmed for each booking.</p></section>`;
+const pestPricingHtml = `<section class="service-pricing"><h2>Transparent starting prices for residential fumigation</h2>
+<p>Indicative starting prices in Kenya shillings. Final pricing is confirmed after assessing the pest, property and treatment scope.</p>
+<div class="table-wrap"><table><thead><tr><th>Property type</th><th>Starting price</th></tr></thead><tbody>${RESIDENTIAL_PRICES.map(([label, price]) => `<tr><td>${label}</td><td>${kes(price)}</td></tr>`).join('')}
+<tr><td>Commercial: hotels, restaurants, schools, offices and warehouses</td><td>Custom site inspection and written quotation</td></tr></tbody></table></div>
+<p>For commercial sites, ask about the service report and any Public Health documentation required for your premises; document availability is confirmed before booking.</p></section>`;
+const SERVICE_PRODUCT_CARDS = {
+  'pest': [
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
+    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
+    ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
+    ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
+    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g'],
+    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20-g'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
+  ],
+  'bed-bug': [
+    ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-15ml'],
+    ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-50ml'],
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
+    ['Bedlam 200SL Insecticide 1L','bedlam-200sl-insecticide-1l'],
+    ['Kungunil 200SL Insecticide 100ml','kungunil-200sl-insecticide-100ml'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
+  ],
+  'cockroach': [
+    ['Bipronex Cockroach Gel Bait 5g','bipronex-cockroach-gel-bait-5g'],
+    ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
+    ['Cockrakill Cockroach Paste 50g','cockrakill-paste-50g'],
+    ['Mendeclean Cockroach Bait Gel 10g','mendeclean-cockroach-bait-gel-10g'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
+  ],
+  'termite': [
+    ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
+    ['Premise 200SC Termiticide 1L','premise-200sc-termiticide-1l'],
+    ['BASF Advance Termite Bait Stations 10-Pack','basf-advance-termite-bait-stations-10-pack'],
+    ['Pestoptek Termite Monitoring Bait Stations 6-Pack','pestoptek-termite-monitoring-stations-6-pack']
+  ],
+  'rodent': [
+    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g'],
+    ['Atraprat Rodent Control 135g','atraprat-135g'],
+    ['Guardian Rodent Bait Station 1pc','guardian-rodent-bait-station-1pc'],
+    ['Storm Wax Block Rodenticide Bait 3kg','storm-wax-block-bait-rodenticide-3kg'],
+    ['Rat Trap for Home – Reusable Mouse and Rodent Trap','rat-trap-for-home-reusable-mouse-rodent-trap']
+  ]
+};
+const pestProductCardsHtml = slug => {
+  const key = /bed-bug/.test(slug) ? 'bed-bug' : /cockroach/.test(slug) ? 'cockroach' : /termite/.test(slug) ? 'termite' : /rodent/.test(slug) ? 'rodent' : slug === 'pest-control-fumigation-nairobi' ? 'pest' : '';
+  if (!key) return '';
+  return `<section class="service-products"><h2>Related pest-control products in our catalogue</h2><p>Browse the product pages for current prices, pack details and availability. Confirm suitability and label directions before purchase or application.</p><div class="service-product-grid">${SERVICE_PRODUCT_CARDS[key].map(([name, slug]) => {
+    const href = slug.startsWith('/') ? slug : crawlProductLink(slug);
+    return `<a class="service-product-card" href="${href}"><strong>${esc(name)}</strong><span>View product details and current price →</span></a>`;
+  }).join('')}</div></section>`;
 };
 
 const out = [];
@@ -184,7 +256,7 @@ const write = (rel, txt) => { const f = path.join(dir, rel); fs.mkdirSync(path.d
 // Source: services/pests-src/*.json ({ pests: [...] }). Output: services/pests/<slug>.html, services/pests/index.html, services/pests-data.json.
 // The build fails if a page uses a banned claim word, a related slug does not exist, or a required field is missing.
 const PEST_LANDING = 'pest-control-fumigation-nairobi';
-const PEST_BANNED = /\b(best|100\s?%|permanent(ly)?|guarantee[ds]?|certified|licen[sc]ed|non-toxic|eco-friendly|kitale)\b/i;
+const PEST_BANNED = /\b(best|100\s?%|permanent(ly)?|guarantee[ds]?|certified|licen[sc]ed|non-toxic|eco-friendly)\b/i;
 const pests = [];
 {
   const psrc = path.join(dir, 'pests-src');
@@ -207,12 +279,19 @@ for (const s of data.services) {
   const url = `${SITE}/services/${s.slug}.html`;
   const guide = data.guides.find(g => g.service === s.slug);
   const ask = wa(`Hello Stermont Arcade, I would like a quote for ${s.name}. My location is: `);
+  const isPestService = PEST_SERVICE_MATCH.test(s.slug);
+  const serviceFaqs = isPestService ? [...s.faqs, ...PEST_SERVICE_FAQS] : s.faqs;
+  const hasResidentialPricing = PEST_PRICING_SLUGS.has(s.slug);
   const others = data.services.filter(x => x.slug !== s.slug);
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
       provider: business, areaServed: business.areaServed,
-      offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url } },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+      offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url },
+      ...(isPestService ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Residential and commercial pest treatments', itemListElement: [
+        ...RESIDENTIAL_PRICES.map(([name, price]) => ({ '@type': 'Offer', priceCurrency: 'KES', price, itemOffered: { '@type': 'Service', name } })),
+        { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Commercial pest control and fumigation with site inspection' }, description: 'Custom quotation after site inspection.' }
+      ] } } : {}) },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: serviceFaqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Services', item: SITE + '/services/' },
@@ -230,6 +309,9 @@ ${hero({
     chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
   })}
 ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
+${hasResidentialPricing ? pestPricingHtml : ''}
+${isPestService ? pestProductCardsHtml(s.slug) : ''}
+${isPestService ? SERVICE_AREAS_HTML : ''}
 
 <h2>What is included</h2><ul class="checks">${s.included.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
 <h2>How it works</h2><ol class="steps">${s.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>
@@ -239,7 +321,7 @@ ${s.extraSections.map(x => `<h2>${esc(x.h)}</h2>${x.p.map(p => `<p>${esc(p)}</p>
 <h2>Where we work</h2><p>${esc(s.areas)}</p>
 ${coverageBlock(s.name)}
 ${s.guaranteeNote ? `<h2>Our promise</h2><p>${esc(s.guaranteeNote)}</p>` : ''}
-<h2 id="faq">Frequently asked questions</h2>${s.faqs.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}
+<h2 id="faq">Frequently asked questions</h2>${serviceFaqs.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}
 ${s.searches.length ? `<h2>Popular searches in Kenya</h2><p>${s.searches.map(esc).join(' · ')}</p>` : ''}
 ${guide ? `<h2>Read the guide</h2><p><a href="/services/guides/${guide.slug}.html">${esc(guide.title)}</a></p>` : ''}
 <p><a class="btn" href="${ask}">Book ${esc(s.name)}</a></p>
@@ -376,6 +458,19 @@ ${pestCoverage({ name: 'Pest control' })}
 
 const urls = ['/services/', '/services/guides/', ...(pests.length ? ['/services/pests/', ...pests.map(p => `/services/pests/${p.slug}.html`)] : []), ...data.services.map(s => `/services/${s.slug}.html`), ...data.guides.map(g => `/services/guides/${g.slug}.html`)];
 write('sitemap-services.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${data.published}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+if (fs.existsSync(path.resolve(dir, '..', 'sitemap.xml'))) {
+  const sitemapPath = path.resolve(dir, '..', 'sitemap.xml');
+  const before = fs.readFileSync(sitemapPath, 'utf8');
+  const servicePrefix = SITE + '/services/';
+  let next = before.replace(/[ \t]*<url>[\s\S]*?<\/url>\n?/g, block => {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1] || '';
+    return loc.startsWith(servicePrefix) ? '' : block;
+  });
+  const entries = urls.map(u => '  <url><loc>' + SITE + u + '</loc><lastmod>' + data.published + '</lastmod><changefreq>weekly</changefreq><priority>' + (u === '/services/' ? '0.8' : '0.6') + '</priority></url>').join('\n');
+  next = next.replace('</urlset>', entries + '\n</urlset>');
+  if (next !== before) fs.writeFileSync(sitemapPath, next);
+}
+
 write('word-counts.json', JSON.stringify(counts, null, 1) + '\n');
 
 // Final output guard: service and pest pages may inherit legacy product URLs from source data.
@@ -395,9 +490,7 @@ for (const rel of out.filter(file => file.endsWith('.html'))) {
   if (after !== before) fs.writeFileSync(file, after);
 }
 
-// Owner rule: never publish the banned town name. Fail the build (so CI commits nothing) if any generated file has it.
-const banned = out.filter(rel => /kitale/i.test(fs.readFileSync(path.join(dir, rel), 'utf8')));
-if (banned.length) { console.error('BANNED TOWN NAME FOUND IN:', banned.join(', ')); process.exit(1); }
+// Kitale is now explicitly included in the owner's nationwide service coverage request (2026-12-07).
 
 const low = [...Object.entries(counts.services), ...Object.entries(counts.guides), ...Object.entries(counts.pests || {}).filter(([k]) => k !== 'index')].filter(([, n]) => n < 600);
 console.log('wrote', out.length, 'files', JSON.stringify(counts));

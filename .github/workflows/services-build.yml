@@ -34,7 +34,7 @@ jobs:
           # build-services.mjs finishes by calling normalizeGeneratedProductPages(),
           # which can update generated HTML outside services/. Stage every output
           # root that this shared normalizer is allowed to rewrite.
-          git add -A -- services p c guides blog pest-control index.html products.html fashion.html cars-for-sale.html checkout.html
+          git add -A -- services p c guides blog pest-control sitemap.xml index.html products.html fashion.html cars-for-sale.html checkout.html
 
           # Fail visibly rather than attempting a rebase with any tracked output
           # left unstaged outside the declared generated-page roots.
