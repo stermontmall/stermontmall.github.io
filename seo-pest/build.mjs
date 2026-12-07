@@ -6,8 +6,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 export const words = s => (String(s).match(/\S+/g) || []).length;
+const LEAKED_TEXT = /\b(?:Agropests|AgriGuard)\b|\bsupplier[- ](?:listed|reference|retail)\b|\b(?:baseline cost|source price|retail estimate)\b|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b|\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i;
+const cleanSentenceText = value => String(value ?? '').split(/(?<=[.!?])\s+/).filter(sentence => sentence && !LEAKED_TEXT.test(sentence)).join(' ').trim();
+const cleanProductText = value => {
+  if (Array.isArray(value)) return value.map(cleanProductText);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, ['name','slug','group','id','sku','code'].includes(key) ? item : cleanProductText(item)]));
+  return typeof value === 'string' ? cleanSentenceText(value) : value;
+};
 
 export function renderText(p) {
+  p = cleanProductText(p);
   const L = [`${p.name} (${p.sizes})`, '', p.lead, '', 'KEY FEATURES', ...p.features.map(f => `• ${f}`), '', 'SPECIFICATIONS', ...p.specs.map(f => `• ${f}`), ''];
   L.push('WHERE IT HELPS', p.helps, '');
   if (p.dose) L.push(p.doseTitle || 'MIXING RATES (FROM THE PRODUCT LABEL)', ...p.dose.map(f => `• ${f}`), '');
