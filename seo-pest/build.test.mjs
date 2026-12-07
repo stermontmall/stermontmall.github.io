@@ -11,6 +11,7 @@ const BANNED = [
   /\bsupplier[- ](?:listed|reference|retail)\b/i,
   /\b(?:baseline cost|source price|retail estimate)\b/i,
   /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b/i,
+  /\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i,
   /\bguarantee/i, /100\s?%/, /\bcure[sd]?\b/i, /\bcertified\b/i, /\bbest\b/i, /#1/, /top-rated/i, /pcpb[- ]approved/i, /\bsafe for (babies|children|kids|pets)\b/i, /\bnon-?toxic\b/i, /\bKSh\s?\d/i
 ];
 const DOSE = /\b\d+(?:\.\d+)?\s?(?:ml|g|kg|l|litres?)\s?(?:per|\/)\s?(?:litre|liter|l|kg|acre|hectare|tank|knapsack|bird|animal|water|m2|m²)\b/i;
