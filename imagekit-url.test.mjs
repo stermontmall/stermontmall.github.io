@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 const helperSource = readFileSync(new URL('./imagekit-url.js', import.meta.url), 'utf8');
 // Existing /supabase/ segment belongs to the ImageKit URL path; fallback is first-party only.
 const imageProtectionSource = readFileSync(new URL('./img-protect.js', import.meta.url), 'utf8');
-assert.doesNotMatch(helperSource, /\\.supabase\\.co/i, 'ImageKit helper must not reference a Supabase storage host');
+assert.ok(!helperSource.includes('.supabase.co'), 'ImageKit helper must not reference a Supabase storage host');
 const legacyFirstParty = 'https://ik.imagekit.io/w6hxfnwmw/supabase/tr:w-320,q-75,f-auto/https://stermontarcade.co.ke/product-photos/legacy-example.jpg';
 assert.equal(imageKitUrl(legacyFirstParty, 480), legacyFirstParty, 'legacy first-party ImageKit proxy URLs must pass through unchanged');
 assert.equal(imageKitUrl.original(legacyFirstParty), null, 'legacy ImageKit proxy must never be unwrapped to a storage endpoint');
