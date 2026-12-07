@@ -160,7 +160,7 @@ function head({ title, desc, url, extra = '' }) {
 <link rel="icon" href="/favicon.png">
 <style>${CSS}</style>${extra}<script src="/shell-chrome.js?v=1" defer></script><script src="/services/page.js?v=1" defer></script></head><body><main>`;
 }
-const foot = `<footer>Stermont Arcade, head office: The Sarit Centre, Karuna Road, Westlands, Nairobi. WhatsApp <a href="${wa('Hello Stermont Arcade, I need a service quote.')}">+254 789 514 060</a>. Pay by M-Pesa. Prices are estimates and are confirmed after inspection. <a href="/services/">All services</a> · <a href="/services/guides/">Guides</a> · <a href="/">Shop</a></footer></main></body></html>`;
+const foot = `<footer>Stermont Arcade. Pickup: Sarit Centre, Westlands, Nairobi. Opening hours: Daily, 8 AM–8 PM. WhatsApp <a href="${wa('Hello Stermont Arcade, I need a service quote.')}">+254 789 514 060</a>. Pay by M-Pesa. Scope and pricing are confirmed after inspection. <a href="/services/">All services</a> · <a href="/services/guides/">Guides</a> · <a href="/">Shop</a></footer></main></body></html>`;
 
 // Coverage (owner, 2026-10-31): services are bookable from ALL 47 counties; Nairobi and the big cities come first.
 // Order: Nairobi, then the counties of the big cities, then the other counties A to Z. The build fails unless there are exactly 47.
@@ -173,9 +173,9 @@ const coverageBlock = name => `<h2>${esc(name)} in all 47 counties</h2><p>We tak
 
 const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Stermont Arcade', url: SITE + '/',
-  telephone: '+254789514060', priceRange: 'KES',
+  telephone: '+254789514060', priceRange: 'KES', openingHours: 'Mo-Su 08:00-20:00',
   areaServed: [{ '@type': 'City', name: 'Nairobi' }, ...COUNTIES.filter(c => c !== 'Nairobi').map(c => ({ '@type': 'AdministrativeArea', name: c + ' County' })), { '@type': 'Country', name: 'Kenya' }],
-  address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
+  address: { '@type': 'PostalAddress', streetAddress: 'Sarit Centre, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
 };
 
 const out = [];
@@ -230,7 +230,7 @@ ${hero({
     lead: esc(s.short),
     priceHtml: hasPrice ? `<div class="pricebox"><span>Typical price range</span><b>${priceTxt}</b><small>${esc(s.priceNote || 'Final price is confirmed after inspection.')}</small></div>` : '',
     cta: `<a class="btn light" href="${ask}">Get a quote on WhatsApp</a><a class="btn ghost" href="#faq">Common questions</a>`,
-    chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
+    chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties']
   })}
 ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
 
