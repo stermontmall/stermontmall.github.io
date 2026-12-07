@@ -544,7 +544,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-11-16"
     },
     {
       "slug": "how-to-read-an-insecticide-label-kenya",
