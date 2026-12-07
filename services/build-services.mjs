@@ -209,7 +209,7 @@ const pestLinksSection = () => `<h2>Pests we treat: every common variety in Keny
 for (const s of data.services) {
   const url = `${SITE}/services/${s.slug}.html`;
   const guide = data.guides.find(g => g.service === s.slug);
-  const ask = wa(`Hello Stermont Arcade, I would like a quote for ${s.name}. My location is: `);
+  const ask = wa(s.whatsappMessage || `Hello Stermont Arcade, I would like a quote for ${s.name}. My location is: `);
   const others = data.services.filter(x => x.slug !== s.slug);
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
@@ -229,7 +229,7 @@ ${hero({
     h1: s.h1,
     lead: esc(s.short),
     priceHtml: `<div class="pricebox"><span>${hasPriceRange(s) ? 'Typical price range' : 'Pricing'}</span><b>${priceTxt}</b><small>${esc(s.priceNote)}</small></div>`,
-    cta: `<a class="btn light" href="${ask}">Get a quote on WhatsApp</a><a class="btn ghost" href="#faq">Common questions</a>`,
+    cta: `<a class="btn light" href="${ask}">${esc(s.ctaLabel || 'Get a quote on WhatsApp')}</a><a class="btn ghost" href="#faq">Common questions</a>`,
     chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
   })}
 ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
