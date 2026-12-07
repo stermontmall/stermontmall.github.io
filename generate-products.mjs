@@ -1037,16 +1037,22 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
     const catsAll = Object.entries(byCat).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
     const seen = new Set(), picks = [];
     for (const p of products) {
-      const k = p.categories?.slug, ok = p.stock == null || Number(p.stock) > 0;
+      const k = p.categories?.slug, ok = Number(p.stock) > 0;
       if (!k || seen.has(k) || !ok || !(p.images || []).filter(Boolean).length) continue;
       seen.add(k); picks.push(p);
     }
     picks.sort((a, b) => (b.categories.slug === 'pest-control-fumigation') - (a.categories.slug === 'pest-control-fumigation'));
+    const pestPrioritySlugs = ['navigator-100sc-20ml', 'bedlam-200sl-insecticide-100ml', 'k-othrine-wg-250-insecticide-20-g', 'indoking-300sc-insecticide-1-litre'];
+    const featuredPestProducts = pestPrioritySlugs
+      .map(slug => products.find(p => sl(p.id) === slug && Number(p.stock) > 0 && Number(p.price) > 0))
+      .filter(Boolean);
     const html = `${A}
 <section class="seo-links" aria-labelledby="seo-cats"><div class="wrap">
 <style>.seo-links{padding:1.5rem 0 .5rem}.seo-links h2{font-size:1.25rem;margin:0 0 .6rem}.seo-links ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem;padding:0}.seo-links li a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .85rem;font-size:.92rem;color:var(--ink);text-decoration:none}.seo-links li a:hover{border-color:currentColor}</style>
 <h2 id="seo-cats">Shop by category</h2>
 <ul>${catsAll.map(([slug, c]) => `<li><a href="/c/${encodeURIComponent(slug)}.html">${esc(c.name)}</a></li>`).join('')}</ul>
+<h2>Pest Control &amp; Fumigation Popular Products</h2>
+<ul>${featuredPestProducts.map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <h2>Popular products</h2>
 <ul>${picks.slice(0, 12).map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <h2>Professional services and business orders</h2>
