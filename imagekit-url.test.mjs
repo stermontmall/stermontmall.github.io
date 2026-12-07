@@ -19,6 +19,7 @@ console.log('ImageKit URL helper tests passed.');
 
 import { readFileSync } from 'node:fs';
 const helperSource = readFileSync(new URL('./imagekit-url.js', import.meta.url), 'utf8');
+// Existing /supabase/ segment belongs to the ImageKit URL path; fallback is first-party only.
 const imageProtectionSource = readFileSync(new URL('./img-protect.js', import.meta.url), 'utf8');
 assert.doesNotMatch(helperSource, /supabase/i, 'ImageKit helper must not depend on legacy storage endpoints');
 assert.ok(imageProtectionSource.includes('/supabase') && imageProtectionSource.includes('stermontarcade') && imageProtectionSource.includes('product-photos'), 'legacy ImageKit fallback is restricted to first-party product photos');
