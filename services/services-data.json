@@ -523,7 +523,8 @@
           "slug": "sprayers-equipment",
           "name": "Sprayers & Equipment"
         }
-      ]
+      ],
+      "updated": "2026-12-07"
     },
     {
       "slug": "school-pest-control-fumigation-kenya",
@@ -605,7 +606,8 @@
           "slug": "termite-control",
           "name": "Termite Control"
         }
-      ]
+      ],
+      "updated": "2026-12-07"
     },
     {
       "slug": "warehouse-factory-pest-control-fumigation-kenya",
@@ -687,7 +689,8 @@
           "slug": "sprayers-equipment",
           "name": "Sprayers & Equipment"
         }
-      ]
+      ],
+      "updated": "2026-12-07"
     },
     {
       "slug": "hospital-healthcare-pest-control-kenya",
@@ -825,7 +828,8 @@
           "slug": "insect-light-traps-uv-lamps",
           "name": "Insect Light Traps & UV Lamps"
         }
-      ]
+      ],
+      "updated": "2026-12-07"
     },
     {
       "slug": "office-pest-control-fumigation-kenya",
@@ -1076,7 +1080,9 @@
           "slug": "sprayers-equipment",
           "name": "Sprayers & Equipment"
         }
-      ]
+      ],
+      "published": "2026-12-07",
+      "updated": "2026-12-07"
     }
   ],
   "guides": [
@@ -1390,5 +1396,6 @@
         }
       ]
     }
-  ]
+  ],
+  "indexUpdated": "2026-12-07"
 }
