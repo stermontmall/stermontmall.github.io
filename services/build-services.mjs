@@ -177,7 +177,7 @@ const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Stermont Arcade', url: SITE + '/',
   telephone: '+254789514060', priceRange: 'KES',
   areaServed: [{ '@type': 'City', name: 'Nairobi' }, ...COUNTIES.filter(c => c !== 'Nairobi').map(c => ({ '@type': 'AdministrativeArea', name: c + ' County' })), { '@type': 'Country', name: 'Kenya' }],
-  address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
+  address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road', addressLocality: 'Westlands, Nairobi', addressCountry: 'KE' }
 };
 
 const out = [];
