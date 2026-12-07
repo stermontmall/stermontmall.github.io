@@ -6,7 +6,8 @@ import { renderText, words } from './build.mjs';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 let checks = 0; const bad = [];
 const ok = (cond, msg) => { checks++; if (!cond) bad.push(msg); };
-const BANNED = [/\bguarantee/i, /100\s?%/, /\bcure[sd]?\b/i, /\bcertified\b/i, /\bbest\b/i, /#1/, /top-rated/i, /pcpb[- ]approved/i, /\bsafe for (babies|children|kids|pets)\b/i, /\bnon-?toxic\b/i, /\bKSh\s?\d/i];
+const BANNED = [
+  /\b(?:Agropests|AgriGuard)\b/i, /\bsupplier[- ](?:listed|reference|retail)\b/i, /\b(?:baseline cost|source price|retail estimate)\b/i, /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b, /\bguarantee/i, /100\s?%/, /\bcure[sd]?\b/i, /\bcertified\b/i, /\bbest\b/i, /#1/, /top-rated/i, /pcpb[- ]approved/i, /\bsafe for (babies|children|kids|pets)\b/i, /\bnon-?toxic\b/i, /\bKSh\s?\d/i];
 const DOSE = /\b\d+(?:\.\d+)?\s?(?:ml|g|kg|l|litres?)\s?(?:per|\/)\s?(?:litre|liter|l|kg|acre|hectare|tank|knapsack|bird|animal|water|m2|m²)\b/i;
 for (const f of fs.readdirSync(dir).filter(f => /^batch-\d+\.json$/.test(f))) {
   const items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
