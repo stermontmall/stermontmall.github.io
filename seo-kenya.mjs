@@ -307,7 +307,7 @@ const CURATED_PEST_GUIDES = [
   },
   {
     slug: 'eliminate-german-cockroaches-nairobi-kitchens-apartments',
-    title: 'How to Eliminate German Cockroaches in Nairobi Kitchens & Apartments Permanently',
+    title: 'How to Eliminate German Cockroaches in Nairobi Kitchens & Apartments',
     metaTitle: 'German Cockroach Control Nairobi: Kitchen Guide',
     desc: 'A practical Nairobi guide to German cockroach inspection, gel bait, sanitation, apartment reinfestation and professional control.',
     category: 'cockroach-ant-killers', service: '/services/cockroach-control-kenya.html',
