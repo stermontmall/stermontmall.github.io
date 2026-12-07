@@ -144,7 +144,7 @@ def mock_network(ctx):
     ctx.route('**/rest/v1/stock*', lambda r: serve(r, []))
     ctx.route('**/product-names.json*', lambda r: serve(r, NAMES_FIX))
     ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage') if FAIL[0] else r.continue_())
-    # ImageKit Web Proxy wraps the original source URL; emulate successful and missing upstream photos.
+# ImageKit transformations are mocked so this browser test never depends on the external CDN.
     def imagekit_proxy(route):
         url = unquote(route.request.url)
         if url.endswith('https://img.test/ok.png') or url.endswith('https://img.test/extra.png'):
@@ -153,6 +153,8 @@ def mock_network(ctx):
             return route.abort()
         # Keep catalogue image requests deterministic while exercising clean ImageKit asset transforms.
         if 'ik.imagekit.io/w6hxfnwmw/tr:' in url:
+            return route.fulfill(status=200, content_type='image/png', body=PNG)
+        if 'ik.imagekit.io/w6hxfnwmw/products/' in url:
             return route.fulfill(status=200, content_type='image/png', body=PNG)
         if 'https://stermontarcade.co.ke/product-photos/' in url:
             return route.fulfill(status=200, content_type='image/png', body=PNG)
