@@ -497,7 +497,35 @@
           "Do hotels need recurring pest-control visits?",
           "The schedule depends on the property, pest history, food handling, building conditions and inspection findings. Agree monitoring frequency and reporting responsibilities."
         ]
-      ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "label": "Pest control and fumigation products"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "label": "Bed bug control products"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "label": "Cockroach and ant control products"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "label": "Mosquito and fly control products"
+        },
+        {
+          "slug": "rodent-control",
+          "label": "Rodent control products"
+        },
+        {
+          "slug": "pest-monitoring-inspection-tools",
+          "label": "Pest monitoring and inspection tools"
+        }
+      ],
+      "ctaLabel": "Request a bulk/commercial quote on WhatsApp",
+      "whatsappMessage": "Hello Stermont Arcade, I need a bulk/commercial quote for Hotel Pest Control & Fumigation. Property or site location: "
     },
     {
       "slug": "school-pest-control-fumigation-kenya",
@@ -553,7 +581,31 @@
           "What should a school pest-control report contain?",
           "Record the date, areas inspected, pest evidence, work completed, precautions, recommendations and any follow-up required."
         ]
-      ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "label": "Pest control and fumigation products"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "label": "Bed bug control products"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "label": "Cockroach and ant control products"
+        },
+        {
+          "slug": "rodent-control",
+          "label": "Rodent control products"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "label": "Mosquito and fly control products"
+        }
+      ],
+      "ctaLabel": "Request a bulk/commercial quote on WhatsApp",
+      "whatsappMessage": "Hello Stermont Arcade, I need a bulk/commercial quote for School Pest Control & Fumigation. Property or site location: "
     },
     {
       "slug": "warehouse-factory-pest-control-fumigation-kenya",
@@ -609,7 +661,31 @@
           "What records should a warehouse retain?",
           "Keep visit dates, areas inspected, findings, treatment details, precautions, monitoring results and outstanding corrective actions."
         ]
-      ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "label": "Pest control and fumigation products"
+        },
+        {
+          "slug": "rodent-control",
+          "label": "Rodent control products"
+        },
+        {
+          "slug": "termite-control",
+          "label": "Termite control products"
+        },
+        {
+          "slug": "pest-monitoring-inspection-tools",
+          "label": "Pest monitoring and inspection tools"
+        },
+        {
+          "slug": "sprayers-equipment",
+          "label": "Sprayers and application equipment"
+        }
+      ],
+      "ctaLabel": "Request a bulk/commercial quote on WhatsApp",
+      "whatsappMessage": "Hello Stermont Arcade, I need a bulk/commercial quote for Warehouse & Factory Pest Control. Property or site location: "
     },
     {
       "slug": "hospital-healthcare-pest-control-kenya",
@@ -721,7 +797,31 @@
           "What should a manager tell the provider?",
           "Describe the pest, sighting locations, kitchen layout, operating hours, food storage, previous treatments and food-safety or procurement documentation requirements."
         ]
-      ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "label": "Pest control and fumigation products"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "label": "Cockroach and ant control products"
+        },
+        {
+          "slug": "rodent-control",
+          "label": "Rodent control products"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "label": "Mosquito and fly control products"
+        },
+        {
+          "slug": "pest-monitoring-inspection-tools",
+          "label": "Pest monitoring and inspection tools"
+        }
+      ],
+      "ctaLabel": "Request a bulk/commercial quote on WhatsApp",
+      "whatsappMessage": "Hello Stermont Arcade, I need a bulk/commercial quote for Restaurant & Commercial Kitchen Pest Control. Property or site location: "
     },
     {
       "slug": "office-pest-control-fumigation-kenya",
@@ -976,7 +1076,9 @@
         "construction pest control Kenya",
         "pre construction termite assessment Kenya",
         "apartment block pest control Nairobi"
-      ]
+      ],
+      "ctaLabel": "Request a bulk/commercial quote on WhatsApp",
+      "whatsappMessage": "Hello Stermont Arcade, I need a bulk/commercial quote for Property Manager & Construction Pest Control. Property or site location: "
     }
   ],
   "guides": [
