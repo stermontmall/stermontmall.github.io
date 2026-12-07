@@ -817,7 +817,7 @@ for (const p of pageProducts) {
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
       offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
-        availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } } }))
+        availableAtOrFrom: PICKUP_PLACE, seller: { '@type': 'Organization', '@id': `${SITE}/#store`, name: BRAND } } }))
   }) : '';
   const productFaq = extractProductFaq(sanitizeDescription(p.description));
   const productFaqLd = productFaq.length === 4 ? jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
