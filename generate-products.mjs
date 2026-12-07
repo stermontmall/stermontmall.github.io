@@ -648,11 +648,12 @@ const card = p => `<li data-name="${esc(p.name)}" data-price="${Math.max(0, Numb
 
 function professionalFumigationCrossSell(p, cat) {
   if (!cat || !PEST_SERVICE_CATEGORIES.has(cat.slug)) return '';
+  const serviceWhatsApp = '254748888230';
   const message = encodeURIComponent(`Hello Stermont Arcade, I would like a quote for professional fumigation and advice about ${p.name}. My location is: `);
   return `<section class="professional-fumigation" aria-label="DIY versus professional pest-control application">
     <h2>Need Professional Application in Nairobi or Across Kenya?</h2>
     <p>Don't want to apply it yourself? Stermont Arcade can arrange an inspection and discuss professional pest-control treatment for homes, apartments, hotels, offices and warehouses. Our team will confirm whether this product is appropriate for your premises, check its current label directions and explain the preparation, safety and re-entry requirements before any work is booked.</p>
-    <a class="btn" href="https://wa.me/${WHATSAPP}?text=${message}" rel="noopener">Book Professional Fumigation on WhatsApp</a>
+    <a class="btn" href="https://wa.me/${serviceWhatsApp}?text=${message}" rel="noopener">Book Professional Fumigation on WhatsApp</a>
     <a class="professional-fumigation-more" href="/services/pest-control-fumigation-nairobi.html">View fumigation services and starting prices</a>
   </section>`;
 }
