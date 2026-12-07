@@ -12,6 +12,12 @@ const files = readdirSync('p').filter(f => f.endsWith('.html'));
 const pages = files.flatMap(file => {
   const html = readFileSync('p/' + file, 'utf8');
   if (!html.includes('<meta name="stm-id"') || !/<meta name="robots" content="index/i.test(html)) return [];
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i);
+  assert.equal(canonical && canonical[1], root + '/p/' + file, file + ' must self-canonicalize to its exact product URL');
+  for (const anchor of html.matchAll(/<a\\b([^>]*\\bdata-crawl-link\\b[^>]*)>/gi)) {
+    const href = (anchor[1].match(/\\bhref=["']([^"']+)["']/i) || [])[1] || '';
+    assert.match(href, /^https:\\/\\/stermontarcade\\.co\\.ke\\/p\\/[^/]+\\.html$/, file + ' crawl links must use absolute canonical /p/ URLs');
+  }
   const crumb = (html.match(/<nav class="bc">([\s\S]*?)<\/nav>/i) || [])[1] || '';
   const cats = [...crumb.matchAll(/href="\/c\/([^"/]+)\.html"/g)].map(m => m[1]);
   const category = cats[cats.length - 1] || '';
