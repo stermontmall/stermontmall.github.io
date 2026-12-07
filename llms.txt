@@ -27,6 +27,7 @@
 - [Spray Adjuvants & Growth Regulators in Kenya](https://stermontarcade.co.ke/c/adjuvants-growth-regulators.html): Buy spreader stickers, wetters and rooting hormones online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
 - [Agrochemicals in Kenya](https://stermontarcade.co.ke/c/agrochemicals.html): Buy herbicides, fungicides and crop insecticides online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
 - [Agrovet Supplies in Kenya](https://stermontarcade.co.ke/c/agrovet.html): Buy agrovet supplies online in Kenya: agrochemicals, fertilizers, veterinary drugs, animal feeds and farm disinfectants. Pay by M-Pesa, delivery to all 47 counties.
+- [Animal Feeds in Kenya](https://stermontarcade.co.ke/c/animal-feeds.html): Shop Animal Feeds in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Home Appliances in Kenya](https://stermontarcade.co.ke/c/appliances.html): Browse home appliances in Kenya at Stermont Arcade. Review listed cooking and household appliance details, prices and availability before checkout.
 - [Kids & Baby Products in Kenya](https://stermontarcade.co.ke/c/baby-products.html): Shop children's toys, learning sets and baby products in Kenya. Check age suitability, included pieces and product details before ordering.
 - [Bed Bug Killer in Kenya](https://stermontarcade.co.ke/c/bed-bug-killers.html): Buy bed bug killer in Kenya. Registered insecticides for bed bug control in homes and public places. Pay by M-Pesa, delivery to all 47 counties.
@@ -59,6 +60,7 @@
 - [Phone Accessories in Kenya](https://stermontarcade.co.ke/c/phone-accessories.html): Shop Phone Accessories in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Phones & Accessories in Kenya](https://stermontarcade.co.ke/c/phones-accessories.html): Shop smartphones, phone accessories, refurbished phones and headsets in Kenya. Check model, storage, condition and price before ordering by M-Pesa.
 - [Phones & Tablets in Kenya](https://stermontarcade.co.ke/c/phones-tablets.html): Shop Phones & Tablets in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
+- [Poultry & Dairy Equipment in Kenya](https://stermontarcade.co.ke/c/poultry-dairy-equipment.html): Shop Poultry & Dairy Equipment in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Printers & Office Machines in Kenya](https://stermontarcade.co.ke/c/printers-office-machines.html): Shop Printers & Office Machines in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Protective Wear & Safety in Kenya](https://stermontarcade.co.ke/c/protective-wear-safety.html): Shop Protective Wear & Safety in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Rat & Mouse Control Products in Kenya](https://stermontarcade.co.ke/c/rodent-control.html): Buy rat and mouse control products online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
@@ -162,6 +164,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 764 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 810 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
