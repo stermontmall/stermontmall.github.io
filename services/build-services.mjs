@@ -255,7 +255,7 @@ for (const g of data.guides) {
   const url = `${SITE}/services/guides/${g.slug}.html`;
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.desc, mainEntityOfPage: url, inLanguage: 'en-KE',
-      datePublished: data.published, dateModified: data.published, author: { '@type': 'Organization', name: 'Stermont Arcade' },
+      datePublished: s.published || data.published, dateModified: s.updated || data.published, author: { '@type': 'Organization', name: 'Stermont Arcade' },
       publisher: { '@type': 'Organization', name: 'Stermont Arcade', url: SITE + '/' } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
   ];
@@ -376,7 +376,7 @@ ${pestCoverage({ name: 'Pest control' })}
 }
 
 const urls = ['/services/', '/services/guides/', ...(pests.length ? ['/services/pests/', ...pests.map(p => `/services/pests/${p.slug}.html`)] : []), ...data.services.map(s => `/services/${s.slug}.html`), ...data.guides.map(g => `/services/guides/${g.slug}.html`)];
-write('sitemap-services.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${data.published}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap-services.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => { const service = data.services.find(s => u === `/services/${s.slug}.html`); const lastmod = service?.updated || (u === '/services/' ? data.indexUpdated : '') || data.published; return `<url><loc>${SITE}${u}</loc><lastmod>${lastmod}</lastmod></url>`; }).join('\n')}\n</urlset>\n`);
 write('word-counts.json', JSON.stringify(counts, null, 1) + '\n');
 
 // Final output guard: service and pest pages may inherit legacy product URLs from source data.
