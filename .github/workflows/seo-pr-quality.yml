@@ -13,6 +13,7 @@ on:
       - 'seo-static-link-graph.mjs'
       - 'seo-static-link-graph.test.mjs'
       - 'seo-generated-rendering.test.mjs'
+      - 'seo-audit.test.mjs'
       - 'migrations/2026-12-01-product-content-lastmod-v8.sql'
       - 'product-content-lastmod-migration.test.mjs'
       - 'product-links.js'
@@ -283,6 +284,10 @@ jobs:
       - name: Check category hub, products index and 3+ inbound static product links
         if: steps.live_catalogue.outputs.required == 'true'
         run: node seo-static-link-graph.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15f-product-link-graph.log"
+
+      - name: Audit generated product/category canonicals, JSON-LD, alt text and sitemap
+        if: steps.live_catalogue.outputs.required == 'true'
+        run: node seo-audit.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15g-seo-audit.log"
 
       - name: Broken and placeholder links (link-check.mjs)
         run: node link-check.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/16-link-check.log"
