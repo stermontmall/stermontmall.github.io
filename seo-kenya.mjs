@@ -376,6 +376,9 @@ for (const g of CURATED_PEST_GUIDES) {
     const category = cats.find(c => c.slug === g.category);
     const items = (category?.items || []).slice(0, 6);
     const productCards = items.length ? `<h2>Related products in the Stermont catalogue</h2><ul>${items.map(i => `<li><a href="${crawlProductLink(i.slug)}">${esc(unesc(i.name))}</a> — ${ksh(i.price)}</li>`).join('')}</ul>` : `<p>Browse the <a href="/c/${g.category}.html">related product category</a> for current listings and availability.</p>`;
+    const featuredTermite = g.slug === 'termite-control-cost-best-termiticides-kenya'
+      ? `<h2>Termitop 450EC and Premise 200SC product listings</h2><ul><li><a href="${crawlProductLink('termitop-450ec-termiticide-1l')}">Termitop 450EC Termiticide 1L</a></li><li><a href="${crawlProductLink('premise-200sc-termiticide-1l')}">Premise 200SC Termiticide 1L</a></li></ul><p>Gladiator is named in the comparison topic, but there is no active Gladiator product listing in the current Stermont catalogue. Check the product's current Kenyan registration and label before considering an external listing; no Stermont stock or price is implied.</p>`
+      : '';
     const title = g.metaTitle;
     const desc = g.desc;
     const path = `/guides/${g.slug}.html`;
@@ -395,6 +398,7 @@ for (const g of CURATED_PEST_GUIDES) {
 ${g.intro.map(p => `<p>${esc(p)}</p>`).join('')}
 ${g.sections.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
 ${productCards}
+${featuredTermite}
 ${serviceLink}
 <h2>Frequently asked questions</h2>${faq.map(([q,a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
 <p>Check the product label and current product page before ordering. Pay by M-Pesa and confirm stock and delivery arrangements with Stermont Arcade.</p>`
