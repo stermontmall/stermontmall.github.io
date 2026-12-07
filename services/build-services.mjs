@@ -208,6 +208,7 @@ for (const s of data.services) {
   const guide = data.guides.find(g => g.service === s.slug);
   const ask = wa(`Hello Stermont Arcade, I would like a quote for ${s.name}. My location is: `);
   const others = data.services.filter(x => x.slug !== s.slug);
+  const shopCategoryLinks = (s.shopCategories || []).filter(c => c && c.slug && c.name).map(c => `<a href="${SITE}/c/${encodeURIComponent(c.slug)}.html">${esc(c.name)}</a>`).join('');
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
       provider: business, areaServed: business.areaServed,
@@ -234,7 +235,7 @@ ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>What is included</h2><ul class="checks">${s.included.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
 <h2>How it works</h2><ol class="steps">${s.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>
 <h2>What decides the price</h2><ul class="checks">${s.priceFactors.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
-${s.extraSections.map(x => `<h2>${esc(x.h)}</h2>${x.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}${s.slug === PEST_LANDING && pests.length ? pestLinksSection() : ''}${s.slug === PEST_LANDING ? `<section class="related-resources"><h2>Pest-control advice and specialist services</h2><p>Explore our <a href="/pest-control/">Kenya pest-control service directory</a> for pest-specific options, or visit the <a href="/pest-control/blog/">Pest Control Advice Centre</a> for practical guidance on prevention, inspections and responsible treatment. For a quotation, tell us your town, property type and the pest you have identified.</p></section>` : ''}
+${s.extraSections.map(x => `<h2>${esc(x.h)}</h2>${x.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}${shopCategoryLinks ? `<section class="related-resources"><h2>Shop related products and supplies</h2><div class="grid">${shopCategoryLinks}</div></section>` : ''}${s.slug === PEST_LANDING && pests.length ? pestLinksSection() : ''}${s.slug === PEST_LANDING ? `<section class="related-resources"><h2>Pest-control advice and specialist services</h2><p>Explore our <a href="/pest-control/">Kenya pest-control service directory</a> for pest-specific options, or visit the <a href="/pest-control/blog/">Pest Control Advice Centre</a> for practical guidance on prevention, inspections and responsible treatment. For a quotation, tell us your town, property type and the pest you have identified.</p></section>` : ''}
 <h2>Who we serve</h2><p>${esc(s.audience)}</p>
 <h2>Where we work</h2><p>${esc(s.areas)}</p>
 ${coverageBlock(s.name)}
