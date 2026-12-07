@@ -11,6 +11,8 @@
   var ENDPOINT = 'https://ik.imagekit.io/w6hxfnwmw';
   var TRANSFORMED = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/tr:([^/]+)\/(.+)$/i;
   var CLEAN_ASSET = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/(?!tr:)(.+)$/i;
+  // Legacy ImageKit Web Proxy path still present in static catalogue cards; preserve it without unwrapping to any external storage host.
+  var LEGACY_FIRST_PARTY_PROXY = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/supabase\/tr:[^/]+\/https:\/\/stermontarcade\.co\.ke\/product-photos\/[^?#]+$/i;
   var BUILD_MAX_WIDTH = 640;
   var inBrowser = !!(root && root.document);
 
@@ -22,6 +24,7 @@
   function imageKitUrl(source, width) {
     if (typeof source !== 'string' || !/^https?:\/\//i.test(source)) return source;
     var value = String(source);
+    if (LEGACY_FIRST_PARTY_PROXY.test(value)) return value;
     var transformed = TRANSFORMED.exec(value);
     if (transformed) {
       var operations = transformed[1].split(',');
