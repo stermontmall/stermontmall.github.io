@@ -11,7 +11,7 @@ const homepage = readFileSync('index.html', 'utf8');
 const mobileShell = readFileSync('mobile-shell/app.js', 'utf8');
 const sitemap = readFileSync('sitemap.xml', 'utf8');
 const productSitemap = readFileSync('sitemap-products.xml', 'utf8');
-const napFiles = ['index.html','nairobi.html','about.html','contact.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html'];
+const napFiles = ['index.html','nairobi.html','about.html','contact.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html','services/property-manager-construction-pest-control-kenya.html'];
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
