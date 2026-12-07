@@ -128,7 +128,8 @@ const ICONS = {
 };
 const GRADS = [['#4c1d95', '#7c3aed'], ['#6d28d9', '#a855f7'], ['#5b21b6', '#8b5cf6'], ['#7c3aed', '#c084fc']];
 const icon = slug => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[slug] || ICONS['electrical-plumbing-maintenance-nairobi']}</svg>`;
-const tile = (o, i) => `<a class="tile" href="/services/${o.slug}.html"><span class="art" style="--g1:${GRADS[i % 4][0]};--g2:${GRADS[i % 4][1]}">${icon(o.slug)}</span><b>${esc(o.name)}</b><small>${kes(o.priceMin)} to ${kes(o.priceMax)}${o.priceOpen ? '+' : ''}</small></a>`;
+const servicePrice = o => o.priceMin != null && o.priceMax != null ? `${kes(o.priceMin)} to ${kes(o.priceMax)}${o.priceOpen ? '+' : ''}` : 'Request a site quote';
+const tile = (o, i) => `<a class="tile" href="/services/${o.slug}.html"><span class="art" style="--g1:${GRADS[i % 4][0]};--g2:${GRADS[i % 4][1]}">${icon(o.slug)}</span><b>${esc(o.name)}</b><small>${servicePrice(o)}</small></a>`;
 const hero = ({ eyebrow, h1, lead, priceHtml = '', cta = '', chips = [] }) => `<header class="hero"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(h1)}</h1><p class="lead">${lead}</p>${priceHtml}${cta ? `<div class="cta">${cta}</div>` : ''}${chips.length ? `<ul class="chips">${chips.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</header>`;
 
 // Search results show about 60 characters of a title. Never cut a title mid-phrase with "…": keep the brand when it fits,
@@ -212,21 +213,22 @@ for (const s of data.services) {
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
       provider: business, areaServed: business.areaServed,
-      offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url } },
+      ...(s.priceMin != null && s.priceMax != null ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url } } : {}) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Services', item: SITE + '/services/' },
       { '@type': 'ListItem', position: 3, name: s.name, item: url }] }
   ];
-  const priceTxt = `${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}`;
+  const hasPrice = s.priceMin != null && s.priceMax != null;
+  const priceTxt = hasPrice ? `${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}` : '';
   let h = head({ title: fitTitle(s.metaTitle), desc: s.metaDesc, url, extra: jsonld.map(ld).join('') });
   h += `<nav class="crumbs"><a href="/">Home</a> / <a href="/services/">Services</a> / ${esc(s.name)}</nav>
 ${hero({
     eyebrow: 'Stermont Arcade services',
     h1: s.h1,
     lead: esc(s.short),
-    priceHtml: `<div class="pricebox"><span>Typical price range</span><b>${priceTxt}</b><small>${esc(s.priceNote)}</small></div>`,
+    priceHtml: hasPrice ? `<div class="pricebox"><span>Typical price range</span><b>${priceTxt}</b><small>${esc(s.priceNote || 'Final price is confirmed after inspection.')}</small></div>` : '',
     cta: `<a class="btn light" href="${ask}">Get a quote on WhatsApp</a><a class="btn ghost" href="#faq">Common questions</a>`,
     chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
   })}
@@ -300,7 +302,7 @@ ${hero({ eyebrow: 'Guides', h1: 'Service guides for Nairobi and Kenya', lead: 'S
 <h2>How to use these guides</h2><p>Each guide answers the questions people ask before they book a home or farm service: what the job usually costs in Nairobi and across Kenya, what changes the price, how to prepare and what to ask before you agree. Start with the quick answer at the top of the guide, then read the sections that match your job. When you are ready, send your location and a short description of the job on WhatsApp and we reply with the next step.</p>
 <h2>All guides</h2><div class="grid">${data.guides.map(g => `<a href="/services/guides/${g.slug}.html">${esc(g.title)}<small>${esc(g.desc)}</small></a>`).join('')}</div>
 <h2>What the prices in our guides mean</h2><p>The price ranges in the guides are typical figures for Nairobi and Kenya, not fixed quotes. The final price depends on the size of the property, the materials or equipment needed, how easy the site is to reach and how many visits the job takes. We confirm the scope, availability and final quote with you before work begins, and you pay by M-Pesa.</p>
-<h2>Services these guides cover</h2><ul class="checks">${data.services.map(s => `<li><a href="/services/${s.slug}.html">${esc(s.name)}</a>: ${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}</li>`).join('')}</ul>
+<h2>Services these guides cover</h2><ul class="checks">${data.services.map(s => `<li><a href="/services/${s.slug}.html">${esc(s.name)}</a>: ${servicePrice(s)}</li>`).join('')}</ul>
 ${coverageBlock('Home services')}
 <p><a class="btn" href="${ask}">Get a quote on WhatsApp</a> <a class="btn alt" href="/services/">See all services</a></p>
 <a class="btn fab" href="${ask}">Get a quote</a>` + foot;
