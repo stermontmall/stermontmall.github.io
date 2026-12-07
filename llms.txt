@@ -117,8 +117,10 @@
 - [How to Keep Rats Out of a Shop or Store in Kenya](https://stermontarcade.co.ke/blog/how-to-keep-rats-out-of-a-shop-or-store-kenya.html): Learn how rodent proofing, off-floor storage, waste management, and safe rat control shop Kenya techniques protect stock from rats in store.
 - [How to Order and Pay by M-Pesa Online in Kenya](https://stermontarcade.co.ke/blog/how-to-order-and-pay-by-mpesa-online-kenya.html): Learn how to order online in Kenya and pay by M-Pesa Paybill: add to cart, pay, enter your M-Pesa code, and get delivery to all 47 counties.
 - [How to read an insecticide label: PCPB, ingredients and…](https://stermontarcade.co.ke/blog/how-to-read-an-insecticide-label-kenya.html): A plain guide to reading an insecticide label in Kenya: the PCPB registration, active ingredient, target pests, directions, warnings, first aid and storage.
+- [How to Stop Bed Bugs Coming Back After Treatment](https://stermontarcade.co.ke/blog/how-to-stop-bed-bugs-coming-back-kenya.html): Learn why bed bugs return after treatment, how to do a proper follow-up inspection, and daily habits to prevent re-infestation in Kenya.
 - [Icon 10CS: how a long-lasting residual spray works at home](https://stermontarcade.co.ke/blog/icon-10cs-residual-mosquito-spray-how-it-works-kenya.html): How Syngenta Icon 10CS keeps working after it dries, where to spray it against mosquitoes, flies and cockroaches in Kenya, and what to do first.
 - [Insecticide dust or spray? When Kelvin Dudu Dust fits](https://stermontarcade.co.ke/blog/insecticide-dust-or-spray-kelvin-dudu-dust-kenya.html): When a dry insecticide dust such as Kelvin Dudu Dust beats a liquid spray for ants, fleas, bed bugs and poultry houses in Kenya.
+- [Pest Spray Safety for Babies and Pets in Kenya: What to…](https://stermontarcade.co.ke/blog/is-pest-control-spray-safe-for-babies-and-pets-kenya.html): Learn key safety steps for using pest sprays around babies and pets in Kenya. Check re-entry times, labels, ventilation, and pet protection.
 - [K-Othrine WG 250: how a residual wall spray works](https://stermontarcade.co.ke/blog/k-othrine-wg-250-how-a-residual-wall-spray-works-kenya.html): K-Othrine WG 250 is a deltamethrin water-dispersible granule in a 20 g sachet. See how a residual treatment works, where to spray and what to avoid.
 - [Kenya Online Shopping Checklist: 9 Checks Before You Pay](https://stermontarcade.co.ke/blog/kenya-online-shopping-checklist.html): Before buying online in Kenya, verify the seller, exact product, total cost, traceable payment, receipt, delivery and returns policy.
 - [Laptop Buying Guide Kenya: Specs, Ex-UK, Warranty](https://stermontarcade.co.ke/blog/laptop-buying-guide-kenya.html): Buying a laptop in Kenya: the specs that matter for school, work and business, new vs ex-UK, battery checks, warranty, and how to pay safely by M-Pesa.
@@ -164,6 +166,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 810 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 814 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
