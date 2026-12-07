@@ -890,6 +890,93 @@
           "Provide the business location, size, pest sightings, affected areas, operating hours, food-handling arrangements and any documentation requirements."
         ]
       ]
+    },
+    {
+      "slug": "property-manager-construction-pest-control-kenya",
+      "name": "Property Manager & Construction Pest Control",
+      "h1": "Pest Control for Property Managers & Construction Projects in Kenya",
+      "short": "Inspection-led pest management for rental properties, apartment blocks, building handovers and construction sites.",
+      "metaTitle": "Property & Construction Pest Control Kenya | Stermont Arcade",
+      "metaDesc": "Pest control for property managers and construction projects in Kenya. Request inspections, termite assessments, treatment planning and a written quote.",
+      "priceNote": "No fixed price is published for this service. A quotation is prepared after reviewing the property, inspection findings, access and agreed scope.",
+      "intro": [
+        "Property managers need pest-control work that is planned around residents, tenants, contractors and building operations. A complaint in one unit can point to activity in shared plumbing ducts, service areas, waste rooms, roof spaces or neighbouring units. We help property teams organise inspections, document the reported problem and agree the treatment scope before work begins.",
+        "Construction and renovation projects have different requirements. Before a building is occupied, owners may need a termite-risk assessment, inspection of timber and service penetrations, or a plan for pest prevention around waste storage and landscaping. During renovation or handover, suspected activity should be inspected before finishes conceal access points. The appropriate service depends on the site, pest evidence and building design."
+      ],
+      "included": [
+        "Review of the reported pest issue, property type, occupancy and affected areas",
+        "Inspection planning for apartments, rental blocks, offices, common areas and construction sites",
+        "Termite-risk and visible activity assessment where requested",
+        "Treatment recommendations matched to the pest, site conditions and product label",
+        "Resident, tenant or contractor preparation instructions before scheduled work",
+        "Written scope, precautions, access requirements and follow-up recommendations"
+      ],
+      "steps": [
+        "Send the property location, building type, reported pest and affected areas on WhatsApp.",
+        "Share available site plans, inspection notes or photographs if they help explain the issue.",
+        "We discuss an inspection and confirm access, timing and any applicable visit cost before booking.",
+        "After assessment, we explain the proposed scope, precautions and quotation for approval.",
+        "Work is scheduled with the property contact, followed by aftercare notes and any agreed monitoring."
+      ],
+      "priceFactors": [
+        "Number of units, floors, buildings or external areas included in the inspection",
+        "Pest type and whether activity is isolated or present in shared spaces",
+        "Access to roof voids, service ducts, plant rooms, gardens or construction areas",
+        "Whether the request is an inspection, one treatment visit or a planned monitoring programme",
+        "Occupancy, contractor schedules and the preparation required before work"
+      ],
+      "audience": "Property managers, landlords, apartment and estate managers, facilities teams, developers, main contractors, construction project managers and building owners.",
+      "areas": "Nairobi including Westlands, Kilimani, Karen, Kileleshwa, Lavington, Embakasi and Kasarani; other Kenyan towns and counties can be discussed when requesting a quotation.",
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "label": "Pest control and fumigation products"
+        },
+        {
+          "slug": "termite-control",
+          "label": "Termite control products"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "label": "Bed bug control products"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "label": "Cockroach and ant control products"
+        },
+        {
+          "slug": "rodent-control",
+          "label": "Rodent control products"
+        },
+        {
+          "slug": "pest-monitoring-inspection-tools",
+          "label": "Pest monitoring and inspection tools"
+        }
+      ],
+      "faqs": [
+        {
+          "q": "Can you arrange pest inspections for an apartment block?",
+          "a": "Yes. Share the number of units, common areas, property location and the pest reports. We can discuss an inspection scope and access plan with the property contact before confirming a quotation."
+        },
+        {
+          "q": "Can you assess termite activity before construction or handover?",
+          "a": "We can discuss a site assessment for visible termite evidence and relevant building areas. The inspection scope and any proposed treatment depend on the site conditions and should be agreed before work begins."
+        },
+        {
+          "q": "Do you work around tenants and contractors?",
+          "a": "Scheduling can be discussed with the property manager or site contact. The agreed plan should include access, resident or worker communication, preparation instructions and any product-specific re-entry precautions."
+        },
+        {
+          "q": "Do you publish a fixed price for commercial properties?",
+          "a": "No fixed price is published for this service. The quotation depends on the property size, inspection findings, pest type, access and the agreed work scope."
+        }
+      ],
+      "searches": [
+        "pest control for property managers Kenya",
+        "construction pest control Kenya",
+        "pre construction termite assessment Kenya",
+        "apartment block pest control Nairobi"
+      ]
     }
   ],
   "guides": [
