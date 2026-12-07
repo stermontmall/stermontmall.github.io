@@ -7,8 +7,16 @@ import { fileURLToPath } from 'node:url';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 export const isPlantInput = p => p.kind === 'plant-input';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const LEAKED_TEXT = /\b(?:Agropests|AgriGuard)\b|\bsupplier[- ](?:listed|reference|retail)\b|\b(?:baseline cost|source price|retail estimate)\b|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b|\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i;
+const cleanSentenceText = value => String(value ?? '').split(/(?<=[.!?])\s+/).filter(sentence => sentence && !LEAKED_TEXT.test(sentence)).join(' ').trim();
+const cleanProductText = value => {
+  if (Array.isArray(value)) return value.map(cleanProductText);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, ['name','slug','group','id','sku','code','kind'].includes(key) ? item : cleanProductText(item)]));
+  return typeof value === 'string' ? cleanSentenceText(value) : value;
+};
 
 export function metaDescription(p) {
+  p = cleanProductText(p);
   const price = p.fromPrice.toLocaleString('en-US');
   const at = p.sizes.includes(' and ') || p.sizes.includes(',') ? `from KSh ${price}` : `at KSh ${price}`;
   const ai = p.aiShort ? ` Active: ${p.aiShort}.` : '';
@@ -32,6 +40,7 @@ export function metaDescription(p) {
 
 // Extra sections that bring every description into the 300-600 word range. Facts come only from the batch JSON.
 export function extras(p) {
+  p = cleanProductText(p);
   const sizeQ = p.sizes.includes(' and ') || p.sizes.includes(',');
   const one = p.sizes.replace(/Litres$/, 'Litre');
   const faq = [
@@ -46,6 +55,7 @@ export function extras(p) {
 }
 
 export function render(p) {
+  p = cleanProductText(p);
   const meta = metaDescription(p);
   const ex = extras(p);
   const ai = p.ai || 'See the product label (not stated in our catalog)';
