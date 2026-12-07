@@ -295,6 +295,7 @@ function getReviews() {
   try { return process.env.REVIEWS_JSON ? JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8')) : []; }
   catch { return []; }
 }
+// Join ratings only by exact SKU/product-code or product ID; never by display name.
 const reviewMap = createProductReviewMap(getReviews());
 const reviewsFor = p => reviewsForProduct(reviewMap, p);
 const reviewLd = list => list.length ? {
