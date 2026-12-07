@@ -51,6 +51,10 @@ for (const file of napFiles) {
   const html = readFileSync(file, 'utf8');
   assert.doesNotMatch(html, /254748888230|\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
   assert.ok(html.includes('254789514060') || html.includes('+254 789 514 060'), file + ': official phone/WhatsApp number must be present');
+  if (file !== 'checkout.html') {
+    assert.ok(html.includes('The Sarit Centre, Karuna Road'), file + ': official Sarit Centre street address must be present');
+    assert.ok(html.includes('Westlands, Nairobi'), file + ': official Westlands, Nairobi locality must be present');
+  }
 }
 
 assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, follow'), 'homepage boot must detect and noindex product query URLs');
