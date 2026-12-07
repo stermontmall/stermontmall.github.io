@@ -631,6 +631,7 @@ with sync_playwright() as p:
     pb = cb.new_page(); eb = []; pb.on('pageerror', lambda e: eb.append(str(e)))
     pb.goto(f'{BASE}/p/{bajaj_slug}.html', wait_until='domcontentloaded')
     pb.wait_for_selector('#page-product.open', timeout=20000)
+    check('static product page remains indexable with its self-referencing canonical', re.search(r'<meta name="robots" content="index, follow', bajaj_html) and f'<link rel="canonical" href="https://stermontarcade.co.ke/p/{bajaj_slug}.html"' in bajaj_html)
     check('real Bajaj Boxer generated URL opens the matching product, price and buy controls', pb.evaluate('location.pathname') == '/p/' + bajaj_slug + '.html' and 'Bajaj Boxer BM150 Cylinder Block' in pb.locator('#pp-name').inner_text() and pb.locator('#pp-price').inner_text() == 'KSh 4,950' and pb.locator('#qb-buy').count() == 1, pb.url)
     check('real Bajaj Boxer deep link has no browser errors', not eb, eb[:3])
     cb.close()
@@ -651,7 +652,12 @@ with sync_playwright() as p:
     p10 = c10.new_page(); p10.goto(f'{BASE}/?product=garden-set-250ml'); p10.wait_for_selector('#page-product.open', timeout=15000)
     check('explicit /?product=<slug> deep link stays on the customer shell route; SEO canonical remains /p/', p10.evaluate("location.pathname === '/' && location.search.startsWith('?product=')") and p10.locator('#page-product.open').count() == 1, p10.url)
     check('shell product deep link sets the product SEO canonical', p10.evaluate("new URL(document.querySelector('link[rel=canonical]').href).pathname") == '/p/garden-set-250ml.html', p10.evaluate("document.querySelector('link[rel=canonical]').href"))
+    check('query product route is noindex,follow while pointing at the static product canonical', p10.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow' and p10.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html')
     c10.close()
+    c10i = b.new_context(viewport={'width': 1280, 'height': 800}); mock_network(c10i)
+    p10i = c10i.new_page(); p10i.goto(f'{BASE}/?item=garden-set-250ml'); p10i.wait_for_selector('#page-product.open', timeout=15000)
+    check('legacy ?item= route is also noindex,follow with the static product canonical', p10i.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow' and p10i.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html')
+    c10i.close()
 
     # Category pages intentionally retain their static SEO document; do not expect the app's bottom navigation.
     def cat_page(slug):
