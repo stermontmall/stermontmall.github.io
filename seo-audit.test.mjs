@@ -19,8 +19,9 @@ for (const file of htmlFiles) {
   if (!/<h1\b/i.test(html) || /http-equiv=["']refresh["']/i.test(html)) continue;
   const canonical = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
   assert.ok(canonical, file + ': missing canonical');
-  const expected = SITE + '/' + file.replaceAll('\\\\', '/');
+  const expected = SITE + (file === 'c/index.html' ? '/c/' : '/' + file.replaceAll('\\\\', '/'));
   assert.equal(canonical[1], expected, file + ': canonical must be self-referencing');
+  if (file.startsWith('c/') && file !== 'c/index.html') assert.match(html, /\"@type\":\"CollectionPage\"/, file + ': missing CollectionPage JSON-LD');
   for (const anchor of html.matchAll(/<a\b([^>]*data-crawl-link[^>]*)>/gi)) {
     const href = anchor[1].match(/\bhref=["']([^"']+)["']/i)?.[1] || '';
     assert.match(href, /^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9][a-z0-9-]*\.html$/i, file + ': crawl link must use canonical product URL');
