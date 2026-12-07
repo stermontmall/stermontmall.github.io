@@ -6,6 +6,7 @@
 // 2) Category pages: title and description follow the seo-meta.mjs pattern ("Buy <category> Online in Kenya ...", "Order PCPB-approved ..." only for regulated categories)
 //    + a link to the cheapest-prices guide.
 // 3) /guides/: one "Cheapest <category> in Kenya (bei nafuu)" page per category, built from the prices already on the
+//    Also writes the four curated pest-control buying guides below and adds them to the same guide index and sitemap.
 //    category pages (no network, no database), plus /guides/ index and the /guides/ entries in sitemap.xml.
 // Safe by design: every file is wrapped in try/catch, a bad page is skipped, the script never exits with an error.
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
