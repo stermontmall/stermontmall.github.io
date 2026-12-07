@@ -93,8 +93,18 @@ const nairobiPage = readFileSync('nairobi.html', 'utf8');
 for (const slug of ['hotel-pest-control-fumigation-kenya','restaurant-commercial-kitchen-pest-control-kenya','school-pest-control-fumigation-kenya','warehouse-factory-pest-control-fumigation-kenya','property-manager-construction-pest-control-kenya']) {
   assert.ok(nairobiPage.includes('/services/' + slug + '.html'), 'Nairobi page must link to commercial service ' + slug);
 }
-for (const slug of ['hotel-pest-control-fumigation-kenya','restaurant-commercial-kitchen-pest-control-kenya','school-pest-control-fumigation-kenya','warehouse-factory-pest-control-fumigation-kenya']) {
-  assert.ok(readFileSync('services/' + slug + '.html', 'utf8').includes('254789514060'), slug + ' must use the official WhatsApp number');
+const commercialCategoryLinks = {
+  'hotel-pest-control-fumigation-kenya': ['pest-control-fumigation','bed-bug-killers','cockroach-ant-killers','mosquito-fly-control','rodent-control','pest-monitoring-inspection-tools'],
+  'restaurant-commercial-kitchen-pest-control-kenya': ['pest-control-fumigation','cockroach-ant-killers','rodent-control','mosquito-fly-control','pest-monitoring-inspection-tools'],
+  'school-pest-control-fumigation-kenya': ['pest-control-fumigation','bed-bug-killers','cockroach-ant-killers','rodent-control','mosquito-fly-control'],
+  'warehouse-factory-pest-control-fumigation-kenya': ['pest-control-fumigation','rodent-control','termite-control','pest-monitoring-inspection-tools','sprayers-equipment'],
+  'property-manager-construction-pest-control-kenya': ['pest-control-fumigation','termite-control','bed-bug-killers','cockroach-ant-killers','rodent-control','pest-monitoring-inspection-tools']
+};
+for (const [slug, categories] of Object.entries(commercialCategoryLinks)) {
+  const html = readFileSync('services/' + slug + '.html', 'utf8');
+  assert.ok(html.includes('254789514060'), slug + ' must use the official WhatsApp number');
+  assert.ok(html.includes('Request a bulk/commercial quote on WhatsApp'), slug + ' must have a commercial WhatsApp quote action');
+  for (const category of categories) assert.ok(html.includes('/c/' + category + '.html'), slug + ' must link to category ' + category);
 }
 console.log('seo-generated-rendering: ' + checked + ' product pages and ' + categoriesChecked + ' category pages passed description, canonical, image and JSON-LD checks.');
 await import('./seo-indexing-guard.test.mjs');
