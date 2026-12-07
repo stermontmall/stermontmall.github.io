@@ -463,12 +463,12 @@ if (fs.existsSync(path.join(root, 'sitemap.xml'))) {
   const sitemapPath = path.join(root, 'sitemap.xml');
   const before = fs.readFileSync(sitemapPath, 'utf8');
   const servicePrefix = SITE + '/services/';
-  let next = before.replace(/[ \\t]*<url>[\\s\\S]*?<\\/url>\\n?/g, block => {
-    const loc = (block.match(/<loc>([^<]+)<\\/loc>/) || [])[1] || '';
+  let next = before.replace(/[ \t]*<url>[\s\S]*?<\/url>\n?/g, block => {
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1] || '';
     return loc.startsWith(servicePrefix) ? '' : block;
   });
-  const entries = urls.map(u => `  <url><loc>${SITE}${u}</loc><lastmod>${data.published}</lastmod><changefreq>weekly</changefreq><priority>${u === '/services/' ? '0.8' : '0.6'}</priority></url>`).join('\\n');
-  next = next.replace('</urlset>', entries + '\\n</urlset>');
+  const entries = urls.map(u => \`  <url><loc>\${SITE}\${u}</loc><lastmod>\${data.published}</lastmod><changefreq>weekly</changefreq><priority>\${u === '/services/' ? '0.8' : '0.6'}</priority></url>\`).join('\n');
+  next = next.replace('</urlset>', entries + '\n</urlset>');
   if (next !== before) fs.writeFileSync(sitemapPath, next);
 }
 
