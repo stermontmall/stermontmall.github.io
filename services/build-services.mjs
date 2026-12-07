@@ -202,37 +202,42 @@ const pestPricingHtml = `<section class="service-pricing"><h2>Transparent starti
 <p>For commercial sites, ask about the service report and any Public Health documentation required for your premises; document availability is confirmed before booking.</p></section>`;
 const SERVICE_PRODUCT_CARDS = {
   'pest': [
-    ['BASF Goliath Cockroach Gel Bait 35g','basf-goliath-cockroach-gel-bait-35g'],
-    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100-ml'],
-    ['Advance Termite Monitoring Bait Station','advance-termite-monitoring-bait-station'],
-    ['Bayer Baraki Rodenticide Pellets 100g','bayer-baraki-pellets-rat-and-mice-poison-100-g'],
-    ['Agita 1GB Granular Fly Bait 20g','agita-1gb-granular-fly-bait-20g']
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
+    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
+    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g'],
+    ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
+    ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
+    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g']
   ],
   'bed-bug': [
-    ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-insecticide-15-ml'],
-    ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-insecticide-50-ml-2'],
-    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100-ml'],
+    ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-15ml'],
+    ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-50ml'],
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
     ['Bedlam 200SL Insecticide 1L','bedlam-200sl-insecticide-1l'],
-    ['Bed Bug HEPA Backpack Vacuum','atrix-ergo-bedbug-hepa-backpack-vacuum'],
-    ['Bed Bug Mattress Encasement','queen-bedbug-proof-mattress-encasement']
+    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
+    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g']
   ],
   'cockroach': [
-    ['BASF Goliath Cockroach Gel Bait 35g','basf-goliath-cockroach-gel-bait-35g'],
-    ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-insecticide-15-ml'],
-    ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-insecticide-50-ml-2'],
-    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100-ml']
+    ['Bipronex Cockroach Gel Bait 5g','bipronex-cockroach-gel-bait-5g'],
+    ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
+    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
+    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g']
   ],
   'termite': [
-    ['Advance Termite Monitoring Bait Station','advance-termite-monitoring-bait-station'],
-    ['BASF Advance Termite Bait Stations 10 Pack','basf-advance-termite-bait-stations-10-pack'],
-    ['BG Versatool 415 Termite Injection Tool','bg-versatool-415-termite-injection-tool'],
-    ['Termite Control Products','/c/termite-control.html']
+    ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
+    ['Termitop 450EC Termiticide 500ml','termitop-450-ec-termiticide-500ml'],
+    ['Premise 200SC Termiticide 1L','premise-200sc-termiticide-1l'],
+    ['Premise 200SC Termiticide 250ml','premise-200-sc-250ml'],
+    ['BASF Advance Termite Bait Stations 10-Pack','basf-advance-termite-bait-stations-10-pack'],
+    ['Pestoptek Termite Monitoring Bait Stations 6-Pack','pestoptek-termite-monitoring-stations-6-pack']
   ],
   'rodent': [
-    ['Atraprat Rodent and Mice Glue 135g','atraprat-rat-rodent-and-mice-glue-135g'],
-    ['Baraki Rodenticide Pellets 10g','baraki-rodenticide-pellets-10g'],
-    ['Bayer Baraki Pellets 100g','bayer-baraki-pellets-rat-and-mice-poison-100-g'],
-    ['Bayer Baraki Pellets 1kg','bayer-baraki-pellets-rat-and-mice-poison-1-kg-box']
+    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g'],
+    ['Atraprat Rodent Control 135g','atraprat-135g'],
+    ['Guardian Rodent Bait Station 1pc','guardian-rodent-bait-station-1pc'],
+    ['Storm Wax Block Rodenticide Bait 3kg','storm-wax-block-bait-rodenticide-3kg'],
+    ['Reusable Rat and Mouse Trap','rat-trap-for-home-reusable-mouse-rodent-trap']
   ]
 };
 const pestProductCardsHtml = slug => {
