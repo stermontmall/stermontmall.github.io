@@ -210,17 +210,25 @@ async function getProducts() {
   throw new Error(`Could not read products from Neon after trying all compatible select shapes. Last API error: ${lastError}`);
 }
 
+const LEAKED_DESCRIPTION_RE = /\\b(?:Agropests|AgriGuard)\\b|\\bsupplier[- ](?:listed|reference|retail)\\b|\\bsupplier(?:'s)?\\s+(?:price|retail price|reference)\\b|\\b(?:baseline cost|source price|retail estimate)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s*(?:markup|margin)\\b|\\b(?:markup|margin)\\s*(?:of|at|=)?\\s*\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\b/i;
+function sanitizeDescription(source) {
+  const cleaned = cleanProductDescriptionText(source);
+  return cleaned.split('\\n').map(line => line.split(/(?<=[.!?])\\s+/)
+    .filter(sentence => sentence && !LEAKED_DESCRIPTION_RE.test(sentence)).join(' ').trim())
+    .filter(Boolean).join('\\n').trim();
+}
+
 function productContentHtml(p) {
   const sections = PRODUCT_CONTENT[p.id];
   if (!Array.isArray(sections) || !sections.length) return '';
   const paragraphHtml = x => {
     if (typeof x !== 'string') return '';
-    const safe = esc(x).replace(/\[([^\]]+)\]\((\/p\/([a-z0-9-]+)\.html)\)/g, (_match, label, _path, slug) => '<a data-crawl-link href="' + esc(crawlProductLink(slug)) + '">' + label + '</a>');
+    const safe = esc(sanitizeDescription(x)).replace(/\[([^\]]+)\]\((\/p\/([a-z0-9-]+)\.html)\)/g, (_match, label, _path, slug) => '<a data-crawl-link href="' + esc(crawlProductLink(slug)) + '">' + label + '</a>');
     return '<p>' + safe + '</p>';
   };
   return '<div class="box product-content"><h2 style="margin-top:0">More about ' + esc(p.name) + '</h2>' +
     sections.map(s => '<section><h3>' + esc(s.heading) + '</h3>' + (s.paragraphs || []).map(paragraphHtml).join('') +
-      (s.bullets && s.bullets.length ? '<ul>' + s.bullets.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</section>').join('') + '</div>';
+      (s.bullets && s.bullets.length ? '<ul>' + s.bullets.map(x => '<li>' + esc(sanitizeDescription(x)) + '</li>').join('') + '</ul>' : '') + '</section>').join('') + '</div>';
 }
 
 const CSS = `*{box-sizing:border-box}:root{color-scheme:light;--ink:#172033;--muted:#64748b;--brand:#6d28d9;--brand-dark:#4c1d95;--line:#e5e7eb;--surface:#fff;--wash:#f6f7fb;--green:#15803d}
@@ -298,11 +306,7 @@ const normName = n => tidy(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const reviewMap = {};
 getReviews().forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
 const reviewsFor = p => [...new Set([p.name, ...(p.variants || []).map(v => v.name)].map(normName))].flatMap(k => reviewMap[k] || []);
-const reviewLd = list => list.length ? {
-  aggregateRating: { '@type': 'AggregateRating', ratingValue: (list.reduce((a, r) => a + Number(r.rating), 0) / list.length).toFixed(1), reviewCount: String(list.length), bestRating: '5', worstRating: '1' },
-  review: list.slice(0, 10).map(r => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5', worstRating: '1' }, author: { '@type': 'Person', name: r.reviewer || 'Customer' },
-    datePublished: String(r.created_at || '').slice(0, 10) || undefined, reviewBody: r.body ? clip(r.body, 500) : undefined }))
-} : {};
+
 
 // Every sellable pack size gets its own canonical, indexable page. The pages share a
 // ProductGroup and pack selector, but each page keeps its own price, stock, SKU,
@@ -640,7 +644,7 @@ rmSync('p', { recursive: true, force: true }); rmSync('c', { recursive: true, fo
 mkdirSync('p', { recursive: true }); mkdirSync('c', { recursive: true });
 const urls = [];
 
-const productPhotoAlt = p => { const name = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product'; const supplied = typeof p?.alt_text === 'string' ? p.alt_text.trim() : ''; return esc(supplied && !/^undefined(?:\s+product photo)?$/i.test(supplied) ? supplied : name + ' product photo'); };
+const productPhotoAlt = p => { const name = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product'; const supplied = typeof p?.alt_text === 'string' ? p.alt_text.trim() : ''; const pack = typeof p?.pack_size === 'string' ? p.pack_size.trim() : ''; const fallback = name + (pack ? ' (' + pack + ')' : '') + ' - Stermont Arcade Kenya'; return esc(supplied && !/^undefined(?:\s+product photo)?$/i.test(supplied) ? supplied : fallback); };
 const thumb = p => { const u = (p.images || []).filter(Boolean)[0]; return u ? `<img src="${esc(optimizedImageUrl(u, 320))}" alt="${productPhotoAlt(p)}" width="320" height="320" loading="lazy" decoding="async">` : ''; };
 const card = p => `<li data-name="${esc(p.name)}" data-price="${Math.max(0, Number(p.price) || 0)}"><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${thumb(p)}${esc(p.name)}</a><span>${p.variants ? 'From ' : ''}${money(p.price)}</span></li>`;
 
@@ -760,11 +764,11 @@ for (const p of pageProducts) {
   const path = `/p/${encodeURIComponent(pageSlug)}.html`, cat = p.categories, img = (p.images || []).filter(Boolean).map(u => optimizedImageUrl(u, 900));
   const inStock = p.stock == null || Number(p.stock) > 0, hasOld = Number(p.old_price) > Number(p.price);
   if (Number(p.stock) > 0) sitemapEligibleProductPaths.add(path);
-  const revs = reviewsFor(p), rLd = reviewLd(revs);
+  const revs = reviewsFor(p);
   // Meta title (max 60 chars) and description (max 155 chars) come from seo-meta.mjs: "[Original] <name> \u2013 Price in Kenya | Stermont Arcade".
   // "Original / genuine" is only claimed for known brands and farm inputs; the price stays in the Product schema and on the page.
   const ctx = { brand: brandOf(p.name, p.attributes), catSlug: cat?.slug };
-  const cleanDescription = cleanProductDescriptionText(p.description);
+  const cleanDescription = sanitizeDescription(p.description);
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
   const generatedTitle = pdpTitle(p.name, ctx);
   const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
@@ -772,7 +776,7 @@ for (const p of pageProducts) {
   const title = storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
   const storedDescription = String(p.meta_description || '').trim();
-  const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
+  const storedDescriptionIsClean = !LEAKED_DESCRIPTION_RE.test(storedDescription) && storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
   const desc = storedDescriptionIsClean ? storedDescription : generatedDescription;
   const h1 = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx), tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
@@ -802,23 +806,22 @@ for (const p of pageProducts) {
     brand: { '@type': 'Brand', name: brandOf(p.name, p.attributes) }, ...productIdentifiers(p),
     offers: { '@type': 'Offer', url: SITE + path, priceCurrency: 'KES', price: Number(Math.round(Number(p.price) || 0)),
       availability: 'https://schema.org/' + (inStock ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(p), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
-      availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } },
-    ...rLd
+      availableAtOrFrom: PICKUP_PLACE, seller: { '@type': 'Organization', '@id': `${SITE}/#store`, name: BRAND } },
   });
   const ldGroup = p.variants ? jsonLd({
     '@context': 'https://schema.org', '@type': 'ProductGroup', name: p.variant_base_name || p.name, productGroupID: String(p.variant_group), variesBy: 'https://schema.org/size',
-    description: clip(cleanDescription, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, category: cat?.name, brand: { '@type': 'Brand', name: brandOf(p.name, p.attributes) }, ...rLd,
+    description: clip(cleanDescription, 500) || `Buy ${p.name} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`, category: cat?.name, brand: { '@type': 'Brand', name: brandOf(p.name, p.attributes) },
     hasVariant: p.variants.map(v => ({ '@type': 'Product', name: `${p.variant_base_name || p.name} – ${v.variant_label}`, sku: String(v.product_code || v.id), size: v.variant_label, ...productIdentifiers(v),
       // Merchant Listings wants a description on every variant: use the pack's own text, else the product's, else the same generic line as the group.
-      description: clip(cleanProductDescriptionText(v.description), 500) || clip(cleanDescription, 500) || `Buy ${p.name} – ${v.variant_label} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`,
+      description: clip(sanitizeDescription(v.description), 500) || clip(cleanDescription, 500) || `Buy ${p.name} – ${v.variant_label} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`,
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
       offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
         availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } } }))
   }) : '';
-  const productFaq = extractProductFaq(p.description);
+  const productFaq = extractProductFaq(sanitizeDescription(p.description));
   const productFaqLd = productFaq.length === 4 ? jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
-  const ld = (p.variants ? ldGroup : ldOne) + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
+  const ld = ldOne + (p.variants ? ldGroup : '') + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
   const defaultVariant = p.variants?.find(v => v.id === p.id) || p.variants?.find(inS) || p.variants?.[0] || null;
   const variantWa = v => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.variant_base_name || p.name} – ${v.variant_label} (${money(v.price)}) ${shellProductLink(v.slug || p.slug || p.id)}`)}`;
   const variantCrawlLinks = p.variants?.length > 1
@@ -840,7 +843,7 @@ for (const p of pageProducts) {
   const productDescription = catalogDescription.length >= 100 ? catalogDescription : [catalogDescription, detailFallback].filter(Boolean).join(' ');
   const buyerNotes = productBuyingNotes(p, cat);
   const body = `<a class="btn ask" href="${esc(ask)}" rel="noopener">\u{1F4AC} Ask about this item on WhatsApp</a>\n<nav class="bc"><a href="${SITE}/">Home</a>${cat ? ` › <a href="/c/${encodeURIComponent(cat.slug)}.html">${esc(cat.name)}</a>` : ''} › ${esc(p.name)}</nav>
-<div class="pg"><div>${img[0] ? `<img src="${esc(img[0])}" alt="${productPhotoAlt(p)}" fetchpriority="high" loading="eager" decoding="async" width="720" height="720" data-fallbacks="${esc(JSON.stringify(img.slice(1)))}">` : `<img src="/placeholder.svg" alt="${productPhotoAlt(p)}" width="720" height="720"><p style="text-align:center;margin-top:.5rem"><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, please send me a photo of ${p.name} ${shellProductLink(sl(p.id))}`)}">Ask for a photo on WhatsApp</a></p>`}</div>
+<div class="pg"><div>${img[0] ? `<img src="${esc(img[0])}" alt="${productPhotoAlt(p)}" fetchpriority="high" loading="eager" decoding="async" width="640" height="640" data-fallbacks="${esc(JSON.stringify(img.slice(1)))}">` : `<img src="/placeholder.svg" alt="${productPhotoAlt(p)}" width="640" height="640"><p style="text-align:center;margin-top:.5rem"><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, please send me a photo of ${p.name} ${shellProductLink(sl(p.id))}`)}">Ask for a photo on WhatsApp</a></p>`}</div>
 <div><h1>${esc(h1)}</h1><p class="tagline" style="margin:.1rem 0 .6rem;color:#5b21b6;font-weight:600">${esc(tagline)}</p><div class="pr" data-pack-price>${money(defaultVariant ? defaultVariant.price : p.price)}${!p.variants && p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ''}</div>
 <p class="${(defaultVariant ? inS(defaultVariant) : inStock) ? 'ok' : 'no'}" data-pack-stock>${(defaultVariant ? inS(defaultVariant) : inStock) ? 'In stock' : 'Currently sold out'}</p><p class="product-code"><b>Product code:</b> <span data-pack-code>${esc(defaultVariant?.product_code || defaultVariant?.id || p.product_code || p.id)}</span></p>
 
@@ -877,7 +880,16 @@ for (const [slug, c] of Object.entries(byCat)) {
   const categoryFaq = buildCategoryFaq(c, info.faq || []);
   const helpCta = isPest(slug) ? '<div class="box"><b>Need help choosing a pest-control product?</b><p>Tell us the pest, treatment site and pack size you are considering. We can help confirm the product listing, stock and delivery fee before you order.</p><a class="btn" href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Stermont Arcade, please help me choose a ' + c.name.toLowerCase() + ' product. Please confirm its listed use, pack size, stock and delivery fee.') + '">Ask on WhatsApp</a></div>' : '';
   const serviceCrosslink = isPest(slug) ? '<div class="box"><b>Need professional pest-control help?</b><p>Read our service information for treatment options, inspection questions and how to request a quote.</p><a href="/services/">Explore pest-control services</a> · <a href="/services/pests/termites.html">Termite information</a> · <a href="/services/pests/bed-bugs.html">Bed bug information</a></div>' : '';
-  const ld = jsonLd({ '@context': 'https://schema.org', '@type': 'ItemList', name: c.name, itemListElement: c.items.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${encodeURIComponent(sl(p.id))}.html`, name: p.name })) });
+  const categoryUrl = SITE + path;
+  const itemListId = categoryUrl + '#itemlist';
+  const ld = jsonLd({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', '@id': categoryUrl + '#collection', name: c.name, url: categoryUrl, description: desc, mainEntity: { '@id': itemListId } },
+    { '@type': 'ItemList', '@id': itemListId, name: c.name, numberOfItems: c.items.length, itemListElement: c.items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/p/${encodeURIComponent(sl(p.id))}.html`, name: p.name })) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: c.name, item: categoryUrl }
+    ] }
+  ] });
   const categoryFaqHtml = '<section class="category-faq"><h2>Frequently asked questions</h2>' + categoryFaq.map(([q, a]) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('') + '</section>';
   const categoryTools = '<style>.category-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.65rem;margin:1.1rem 0;padding:1rem;border:1px solid #e6e1f5;border-radius:12px;background:#fff}.category-tools label{display:grid;gap:.3rem;font-weight:700;font-size:.85rem}.category-tools input,.category-tools select{width:100%;min-width:0;padding:.7rem;border:1px solid #cfc7df;border-radius:8px;font:inherit}.category-result-count{color:#625b70;font-size:.9rem;margin:.35rem 0 .75rem}.category-faq details{padding:.85rem 0;border-bottom:1px solid #e6e1f5}.category-faq summary{cursor:pointer;font-weight:750}.category-faq p{margin:.45rem 0;line-height:1.65}@media(max-width:620px){.category-tools{grid-template-columns:1fr 1fr}.category-tools label:first-child{grid-column:1/-1}}</style><section class="category-tools" aria-label="Quick-buying filters"><label>Search products<input id="category-search" type="search" placeholder="Search this category" autocomplete="off"></label><label>Maximum price (KES)<input id="category-price" type="number" min="0" step="1" inputmode="numeric" placeholder="No maximum"></label><label>Sort by<select id="category-sort"><option value="default">Recommended</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></section><p class="category-result-count" id="category-result-count" aria-live="polite"></p>';
   const categoryFilterScript = '<script>(function(){var list=document.getElementById("category-products");if(!list)return;var cards=Array.prototype.slice.call(list.querySelectorAll("li[data-price]"));var search=document.getElementById("category-search"),price=document.getElementById("category-price"),sort=document.getElementById("category-sort"),count=document.getElementById("category-result-count");if(!search||!price||!sort||!count)return;function apply(){var q=(search.value||"").toLowerCase().trim(),max=price.value===""?Infinity:Number(price.value);cards.forEach(function(card){var name=(card.getAttribute("data-name")||card.textContent).toLowerCase(),amount=Number(card.getAttribute("data-price")||0),matchName=!q||name.indexOf(q)!==-1,matchPrice=!Number.isFinite(max)||amount<=max;card.hidden=!(matchName&&matchPrice)});var visible=cards.filter(function(card){return !card.hidden});if(sort.value==="low"||sort.value==="high"){visible.sort(function(a,b){var d=Number(a.dataset.price)-Number(b.dataset.price);return sort.value==="low"?d:-d}).forEach(function(card){list.appendChild(card)})}else{cards.forEach(function(card){list.appendChild(card)})}count.textContent=visible.length+" of "+cards.length+" products shown"}search.addEventListener("input",apply);price.addEventListener("change",apply);sort.addEventListener("change",apply);apply()})();</script>';
