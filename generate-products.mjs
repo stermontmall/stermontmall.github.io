@@ -296,6 +296,7 @@ function getReviews() {
   catch { return []; }
 }
 // Join ratings only by exact SKU/product-code or product ID; never by display name.
+// imageKitUrl passes legacy first-party ImageKit proxy URLs through unchanged to avoid double transforms.
 const reviewMap = createProductReviewMap(getReviews());
 const reviewsFor = p => reviewsForProduct(reviewMap, p);
 const reviewLd = list => list.length ? {
