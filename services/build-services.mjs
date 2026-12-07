@@ -251,7 +251,7 @@ const write = (rel, txt) => { const f = path.join(dir, rel); fs.mkdirSync(path.d
 // Source: services/pests-src/*.json ({ pests: [...] }). Output: services/pests/<slug>.html, services/pests/index.html, services/pests-data.json.
 // The build fails if a page uses a banned claim word, a related slug does not exist, or a required field is missing.
 const PEST_LANDING = 'pest-control-fumigation-nairobi';
-const PEST_BANNED = /\\b(best|100\\s?%|permanent(ly)?|guarantee[ds]?|certified|licen[sc]ed|non-toxic|eco-friendly)\\b/i;
+const PEST_BANNED = /\b(best|100\s?%|permanent(ly)?|guarantee[ds]?|certified|licen[sc]ed|non-toxic|eco-friendly)\b/i;
 const pests = [];
 {
   const psrc = path.join(dir, 'pests-src');
