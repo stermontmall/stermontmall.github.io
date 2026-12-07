@@ -3,16 +3,14 @@
 const key = value => String(value ?? '').trim().toLowerCase();
 
 const reviewKeys = review => [
-  ['product_code', review?.product_code],
-  ['sku', review?.sku],
-  ['product_id', review?.product_id ?? review?.productId]
-].filter(([, value]) => key(value)).map(([type, value]) => type + ':' + key(value));
+  ...[review?.product_code, review?.sku].filter(value => key(value)).map(value => 'sku:' + key(value)),
+  ...(key(review?.product_id ?? review?.productId) ? ['product_id:' + key(review.product_id ?? review.productId)] : [])
+];
 
 const productKeys = product => [
-  ['product_code', product?.product_code],
-  ['sku', product?.sku],
-  ['product_id', product?.id]
-].filter(([, value]) => key(value)).map(([type, value]) => type + ':' + key(value));
+  ...[product?.product_code, product?.sku].filter(value => key(value)).map(value => 'sku:' + key(value)),
+  ...(key(product?.id) ? ['product_id:' + key(product.id)] : [])
+];
 
 export function createProductReviewMap(reviews) {
   const map = new Map();
