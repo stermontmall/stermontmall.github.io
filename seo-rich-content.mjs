@@ -4,7 +4,7 @@
 // 2) "Buy <product> in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret & Mombasa" box with the phone / WhatsApp number and a 3-step "how to order".
 // 3) For PCPB-regulated categories only: a link out to the Pest Control Products Board website to check registration.
 // 4) A visible "Frequently asked questions" box (price, delivery, M-Pesa, how to buy) so the FAQ schema on the page matches what visitors can read.
-// It never invents dosages, ingredients or coverage: those come from each product's own description (Supabase) and the structured sections of seo-product-extras.mjs.
+// It never invents dosages, ingredients or coverage: those come from each product's own description (Neon) and the structured sections of seo-product-extras.mjs.
 // Safe by design: every page is wrapped in try/catch, a page that already has the marker is skipped. To switch it off, delete the import line in seo-overrides.mjs.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 
