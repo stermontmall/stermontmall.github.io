@@ -20,19 +20,18 @@ assert.ok(generator.includes('<meta name="robots" content="${esc(robots)}">'), '
 assert.match(generator, /\["search","sort","filter"\]/);
 assert.match(generator, /noindex,follow/);
 
-assert.match(generator, /function sanitizeDescription\\(source\\)/, 'product descriptions must be sanitized before rendering');
-assert.match(generator, /LEAKED_DESCRIPTION_RE/, 'supplier and markup leakage patterns must be blocked');
+assert.ok(generator.includes('function sanitizeDescription(source)'), 'product descriptions must be sanitized before rendering');
+assert.ok(generator.includes('LEAKED_DESCRIPTION_RE'), 'supplier and markup leakage patterns must be blocked');
 assert.doesNotMatch(generator, /'@type': 'AggregateRating'/, 'name-matched aggregate ratings must not be emitted');
 assert.doesNotMatch(generator, /'@type': 'Review'/, 'unverified SKU reviews must not be emitted as structured data');
-assert.match(generator, /'@type': 'CollectionPage'/, 'category pages must identify their collection');
-assert.match(generator, /'@type': 'ItemList'/, 'category pages must expose their product list');
-assert.match(generator, /'@type': 'BreadcrumbList'/, 'category pages must expose breadcrumb structured data');
-assert.match(generator, /seller: \\{ '@type': 'Organization'.*name: BRAND/s, 'product offers must identify Stermont Arcade as seller');
-assert.match(homepage, /q\\.get\\('product'\\)/, 'homepage boot must detect product query URLs');
-assert.match(homepage, /noindex, follow/, 'homepage product query URLs must be noindex');
-assert.match(homepage, /\\/p\\/['+]encodeURIComponent\\(slug\\)[+]'.html'/, 'homepage product query URLs must canonicalize to /p/');
-assert.match(mobileShell, /robotsMeta\\.content = queryProduct \\? 'noindex, follow'/, 'mobile shell must keep product query URLs noindex');
-assert.match(mobileShell, /queryProduct \\? '\\/p\\/'/, 'mobile shell must canonicalize product query URLs');
+assert.ok(generator.includes("'@type': 'CollectionPage'"), 'category pages must identify their collection');
+assert.ok(generator.includes("'@type': 'ItemList'"), 'category pages must expose their product list');
+assert.ok(generator.includes("'@type': 'BreadcrumbList'"), 'category pages must expose breadcrumb structured data');
+assert.ok(generator.includes("seller: { '@type': 'Organization'") && generator.includes('name: BRAND }'), 'product offers must identify Stermont Arcade as seller');
+assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, follow'), 'homepage boot must detect and noindex product query URLs');
+assert.ok(homepage.includes("/p/'+encodeURIComponent(slug)+'.html"), 'homepage product query URLs must canonicalize to /p/');
+assert.ok(mobileShell.includes("robotsMeta.content = queryProduct ? 'noindex, follow'"), 'mobile shell must keep product query URLs noindex');
+assert.ok(mobileShell.includes("queryProduct ? '/p/' + encodeURIComponent(requestedProduct) + '.html'"), 'mobile shell must canonicalize product query URLs');
 
 
 // Keep parameter URLs crawlable so Google can see the noindex directive.
