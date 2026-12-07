@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, renderText } from './build.mjs';
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const banned = /guarantee|certified|#1 rated|top-rated|instant knockdown|maximum strength|pcpb[- ]approved/i;
+const banned = /guarantee|certified|#1 rated|top-rated|instant knockdown|maximum strength|pcpb[- ]approved|Agropests|AgriGuard|supplier[- ](?:listed|reference|retail)|baseline cost|source price|retail estimate|\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)|(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)/i;
 let checks = 0, bad = 0;
 const ok = (c, m) => { checks++; if (!c) { bad++; console.log('FAIL', m); } };
 for (const f of fs.readdirSync(dir).filter(f => /^batch-\d+\.json$/.test(f))) {
