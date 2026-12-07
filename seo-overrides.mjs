@@ -21,7 +21,8 @@ for (const [id, o] of Object.entries(O)) {
   const price = pm ? 'KSh ' + Number(pm[1]).toLocaleString('en-KE') : '';
   const fill = s => s.replace(/\{price\}/g, price);
   // Entries may carry only a title, only a desc, or both: a missing field leaves the page's existing value untouched.
-  const title = o.title ? esc(clip(fill(o.title), 60)) : '', desc = o.desc ? esc(clip(fill(o.desc), 155)) : '';
+  const hasGeneratorMeta = h.includes('<meta name="stm-seo" content="v2">');
+  const title = !hasGeneratorMeta && o.title ? esc(clip(fill(o.title), 60)) : '', desc = !hasGeneratorMeta && o.desc ? esc(clip(fill(o.desc), 155)) : '';
   if (title) h = h.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(/(<meta property="og:title" content=")[^"]*(">)/, `$1${title}$2`).replace(/(<meta name="twitter:title" content=")[^"]*(">)/, `$1${title}$2`);
   if (desc) h = h.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${desc}">`)
