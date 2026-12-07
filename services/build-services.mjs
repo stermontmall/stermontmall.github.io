@@ -52,7 +52,7 @@ for (const g of data.guides) {
 const normFaq = f => Array.isArray(f) ? { q: f[0], a: f[1] } : f;
 for (const list of [data.services, data.guides, data.pests || []]) for (const item of list) if (Array.isArray(item.faqs)) item.faqs = item.faqs.map(normFaq);
 const SITE = 'https://stermontarcade.co.ke';
-const WA = '254789514060';
+const WA = '254748888230';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kes = n => 'KSh ' + Number(n).toLocaleString('en-US');
 const wa = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -173,7 +173,7 @@ const coverageBlock = name => `<h2>${esc(name)} in all 47 counties</h2><p>We tak
 
 const business = {
   '@type': 'LocalBusiness', '@id': SITE + '/#business', name: 'Stermont Arcade', url: SITE + '/',
-  telephone: '+254789514060', priceRange: 'KES',
+  telephone: '+254748888230', priceRange: 'KES',
   areaServed: [{ '@type': 'City', name: 'Nairobi' }, ...COUNTIES.filter(c => c !== 'Nairobi').map(c => ({ '@type': 'AdministrativeArea', name: c + ' County' })), { '@type': 'Country', name: 'Kenya' }],
   address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road, Westlands', addressLocality: 'Nairobi', addressCountry: 'KE' }
 };
