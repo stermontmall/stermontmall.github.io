@@ -405,6 +405,53 @@
         "home CCTV installation Nairobi",
         "CCTV cameras with phone viewing Kenya"
       ]
+    },
+    "property-manager-construction-pest-control-kenya": {
+      "sections": [
+        {
+          "h": "Pest inspections for property managers and landlords",
+          "p": [
+            "A useful inspection records where pest activity was reported, where evidence was found, what areas were checked and which areas could not be accessed. For multi-unit buildings, the assessment may include affected rooms, shared corridors, refuse areas, drains, service spaces and external entry points. The manager can then decide whether the response should cover one unit or a wider part of the property.",
+            "Where tenants are involved, agree who will provide access and how preparation instructions will be shared. Keep a record of the reported issue, inspection date, agreed scope and any follow-up recommendation. This makes it easier to compare repeat complaints and plan maintenance."
+          ]
+        },
+        {
+          "h": "Termite risk and construction-stage assessments",
+          "p": [
+            "Termite concerns should be assessed in context. Look for visible mud tubes, damaged or hollow-sounding timber, discarded wings and moisture conditions that may contribute to activity. These signs help guide an inspection, but they do not by themselves establish the extent of an infestation or determine a treatment method.",
+            "For new builds and renovations, discuss the site history, soil and drainage conditions, timber use, service penetrations and the construction stage. Any chemical treatment must be selected and applied according to its current approved label and the conditions of the site. Do not assume that one product or method is suitable for every building."
+          ]
+        },
+        {
+          "h": "Treatment planning in occupied buildings",
+          "p": [
+            "An occupied property needs clear coordination. The plan should identify the rooms or shared spaces involved, the people who need notice, items that require protection and any access restrictions. Product-specific precautions and re-entry instructions must be communicated before work starts.",
+            "For hotels, schools, offices and rental properties, timing may need to fit cleaning, maintenance, tenant turnover or school schedules. The service team and property contact should agree the practical sequence and confirm any follow-up visit before the work is booked."
+          ]
+        },
+        {
+          "h": "Building handover, records and ongoing monitoring",
+          "p": [
+            "At handover, property owners can request a record of the inspected areas, reported pest evidence, work completed, precautions explained and recommendations for the next inspection. Keep these records with other building maintenance documents so a future facilities team can understand the property's history.",
+            "Monitoring frequency depends on the building, its use, pest pressure and the findings from previous visits. Food storage, waste handling, water leaks, vegetation and gaps around doors or service entries may all need attention as part of a broader prevention plan."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "q": "What information should a property manager send before requesting a quote?",
+          "a": "Share the property address or area, building type, number of units or floors, pest reported, affected locations, access arrangements and any known tenant or contractor restrictions. Photos can help explain the concern but do not replace an on-site inspection."
+        },
+        {
+          "q": "Can a treatment be planned before tenants move in?",
+          "a": "A vacant period may make access and preparation easier, but the suitable timing depends on the pest, treatment method and label precautions. Confirm the schedule and re-entry instructions with the service team before booking."
+        }
+      ],
+      "searches": [
+        "property management pest control Nairobi",
+        "termite inspection for construction projects Kenya",
+        "pest management for apartment blocks Kenya"
+      ]
     }
   },
   "guides": {
