@@ -71,12 +71,12 @@ function htmlDescriptionToMarkdown(source) {
 }
 export function sanitizeDescription(text) {
   let value = String(text ?? '');
-  value = value.replace(/(?:^|[.!?]\\s*)[^.!?]*(?:supplier-listed retail price|percent markup|\\bmarkup\\b|Masterpiece Fumigation Services|Agroduka|Safetyhub)[^.!?]*(?:[.!?]|$)/gi, ' ');
+  value = value.replace(/[^.!?]*(?:supplier-listed retail price|percent markup|\\bmarkup\\b|Masterpiece Fumigation Services|Agroduka|Safetyhub)[^.!?]*(?:[.!?]|$)/gi, ' ');
   value = value.replace(/supplier-listed retail price|percent markup/gi, ' ');
   return value.replace(/[ \\t]{2,}/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();
 }
 export function cleanProductDescriptionText(source) {
-  const raw = removeUnconfirmedSentences(htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || '')))
+  const raw = sanitizeDescription(removeUnconfirmedSentences(htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || ''))))
     .replace(/\\r\\n|\\n|\\r|\r\n|\n|\r/g, '\n');
   return raw.split('\n').map(line => line.replace(/[ \t]+/g, ' ').trim()).join('\n').trim();
 }
