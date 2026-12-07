@@ -70,6 +70,8 @@ assert.match(propertyService, /<link rel="canonical" href="https:\/\/stermontarc
 assert.ok(propertyService.includes('Request a quotation'), 'commercial service without verified price must ask for a quotation');
 assert.ok(!/KSh NaN|NaN to NaN/.test(propertyService), 'quote-only service must not render invalid price values');
 assert.ok(propertyService.includes('WhatsApp') && propertyService.includes('254789514060'), 'commercial service must use the official WhatsApp contact');
+assert.ok(propertyService.includes('streetAddress":"The Sarit Centre, Karuna Road"') && propertyService.includes('addressLocality":"Westlands, Nairobi"'), 'commercial service must use the official Sarit Centre address');
+assert.ok(!propertyService.includes('254748888230'), 'commercial service must not expose the retired phone number');
 const serviceScripts = [...propertyService.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
 const serviceNodes = [];
 const collectService = value => {
