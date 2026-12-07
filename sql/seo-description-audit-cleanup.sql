@@ -41,13 +41,13 @@ WITH cleaned AS (
     trim(regexp_replace(
       coalesce(description, ''),
       '(^|[.!?][[:space:]]+)[^.!?]*(Agropests|AgriGuard|supplier[- ]listed retail price|supplier reference price|baseline cost|source price|retail estimate|[0-9]+([.][0-9]+)?[[:space:]]*(%|percent)[[:space:]]*(markup|margin)|(markup|margin)[[:space:]]*(of|at|=)?[[:space:]]*[0-9]+([.][0-9]+)?[[:space:]]*(%|percent))[^.!?]*([.!?]|$)',
-      '\\1',
+      '\1',
       'gi'
     )) AS description,
     trim(regexp_replace(
       coalesce(meta_description, ''),
       '(^|[.!?][[:space:]]+)[^.!?]*(Agropests|AgriGuard|supplier[- ]listed retail price|supplier reference price|baseline cost|source price|retail estimate|[0-9]+([.][0-9]+)?[[:space:]]*(%|percent)[[:space:]]*(markup|margin)|(markup|margin)[[:space:]]*(of|at|=)?[[:space:]]*[0-9]+([.][0-9]+)?[[:space:]]*(%|percent))[^.!?]*([.!?]|$)',
-      '\\1',
+      '\1',
       'gi'
     )) AS meta_description
   FROM public.products
