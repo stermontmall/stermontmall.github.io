@@ -210,12 +210,12 @@ async function getProducts() {
   throw new Error(`Could not read products from Neon after trying all compatible select shapes. Last API error: ${lastError}`);
 }
 
-const LEAKED_DESCRIPTION_RE = /\\b(?:Agropests|AgriGuard)\\b|\\bsupplier[- ](?:listed|reference|retail)\\b|\\bsupplier(?:'s)?\\s+(?:price|retail price|reference)\\b|\\b(?:baseline cost|source price|retail estimate)\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\s*(?:markup|margin)\\b|\\b(?:markup|margin)\\s*(?:of|at|=)?\\s*\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\b/i;
+const LEAKED_DESCRIPTION_RE = /\b(?:Agropests|AgriGuard)\b|\bsupplier[- ](?:listed|reference|retail)\b|\bsupplier(?:'s)?\s+(?:price|retail price|reference)\b|\b(?:baseline cost|source price|retail estimate)\b|\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b|\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i;
 function sanitizeDescription(source) {
   const cleaned = cleanProductDescriptionText(source);
-  return cleaned.split('\\n').map(line => line.split(/(?<=[.!?])\\s+/)
+  return cleaned.split('\n').map(line => line.split(/(?<=[.!?])\s+/)
     .filter(sentence => sentence && !LEAKED_DESCRIPTION_RE.test(sentence)).join(' ').trim())
-    .filter(Boolean).join('\\n').trim();
+    .filter(Boolean).join('\n').trim();
 }
 
 function productContentHtml(p) {
