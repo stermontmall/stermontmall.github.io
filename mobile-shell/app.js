@@ -311,15 +311,21 @@ function syncProductMeta() {   // tab title + address follow the open product (a
     const rest = params.toString();
     history.replaceState(history.state, '', '/' + (rest ? '?' + rest : '') + location.hash);
   }
-  // The browser route is customer-friendly (?product=); canonical and og:url remain on the static /p/ SEO document.
+  // Query-based product URLs are customer navigation only: noindex them and point Google to the static /p/ document.
+  const routeParams = new URLSearchParams(location.search);
+  const requestedProduct = routeParams.get('product') || routeParams.get('item') || '';
+  const queryProduct = location.pathname === '/' && /^[a-z0-9][a-z0-9._~-]*$/i.test(requestedProduct);
   const canonicalPath = open ? productCanonicalUrl()
+    : queryProduct ? '/p/' + encodeURIComponent(requestedProduct) + '.html'
     : (/^\/p\/[^/]+\.html$/i.test(location.pathname) || /^\/c\/[^/]+\.html$/i.test(location.pathname)) ? location.pathname
     : cu !== '/' ? cu : '/';
   const canonicalUrl = new URL(canonicalPath || '/', location.origin).href;
   const canonicalLink = document.querySelector('link[rel="canonical"]');
   const ogUrl = document.querySelector('meta[property="og:url"]');
+  const robotsMeta = document.querySelector('meta[name="robots"]');
   if (canonicalLink && canonicalLink.href !== canonicalUrl) canonicalLink.href = canonicalUrl;
   if (ogUrl && ogUrl.content !== canonicalUrl) ogUrl.content = canonicalUrl;
+  if (robotsMeta) robotsMeta.content = queryProduct ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1';
 }
 function openOverlay(id) {
   if (stack.includes(id)) return;
