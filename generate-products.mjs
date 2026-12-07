@@ -824,10 +824,21 @@ for (const p of pageProducts) {
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
       offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
-        availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } } }))
+        availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store`, '@type': 'Store', name: BRAND } } }))
   }) : '';
-  const productFaq = extractProductFaq(p.description);
-  const productFaqLd = productFaq.length === 4 ? jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
+  const sourceFaq = extractProductFaq(p.description);
+  const verifiedUse = String(p.attributes?.target_pests || p.attributes?.target_uses || p.attributes?.target_crops || p.attributes?.target_weeds || '').trim();
+  const useFaq = verifiedUse
+    ? { q: 'What is ' + p.name + ' used for?', a: 'The product attributes supplied with this catalogue listing identify these targets or uses: ' + verifiedUse + '. Follow the product label for the approved application site, directions and safety precautions.' }
+    : (sourceFaq.find(f => /use|target|application/i.test(f.q)) || { q: 'What use is confirmed for this product?', a: 'The current catalogue record does not specify a verified target use. Check the product label for the approved use and directions, or contact Stermont Arcade before ordering.' });
+  const productFaq = [
+    { q: 'What is the price of ' + p.name + ' in Kenya?', a: p.name + ' is listed at ' + money(p.price) + ' in Kenya. Confirm the selected pack size and current availability before payment.' },
+    { q: 'Can I get ' + p.name + ' delivered in Nairobi and across Kenya?', a: 'Delivery enquiries are accepted across all 47 counties in Kenya. The delivery fee and schedule are confirmed for your location before payment.' },
+    { q: 'Can I collect ' + p.name + ' in Nairobi?', a: 'Pickup is available at Sarit Centre, Westlands, Nairobi. Please confirm stock on WhatsApp before travelling.' },
+    useFaq
+  ];
+  const productFaqHtml = '<section class="box product-faq"><h2>Frequently asked questions</h2>' + productFaq.map(({ q, a }) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>').join('') + '</section>';
+  const productFaqLd = jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: productFaq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   const ld = ldOne + (p.variants ? ldGroup : '') + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
   const defaultVariant = p.variants?.find(v => v.id === p.id) || p.variants?.find(inS) || p.variants?.[0] || null;
   const variantWa = v => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.variant_base_name || p.name} – ${v.variant_label} (${money(v.price)}) ${shellProductLink(v.slug || p.slug || p.id)}`)}`;
@@ -862,6 +873,7 @@ ${variantCrawlLinks}
 ${productSpecsHtml(p, inStock)}
 ${`<div class="box product-description"><h2 style="margin-top:0">About ${esc(p.name)}</h2>${productDescriptionHtml(productDescription)}</div>`}
 ${productContentHtml(p)}
+${productFaqHtml}
 ${seoBoxes}${serviceCrossSell}
 
 ${revs.length ? `<div class="box"><h2 style="margin-top:0">Customer reviews (${(revs.reduce((a, r) => a + Number(r.rating), 0) / revs.length).toFixed(1)} / 5 from ${revs.length})</h2>${revs.slice(0, 10).map(r => `<p><b>${'\u2605'.repeat(r.rating)}${'\u2606'.repeat(5 - r.rating)}</b> ${esc(r.reviewer || 'Customer')}${r.body ? '<br>' + esc(r.body) : ''}</p>`).join('')}</div>` : ''}
