@@ -97,6 +97,7 @@ Rules:
 - Use ONLY the facts supplied in the topic about our store and products. Do not invent product specifications, ingredients, active ingredients, registration numbers, prices, discounts, stock claims, warranty terms or delivery times.
 - Never give chemical dosages, mixing rates, dilution ratios, or animal or human medical dosing. Tell readers to follow the product label and to ask a vet, extension officer or other qualified professional.
 - No hype or guarantees (no "best", "guaranteed", "100%", "cure"). Do not name competitors.
+- Never expose internal supplier sources, supplier price references, baseline costs, retail-source comparisons or markup/margin formulas.
 - Only include general advice that is widely accepted and safe. If you are unsure of something, leave it out.
 - Do not mention AI or that the article was generated.
 - Do not repeat the existing articles listed in the request. Give a different angle and refer to them instead.
@@ -117,6 +118,10 @@ const BAD = [
   [/KSh\s?\d|\bKES\s?\d/i, 'contains a price'],
   [/\bPCPB\s*(?:no\.?|reg\w*\.?)?\s*[:#]?\s*\d/i, 'contains a registration number'],
   [/\b\d+(?:\.\d+)?\s?(?:ml|g|kg|l|litres?|liters?)\s?(?:per|\/)\s?(?:litre|liter|l|kg|acre|hectare|tank|knapsack|bird|animal|water)\b/i, 'contains a dosage or mixing rate']
+,
+  [/\b(?:Agropests|AgriGuard)\b/i, 'contains an internal supplier or retailer reference'],
+  [/\bsupplier[- ](?:listed|reference|retail)\b|\b(?:baseline cost|source price|retail estimate)\b/i, 'contains internal sourcing or cost language'],
+  [/\b\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b|\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i, 'contains an internal markup or margin formula']
 ];
 const str = x => typeof x === 'string' && x.trim().length > 0;
 function check(a) {
