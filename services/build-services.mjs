@@ -126,7 +126,7 @@ const ICONS = {
   'agrovet-spraying-crop-consultancy-kenya': '<path d="M12 21v-8M12 13c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
   'home-appliance-repair-nairobi': '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h2"/>',
   'deep-cleaning-carpet-wash-nairobi': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
-  'electrical-plumbing-maintenance-nairobi': '<path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/>'
+  'electrical-plumbing-maintenance-nairobi': '<path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/>',
   'property-manager-construction-pest-control-kenya': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-5h6v5M8 7h2M14 7h2M8 11h2M14 11h2"/>',
 };
 const GRADS = [['#4c1d95', '#7c3aed'], ['#6d28d9', '#a855f7'], ['#5b21b6', '#8b5cf6'], ['#7c3aed', '#c084fc']];
