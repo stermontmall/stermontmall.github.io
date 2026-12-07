@@ -826,7 +826,7 @@ for (const p of pageProducts) {
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
         availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store`, '@type': 'Store', name: BRAND } } }))
   }) : '';
-  const sourceFaq = extractProductFaq(p.description);
+  const sourceFaq = extractProductFaq(cleanDescription);
   const verifiedUse = String(p.attributes?.target_pests || p.attributes?.target_uses || p.attributes?.target_crops || p.attributes?.target_weeds || '').trim();
   const useFaq = verifiedUse
     ? { q: 'What is ' + p.name + ' used for?', a: 'The product attributes supplied with this catalogue listing identify these targets or uses: ' + verifiedUse + '. Follow the product label for the approved application site, directions and safety precautions.' }
