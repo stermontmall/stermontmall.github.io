@@ -61,6 +61,7 @@ assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, f
 assert.ok(homepage.includes("/p/'+encodeURIComponent(slug)+'.html"), 'homepage product query URLs must canonicalize to /p/');
 assert.ok(mobileShell.includes("robotsMeta.content = queryProduct ? 'noindex, follow'"), 'mobile shell must keep product query URLs noindex');
 assert.ok(mobileShell.includes("queryProduct ? '/p/' + encodeURIComponent(requestedProduct) + '.html'"), 'mobile shell must canonicalize product query URLs');
+assert.ok(mobileShell.includes("new URL(canonicalPath || '/', 'https://stermontarcade.co.ke').href"), 'mobile-shell canonicals must use the production origin');
 
 
 // Keep parameter URLs crawlable so Google can see the noindex directive.
