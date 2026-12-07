@@ -952,7 +952,8 @@
         "/c/sprayers-equipment.html",
         "/blog/how-to-read-an-insecticide-label-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-07"
     },
     {
       "slug": "common-crop-fungal-diseases-and-fungicides-kenya",
