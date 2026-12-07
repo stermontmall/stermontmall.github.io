@@ -201,6 +201,13 @@ const pestPricingHtml = `<section class="service-pricing"><h2>Transparent starti
 <tr><td>Commercial: hotels, restaurants, schools, offices and warehouses</td><td>Custom site inspection and written quotation</td></tr></tbody></table></div>
 <p>For commercial sites, ask about the service report and any Public Health documentation required for your premises; document availability is confirmed before booking.</p></section>`;
 const SERVICE_PRODUCT_CARDS = {
+  'pest': [
+    ['BASF Goliath Cockroach Gel Bait 35g','basf-goliath-cockroach-gel-bait-35g'],
+    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100-ml'],
+    ['Advance Termite Monitoring Bait Station','advance-termite-monitoring-bait-station'],
+    ['Bayer Baraki Rodenticide Pellets 100g','bayer-baraki-pellets-rat-and-mice-poison-100-g'],
+    ['Agita 1GB Granular Fly Bait 20g','agita-1gb-granular-fly-bait-20g']
+  ],
   'bed-bug': [
     ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-insecticide-15-ml'],
     ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-insecticide-50-ml-2'],
@@ -229,7 +236,7 @@ const SERVICE_PRODUCT_CARDS = {
   ]
 };
 const pestProductCardsHtml = slug => {
-  const key = /bed-bug/.test(slug) ? 'bed-bug' : /cockroach/.test(slug) ? 'cockroach' : /termite/.test(slug) ? 'termite' : /rodent/.test(slug) ? 'rodent' : '';
+  const key = /bed-bug/.test(slug) ? 'bed-bug' : /cockroach/.test(slug) ? 'cockroach' : /termite/.test(slug) ? 'termite' : /rodent/.test(slug) ? 'rodent' : /pest|fumigation/.test(slug) ? 'pest' : '';
   if (!key) return '';
   return `<section class="service-products"><h2>Related pest-control products in our catalogue</h2><p>Browse the product pages for current prices, pack details and availability. Confirm suitability and label directions before purchase or application.</p><div class="service-product-grid">${SERVICE_PRODUCT_CARDS[key].map(([name, slug]) => {
     const href = slug.startsWith('/') ? slug : crawlProductLink(slug);
