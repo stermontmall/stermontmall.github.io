@@ -792,10 +792,12 @@ for (const p of pageProducts) {
   });
   // Related products rotate through the category (the 6 that follow this one, wrapping round), so EVERY product, including the newest, gets links from other product pages.
   const related = (() => {
-    if (!cat) return [];
-    const list = byCat[cat.slug]?.items || [], i = list.findIndex(x => x.id === p.id);
-    if (i < 0 || list.length < 2) return list.filter(x => x.id !== p.id).slice(0, 6);
-    return Array.from({ length: Math.min(6, list.length - 1) }, (_, k) => list[(i + 1 + k) % list.length]);
+    const ingredient = String(p.attributes?.active_ingredient || p.attributes?.active_ingredients || '').trim().toLowerCase();
+    const sameIngredient = ingredient ? products.filter(x => x.id !== p.id && String(x.attributes?.active_ingredient || x.attributes?.active_ingredients || '').trim().toLowerCase() === ingredient) : [];
+    const family = (p.variants || []).filter(x => x.id !== p.id);
+    const list = byCat[cat?.slug]?.items || [], i = list.findIndex(x => x.id === p.id);
+    const neighbours = i < 0 ? list.filter(x => x.id !== p.id).slice(0, 6) : Array.from({ length: Math.min(6, Math.max(0, list.length - 1)) }, (_, k) => list[(i + 1 + k) % list.length]);
+    return [...new Map([...family, ...sameIngredient, ...neighbours].map(x => [x.id, x])).values()].slice(0, 6);
   })();
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.name} (${money(p.price)}) ${shellProductLink(sl(p.id))}`)}`;
   const packLabel = p.unit || (p.variants?.length ? p.variants.map(v => v.variant_label).join(', ') : 'confirm pack size');
@@ -843,6 +845,7 @@ for (const p of pageProducts) {
       : `Check the product details, exact model or size and the manufacturer's instructions before use. Confirm that it suits your intended setup and any accessories or compatibility requirements. <a href="${esc(ask)}" rel="noopener">Ask us on WhatsApp</a> if you need help checking a detail.`;
   // One concise shared commerce section; product-specific description remains the dominant body content.
   const seoBoxes = `<div class="box shared-ordering"><h2 style="margin-top:0">Ordering, M-Pesa &amp; delivery</h2><p>Pay securely by M-Pesa at checkout. Delivery is available across Kenya; confirm the current stock and delivery fee on WhatsApp before ordering. Walk-ins are welcome at Sarit Centre, Westlands daily from 8:00 AM to 8:00 PM; confirm stock before travelling. See <a href="/shipping.html">delivery information</a>.</p></div>`;
+  const serviceCrossSell = (isPest(cat?.slug) || isPcpb(cat?.slug)) ? '<section class="box service-cross-sell"><h2>Need professional pest-control support?</h2><p>Explore our service information or request a bulk product quotation.</p><a href="' + SITE + '/services/">Professional fumigation services</a> · <a href="https://wa.me/' + WHATSAPP + '">WhatsApp bulk quotes</a></section>' : '';
   const catalogDescription = cleanDescription;
   const detailFallback = 'This listing is for ' + p.name + ' in the ' + (cat?.name || 'Stermont Arcade') + ' category. Check the exact model, pack size or variant and the specifications shown on this page before ordering. If a detail is not listed, contact Stermont Arcade to confirm it. Current availability and delivery charges are confirmed before payment.';
   const productDescription = catalogDescription.length >= 100 ? catalogDescription : [catalogDescription, detailFallback].filter(Boolean).join(' ');
@@ -859,7 +862,7 @@ ${variantCrawlLinks}
 ${productSpecsHtml(p, inStock)}
 ${`<div class="box product-description"><h2 style="margin-top:0">About ${esc(p.name)}</h2>${productDescriptionHtml(productDescription)}</div>`}
 ${productContentHtml(p)}
-${seoBoxes}
+${seoBoxes}${serviceCrossSell}
 
 ${revs.length ? `<div class="box"><h2 style="margin-top:0">Customer reviews (${(revs.reduce((a, r) => a + Number(r.rating), 0) / revs.length).toFixed(1)} / 5 from ${revs.length})</h2>${revs.slice(0, 10).map(r => `<p><b>${'\u2605'.repeat(r.rating)}${'\u2606'.repeat(5 - r.rating)}</b> ${esc(r.reviewer || 'Customer')}${r.body ? '<br>' + esc(r.body) : ''}</p>`).join('')}</div>` : ''}
 ${productSiloHtml(p, cat, related)}
