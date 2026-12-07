@@ -19,8 +19,8 @@
     var img = e.target;
     // A photo delivered through the ImageKit proxy failed: retry the untouched original URL once, before any gallery fallback.
     if (img && img.tagName === 'IMG') {
-      var ik = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/supabase\/tr:[^\/]+\/(https?:\/\/.+)$/i.exec(img.getAttribute('src') || '');
-      if (ik) { e.stopImmediatePropagation(); img.src = ik[1]; return; }
+      var ik = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/tr:[^\/]+\/(.+)$/i.exec(img.getAttribute('src') || '');
+      if (ik) { e.stopImmediatePropagation(); img.src = 'https://ik.imagekit.io/w6hxfnwmw/' + ik[1]; return; }
     }
     if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-fallbacks')) return;
     var next = [];
