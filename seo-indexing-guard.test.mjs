@@ -11,6 +11,7 @@ const homepage = readFileSync('index.html', 'utf8');
 const mobileShell = readFileSync('mobile-shell/app.js', 'utf8');
 const sitemap = readFileSync('sitemap.xml', 'utf8');
 const productSitemap = readFileSync('sitemap-products.xml', 'utf8');
+const napFiles = ['index.html','nairobi.html','about.html','contact.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html'];
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -34,6 +35,13 @@ assert.ok(generator.includes("shippingDestination: { '@type': 'DefinedRegion'") 
 assert.ok(generator.includes("availability: 'https://schema.org/'"), 'product offers must declare availability');
 assert.doesNotMatch(sitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'root sitemap must exclude batch directories and product query routes');
 assert.doesNotMatch(productSitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'product sitemap must contain only canonical product pages');
+
+for (const file of napFiles) {
+  const html = readFileSync(file, 'utf8');
+  assert.doesNotMatch(html, /254748888230|\\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
+  assert.ok(html.includes('254789514060') || html.includes('+254 789 514 060'), file + ': official phone/WhatsApp number must be present');
+}
+
 assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, follow'), 'homepage boot must detect and noindex product query URLs');
 assert.ok(homepage.includes("/p/'+encodeURIComponent(slug)+'.html"), 'homepage product query URLs must canonicalize to /p/');
 assert.ok(mobileShell.includes("robotsMeta.content = queryProduct ? 'noindex, follow'"), 'mobile shell must keep product query URLs noindex');
