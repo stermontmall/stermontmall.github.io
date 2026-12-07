@@ -69,6 +69,12 @@ function htmlDescriptionToMarkdown(source) {
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/gi, "'");
 }
+export function sanitizeDescription(text) {
+  let value = String(text ?? '');
+  value = value.replace(/(?:^|[.!?]\\s*)[^.!?]*(?:supplier-listed retail price|percent markup|\\bmarkup\\b|Masterpiece Fumigation Services|Agroduka|Safetyhub)[^.!?]*(?:[.!?]|$)/gi, ' ');
+  value = value.replace(/supplier-listed retail price|percent markup/gi, ' ');
+  return value.replace(/[ \\t]{2,}/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();
+}
 export function cleanProductDescriptionText(source) {
   const raw = removeUnconfirmedSentences(htmlDescriptionToMarkdown(rawInternalAnchorsToMarkdown(source || '')))
     .replace(/\\r\\n|\\n|\\r|\r\n|\n|\r/g, '\n');
