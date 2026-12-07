@@ -318,8 +318,18 @@ function syncProductMeta() {   // tab title + address follow the open product (a
   const canonicalUrl = new URL(canonicalPath || '/', location.origin).href;
   const canonicalLink = document.querySelector('link[rel="canonical"]');
   const ogUrl = document.querySelector('meta[property="og:url"]');
+  const robotsMeta = document.querySelector('meta[name="robots"]');
+  const query = new URLSearchParams(location.search);
+  const queryProductRoute = location.pathname === '/' && (query.has('product') || query.has('item'));
   if (canonicalLink && canonicalLink.href !== canonicalUrl) canonicalLink.href = canonicalUrl;
   if (ogUrl && ogUrl.content !== canonicalUrl) ogUrl.content = canonicalUrl;
+  if (robotsMeta && queryProductRoute) {
+    robotsMeta.content = 'noindex, follow';
+    robotsMeta.dataset.stmProductRoute = 'true';
+  } else if (robotsMeta && robotsMeta.dataset.stmProductRoute === 'true') {
+    robotsMeta.content = 'index, follow, max-image-preview:large';
+    delete robotsMeta.dataset.stmProductRoute;
+  }
 }
 function openOverlay(id) {
   if (stack.includes(id)) return;
