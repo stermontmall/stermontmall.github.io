@@ -55,6 +55,8 @@ const SITE = 'https://stermontarcade.co.ke';
 const WA = '254789514060';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const kes = n => 'KSh ' + Number(n).toLocaleString('en-US');
+const hasPriceRange = o => o.priceMin != null && o.priceMax != null && Number.isFinite(Number(o.priceMin)) && Number.isFinite(Number(o.priceMax)) && Number(o.priceMin) > 0 && Number(o.priceMax) >= Number(o.priceMin);
+const priceRange = o => hasPriceRange(o) ? `${kes(o.priceMin)} to ${kes(o.priceMax)}${o.priceOpen ? '+' : ''}` : 'Request a quotation';
 const wa = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
 const words = html => html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<a class="btn[^>]*>[\s\S]*?<\/a>/g, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').split(/\s+/).filter(Boolean).length;
@@ -125,10 +127,11 @@ const ICONS = {
   'home-appliance-repair-nairobi': '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 7h2"/>',
   'deep-cleaning-carpet-wash-nairobi': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
   'electrical-plumbing-maintenance-nairobi': '<path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/>'
+  'property-manager-construction-pest-control-kenya': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-5h6v5M8 7h2M14 7h2M8 11h2M14 11h2"/>',
 };
 const GRADS = [['#4c1d95', '#7c3aed'], ['#6d28d9', '#a855f7'], ['#5b21b6', '#8b5cf6'], ['#7c3aed', '#c084fc']];
 const icon = slug => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[slug] || ICONS['electrical-plumbing-maintenance-nairobi']}</svg>`;
-const tile = (o, i) => `<a class="tile" href="/services/${o.slug}.html"><span class="art" style="--g1:${GRADS[i % 4][0]};--g2:${GRADS[i % 4][1]}">${icon(o.slug)}</span><b>${esc(o.name)}</b><small>${kes(o.priceMin)} to ${kes(o.priceMax)}${o.priceOpen ? '+' : ''}</small></a>`;
+const tile = (o, i) => `<a class="tile" href="/services/${o.slug}.html"><span class="art" style="--g1:${GRADS[i % 4][0]};--g2:${GRADS[i % 4][1]}">${icon(o.slug)}</span><b>${esc(o.name)}</b><small>${priceRange(o)}</small></a>`;
 const hero = ({ eyebrow, h1, lead, priceHtml = '', cta = '', chips = [] }) => `<header class="hero"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(h1)}</h1><p class="lead">${lead}</p>${priceHtml}${cta ? `<div class="cta">${cta}</div>` : ''}${chips.length ? `<ul class="chips">${chips.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}</header>`;
 
 // Search results show about 60 characters of a title. Never cut a title mid-phrase with "…": keep the brand when it fits,
@@ -211,21 +214,21 @@ for (const s of data.services) {
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
       provider: business, areaServed: business.areaServed,
-      offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url } },
+      ...(hasPriceRange(s) ? { offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: Number(s.priceMin), highPrice: Number(s.priceMax), url } } : {}) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Services', item: SITE + '/services/' },
       { '@type': 'ListItem', position: 3, name: s.name, item: url }] }
   ];
-  const priceTxt = `${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}`;
+  const priceTxt = priceRange(s);
   let h = head({ title: fitTitle(s.metaTitle), desc: s.metaDesc, url, extra: jsonld.map(ld).join('') });
   h += `<nav class="crumbs"><a href="/">Home</a> / <a href="/services/">Services</a> / ${esc(s.name)}</nav>
 ${hero({
     eyebrow: 'Stermont Arcade services',
     h1: s.h1,
     lead: esc(s.short),
-    priceHtml: `<div class="pricebox"><span>Typical price range</span><b>${priceTxt}</b><small>${esc(s.priceNote)}</small></div>`,
+    priceHtml: `<div class="pricebox"><span>${hasPriceRange(s) ? 'Typical price range' : 'Pricing'}</span><b>${priceTxt}</b><small>${esc(s.priceNote)}</small></div>`,
     cta: `<a class="btn light" href="${ask}">Get a quote on WhatsApp</a><a class="btn ghost" href="#faq">Common questions</a>`,
     chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
   })}
@@ -234,7 +237,7 @@ ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
 <h2>What is included</h2><ul class="checks">${s.included.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
 <h2>How it works</h2><ol class="steps">${s.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>
 <h2>What decides the price</h2><ul class="checks">${s.priceFactors.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
-${s.extraSections.map(x => `<h2>${esc(x.h)}</h2>${x.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}${s.slug === PEST_LANDING && pests.length ? pestLinksSection() : ''}${s.slug === PEST_LANDING ? `<section class="related-resources"><h2>Pest-control advice and specialist services</h2><p>Explore our <a href="/pest-control/">Kenya pest-control service directory</a> for pest-specific options, or visit the <a href="/pest-control/blog/">Pest Control Advice Centre</a> for practical guidance on prevention, inspections and responsible treatment. For a quotation, tell us your town, property type and the pest you have identified.</p></section>` : ''}
+${s.extraSections.map(x => `<h2>${esc(x.h)}</h2>${x.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('')}${Array.isArray(s.shopCategories) && s.shopCategories.length ? `<section class="related-resources"><h2>Related products and equipment</h2><ul>${s.shopCategories.map(c => `<li><a href="/c/${encodeURIComponent(c.slug)}.html">${esc(c.label)}</a></li>`).join('')}</ul></section>` : ''}${s.slug === PEST_LANDING && pests.length ? pestLinksSection() : ''}${s.slug === PEST_LANDING ? `<section class="related-resources"><h2>Pest-control advice and specialist services</h2><p>Explore our <a href="/pest-control/">Kenya pest-control service directory</a> for pest-specific options, or visit the <a href="/pest-control/blog/">Pest Control Advice Centre</a> for practical guidance on prevention, inspections and responsible treatment. For a quotation, tell us your town, property type and the pest you have identified.</p></section>` : ''}
 <h2>Who we serve</h2><p>${esc(s.audience)}</p>
 <h2>Where we work</h2><p>${esc(s.areas)}</p>
 ${coverageBlock(s.name)}
@@ -299,7 +302,7 @@ ${hero({ eyebrow: 'Guides', h1: 'Service guides for Nairobi and Kenya', lead: 'S
 <h2>How to use these guides</h2><p>Each guide answers the questions people ask before they book a home or farm service: what the job usually costs in Nairobi and across Kenya, what changes the price, how to prepare and what to ask before you agree. Start with the quick answer at the top of the guide, then read the sections that match your job. When you are ready, send your location and a short description of the job on WhatsApp and we reply with the next step.</p>
 <h2>All guides</h2><div class="grid">${data.guides.map(g => `<a href="/services/guides/${g.slug}.html">${esc(g.title)}<small>${esc(g.desc)}</small></a>`).join('')}</div>
 <h2>What the prices in our guides mean</h2><p>The price ranges in the guides are typical figures for Nairobi and Kenya, not fixed quotes. The final price depends on the size of the property, the materials or equipment needed, how easy the site is to reach and how many visits the job takes. We confirm the scope, availability and final quote with you before work begins, and you pay by M-Pesa.</p>
-<h2>Services these guides cover</h2><ul class="checks">${data.services.map(s => `<li><a href="/services/${s.slug}.html">${esc(s.name)}</a>: ${kes(s.priceMin)} to ${kes(s.priceMax)}${s.priceOpen ? '+' : ''}</li>`).join('')}</ul>
+<h2>Services these guides cover</h2><ul class="checks">${data.services.map(s => `<li><a href="/services/${s.slug}.html">${esc(s.name)}</a>: ${priceRange(s)}</li>`).join('')}</ul>
 ${coverageBlock('Home services')}
 <p><a class="btn" href="${ask}">Get a quote on WhatsApp</a> <a class="btn alt" href="/services/">See all services</a></p>
 <a class="btn fab" href="${ask}">Get a quote</a>` + foot;
