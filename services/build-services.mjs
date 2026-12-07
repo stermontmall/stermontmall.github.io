@@ -208,6 +208,7 @@ const SERVICE_PRODUCT_CARDS = {
     ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
     ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
     ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g'],
+    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20-g'],
     ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
   ],
   'bed-bug': [
