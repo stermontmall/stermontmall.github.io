@@ -19,6 +19,12 @@ for (const file of files) {
   const metaDesc = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || '';
   assert.ok(!leaked.test(metaDesc), file + ': supplier or internal markup language leaked into meta description');
   assert.ok(!/\balt=["'](?:undefined|undefined product photo)["']/i.test(html), file + ': undefined image alt leaked');
+
+  for (const image of html.matchAll(/<img\b[^>]*>/gi)) {
+    assert.match(image[0], /\balt=["'][^"']+["']/i, file + ': every product image must have non-empty alt text');
+    assert.doesNotMatch(image[0], /\balt=["']\s*["']/i, file + ': empty image alt text is not allowed for product images');
+  }
+
   const hero = (html.match(/<img\b[^>]*fetchpriority=["']high["'][^>]*>/i) || [])[0];
   if (hero) {
     assert.match(hero, /\bwidth=["']640["']/i, file + ': hero image must declare 640px width');
@@ -59,6 +65,13 @@ for (const file of categoryFiles) {
   const itemList = nodes.find(node => node['@type'] === 'ItemList');
   assert.ok(itemList && Array.isArray(itemList.itemListElement), file + ': category ItemList schema missing');
   assert.ok(nodes.some(node => node['@type'] === 'BreadcrumbList'), file + ': category BreadcrumbList schema missing');
+  const gridImages = [...html.matchAll(/<img\b[^>]*\bwidth=["']320["'][^>]*>/gi)].map(match => match[0]);
+  assert.ok(gridImages.length > 0, file + ': category grid must render dimensioned product thumbnails');
+  for (const image of gridImages) {
+    assert.match(image, /\bheight=["']320["']/i, file + ': product grid thumbnails must declare 320px height');
+    assert.match(image, /\bloading=["']lazy["']/i, file + ': product grid thumbnails must lazy-load');
+    assert.match(image, /\bdecoding=["']async["']/i, file + ': product grid thumbnails must decode asynchronously');
+  }
   for (const item of (itemList.itemListElement || [])) {
     if (item.url) assert.match(item.url, /^https:\/\/stermontarcade\.co\.ke\/p\/[^/]+\.html$/, file + ': ItemList product URL must be canonical');
   }
