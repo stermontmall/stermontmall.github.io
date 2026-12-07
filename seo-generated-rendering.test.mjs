@@ -11,6 +11,7 @@ for (const file of files) {
   if (!html.includes('<meta name="stm-id"')) continue; // ignore historical redirect stubs
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/i);
   assert.equal(canonical && canonical[1], root + '/p/' + file, file + ': product canonical must be the exact /p/ URL');
+  assert.ok(!leaked.test(html), file + ': internal supplier, source-price or markup language must not appear anywhere in generated HTML');
   const body = (html.match(/<div class="[^"]*\bbox\b[^"]*\bproduct-description\b[^"]*"[^>]*>([\s\S]*?)<\/div>/i) || [])[1] || '';
   assert.ok(body, file + ': visible product-description body must exist');
   assert.ok(!/&lt;\/?(?:h2|h3|h4|p|strong)\b/i.test(body), file + ': escaped HTML tag leaked into visible description');
