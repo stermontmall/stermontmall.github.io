@@ -205,31 +205,29 @@ const SERVICE_PRODUCT_CARDS = {
   'pest': [
     ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
     ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
-    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g'],
     ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
     ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
-    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g']
+    ['Baraki Rodenticide Pellets 10g','baraki-pellets-10g'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
   ],
   'bed-bug': [
     ['Bedlam 200SL Insecticide 15ml','bedlam-200sl-15ml'],
     ['Bedlam 200SL Insecticide 50ml','bedlam-200sl-50ml'],
     ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
     ['Bedlam 200SL Insecticide 1L','bedlam-200sl-insecticide-1l'],
-    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
-    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g']
+    ['Kungunil 200SL Insecticide 100ml','kungunil-200sl-insecticide-100ml'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
   ],
   'cockroach': [
     ['Bipronex Cockroach Gel Bait 5g','bipronex-cockroach-gel-bait-5g'],
     ['Goliath Cockroach Gel 35g','goliath-gel-35g'],
-    ['Bedlam 200SL Insecticide 100ml','bedlam-200sl-insecticide-100ml'],
-    ['Fendona 60 SC Insecticide 250ml','fendona-60-sc-insecticide-250ml'],
-    ['K-Othrine WG 250 Insecticide 20g','k-othrine-wg-250-insecticide-20g']
+    ['Cockrakill Cockroach Paste 50g','cockrakill-paste-50g'],
+    ['Mendeclean Cockroach Bait Gel 10g','mendeclean-cockroach-bait-gel-10g'],
+    ['Dudu-Stop 25EC Bedbug & Cockroach Killer','dudu-stop-25ec-bedbug-cockroach-killer-100-ml']
   ],
   'termite': [
     ['Termitop 450EC Termiticide 1L','termitop-450ec-termiticide-1l'],
-    ['Termitop 450EC Termiticide 500ml','termitop-450-ec-termiticide-500ml'],
     ['Premise 200SC Termiticide 1L','premise-200sc-termiticide-1l'],
-    ['Premise 200SC Termiticide 250ml','premise-200-sc-250ml'],
     ['BASF Advance Termite Bait Stations 10-Pack','basf-advance-termite-bait-stations-10-pack'],
     ['Pestoptek Termite Monitoring Bait Stations 6-Pack','pestoptek-termite-monitoring-stations-6-pack']
   ],
@@ -238,7 +236,7 @@ const SERVICE_PRODUCT_CARDS = {
     ['Atraprat Rodent Control 135g','atraprat-135g'],
     ['Guardian Rodent Bait Station 1pc','guardian-rodent-bait-station-1pc'],
     ['Storm Wax Block Rodenticide Bait 3kg','storm-wax-block-bait-rodenticide-3kg'],
-    ['Reusable Rat and Mouse Trap','rat-trap-for-home-reusable-mouse-rodent-trap']
+    ['Rat Trap for Home – Reusable Mouse and Rodent Trap','rat-trap-for-home-reusable-mouse-rodent-trap']
   ]
 };
 const pestProductCardsHtml = slug => {
