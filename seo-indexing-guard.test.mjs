@@ -11,7 +11,7 @@ const homepage = readFileSync('index.html', 'utf8');
 const mobileShell = readFileSync('mobile-shell/app.js', 'utf8');
 const sitemap = readFileSync('sitemap.xml', 'utf8');
 const productSitemap = readFileSync('sitemap-products.xml', 'utf8');
-const napFiles = ['index.html','nairobi.html','about.html','contact.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html','services/property-manager-construction-pest-control-kenya.html'];
+const napFiles = ['index.html','nairobi.html','about.html','contact.html','checkout.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html','services/property-manager-construction-pest-control-kenya.html'];
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -36,6 +36,17 @@ assert.ok(generator.includes("availability: 'https://schema.org/'"), 'product of
 assert.doesNotMatch(sitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'root sitemap must exclude batch directories and product query routes');
 assert.doesNotMatch(productSitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'product sitemap must contain only canonical product pages');
 
+const sourceNap = {
+  'seo-product-extras.mjs': '254789514060',
+  'seo-extras.mjs': '+254 789 514 060',
+  'seo-pest/build.mjs': '+254 789 514 060',
+  'services/build-services.mjs': '+254789514060'
+};
+for (const [file, contact] of Object.entries(sourceNap)) {
+  const source = readFileSync(file, 'utf8');
+  assert.ok(source.includes(contact), file + ': source generator must use the official contact number');
+  assert.doesNotMatch(source, /254748888230|\+254 748 888 230/, file + ': source generator must not use the retired contact number');
+}
 for (const file of napFiles) {
   const html = readFileSync(file, 'utf8');
   assert.doesNotMatch(html, /254748888230|\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
