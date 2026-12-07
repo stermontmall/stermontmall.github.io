@@ -44,6 +44,7 @@ const imageKitUrl = createRequire(import.meta.url)('./imagekit-url.js');
 import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
+import { createProductReviewMap, reviewsForProduct } from './product-review-matching.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
 import { HUBS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
@@ -289,15 +290,13 @@ for (const warning of readiness.warnings) console.warn('[index-readiness] ' + wa
 if (readiness.errors.length) throw new Error('Product indexing readiness failed: ' + readiness.errors.join('; '));
 console.log('[index-readiness] ' + readiness.count + ' product rows passed structural publishing checks.');
 // Reviews are included only when an explicitly supplied, approved local export exists.
-// No legacy Neon API is queried; absent verified review data means no rating/review markup.
+// No legacy database API is queried; absent exact-SKU review data means no rating/review markup.
 function getReviews() {
   try { return process.env.REVIEWS_JSON ? JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8')) : []; }
   catch { return []; }
 }
-const normName = n => tidy(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const reviewMap = {};
-getReviews().forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
-const reviewsFor = p => reviewMap[normName(p.name)] || [];
+const reviewMap = createProductReviewMap(getReviews());
+const reviewsFor = p => reviewsForProduct(reviewMap, p);
 const reviewLd = list => list.length ? {
   aggregateRating: { '@type': 'AggregateRating', ratingValue: (list.reduce((a, r) => a + Number(r.rating), 0) / list.length).toFixed(1), reviewCount: String(list.length), bestRating: '5', worstRating: '1' },
   review: list.slice(0, 10).map(r => ({ '@type': 'Review', reviewRating: { '@type': 'Rating', ratingValue: String(r.rating), bestRating: '5', worstRating: '1' }, author: { '@type': 'Person', name: r.reviewer || 'Customer' },
@@ -780,9 +779,16 @@ for (const p of pageProducts) {
   const cleanDescription = cleanProductDescriptionText(p.description);
   const packSize = String(p.variant_label || p.unit || '').trim();
   const productHeading = packSize && !labelInName(p.name, packSize) ? p.name + ' (' + packSize + ')' : p.name;
-  const title = productHeading + ' Price in Kenya | ' + BRAND;
-  const desc = 'Buy ' + productHeading + ' in Kenya at ' + money(p.price) + '. Pay via M-Pesa, pick up at Sarit Centre Westlands, or get delivery across all 47 counties.';
-  const h1 = productHeading, tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
+  const generatedTitle = pdpTitle(productHeading, ctx);
+  const storedTitle = String(p.meta_title || p.seo_title || '').trim();
+  const title = storedTitle && (!packSize || labelInName(storedTitle, packSize)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
+  const generatedDescription = pdpDescription(productHeading, ctx, cleanDescription);
+  const storedDescription = String(p.meta_description || '').trim();
+  const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\\bPRODUCT\\s+(?:OVERVIEW|SUMMARY)\\b/i.test(storedDescription) && (!packSize || labelInName(storedDescription, packSize));
+  const desc = storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
+  const approvedHeading = approvedName && packSize && !labelInName(approvedName, packSize) ? approvedName + ' (' + packSize + ')' : approvedName;
+  const h1 = approvedHeading ? buyName(approvedHeading) : pdpH1(productHeading, ctx), tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
   // Pack-size aliases must keep their own approved SEO name; copying the group heading
   // made 100 ml / 250 ml links display the 1 litre heading in the mobile catalogue.
