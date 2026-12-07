@@ -64,5 +64,35 @@ for (const file of categoryFiles) {
   }
   categoriesChecked++;
 }
+const propertyServicePath = 'services/property-manager-construction-pest-control-kenya.html';
+const propertyService = readFileSync(propertyServicePath, 'utf8');
+assert.match(propertyService, /<link rel="canonical" href="https:\/\/stermontarcade\.co\.ke\/services\/property-manager-construction-pest-control-kenya\.html">/);
+assert.ok(propertyService.includes('Request a quotation'), 'commercial service without verified price must ask for a quotation');
+assert.ok(!/KSh NaN|NaN to NaN/.test(propertyService), 'quote-only service must not render invalid price values');
+assert.ok(propertyService.includes('WhatsApp') && propertyService.includes('254789514060'), 'commercial service must use the official WhatsApp contact');
+const serviceScripts = [...propertyService.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+const serviceNodes = [];
+const collectService = value => {
+  if (Array.isArray(value)) return value.forEach(collectService);
+  if (!value || typeof value !== 'object') return;
+  serviceNodes.push(value);
+  Object.values(value).forEach(collectService);
+};
+for (const match of serviceScripts) collectService(JSON.parse(match[1]));
+const serviceNode = serviceNodes.find(node => node['@type'] === 'Service' && node.name === 'Property Manager & Construction Pest Control');
+assert.ok(serviceNode, 'property management service schema must exist');
+assert.ok(!serviceNode.offers, 'quote-only service must not publish an invented price offer');
+for (const slug of ['pest-control-fumigation','termite-control','bed-bug-killers','cockroach-ant-killers','rodent-control','pest-monitoring-inspection-tools']) {
+  assert.ok(propertyService.includes('/c/' + slug + '.html'), 'property service must link to relevant product category ' + slug);
+}
+const serviceIndex = readFileSync('services/index.html', 'utf8');
+assert.ok(serviceIndex.includes('/services/property-manager-construction-pest-control-kenya.html'), 'services index must link to the new commercial vertical');
+const nairobiPage = readFileSync('nairobi.html', 'utf8');
+for (const slug of ['hotel-pest-control-fumigation-kenya','restaurant-commercial-kitchen-pest-control-kenya','school-pest-control-fumigation-kenya','warehouse-factory-pest-control-fumigation-kenya','property-manager-construction-pest-control-kenya']) {
+  assert.ok(nairobiPage.includes('/services/' + slug + '.html'), 'Nairobi page must link to commercial service ' + slug);
+}
+for (const slug of ['hotel-pest-control-fumigation-kenya','restaurant-commercial-kitchen-pest-control-kenya','school-pest-control-fumigation-kenya','warehouse-factory-pest-control-fumigation-kenya']) {
+  assert.ok(readFileSync('services/' + slug + '.html', 'utf8').includes('254789514060'), slug + ' must use the official WhatsApp number');
+}
 console.log('seo-generated-rendering: ' + checked + ' product pages and ' + categoriesChecked + ' category pages passed description, canonical, image and JSON-LD checks.');
 await import('./seo-indexing-guard.test.mjs');
