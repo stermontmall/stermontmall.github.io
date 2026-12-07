@@ -6,17 +6,17 @@ export const SAFE_META = Object.freeze({
   'hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html': {
     id: '68b3c494-c5b6-40fa-bc7c-604c8494444c',
     canonical: 'https://stermontarcade.co.ke/p/hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html',
-    description: 'Hisense 55A6QKEN 55-inch 4K UHD Smart TV bundle with TV Guard and wall mount. View listing details in Kenya; pay by M-Pesa.'
+    description: 'Hisense 55A6QKEN 55-inch 4K UHD Smart TV bundle with TV Guard and wall mount. Check listing details, price and delivery options in Kenya; pay by M-Pesa.'
   },
   'hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html': {
     id: '07d7b8eb-8bd3-490c-b957-ef3d590247bc',
     canonical: 'https://stermontarcade.co.ke/p/hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html',
-    description: 'Hisense REF205DR double-door fridge with water dispenser and 205-litre capacity. Check Kenya listing and delivery options; M-Pesa checkout.'
+    description: 'Hisense REF205DR double-door fridge with water dispenser and 205-litre capacity. Check listing details, price and delivery options in Kenya; pay by M-Pesa.'
   },
   'samsung-galaxy-a06-4gb-ram-64gb.html': {
     id: '36286ea8-ff7d-44af-b21b-db7a29729469',
     canonical: 'https://stermontarcade.co.ke/p/samsung-galaxy-a06-4gb-ram-64gb.html',
-    description: 'Samsung Galaxy A06 with 4GB RAM and 64GB storage. Check the Kenya listing, price and delivery options; M-Pesa checkout.'
+    description: 'Samsung Galaxy A06 with 4GB RAM and 64GB storage. Check the listed phone details, current price and delivery options in Kenya before M-Pesa checkout.'
   },
   'von-twin-tub-semi-automatic-washing-machine-7-5kg-7-5-kg.html': {
     id: '845a4fb6-d3b7-4e47-8c7e-e1e15a2fa881',
