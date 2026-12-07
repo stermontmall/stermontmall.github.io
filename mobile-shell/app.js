@@ -319,7 +319,7 @@ function syncProductMeta() {   // tab title + address follow the open product (a
     : queryProduct ? '/p/' + encodeURIComponent(requestedProduct) + '.html'
     : (/^\/p\/[^/]+\.html$/i.test(location.pathname) || /^\/c\/[^/]+\.html$/i.test(location.pathname)) ? location.pathname
     : cu !== '/' ? cu : '/';
-  const canonicalUrl = new URL(canonicalPath || '/', location.origin).href;
+  const canonicalUrl = new URL(canonicalPath || '/', 'https://stermontarcade.co.ke').href;
   const canonicalLink = document.querySelector('link[rel="canonical"]');
   const ogUrl = document.querySelector('meta[property="og:url"]');
   const robotsMeta = document.querySelector('meta[name="robots"]');
