@@ -497,6 +497,32 @@
           "Do hotels need recurring pest-control visits?",
           "The schedule depends on the property, pest history, food handling, building conditions and inspection findings. Agree monitoring frequency and reporting responsibilities."
         ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "name": "Pest Control & Fumigation"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "name": "Bed Bug Killers"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "name": "Cockroach & Ant Killers"
+        },
+        {
+          "slug": "rodent-control",
+          "name": "Rodent Control"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "name": "Mosquito & Fly Control"
+        },
+        {
+          "slug": "sprayers-equipment",
+          "name": "Sprayers & Equipment"
+        }
       ]
     },
     {
@@ -553,6 +579,32 @@
           "What should a school pest-control report contain?",
           "Record the date, areas inspected, pest evidence, work completed, precautions, recommendations and any follow-up required."
         ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "name": "Pest Control & Fumigation"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "name": "Bed Bug Killers"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "name": "Cockroach & Ant Killers"
+        },
+        {
+          "slug": "rodent-control",
+          "name": "Rodent Control"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "name": "Mosquito & Fly Control"
+        },
+        {
+          "slug": "termite-control",
+          "name": "Termite Control"
+        }
       ]
     },
     {
@@ -609,6 +661,32 @@
           "What records should a warehouse retain?",
           "Keep visit dates, areas inspected, findings, treatment details, precautions, monitoring results and outstanding corrective actions."
         ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "name": "Pest Control & Fumigation"
+        },
+        {
+          "slug": "rodent-control",
+          "name": "Rodent Control"
+        },
+        {
+          "slug": "fumigation-chemicals",
+          "name": "Fumigation Chemicals"
+        },
+        {
+          "slug": "pest-monitoring-inspection-tools",
+          "name": "Pest Monitoring & Inspection Tools"
+        },
+        {
+          "slug": "insect-light-traps-uv-lamps",
+          "name": "Insect Light Traps & UV Lamps"
+        },
+        {
+          "slug": "sprayers-equipment",
+          "name": "Sprayers & Equipment"
+        }
       ]
     },
     {
@@ -721,6 +799,32 @@
           "What should a manager tell the provider?",
           "Describe the pest, sighting locations, kitchen layout, operating hours, food storage, previous treatments and food-safety or procurement documentation requirements."
         ]
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "name": "Pest Control & Fumigation"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "name": "Cockroach & Ant Killers"
+        },
+        {
+          "slug": "mosquito-fly-control",
+          "name": "Mosquito & Fly Control"
+        },
+        {
+          "slug": "rodent-control",
+          "name": "Rodent Control"
+        },
+        {
+          "slug": "disinfectants-hygiene",
+          "name": "Disinfectants & Hygiene"
+        },
+        {
+          "slug": "insect-light-traps-uv-lamps",
+          "name": "Insect Light Traps & UV Lamps"
+        }
       ]
     },
     {
@@ -889,6 +993,89 @@
           "What details are needed for a quote?",
           "Provide the business location, size, pest sightings, affected areas, operating hours, food-handling arrangements and any documentation requirements."
         ]
+      ]
+    },
+    {
+      "slug": "property-managers-construction-pest-control-kenya",
+      "name": "Property Manager & Construction Pest Control",
+      "h1": "Pest Control, Termite Inspection & Treatment Planning for Property Managers and Construction Projects in Kenya",
+      "short": "Inspection-led pest management for rental portfolios, multi-unit properties, renovation sites and new builds.",
+      "metaTitle": "Property Manager & Construction Pest Control Kenya | Stermont Arcade",
+      "metaDesc": "Pest and termite management for property managers, landlords and construction teams in Kenya. Plan inspections, treatment and follow-up. Request a site quote.",
+      "priceMin": 3500,
+      "priceMax": 25000,
+      "priceOpen": true,
+      "priceNote": "Indicative range for standard pest-control jobs. Multi-unit, structural and pre-construction work is quoted after a site assessment.",
+      "intro": [
+        "Property managers and construction teams need a clear view of pest activity before tenants move in, during renovation and while a building is occupied. A single treatment is not always enough: the inspection should identify the pest, the affected areas, likely entry points, moisture or waste conditions and whether the work is a routine treatment or a structural issue.",
+        "Stermont Arcade accepts enquiries for rental apartments, managed estates, offices, retail premises, renovation projects and new-build sites. The first step is to share the property location, building type, occupancy status and the issue reported. We confirm whether the requested service can be scheduled, arrange an assessment where needed and provide the scope and quotation before work begins."
+      ],
+      "included": [
+        "Site discussion and inspection planning based on the building type, reported pest and access conditions",
+        "Assessment of visible activity, entry points, affected rooms, common areas and service spaces",
+        "Pest-control options for bed bugs, cockroaches, ants, rodents, mosquitoes and other identified pests",
+        "Termite inspection and treatment planning where the building condition and product label support the proposed work",
+        "Practical preparation, occupant communication, re-entry and aftercare instructions for the agreed treatment",
+        "A written scope, quotation and follow-up recommendation where the job requires more than one visit"
+      ],
+      "steps": [
+        "Send the property location, type, approximate size, occupancy status and the pest or construction concern.",
+        "We review the request and confirm whether a site assessment or additional information is needed.",
+        "The proposed scope, preparation requirements, schedule and quotation are shared for approval before treatment.",
+        "After the agreed work, the team provides the relevant aftercare instructions and any follow-up recommendation."
+      ],
+      "priceFactors": [
+        "Number of units, floors, rooms and shared areas included in the scope",
+        "Pest type, extent of activity, access requirements and whether monitoring or repeat visits are needed",
+        "Whether the request concerns an occupied building, renovation site or pre-construction stage",
+        "Travel, site access, preparation and any additional work agreed after inspection"
+      ],
+      "audience": "Property managers, landlords, estate managers, facilities teams, developers, contractors and building owners responsible for rental properties, offices, retail premises and construction sites.",
+      "areas": "Nairobi including Westlands, Kilimani, Karen, Kileleshwa, Lavington, Embakasi and Kasarani; other towns and counties are handled on request after location and scheduling confirmation.",
+      "guaranteeNote": "",
+      "faqs": [
+        {
+          "q": "Can you inspect several rental units in one visit?",
+          "a": "Share the number of units, building layout, access arrangements and the reported pest issue. We confirm whether the assessment can cover the full property and provide a scope before work is booked."
+        },
+        {
+          "q": "Can you plan termite treatment before construction?",
+          "a": "We can discuss a site assessment and treatment planning for the construction stage. The proposed method must match the site conditions and the selected product label; the scope and quotation are confirmed before work."
+        },
+        {
+          "q": "Do tenants need to leave during treatment?",
+          "a": "That depends on the pest, treatment method, product label and affected areas. The agreed plan includes preparation and re-entry instructions before the visit."
+        },
+        {
+          "q": "How do I request a portfolio or multi-property quote?",
+          "a": "Send the property locations, number of buildings or units, pest concerns and preferred schedule on WhatsApp. We review the information and confirm the next step and any site-assessment requirements."
+        }
+      ],
+      "shopCategories": [
+        {
+          "slug": "pest-control-fumigation",
+          "name": "Pest Control & Fumigation"
+        },
+        {
+          "slug": "termite-control",
+          "name": "Termite Control"
+        },
+        {
+          "slug": "bed-bug-killers",
+          "name": "Bed Bug Killers"
+        },
+        {
+          "slug": "cockroach-ant-killers",
+          "name": "Cockroach & Ant Killers"
+        },
+        {
+          "slug": "rodent-control",
+          "name": "Rodent Control"
+        },
+        {
+          "slug": "sprayers-equipment",
+          "name": "Sprayers & Equipment"
+        }
       ]
     }
   ],
