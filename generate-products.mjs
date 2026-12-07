@@ -227,7 +227,7 @@ function productContentHtml(p) {
     return '<p>' + safe + '</p>';
   };
   return '<div class="box product-content"><h2 style="margin-top:0">More about ' + esc(p.name) + '</h2>' +
-    sections.map(s => '<section><h3>' + esc(s.heading) + '</h3>' + (s.paragraphs || []).map(paragraphHtml).join('') +
+    sections.map(s => '<section><h3>' + esc(sanitizeDescription(s.heading)) + '</h3>' + (s.paragraphs || []).map(paragraphHtml).join('') +
       (s.bullets && s.bullets.length ? '<ul>' + s.bullets.map(x => '<li>' + esc(sanitizeDescription(x)) + '</li>').join('') + '</ul>' : '') + '</section>').join('') + '</div>';
 }
 
@@ -644,7 +644,7 @@ rmSync('p', { recursive: true, force: true }); rmSync('c', { recursive: true, fo
 mkdirSync('p', { recursive: true }); mkdirSync('c', { recursive: true });
 const urls = [];
 
-const productPhotoAlt = p => { const name = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product'; const supplied = typeof p?.alt_text === 'string' ? p.alt_text.trim() : ''; const pack = typeof p?.pack_size === 'string' ? p.pack_size.trim() : ''; const fallback = name + (pack ? ' (' + pack + ')' : '') + ' - Stermont Arcade Kenya'; return esc(supplied && !/^undefined(?:\s+product photo)?$/i.test(supplied) ? supplied : fallback); };
+const productPhotoAlt = p => { const name = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product'; const supplied = typeof p?.alt_text === 'string' ? sanitizeDescription(p.alt_text).trim() : ''; const pack = typeof p?.pack_size === 'string' ? p.pack_size.trim() : ''; const fallback = name + (pack ? ' (' + pack + ')' : '') + ' - Stermont Arcade Kenya'; return esc(supplied && !/^undefined(?:\s+product photo)?$/i.test(supplied) ? supplied : fallback); };
 const thumb = p => { const u = (p.images || []).filter(Boolean)[0]; return u ? `<img src="${esc(optimizedImageUrl(u, 320))}" alt="${productPhotoAlt(p)}" width="320" height="320" loading="lazy" decoding="async">` : ''; };
 const card = p => `<li data-name="${esc(p.name)}" data-price="${Math.max(0, Number(p.price) || 0)}"><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${thumb(p)}${esc(p.name)}</a><span>${p.variants ? 'From ' : ''}${money(p.price)}</span></li>`;
 
@@ -772,7 +772,8 @@ for (const p of pageProducts) {
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
   const generatedTitle = pdpTitle(p.name, ctx);
   const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
-  const storedTitle = String(p.meta_title || p.seo_title || '').trim();
+  const rawStoredTitle = String(p.meta_title || p.seo_title || '').trim();
+  const storedTitle = LEAKED_DESCRIPTION_RE.test(rawStoredTitle) ? '' : rawStoredTitle;
   const title = storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
   const storedDescription = String(p.meta_description || '').trim();
