@@ -338,6 +338,50 @@
         "water heater repair Nairobi",
         "building maintenance contractor Kenya"
       ]
+    },
+    "hotel-pest-control-fumigation-kenya": {
+      "sections": [
+        {
+          "h": "Hotel pest management across guest and back-of-house areas",
+          "p": [
+            "A hotel inspection should cover more than guest bedrooms. Review reception, corridors, staff facilities, laundry, kitchens, food stores, waste holding areas, drains and external service spaces. Record the location of sightings and any previous treatment so the assessment can distinguish an isolated issue from a building-wide pattern.",
+            "For guest rooms, agree how rooms will be isolated and released for treatment. For kitchens and food stores, protect food, utensils and food-contact surfaces and schedule work around operations. The final plan should identify the treatment areas, preparation steps, access arrangements and any re-entry restrictions supplied by the product label."
+          ]
+        }
+      ]
+    },
+    "school-pest-control-fumigation-kenya": {
+      "sections": [
+        {
+          "h": "School and institutional treatment planning",
+          "p": [
+            "Schools, colleges and training centres need scheduling that takes account of learners, staff, visitors, dormitories, kitchens, washrooms, stores, playing fields and shared transport areas. Share the term dates, access windows, affected buildings and any safeguarding or site-entry requirements before requesting a quotation.",
+            "Treatment planning should specify which rooms are included, how food and teaching materials will be protected, who will communicate preparation instructions and when treated spaces can be used again. Any re-entry timing must follow the product label and the site-specific instructions provided before the job."
+          ]
+        }
+      ]
+    },
+    "warehouse-factory-pest-control-fumigation-kenya": {
+      "sections": [
+        {
+          "h": "Warehouse and grain-store inspection points",
+          "p": [
+            "For warehouses and grain stores, map receiving bays, loading doors, pallet zones, wall-floor junctions, roof voids, waste points and the routes used by staff and vehicles. Note the commodities stored, packaging condition, evidence of gnawing or insect activity and whether stock is held in bags, bins or bulk storage.",
+            "Stored-product pest management must distinguish insects associated with the commodity from general building pests. Do not apply a treatment to food, feed, grain, packaging or occupied storage areas unless the product label expressly permits that exact use. The quotation should state the treatment boundary, monitoring points, stock-protection steps and any downtime."
+          ]
+        }
+      ]
+    },
+    "restaurant-commercial-kitchen-pest-control-kenya": {
+      "sections": [
+        {
+          "h": "Restaurant, café and food-premises inspection",
+          "p": [
+            "Inspect food preparation areas, dry stores, cold rooms, dishwashing areas, drains, refuse points, delivery entrances and staff facilities. Cockroach, fly and rodent sightings should be recorded with the time, exact location and any nearby food, water or waste source so the treatment plan can address the conditions that support activity.",
+            "Agree the treatment window with the manager and protect ingredients, utensils, food-contact surfaces and customer areas. The site plan should state which areas are treated, what must be removed or covered, how cleaning is handled afterwards and when the kitchen can resume normal operation."
+          ]
+        }
+      ]
     }
   },
   "guides": {
