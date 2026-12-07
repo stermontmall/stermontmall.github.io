@@ -7,7 +7,8 @@
 // an FAQ (with FAQPage structured data), links to the right shop categories and related guides.
 import { readFileSync, writeFileSync, existsSync, readdirSync, appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-const shellProductLink = createRequire(import.meta.url)('./product-links.js');
+const productLinks = createRequire(import.meta.url)('./product-links.js');
+const crawlProductLink = productLinks.crawlProductLink;
 
 const MODEL = process.env.BLOG_MODEL || 'claude-sonnet-5-5';
 // FREE option: a Google Gemini API key (https://aistudio.google.com/apikey, no card needed) works instead of an Anthropic key.
@@ -198,7 +199,7 @@ for (let i = 0; i < 3; i++) {
 }
 if (problems.length) { save(); note('error', `Could not produce a draft that passes the checks. Last problems: ${problems.join('; ')}`); console.error('Could not produce a draft that passes the checks. Nothing written.'); process.exit(1); }
 
-const inline = s => esc(s).replace(/\[\[(\/[^|\]]+)\|([^\]]+)\]\]/g, (m, path, text) => { const q = path.match(/[?&]product=([a-z0-9-]+)/i); const target = q ? '/p/' + q[1] + '.html' : path; return allowed.has(target) ? '<a href="' + target + '">' + text + '</a>' : (path.startsWith('/c/') && categoryTarget(path) ? '<a href="' + categoryTarget(path) + '">' + text + '</a>' : text); }).replace(/\[\[|\]\]/g, '');
+const inline = s => esc(s).replace(/\[\[(\/[^|\]]+)\|([^\]]+)\]\]/g, (m, path, text) => { const q = path.match(/[?&]product=([a-z0-9-]+)/i); const target = q ? '/p/' + q[1] + '.html' : path; if (allowed.has(target) && /^\/p\//i.test(target)) return '<a data-crawl-link href="' + crawlProductLink(target.slice(3, -5)) + '">' + text + '</a>'; return allowed.has(target) ? '<a href="' + target + '">' + text + '</a>' : (path.startsWith('/c/') && categoryTarget(path) ? '<a href="' + categoryTarget(path) + '">' + text + '</a>' : text); }).replace(/\[\[|\]\]/g, '');
 const para = s => '<p>' + inline(s) + '</p>';
 const plain = s => String(s).replace(/\[\[\/[^|\]]+\|([^\]]+)\]\]/g, '$1').replace(/\[\[|\]\]/g, '');
 const parts = [art.title, art.answer, art.intro, art.closing, ...art.sections.flatMap(s => [s.heading, ...s.paragraphs, ...(s.bullets || [])]), art.table.caption, ...art.table.headers, ...art.table.rows.flat(), ...art.faq.flatMap(f => [f.q, f.a])].filter(Boolean).map(plain);
