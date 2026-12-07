@@ -16,6 +16,9 @@ on:
       - 'seo-audit.test.mjs'
       - 'product-review-matching.mjs'
       - 'product-review-matching.test.mjs'
+      - 'imagekit-url.js'
+      - 'imagekit-url.test.mjs'
+      - 'img-protect.js'
       - 'migrations/2026-12-01-product-content-lastmod-v8.sql'
       - 'product-content-lastmod-migration.test.mjs'
       - 'product-links.js'
@@ -289,6 +292,9 @@ jobs:
 
       - name: Test exact-SKU product review matching
         run: node product-review-matching.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15g-product-review-matching.log"
+
+      - name: Test ImageKit URL transforms and legacy first-party fallback
+        run: node imagekit-url.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15h-imagekit-url.log"
 
       - name: Audit generated product/category canonicals, JSON-LD, alt text and sitemap
         if: steps.live_catalogue.outputs.required == 'true'
