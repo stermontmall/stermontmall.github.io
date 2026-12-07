@@ -1,22 +1,22 @@
 {
  "services": {
-  "pest-control-fumigation-nairobi": 3462,
-  "solar-system-installation-kenya": 1233,
-  "cctv-smart-security-installation-nairobi": 1039,
-  "tv-mounting-audio-visual-setup-nairobi": 1075,
-  "agrovet-spraying-crop-consultancy-kenya": 1048,
-  "home-appliance-repair-nairobi": 1002,
-  "deep-cleaning-carpet-wash-nairobi": 1051,
-  "electrical-plumbing-maintenance-nairobi": 963,
-  "hotel-pest-control-fumigation-kenya": 825,
-  "school-pest-control-fumigation-kenya": 753,
-  "warehouse-factory-pest-control-fumigation-kenya": 764,
-  "hospital-healthcare-pest-control-kenya": 624,
-  "restaurant-commercial-kitchen-pest-control-kenya": 774,
-  "office-pest-control-fumigation-kenya": 632,
-  "church-pest-control-fumigation-kenya": 629,
-  "bar-butcheries-pest-control-fumigation-kenya": 641,
-  "property-managers-construction-pest-control-kenya": 970
+  "pest-control-fumigation-nairobi": 3458,
+  "solar-system-installation-kenya": 1229,
+  "cctv-smart-security-installation-nairobi": 1035,
+  "tv-mounting-audio-visual-setup-nairobi": 1071,
+  "agrovet-spraying-crop-consultancy-kenya": 1044,
+  "home-appliance-repair-nairobi": 998,
+  "deep-cleaning-carpet-wash-nairobi": 1047,
+  "electrical-plumbing-maintenance-nairobi": 959,
+  "hotel-pest-control-fumigation-kenya": 821,
+  "school-pest-control-fumigation-kenya": 749,
+  "warehouse-factory-pest-control-fumigation-kenya": 760,
+  "hospital-healthcare-pest-control-kenya": 620,
+  "restaurant-commercial-kitchen-pest-control-kenya": 770,
+  "office-pest-control-fumigation-kenya": 628,
+  "church-pest-control-fumigation-kenya": 625,
+  "bar-butcheries-pest-control-fumigation-kenya": 637,
+  "property-managers-construction-pest-control-kenya": 966
  },
  "guides": {
   "pest-control-cost-nairobi": 798,
@@ -51,6 +51,6 @@
   "snakes": 1077,
   "bats-and-birds": 1047,
   "locusts": 1025,
-  "index": 895
+  "index": 896
  }
 }
