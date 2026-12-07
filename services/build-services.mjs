@@ -180,6 +180,7 @@ const business = {
 
 
 const PEST_SERVICE_MATCH = /pest|fumigation|bed-bug|cockroach|termite|rodent/i;
+const PEST_PRICING_SLUGS = new Set(['pest-control-fumigation-nairobi','bed-bug-fumigation-nairobi','cockroach-control-kenya','termite-control-kenya','rodent-control-kenya']);
 const PEST_SERVICE_FAQS = [
   { q: 'How much does home fumigation cost in Nairobi?', a: 'Starting prices are KSh 2,500 for a bedsitter or studio, KSh 3,500 for a one-bedroom apartment, KSh 4,500 for a two-bedroom apartment and KSh 6,000 for a three-bedroom house or maisonette. The final quote depends on the pest, inspection findings, property condition and treatment scope.' },
   { q: 'Are fumigation chemicals safe for children and pets?', a: 'Safety depends on the exact product, label directions, application site and exposure controls. Children, pets and other occupants must stay away for the period specified by the product label and technician. We provide site-specific preparation, ventilation and re-entry instructions before treatment.' },
@@ -241,7 +242,7 @@ const SERVICE_PRODUCT_CARDS = {
   ]
 };
 const pestProductCardsHtml = slug => {
-  const key = /bed-bug/.test(slug) ? 'bed-bug' : /cockroach/.test(slug) ? 'cockroach' : /termite/.test(slug) ? 'termite' : /rodent/.test(slug) ? 'rodent' : /pest|fumigation/.test(slug) ? 'pest' : '';
+  const key = /bed-bug/.test(slug) ? 'bed-bug' : /cockroach/.test(slug) ? 'cockroach' : /termite/.test(slug) ? 'termite' : /rodent/.test(slug) ? 'rodent' : slug === 'pest-control-fumigation-nairobi' ? 'pest' : '';
   if (!key) return '';
   return `<section class="service-products"><h2>Related pest-control products in our catalogue</h2><p>Browse the product pages for current prices, pack details and availability. Confirm suitability and label directions before purchase or application.</p><div class="service-product-grid">${SERVICE_PRODUCT_CARDS[key].map(([name, slug]) => {
     const href = slug.startsWith('/') ? slug : crawlProductLink(slug);
@@ -281,15 +282,16 @@ for (const s of data.services) {
   const ask = wa(`Hello Stermont Arcade, I would like a quote for ${s.name}. My location is: `);
   const isPestService = PEST_SERVICE_MATCH.test(s.slug);
   const serviceFaqs = isPestService ? [...s.faqs, ...PEST_SERVICE_FAQS] : s.faqs;
+  const hasResidentialPricing = PEST_PRICING_SLUGS.has(s.slug);
   const others = data.services.filter(x => x.slug !== s.slug);
   const jsonld = [
     { '@context': 'https://schema.org', '@type': 'Service', name: s.name, serviceType: s.name, description: s.metaDesc, url,
       provider: business, areaServed: business.areaServed,
       offers: { '@type': 'AggregateOffer', priceCurrency: 'KES', lowPrice: s.priceMin, highPrice: s.priceMax, url },
-      hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Residential and commercial pest treatments', itemListElement: [
+      ...(isPestService ? { hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Residential and commercial pest treatments', itemListElement: [
         ...RESIDENTIAL_PRICES.map(([name, price]) => ({ '@type': 'Offer', priceCurrency: 'KES', price, itemOffered: { '@type': 'Service', name } })),
         { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Commercial pest control and fumigation with site inspection' }, description: 'Custom quotation after site inspection.' }
-      ] } },
+      ] } } : {}) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: serviceFaqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
@@ -308,7 +310,7 @@ ${hero({
     chips: ['Quote after inspection', 'Pay by M-Pesa', 'Nairobi and all 47 counties', '5 years of experience']
   })}
 ${s.intro.map(p => `<p>${esc(p)}</p>`).join('')}
-${isPestService ? pestPricingHtml : ''}
+${hasResidentialPricing ? pestPricingHtml : ''}
 ${isPestService ? pestProductCardsHtml(s.slug) : ''}
 ${isPestService ? SERVICE_AREAS_HTML : ''}
 
