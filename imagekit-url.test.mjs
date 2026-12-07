@@ -19,7 +19,11 @@ console.log('ImageKit URL helper tests passed.');
 
 import { readFileSync } from 'node:fs';
 const helperSource = readFileSync(new URL('./imagekit-url.js', import.meta.url), 'utf8');
+const imageProtectionSource = readFileSync(new URL('./img-protect.js', import.meta.url), 'utf8');
 assert.doesNotMatch(helperSource, /supabase/i, 'ImageKit helper must not depend on legacy storage endpoints');
+assert.match(imageProtectionSource, /ik\\\.imagekit\\\.io\\\/w6hxfnwmw\\\/supabase\\\/tr:/i, 'legacy ImageKit proxy path remains recognized');
+assert.match(imageProtectionSource, /stermontarcade\\\.co\\\.ke\\\/product-photos/i, 'legacy ImageKit fallback is restricted to first-party product photos');
+assert.doesNotMatch(imageProtectionSource, /supabase\\\.co\\/storage/i, 'no Supabase storage endpoint may be used');
 const generator = readFileSync(new URL('./generate-products.mjs', import.meta.url), 'utf8');
 const mobileShell = readFileSync(new URL('./mobile-shell/app.js', import.meta.url), 'utf8');
 assert.match(generator, /imageKitUrl\(source, width\)/);
