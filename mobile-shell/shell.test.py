@@ -652,11 +652,13 @@ with sync_playwright() as p:
     p10 = c10.new_page(); p10.goto(f'{BASE}/?product=garden-set-250ml'); p10.wait_for_selector('#page-product.open', timeout=15000)
     check('explicit /?product=<slug> deep link stays on the customer shell route; SEO canonical remains /p/', p10.evaluate("location.pathname === '/' && location.search.startsWith('?product=')") and p10.locator('#page-product.open').count() == 1, p10.url)
     check('shell product deep link sets the product SEO canonical', p10.evaluate("new URL(document.querySelector('link[rel=canonical]').href).pathname") == '/p/garden-set-250ml.html', p10.evaluate("document.querySelector('link[rel=canonical]').href"))
-    check('query product route is noindex,follow while pointing at the static product canonical', p10.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow' and p10.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html')
+    check('query product route is noindex,follow', p10.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow', p10.locator('meta[name="robots"]').get_attribute('content'))
+    check('query product route uses the absolute production product canonical', p10.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html', p10.locator('link[rel="canonical"]').get_attribute('href'))
     c10.close()
     c10i = b.new_context(viewport={'width': 1280, 'height': 800}); mock_network(c10i)
     p10i = c10i.new_page(); p10i.goto(f'{BASE}/?item=garden-set-250ml'); p10i.wait_for_selector('#page-product.open', timeout=15000)
-    check('legacy ?item= route is also noindex,follow with the static product canonical', p10i.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow' and p10i.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html')
+    check('legacy ?item= route is also noindex,follow', p10i.locator('meta[name="robots"]').get_attribute('content') == 'noindex, follow', p10i.locator('meta[name="robots"]').get_attribute('content'))
+    check('legacy ?item= route uses the absolute production product canonical', p10i.locator('link[rel="canonical"]').get_attribute('href') == 'https://stermontarcade.co.ke/p/garden-set-250ml.html', p10i.locator('link[rel="canonical"]').get_attribute('href'))
     c10i.close()
 
     # Category pages intentionally retain their static SEO document; do not expect the app's bottom navigation.
