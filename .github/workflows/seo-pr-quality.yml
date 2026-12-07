@@ -19,6 +19,7 @@ on:
       - 'imagekit-url.js'
       - 'imagekit-url.test.mjs'
       - 'img-protect.js'
+      - '.github/workflows/seo-pr-quality.yml'
       - 'migrations/2026-12-01-product-content-lastmod-v8.sql'
       - 'product-content-lastmod-migration.test.mjs'
       - 'product-links.js'
