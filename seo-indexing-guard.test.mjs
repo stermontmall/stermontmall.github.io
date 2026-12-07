@@ -38,7 +38,7 @@ assert.doesNotMatch(productSitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'produc
 
 for (const file of napFiles) {
   const html = readFileSync(file, 'utf8');
-  assert.doesNotMatch(html, /254748888230|\\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
+  assert.doesNotMatch(html, /254748888230|\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
   assert.ok(html.includes('254789514060') || html.includes('+254 789 514 060'), file + ': official phone/WhatsApp number must be present');
 }
 
