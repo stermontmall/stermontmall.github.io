@@ -315,7 +315,7 @@ function syncProductMeta() {   // tab title + address follow the open product (a
   const canonicalPath = open ? productCanonicalUrl()
     : (/^\/p\/[^/]+\.html$/i.test(location.pathname) || /^\/c\/[^/]+\.html$/i.test(location.pathname)) ? location.pathname
     : cu !== '/' ? cu : '/';
-  const canonicalUrl = new URL(canonicalPath || '/', location.origin).href;
+  const canonicalUrl = new URL(canonicalPath || '/', 'https://stermontarcade.co.ke').href;
   const canonicalLink = document.querySelector('link[rel="canonical"]');
   const ogUrl = document.querySelector('meta[property="og:url"]');
   const robotsMeta = document.querySelector('meta[name="robots"]');
@@ -995,7 +995,7 @@ function openDeepLink(slug) {   // the full product page for a /?product=<slug> 
   deepOpen = true;
   // Set the SEO URL from the requested deep-link slug before rendering the overlay.
   // This covers legacy ?product= links as well as direct /p/<slug>.html visits.
-  const deepCanonical = new URL('/p/' + encodeURIComponent(PRODUCT_ROUTE_SLUG || slug) + '.html', location.origin).href;
+  const deepCanonical = new URL('/p/' + encodeURIComponent(PRODUCT_ROUTE_SLUG || slug) + '.html', 'https://stermontarcade.co.ke').href;
   const deepCanonicalLink = document.querySelector('link[rel="canonical"]');
   const deepOgUrl = document.querySelector('meta[property="og:url"]');
   if (deepCanonicalLink) deepCanonicalLink.href = deepCanonical;
