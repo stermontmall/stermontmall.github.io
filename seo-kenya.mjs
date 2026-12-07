@@ -309,7 +309,7 @@ const CURATED_PEST_GUIDES = [
     slug: 'eliminate-german-cockroaches-nairobi-kitchens-apartments',
     title: 'How to Eliminate German Cockroaches in Nairobi Kitchens & Apartments',
     metaTitle: 'German Cockroach Control Nairobi: Kitchen & Apartment Guide',
-    desc: 'A practical Nairobi guide to German cockroach inspection, gel bait, sanitation, apartment reinfestation and long-term professional control.'
+    desc: 'A practical Nairobi guide to German cockroach inspection, gel bait, sanitation, apartment reinfestation and long-term professional control.',
     category: 'cockroach-ant-killers', service: '/services/cockroach-control-kenya.html',
     intro: [
       'German cockroaches are difficult to control because they hide in warm, narrow spaces near food and water. Kitchens, refrigerator motors, cupboards, hinges, drains, appliance gaps and shared service ducts can all provide harbourage. Seeing a cockroach during the day can indicate that hiding places are crowded, but an inspection is needed to understand the spread.',
