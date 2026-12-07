@@ -9,6 +9,8 @@ const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
 const homepage = readFileSync('index.html', 'utf8');
 const mobileShell = readFileSync('mobile-shell/app.js', 'utf8');
+const sitemap = readFileSync('sitemap.xml', 'utf8');
+const productSitemap = readFileSync('sitemap-products.xml', 'utf8');
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -28,6 +30,10 @@ assert.ok(generator.includes("'@type': 'CollectionPage'"), 'category pages must 
 assert.ok(generator.includes("'@type': 'ItemList'"), 'category pages must expose their product list');
 assert.ok(generator.includes("'@type': 'BreadcrumbList'"), 'category pages must expose breadcrumb structured data');
 assert.ok(generator.includes("seller: { '@type': 'Organization'") && generator.includes('name: BRAND }'), 'product offers must identify Stermont Arcade as seller');
+assert.ok(generator.includes("shippingDestination: { '@type': 'DefinedRegion'") && generator.includes("addressCountry: 'KE'"), 'product offers must specify Kenya as the shipping destination');
+assert.ok(generator.includes("availability: 'https://schema.org/'"), 'product offers must declare availability');
+assert.doesNotMatch(sitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'root sitemap must exclude batch directories and product query routes');
+assert.doesNotMatch(productSitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'product sitemap must contain only canonical product pages');
 assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, follow'), 'homepage boot must detect and noindex product query URLs');
 assert.ok(homepage.includes("/p/'+encodeURIComponent(slug)+'.html"), 'homepage product query URLs must canonicalize to /p/');
 assert.ok(mobileShell.includes("robotsMeta.content = queryProduct ? 'noindex, follow'"), 'mobile shell must keep product query URLs noindex');
