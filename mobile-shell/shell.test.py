@@ -18,6 +18,7 @@ URL = f'http://127.0.0.1:{port}/'
 # ---- Neon storefront fixture: the shell's public catalogue requests are answered locally for deterministic browser tests ----
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 OK, BROKEN = 'https://img.test/ok.png', 'https://img.test/broken.jpg'
+IK_OK = 'https://ik.imagekit.io/w6hxfnwmw/products/test-ok.png'
 CATS_FIX = [
     dict(id=31, name='Outdoor & Garden', slug='farm-garden-tools', parent_id=None, sort_order=15, is_promo=False),
     dict(id=32, name='Garden Care', slug='garden-care', parent_id=31, sort_order=0, is_promo=False),
@@ -33,7 +34,7 @@ CATS_FIX = [
 def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK):
     return dict(id=id, slug=id, name=name, category_id=cat, price=str(price), old_price=str(old), stock=stock, featured=featured, product_code='STM-' + str(id).upper(),
                 images=[img] if img else [], unit=None, variant_group=group, variant_label=label)
-ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True)]
+ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True, img=IK_OK)]
 ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', label=l)
          for l, pr in [('1 Litre', 6450), ('250 ml', 1550), ('100 ml', 690), ('50 ml', 390)]]
 ROWS += [row(f'outdoor-{i}', 32, f'Garden Hose Nozzle {i}', 300 + i * 250, 300 + i * 250 + 60 * (i % 3)) for i in range(1, 6)]
@@ -150,20 +151,13 @@ def mock_network(ctx):
             return route.fulfill(status=200, content_type='image/png', body=PNG)
         if url.endswith('https://img.test/broken.jpg'):
             return route.abort()
-        # Static homepage/product fixtures can contain real catalogue image URLs.
-        # Keep those requests deterministic in CI while still exercising the actual
-        # ImageKit proxy URL shape and browser fallback logic. Any public Supabase
-        # Storage bucket counts (product-images, service-media, ...): the shell wraps
-        # every Supabase photo, and an unmocked one would abort and fail the
-        # "unexpected failed requests" check at the end of this script.
-        if 'supabase.co/storage/v1/object/public/' in url or 'https://stermontarcade.co.ke/product-photos/' in url:
+        # Keep catalogue image requests deterministic while exercising clean ImageKit asset transforms.
+        if 'ik.imagekit.io/w6hxfnwmw/tr:' in url:
             return route.fulfill(status=200, content_type='image/png', body=PNG)
-        if 'ik.imagekit.io/w6hxfnwmw/products/' in url:
+        if 'https://stermontarcade.co.ke/product-photos/' in url:
             return route.fulfill(status=200, content_type='image/png', body=PNG)
         return route.abort()
     ctx.route('https://ik.imagekit.io/**', imagekit_proxy)
-    ctx.route('https://oewvtbnmyombbtggamor.supabase.co/storage/v1/object/public/**',
-              lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
     ctx.route('https://img.test/ok.png', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
     ctx.route('https://img.test/broken.jpg', lambda r: r.abort())
 
@@ -233,7 +227,7 @@ with sync_playwright() as p:
     check('2-column grid', pg.evaluate("getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length") == 2)
     check('discount badge renders, no invented star ratings', pg.locator('#grid .bg-sale').count() > 0 and pg.locator('#grid .stars').count() == 0)
     check('name comes from product-names.json when present', pg.locator('#grid .card[data-id="home-0"] p').first.inner_text() == 'Heavy-Duty Hot Plate Pro')
-    check('real product photo is rendered through ImageKit', pg.locator('#grid .card[data-id="home-0"] img').evaluate_all("(els) => els.some(img => img.src.includes('ik.imagekit.io/w6hxfnwmw/supabase/tr:') && img.src.endsWith('https://img.test/ok.png'))"))
+    check('real product photo is rendered through ImageKit', pg.locator('#grid .card[data-id="home-0"] img').evaluate_all("(els) => els.some(img => img.src.includes('ik.imagekit.io/w6hxfnwmw/tr:') && img.src.endsWith('/products/test-ok.png'))"))
     # Isolate the garden fixture category so its complete eight-item page is available without relying on scroll timing.
     pg.locator('#chips [data-chip="farm-garden-tools"]').click()
     pg.wait_for_selector('#grid .card[data-id="outdoor-broken"]', timeout=10000)
