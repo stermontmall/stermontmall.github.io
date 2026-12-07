@@ -19,6 +19,10 @@
     var img = e.target;
     // A photo delivered through the ImageKit proxy failed: retry the untouched original URL once, before any gallery fallback.
     if (img && img.tagName === 'IMG') {
+      // Keep the existing ImageKit Web Proxy URL path working, but only fall back to our own public product-photo files.
+      // This is an ImageKit URL path, not a Supabase storage endpoint; never unwrap to a third-party or database host.
+      var legacyIk = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/supabase\/tr:[^\/]+\/(https:\/\/stermontarcade\.co\.ke\/product-photos\/[^?#]+)$/i.exec(img.getAttribute('src') || '');
+      if (legacyIk) { e.stopImmediatePropagation(); img.src = legacyIk[1]; return; }
       var ik = /^https:\/\/ik\.imagekit\.io\/w6hxfnwmw\/tr:[^\/]+\/(.+)$/i.exec(img.getAttribute('src') || '');
       if (ik) { e.stopImmediatePropagation(); img.src = 'https://ik.imagekit.io/w6hxfnwmw/' + ik[1]; return; }
     }
