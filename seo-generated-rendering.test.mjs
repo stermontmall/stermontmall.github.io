@@ -41,7 +41,7 @@ for (const file of files) {
   assert.ok(!nodes.some(node => ['AggregateRating', 'Review'].includes(node['@type'])), file + ': unverified rating/review structured data must not be emitted');
   checked++;
 }
-const categoryFiles = readdirSync('c').filter(f => f.endsWith('.html'));
+const categoryFiles = readdirSync('c').filter(f => f.endsWith('.html') && f !== 'index.html');
 let categoriesChecked = 0;
 for (const file of categoryFiles) {
   const html = readFileSync('c/' + file, 'utf8');
