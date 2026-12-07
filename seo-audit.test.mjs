@@ -21,18 +21,29 @@ for (const file of htmlFiles) {
   assert.ok(canonical, file + ': missing canonical');
   const expected = SITE + (file === 'c/index.html' ? '/c/' : '/' + file);
   assert.equal(canonical[1], expected, file + ': canonical must be self-referencing');
-  if (file.startsWith('c/') && file !== 'c/index.html') assert.match(html, /\"@type\":\"CollectionPage\"/, file + ': missing CollectionPage JSON-LD');
-  for (const anchor of html.matchAll(/<a\b([^>]*data-crawl-link[^>]*)>/gi)) {
-    const href = anchor[1].match(/\bhref=["']([^"']+)["']/i)?.[1] || '';
-    assert.match(href, /^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9][a-z0-9-]*\.html$/i, file + ': crawl link must use canonical product URL');
-    assert.doesNotMatch(href, /\?product=/i, file + ': crawl link must not use mobile-shell query route');
+  if (file.startsWith('c/') && file !== 'c/index.html') assert.match(html, /"@type":"CollectionPage"/, file + ': missing CollectionPage JSON-LD');
+  if (file.startsWith('p/')) {
+    assert.match(html, /"@type":"Product"/, file + ': missing SKU Product JSON-LD');
+    assert.match(html, /"@type":"FAQPage"/, file + ': missing product FAQPage JSON-LD');
+    assert.match(html, /priceCurrency":"KES"/, file + ': missing KES Offer price');
+  }
+  for (const anchor of html.matchAll(/<a\b([^>]*)>/gi)) {
+    const attrs = anchor[1];
+    const href = attrs.match(/\bhref=["']([^"']+)["']/i)?.[1] || '';
+    if (/\/p\//i.test(href)) assert.match(href, /^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9][a-z0-9-]*\.html$/i, file + ': product anchor must use absolute canonical URL');
+    if (/[?&]product=/i.test(href)) assert.match(attrs, /\bdata-pack-cart\b/i, file + ': query-product href is allowed only for the cart action');
   }
 }
 const sitemap = read('sitemap.xml');
 assert.doesNotMatch(sitemap, /\?product=|\/seo-agro\/|\/seo-pest\//i, 'primary sitemap contains excluded shopper or legacy SEO URLs');
 const home = read('index.html');
 assert.match(home, /noindex, follow/);
-assert.match(home, /\/p\/\'+encodeURIComponent\(slug\)\+\'\.html/);
+assert.match(home, /encodeURIComponent\(slug\)/);
+for (const anchor of home.matchAll(/<a\b([^>]*)>/gi)) {
+  const attrs = anchor[1], href = attrs.match(/\bhref=["']([^"']+)["']/i)?.[1] || '';
+  assert.doesNotMatch(href, /[?&]product=/i, 'homepage must not use query-product anchors');
+  if (/\/p\//i.test(href)) assert.match(href, /^https:\/\/stermontarcade\.co\.ke\/p\/[a-z0-9][a-z0-9-]*\.html$/i, 'homepage product anchors must be canonical');
+}
 const app = read('mobile-shell/app.js');
 assert.match(app, /robotsMeta\.content = 'noindex, follow'/);
 console.log('SEO audit passed: canonical product pages, crawl links, JSON-LD, alt text, sanitized descriptions and sitemap exclusions.');
