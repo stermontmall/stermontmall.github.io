@@ -15430,5 +15430,37 @@
     "image_source": "https://kapiltd.co.ke/wp-content/uploads/2024/10/AgriPest-Organic-75EC-800px.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "jacto-sb-20-v8-20261207",
+    "source": "https://shop.oshochem.com/product/jacto-sb-20/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-sb-20-v8-20261207_DmilvzTRh.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-sb-20-v8-20261207_DmilvzTRh.jpg",
+    "width": 800,
+    "height": 1067,
+    "bytes": 37879,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2026/04/IMG_9101.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "jacto-marca-sprayer-hh5-5l-official-v8-20261207",
+    "source": "https://shop.oshochem.com/product/jacto-marca-sprayer-hh5/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-marca-sprayer-hh5-5l-official-v8-20261207_3SX20KhDY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-marca-sprayer-hh5-5l-official-v8-20261207_3SX20KhDY.jpg",
+    "width": 269,
+    "height": 691,
+    "bytes": 29570,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Jacto-Marca-HH5.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
