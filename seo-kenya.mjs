@@ -282,6 +282,127 @@ ${faq.map(([q, a]) => `<h3>${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}
   } catch (e) { console.log('skip guide', c.slug, e.message); }
 }
 
+
+const CURATED_PEST_GUIDES = [
+  {
+    slug: 'best-bed-bug-killer-chemicals-kenya-2026',
+    title: 'Best Bed Bug Killer Chemicals in Kenya (2026 Price, Dilution & Fumigation Guide)',
+    metaTitle: 'Bed Bug Killer Chemicals Kenya: 2026 Buying Guide',
+    desc: 'Compare bed bug treatment products in Kenya, label checks, safe preparation, indicative prices and when to book a professional inspection.',
+    category: 'bed-bug-killers', service: '/services/bed-bug-fumigation-nairobi.html',
+    intro: [
+      'Choosing a bed bug product starts with confirming the pest and reading the current label. Bed bugs hide in mattress seams, bed frames, headboards, bedside furniture and cracks close to sleeping areas. Bites alone do not confirm an infestation, so look for insects, cast skins and spotting or arrange an inspection before buying a treatment.',
+      'Compare the exact formulation, pack size, intended application site, target pest, label directions and safety precautions. Do not assume that two products with similar names use the same dilution or application method. Use only the rate and method stated on the current product label; never guess a dilution or mix products unless the label specifically allows it.',
+      'Preparation matters. Reduce clutter around sleeping areas, bag washable textiles for laundering and make bed frames accessible if the label or technician requests it. Keep children, pets and other occupants away for the label-specified period, then follow ventilation, cleaning and re-entry instructions. Some infestations require monitoring or a follow-up visit because hidden insects or eggs may remain.'
+    ],
+    sections: [
+      ['How to compare bed bug products', 'Check the active ingredient and formulation, the target pests listed on the label, permitted surfaces, pack size, application equipment and any stated re-entry or ventilation requirements. Ask for the current label if a product description does not answer these questions.'],
+      ['When to choose professional treatment', 'A professional inspection is useful when several rooms are affected, the property is a hostel or hotel, the infestation keeps returning, or the correct treatment method is unclear. A written scope should identify rooms, preparation, treatment restrictions, re-entry instructions and follow-up criteria.']
+    ],
+    faqs: [
+      ['What is the best bed bug chemical in Kenya?', 'There is no single product that is right for every room or infestation. Match the current label, target pest, application site and treatment plan to the property.'],
+      ['Can I mix two bed bug chemicals?', 'Do not mix products unless both labels explicitly permit the combination and give compatible instructions.'],
+      ['How much does bed bug fumigation cost in Nairobi?', 'Residential starting prices are KSh 2,500 for a studio, KSh 3,500 for one bedroom, KSh 4,500 for two bedrooms and KSh 6,000 for a three-bedroom house. Final scope is confirmed after inspection.']
+    ]
+  },
+  {
+    slug: 'eliminate-german-cockroaches-nairobi-kitchens-apartments',
+    title: 'How to Eliminate German Cockroaches in Nairobi Kitchens & Apartments Permanently',
+    metaTitle: 'German Cockroach Control Nairobi: Kitchen Guide',
+    desc: 'A practical Nairobi guide to German cockroach inspection, gel bait, sanitation, apartment reinfestation and professional control.',
+    category: 'cockroach-ant-killers', service: '/services/cockroach-control-kenya.html',
+    intro: [
+      'German cockroaches are difficult to control because they hide in warm, narrow spaces near food and water. Kitchens, refrigerator motors, cupboards, hinges, drains, appliance gaps and shared service ducts can all provide harbourage. Seeing a cockroach during the day can indicate that hiding places are crowded, but an inspection is needed to understand the spread.',
+      'A lasting control plan combines inspection, targeted treatment, cleaning and exclusion. Gel bait may be appropriate in some sites, while other permitted treatments may be needed for cracks or harbourages. Follow the exact product label and avoid spraying over bait placements unless the label and technician allow it. Using several unrelated products at once can interfere with baiting or increase exposure.',
+      'Remove food residue, store dry goods in sealed containers, repair leaks, empty bins frequently and reduce clutter around appliances. In apartments, activity can return from adjoining units, shared ducts or service spaces, so property managers may need a coordinated inspection rather than treating only one kitchen.'
+    ],
+    sections: [
+      ['Gel bait, spray or powder?', 'The right format depends on the infestation, site, cockroach species and label directions. Gel bait targets feeding behaviour in suitable placements; sprays and dusts have different permitted uses and exposure considerations. Do not choose solely by pack size or a claim that a product works permanently.'],
+      ['Apartment and restaurant prevention', 'Seal suitable gaps, manage waste, remove standing water and coordinate treatment around food handling. Restaurants should protect food and utensils and keep affected areas closed for the period specified by the treatment plan.']
+    ],
+    faqs: [
+      ['Why do German cockroaches return after spraying?', 'Harbourages may remain untreated, eggs may hatch later, or cockroaches may enter from adjoining spaces. Inspection, targeted treatment and prevention need to work together.'],
+      ['Is cockroach gel safe around children and pets?', 'Use only as directed on the product label and place it where children and pets cannot access it. The technician should explain site-specific precautions.'],
+      ['Can you treat Nairobi apartments and restaurants?', 'Yes. Enquiries are accepted for homes, apartments and food premises, with the treatment scope and timing confirmed for each site.']
+    ]
+  },
+  {
+    slug: 'termite-control-cost-best-termiticides-kenya',
+    title: 'Termite Control Cost & Best Termiticides in Kenya (Termitop 450EC vs. Premise 200SC vs. Gladiator)',
+    metaTitle: 'Termite Control Cost Kenya: Termiticide Buying Guide',
+    desc: 'Compare termite-control methods and product-label checks in Kenya, understand inspection costs and plan pre- or post-construction protection.',
+    category: 'termite-control', service: '/services/termite-control-kenya.html',
+    intro: [
+      'Termite control begins with identifying the source and location of activity. Mud tubes, discarded wings, hollow-sounding timber and damaged door frames can be warning signs, but moisture damage and other causes should be ruled out during inspection. Soil, foundation, structural timber and furniture treatments are not interchangeable.',
+      'When comparing Termitop 450EC, Premise 200SC and Gladiator, verify the exact manufacturer, formulation, active ingredient, current Kenyan registration and label-approved application sites for the pack being considered. Do not infer dilution, protection period or suitability from a brand name alone. Use only the current label and ask a qualified pest-management professional if the intended site is not clearly covered.',
+      'The cost depends on whether the building is under construction or occupied, the treatment area, access, soil and moisture conditions, drilling requirements and whether monitoring is needed. A written inspection report should state the evidence found, the areas included, the treatment method, preparation and any follow-up.'
+    ],
+    sections: [
+      ['Pre-construction and post-construction termite treatment', 'Pre-construction work must be planned around the building stage and coordinated with the contractor. Post-construction treatment depends on access to foundations, soil and affected timber. Do not cover suspected activity before it has been assessed.'],
+      ['What to ask before buying a termiticide', 'Confirm the product identity, pack size, current label, permitted target and site, PPE, application method, re-entry requirements and disposal instructions. Ask for a site-specific quote rather than applying a generic rate to every building.']
+    ],
+    faqs: [
+      ['How much does termite treatment cost in Kenya?', 'A residential fumigation starting-price table is available on our service page, but termite soil or structural work may require a separate site inspection and quotation.'],
+      ['Can I use a termiticide around a finished house?', 'Only if the current product label permits the exact application site and method. Building access and construction details affect the safe treatment plan.'],
+      ['Does termite treatment guarantee termites never return?', 'No universal guarantee should be assumed. Protection depends on the product, application, soil, moisture, disturbance and ongoing inspection.']
+    ]
+  },
+  {
+    slug: 'diy-fumigation-vs-professional-pest-control-nairobi',
+    title: 'DIY Fumigation vs. Hiring a Professional Pest Control Company in Nairobi',
+    metaTitle: 'DIY Fumigation vs Professional Pest Control Nairobi',
+    desc: 'Compare DIY pest treatment with professional inspection in Nairobi: cost, product labels, exposure controls, follow-up and when to call a technician.',
+    category: 'pest-control-fumigation', service: '/services/pest-control-fumigation-nairobi.html',
+    intro: [
+      'DIY pest treatment can be suitable for a clearly identified, small problem when a product is labelled for the target pest and application site and the user can follow every safety direction. It is not simply a matter of buying the strongest spray. The label, formulation, surface, occupants, ventilation and re-entry requirements all matter.',
+      'Professional inspection is worth considering when pests are widespread, activity returns after treatment, several rooms or neighbouring units are affected, or the premises handles food or accommodates guests. A technician can assess harbourages, entry points and site restrictions before recommending a treatment plan. Commercial sites may also need documented service records and coordinated scheduling.',
+      'Compare the full cost rather than the price of a chemical alone. DIY costs can include product, suitable application equipment, protective equipment and repeat purchases. A professional quote should explain the inspection, areas included, treatment method, preparation, re-entry instructions, follow-up and any travel or documentation charges.'
+    ],
+    sections: [
+      ['When DIY may be reasonable', 'A small, isolated issue may be manageable when the pest is correctly identified, the product label clearly covers the intended use and all precautions can be followed. Never use a pesticide on an unlisted surface or improvise a dilution.'],
+      ['When to book professional pest control', 'Seek an inspection for bed bugs across multiple rooms, recurring German cockroaches, suspected termites in structural timber, rodent activity in food storage or infestations in hotels, restaurants, schools and warehouses.'],
+      ['What a good service quote should include', 'Ask for the pest identified, inspection findings, treatment areas, products or methods proposed, preparation requirements, re-entry timing, follow-up criteria and a written total price before work begins.']
+    ],
+    faqs: [
+      ['Is professional fumigation always more expensive?', 'Not necessarily. Compare the total cost of repeat DIY purchases and equipment with the full scope and follow-up included in a professional quote.'],
+      ['Do professional technicians provide re-entry instructions?', 'A responsible treatment plan should explain the exact product-specific preparation, ventilation, cleaning and re-entry directions.'],
+      ['Can I buy the chemical and book a technician?', 'Yes. You can browse the product catalogue and separately enquire about a professional inspection and treatment plan.']
+    ]
+  }
+];
+const curatedGuideLinks = CURATED_PEST_GUIDES.map(g => ({ href: `/guides/${g.slug}.html`, title: g.title }));
+for (const g of CURATED_PEST_GUIDES) {
+  try {
+    const category = cats.find(c => c.slug === g.category);
+    const items = (category?.items || []).slice(0, 6);
+    const productCards = items.length ? `<h2>Related products in the Stermont catalogue</h2><ul>${items.map(i => `<li><a href="${crawlProductLink(i.slug)}">${esc(unesc(i.name))}</a> — ${ksh(i.price)}</li>`).join('')}</ul>` : `<p>Browse the <a href="/c/${g.category}.html">related product category</a> for current listings and availability.</p>`;
+    const title = g.metaTitle;
+    const desc = g.desc;
+    const path = `/guides/${g.slug}.html`;
+    const faq = g.faqs;
+    const serviceLink = `<p>Need help with the site? <a href="${g.service}">View Stermont Arcade's related pest-control service</a> for starting prices, service coverage and booking details.</p>`;
+    const build = (pub, mod) => shell({
+      title, desc, path,
+      ld: { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'Article', headline: g.title, description: desc, mainEntityOfPage: SITE + path, datePublished: pub, dateModified: mod, author: { '@type': 'Organization', name: 'Stermont Arcade' }, publisher: { '@type': 'Organization', name: 'Stermont Arcade' } },
+        { '@type': 'BreadcrumbList', itemListElement: crumbs(['Home', SITE + '/'], ['Guides', SITE + '/guides/'], [g.title, SITE + path]).itemListElement },
+        { '@type': 'FAQPage', mainEntity: faq.map(([q,a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+        { '@type': 'ItemList', itemListElement: items.map((i,n) => ({ '@type': 'ListItem', position: n + 1, name: unesc(i.name), url: SITE + i.url })) }
+      ] },
+      body: `<nav class='bc'><a href='${SITE}/'>Home</a> › <a href='/guides/'>Guides</a> › ${esc(g.title)}</nav>
+<h1>${esc(g.title)}</h1><p class='meta'>Kenya buying and service guide · Updated ${month}</p>
+<div class='answer'><strong>Quick guidance:</strong> identify the pest, confirm the current product label and match the treatment to the property. For complex or recurring infestations, request an inspection before applying more chemicals.</div>
+${g.intro.map(p => `<p>${esc(p)}</p>`).join('')}
+${g.sections.map(([h,p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}
+${productCards}
+${serviceLink}
+<h2>Frequently asked questions</h2>${faq.map(([q,a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+<p>Check the product label and current product page before ordering. Pay by M-Pesa and confirm stock and delivery arrangements with Stermont Arcade.</p>`
+    });
+    stamp(path, `guides/${g.slug}.html`, build);
+  } catch (e) { console.log('skip curated pest guide', g.slug, e.message); }
+}
+
 // guides index
 try {
   if (cats.length) {
@@ -298,7 +419,8 @@ try {
 <h1>Cheapest prices in Kenya (bei nafuu)</h1>
 <p class='meta'>Prices checked ${month}</p>
 <p>Pick a category to see the lowest prices first. Everything is priced in KSh, you can pay by M-Pesa, and we deliver to all 47 counties. <em>Chagua aina ya bidhaa uone bei nafuu zaidi.</em></p>
-${sorted.map(c => `<div class='box'><a href='/guides/cheapest-${c.slug}-kenya.html'>Cheapest ${esc(c.label)} in Kenya</a><p>From ${ksh(c.min)}${c.sw ? ` · ${esc(c.sw)}` : ''}</p></div>`).join('\n')}`
+${sorted.map(c => `<div class='box'><a href='/guides/cheapest-${c.slug}-kenya.html'>Cheapest ${esc(c.label)} in Kenya</a><p>From ${ksh(c.min)}${c.sw ? ` · ${esc(c.sw)}` : ''}</p></div>`).join('\n')}
+<div class='box'><strong>Pest-control buying guides</strong>${curatedGuideLinks.map(g => `<p><a href='${g.href}'>${esc(g.title)}</a></p>`).join('')}</div>`
     });
     stamp('/guides/', 'guides/index.html', build);
   }
