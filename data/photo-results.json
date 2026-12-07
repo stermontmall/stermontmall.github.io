@@ -15462,5 +15462,37 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Jacto-Marca-HH5.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "osho-leader-bucket-sprayer-official-v8-20261207",
+    "source": "https://oshochem.com/oshoproduct/osho-leader-bucket-sprayer/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-leader-bucket-sprayer-official-v8-20261207_pBXOlr5T6L.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-leader-bucket-sprayer-official-v8-20261207_pBXOlr5T6L.jpg",
+    "width": 497,
+    "height": 735,
+    "bytes": 44056,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Osho-Leader.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "osho-standard-bucket-sprayer-official-v8-20261207",
+    "source": "https://oshochem.com/oshoproduct/osho-standard-bucket-sprayer/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-standard-bucket-sprayer-official-v8-20261207_uisc5wqN4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-standard-bucket-sprayer-official-v8-20261207_uisc5wqN4.jpg",
+    "width": 564,
+    "height": 756,
+    "bytes": 52400,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Osho-Standard.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
