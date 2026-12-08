@@ -1372,3 +1372,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: publish newly verified BM150 motorcycle spare parts STM-002653–STM-002655 (2026-12-04).
 
 // Rebuild trigger: correct three legacy motorcycle spare redirects to the motorcycle category (2026-12-04).
+
+// V8 catalogue rebuild trigger: generate JM100 and JM150 Snake Handling Tongs (STM-002722–STM-002723) from active Neon records; preserve canonical /p/<slug>.html crawl links and mobile-shell customer links (2026-12-08).
