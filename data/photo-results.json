@@ -15494,5 +15494,53 @@
     "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Osho-Standard.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "collapsible-snake-hook-12m",
+    "source": "https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/asi-collapsible-snake-hook-one-point-two-meter/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/collapsible-snake-hook-12m_mm64HCNOd.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/collapsible-snake-hook-12m_mm64HCNOd.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 21351,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.africansnakebiteinstitute.com/wp-content/uploads/2017/11/ASI_red_collapsible_hook_800x800.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "jm100-snake-tong",
+    "source": "https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-100-snake-tong/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jm100-snake-tong_Bqd8oEIcV.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jm100-snake-tong_Bqd8oEIcV.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 42920,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.africansnakebiteinstitute.com/wp-content/uploads/2019/09/ASI_JM100Tongs.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "jm150-snake-tong",
+    "source": "https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-150-snake-tong/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jm150-snake-tong_5KpaAy5gR.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jm150-snake-tong_5KpaAy5gR.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 44325,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.africansnakebiteinstitute.com/wp-content/uploads/2019/09/ASI_JM150_Tongs_RED.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
