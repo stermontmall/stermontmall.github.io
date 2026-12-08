@@ -2200,7 +2200,7 @@
   "lastmod": "2026-12-04T05:51:15.323Z"
  },
  "/p/ovados-300sc-insecticide-100ml.html": {
-  "hash": "7f72ad3ff5c41eea330b881eb9b19ff995d63f22",
+  "hash": "2e6ef692be3698ea3926faebbf9706b7c2a9c0b8",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/tecamin-raiz-organic-root-fertilizer-1l.html": {
@@ -2696,7 +2696,7 @@
   "lastmod": "2026-11-27T12:44:20.340Z"
  },
  "/p/tata-mida-imidacloprid-17-8-sl-50ml.html": {
-  "hash": "20434165ce396344a7577e913875d71858871095",
+  "hash": "59258460298f2efeda7249a796da2896a4caa1be",
   "lastmod": "2026-11-27T12:44:38.321Z"
  },
  "/p/norotraz-12-5-amitraz-100ml.html": {
@@ -3136,7 +3136,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/triger-5-ec-insecticide-250ml.html": {
-  "hash": "ffac1327873d2635e1b852297adfa262870fd2f0",
+  "hash": "b110fbe9c0afed479f8fbe69745eeeb761cc09a4",
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/agroz-bag-plus-hermetic-grain-storage-bag-100kg.html": {
@@ -3160,7 +3160,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/agripest-organic-75-ec-insecticide-100ml.html": {
-  "hash": "91810695bdb5e80b24a6ed671548852d2ab20a68",
+  "hash": "9717b46fd6471c3ceec205fa3d7094272e5edab9",
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/automatic-stainless-pigs-nipple-drinker-1pc.html": {
@@ -3172,7 +3172,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/agrimec-18-ec-miticide-1l.html": {
-  "hash": "d84b37b8cad4098fbdcd2c0a11d5a2db6fb37cd7",
+  "hash": "668af0f90934c79b132dd4937677961adc2f0663",
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/20-litre-poultry-bucket-with-automatic-cup-drinkers.html": {
@@ -3196,7 +3196,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/triger-5-ec-insecticide-50ml.html": {
-  "hash": "9612daf0655cb019a0228149b8e52d5dc61944de",
+  "hash": "e9e90eea21a19bf2623423b208fde33b3aa76f49",
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/flower-dudu-spray-1l.html": {
@@ -3230,6 +3230,18 @@
  "/p/iperion-50wp-copper-fungicide-1kg.html": {
   "hash": "c8d679dc7c63c2a00d051dd2e15207a68d19ab4b",
   "lastmod": "2026-12-08T10:28:49.904Z"
+ },
+ "/p/profile-440-ec-insecticide-1l.html": {
+  "hash": "1a7c660add41b7d2a8f6b9e71d00ba5773040cc7",
+  "lastmod": "2026-12-08T10:38:08.859Z"
+ },
+ "/p/taurus-500-sp-insecticide-1kg.html": {
+  "hash": "1f8cc533ca88ea3b3e54aaf5030e29f149e744a6",
+  "lastmod": "2026-12-08T10:38:08.859Z"
+ },
+ "/p/protap-500-wp-insecticide-400g.html": {
+  "hash": "0d2ac34be40c6d9764d3f34947d0e24af313fc58",
+  "lastmod": "2026-12-08T10:38:08.859Z"
  },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
@@ -3276,8 +3288,8 @@
   "lastmod": "2026-12-06"
  },
  "/c/crop-insecticides.html": {
-  "hash": "c07245f753010f4ea7de7417c27718dda1977687",
-  "lastmod": "2026-12-07"
+  "hash": "342875c4394b82810478fe6ac83957f3f6c0b3f9",
+  "lastmod": "2026-12-08"
  },
  "/c/pest-control-fumigation.html": {
   "hash": "b918045c470de7e6b478a6c697dcf3e8bbf4c10f",
@@ -3288,7 +3300,7 @@
   "lastmod": "2026-12-06"
  },
  "/c/agrovet.html": {
-  "hash": "3197cc54f61f6affc8cc988c287a493b43b7f0d2",
+  "hash": "e1cb15a6ed1cef55e64f8b7a0de9baf9a748f51b",
   "lastmod": "2026-12-08"
  },
  "/c/appliances.html": {
@@ -3344,8 +3356,8 @@
   "lastmod": "2026-12-07"
  },
  "/c/agrochemicals.html": {
-  "hash": "b79d13f89c70c50a351155d3bfa89324c30aadfb",
-  "lastmod": "2026-12-07"
+  "hash": "2765fd00b30df10e304aa7c0fb63535f2854e50a",
+  "lastmod": "2026-12-08"
  },
  "/c/tvs-audio.html": {
   "hash": "7f0c41fe5f2c1d80f5d4b5692a55047889c92b1b",
@@ -3368,11 +3380,11 @@
   "lastmod": "2026-12-06"
  },
  "/c/": {
-  "hash": "655a55d2939c744d228a58eed3fbf34587f02ec8",
+  "hash": "089a5a803a3ee00418aef6175b2055f384cf0138",
   "lastmod": "2026-12-08"
  },
  "/products.html": {
-  "hash": "2152a48f4189b9047a16b84db7b2b3006841f5a8",
+  "hash": "1753598d182af06dd818bb5270ae5513dd66c474",
   "lastmod": "2026-12-08"
  }
 }
