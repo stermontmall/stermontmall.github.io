@@ -15646,5 +15646,53 @@
     "source": "https://cdn.mafrservices.com/sys-master-root/h7d/h65/12456977661982/65401_Main.jpg?im=Resize%3D376",
     "ok": false,
     "error": "blocked competitor photo source: cdn.mafrservices.com"
+  },
+  {
+    "name": "profile-440-ec-1l-v8-20261208",
+    "source": "https://agriguardagrovet.co.ke/product/profile-440-ec/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/profile-440-ec-1l-v8-20261208_Vqbh73QT6.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/profile-440-ec-1l-v8-20261208_Vqbh73QT6.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 14410,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/23.-Profile-440-EC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "taurus-500-sp-1kg-v8-20261208",
+    "source": "https://agriguardagrovet.co.ke/product/taurus-500-sp/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/taurus-500-sp-1kg-v8-20261208_1vorq1dmd.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/taurus-500-sp-1kg-v8-20261208_1vorq1dmd.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 31817,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/30.-Taurus-500-SP.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "protap-500-wp-400g-v8-20261208",
+    "source": "https://agriguardagrovet.co.ke/product/protap-500-wp/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/protap-500-wp-400g-v8-20261208_xM1CfxGlI.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/protap-500-wp-400g-v8-20261208_xM1CfxGlI.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 26704,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/6.-Protap-500-WP.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
