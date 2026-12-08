@@ -862,3 +862,6 @@ collapsible-snake-hook-12m|https://www.africansnakebiteinstitute.com/shop/tongs-
 jm100-snake-tong|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-100-snake-tong/
 jm150-snake-tong|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-150-snake-tong/
 jm150-snake-tong|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-150-snake-tong/
+collapsible-snake-hook-12m|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/asi-collapsible-snake-hook-one-point-two-meter/
+jm100-snake-tong|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-100-snake-tong/
+jm150-snake-tong|https://www.africansnakebiteinstitute.com/shop/tongs-hooks-bagging-systems/jm-150-snake-tong/
