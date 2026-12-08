@@ -1,3 +1,4 @@
+// V8 catalogue rebuild trigger: publish STM-002732 Premier Knapsack Sprayer Pump 16L, STM-002733 Hand Sprayer Pump 1L, STM-002734 Pressure Sprayer Pump 8L (2026-12-08).
 // V8 catalogue rebuild: publish STM-002726 Profile 440 EC 1L, STM-002727 Taurus 500 SP 1kg, STM-002728 Protap 500 WP 400g (2026-12-08).
 // V8 catalogue publication refresh: rebuild active JM100 and JM150 snake tong pages and sitemap (2026-12-08).
 // V8: rebuild after publishing STM-002658 outdoor mesh fly-trap set in Neon on 2026-12-05.
