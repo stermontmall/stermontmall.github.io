@@ -1375,3 +1375,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Rebuild trigger: correct three legacy motorcycle spare redirects to the motorcycle category (2026-12-04).
 
 // V8 catalogue rebuild trigger: generate JM100 and JM150 Snake Handling Tongs (STM-002722–STM-002723) from active Neon records; preserve canonical /p/<slug>.html crawl links and mobile-shell customer links (2026-12-08).
+
+// V8 catalogue rebuild trigger: publish Metacop 450WP 1kg STM-002724 and Iperion 50WP 1kg STM-002725 from active Neon records (2026-12-08).
