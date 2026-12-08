@@ -15574,5 +15574,71 @@
     "image_source": "https://images-na.ssl-images-amazon.com/images/I/71noq3zLezS._UL500_.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "goodknight-insecticide-aerosol-600ml-v8-20261208",
+    "source": "https://kejanicleaning.co.ke/shop/pest-control/goodknight-m-insect-aerosol-600ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/goodknight-insecticide-aerosol-600ml-v8-20261208_Cos949aWdD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/goodknight-insecticide-aerosol-600ml-v8-20261208_Cos949aWdD.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 7258,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://kejanicleaning.co.ke/wp-content/uploads/2025/04/kejanicleaning.co.ke-kejani-cleaning-services-ltd-kejani-cleaning-services-ltd.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "raid-led-liquid-mosquito-killer-refill-33ml-v8-20261208",
+    "source": "https://kejanicleaning.co.ke/shop/pest-control/raid-led-liquid-electric-mosquito-killer-33ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/raid-led-liquid-mosquito-killer-refill-33ml-v8-20261208_w_V_W_ThN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/raid-led-liquid-mosquito-killer-refill-33ml-v8-20261208_w_V_W_ThN.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 52120,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://kejanicleaning.co.ke/wp-content/uploads/2023/10/Raid-LED-Liquid-Electric-Mosquito-Killer-33ml.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mortein-aik-lemon-aerosol-180ml-v8-20261208",
+    "source": "https://epepea.com/public/index.php/item/5177125",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-aik-lemon-aerosol-180ml-v8-20261208_aGOtseXtU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mortein-aik-lemon-aerosol-180ml-v8-20261208_aGOtseXtU.jpg",
+    "width": 960,
+    "height": 960,
+    "bytes": 15010,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://epepea.com/public/uploads/epepea-logo.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "bedlam-200sl-1l-v8-20261208",
+    "source": "https://agropests.com/products/bedlam-200sl-1l",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "metacop-450wp-1kg-v8-20261208",
+    "source": "https://agropests.com/products/metacop-450-wp-1-kg",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "iperion-50wp-1kg-v8-20261208",
+    "source": "https://agropests.com/products/iperion-50-wp-1-kg",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
   }
 ]
