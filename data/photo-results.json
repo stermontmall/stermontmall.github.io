@@ -15542,5 +15542,21 @@
     "image_source": "https://www.africansnakebiteinstitute.com/wp-content/uploads/2019/09/ASI_JM150_Tongs_RED.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "uvex-i-guard-plus-safety-goggles",
+    "source": "https://www.uvex-safety.com/en/products/safety-glasses/uvex-i-guard-goggles-9143377/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/uvex-i-guard-plus-safety-goggles_jRsLHmgCp.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/uvex-i-guard-plus-safety-goggles_jRsLHmgCp.jpg",
+    "width": 350,
+    "height": 350,
+    "bytes": 17075,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://d3rbxgeqn1ye9j.cloudfront.net/images/VZz-jB31QhaJWFkptlkv4f4gKEI6phf_j59SvQ4T2o0/w:350/h:350/fn:Y3NtX3V2ZXgtcGh5bm9taWMtY3V0LXByb3RlY3Rpb25fMDZlNWRiYmExOA:t/cb:fcbe2ff729e5cee6c191c0c43f4f7329badf3c8d/el:1/fq:jpeg:85:avif:70:webp:80/aHR0cHM6Ly9kM3JieGdlcW4xeWU5ai5jbG91ZGZyb250Lm5ldC9maWxlYWRtaW4vd3d3LnV2ZXgtc2FmZXR5LmNvbS8wMV9NZW51ZS1QaWNzL3V2ZXgtcGh5bm9taWMtY3V0LXByb3RlY3Rpb24uanBnPzE3MjI1OTg5ODI",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
