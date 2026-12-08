@@ -2964,7 +2964,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/mist-blower-2-stroke-14l.html": {
-  "hash": "2a95fb7e0d7d0a6cd193de639f53eca3812c8d2a",
+  "hash": "efc1f7224331dd64d9b4dbc6ab72668a99d1216d",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/falltrack-fall-armyworm-pheromone-trap-set.html": {
@@ -3208,11 +3208,11 @@
   "lastmod": "2026-12-07T03:41:06.946Z"
  },
  "/p/jacto-sb-20-battery-backpack-sprayer-20l.html": {
-  "hash": "ee4c4b59c666c66e96a59652066d70363ddb046f",
+  "hash": "fb276301a725cbb95c2c09927e11e422e9c01842",
   "lastmod": "2026-12-07T03:45:51.319Z"
  },
  "/p/osho-leader-bucket-sprayer.html": {
-  "hash": "3bb3c2c80ec59fb32b810154fa8be15ed6eee4b4",
+  "hash": "195d38ce9809cb5c3bd29d752ff0b38366335a44",
   "lastmod": "2026-12-07T03:46:21.451Z"
  },
  "/p/jm150-professional-snake-handling-tongs.html": {
@@ -3244,16 +3244,20 @@
   "lastmod": "2026-12-08T10:38:08.859Z"
  },
  "/p/pressure-sprayer-pump-8l.html": {
-  "hash": "ea7491532479f75055da2a6c2d0e795f1617eccb",
+  "hash": "89b3051fa1e98354f177de08ead1d4334e3e8e0d",
   "lastmod": "2026-12-08T15:40:53.845Z"
  },
  "/p/hand-sprayer-pump-1l.html": {
-  "hash": "6cc6300f72b75f596af196aa657b50ce25c73fc5",
+  "hash": "53d59b5dc5b0e3d2480f8ed972983e504e57ca70",
   "lastmod": "2026-12-08T15:40:53.845Z"
  },
  "/p/premier-knapsack-sprayer-pump-16l.html": {
-  "hash": "993020561184a80f6904e237b547d6f5fdc215ff",
+  "hash": "5a24800cf1d45d199b8917e1c69935217b1a0e78",
   "lastmod": "2026-12-08T15:40:53.845Z"
+ },
+ "/p/snow-knapsack-sprayer-pump-16l.html": {
+  "hash": "ac8388c94897e5c60e800f7cc4c770fd9aeca90b",
+  "lastmod": "2026-12-08T20:30:07.494Z"
  },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
@@ -3268,7 +3272,7 @@
   "lastmod": "2026-12-06"
  },
  "/c/sprayers-equipment.html": {
-  "hash": "3b4e838abc74045cbb9975b28e89c906651e1154",
+  "hash": "d44c0e7ae7035e4e0dbc275d0130499043646948",
   "lastmod": "2026-12-08"
  },
  "/c/printers-office-machines.html": {
@@ -3304,7 +3308,7 @@
   "lastmod": "2026-12-08"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "a2af1ab95ecd9a557bd8e8261c7ff1cb7dbba3d3",
+  "hash": "945089e9876b5703f5111076f872882c7e908dc7",
   "lastmod": "2026-12-08"
  },
  "/c/herbicides.html": {
@@ -3392,11 +3396,11 @@
   "lastmod": "2026-12-06"
  },
  "/c/": {
-  "hash": "5a0096f750a1f73fd1c3a849ad4e4b6ce61379a1",
+  "hash": "b427e44b2bab933d1d80ca2d40ed994c0e170f7e",
   "lastmod": "2026-12-08"
  },
  "/products.html": {
-  "hash": "5748d8209ef061c73f2d1bf27515620cc226e65d",
+  "hash": "fb1e177609a472bcc24369a46d0d00357900f9b1",
   "lastmod": "2026-12-08"
  }
 }
