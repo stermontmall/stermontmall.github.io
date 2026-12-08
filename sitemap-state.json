@@ -996,15 +996,15 @@
   "lastmod": "2026-11-24T15:05:26.455Z"
  },
  "/p/betacyde-25ec-insecticide-500ml.html": {
-  "hash": "2866e700a9da899ba2e52e4b1f68073c439f7a6f",
+  "hash": "71957cd22b8a612256f91264d226986528ff86bd",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/rapid-120ec-insecticide-1l.html": {
-  "hash": "fd6063f31a3bb4f35eb8810cb8f04d3db5229796",
+  "hash": "45547ff39eb1098ef64ee8abf2bdbad805261b01",
   "lastmod": "2026-11-24T15:05:26.455Z"
  },
  "/p/foscap-105-gr-nematicide-50g.html": {
-  "hash": "1bb7c04fdfa8ecc36094cdb5b905e8928627decc",
+  "hash": "91ddcdb889dd89ce50465a8f81e3160f71dcdfc9",
   "lastmod": "2026-11-24T15:05:26.455Z"
  },
  "/p/romectin-1-8-ec-250ml.html": {
@@ -1464,7 +1464,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/atom-2-5ec-insecticide-1l.html": {
-  "hash": "4891999e6113bbf5b4cdb425eeb317fdac2745e8",
+  "hash": "7cc1119f18bbefe0e4c3e76272bbd3ac6de8d9b3",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/goodknight-multi-insect-killer-aerosol-600ml.html": {
@@ -1500,7 +1500,7 @@
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/katrin-25ec-insecticide-1l.html": {
-  "hash": "a4f2511167b7f218091bb348d76f2e1916b910cc",
+  "hash": "ebde5ea8c00b3a43abf76ecbebe26ee6d9975f89",
   "lastmod": "2026-12-03T23:54:47.241Z"
  },
  "/p/pali-5-wp-insecticide-20g.html": {
@@ -3140,7 +3140,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/agroz-bag-plus-hermetic-grain-storage-bag-100kg.html": {
-  "hash": "4b586912c46734e8d9aa40a4d6c8fa5a4e9607f1",
+  "hash": "ce3801351deff15a6b1434117f57d041a991c1e8",
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/fugo-fast-gro-broiler-finisher-pellets-50kg.html": {
@@ -3223,6 +3223,14 @@
   "hash": "e612c429dc7c8a23a824793a3b5ee7faa512a99c",
   "lastmod": "2026-12-08T07:54:38.931Z"
  },
+ "/p/metacop-450wp-fungicide-1kg.html": {
+  "hash": "bf3a3c3c93dfd0449c34047920678d8a0007ac8f",
+  "lastmod": "2026-12-08T10:28:49.904Z"
+ },
+ "/p/iperion-50wp-copper-fungicide-1kg.html": {
+  "hash": "c8d679dc7c63c2a00d051dd2e15207a68d19ab4b",
+  "lastmod": "2026-12-08T10:28:49.904Z"
+ },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
   "lastmod": "2026-12-06"
@@ -3280,8 +3288,8 @@
   "lastmod": "2026-12-06"
  },
  "/c/agrovet.html": {
-  "hash": "ae81b1c24d73d2959a02fd6227f4ef13e95fa2c1",
-  "lastmod": "2026-12-07"
+  "hash": "3197cc54f61f6affc8cc988c287a493b43b7f0d2",
+  "lastmod": "2026-12-08"
  },
  "/c/appliances.html": {
   "hash": "1d8caeb84827fd0f11fb75c91c45b8ee28fbb478",
@@ -3360,11 +3368,11 @@
   "lastmod": "2026-12-06"
  },
  "/c/": {
-  "hash": "2f8cfaa0de049484997fd16db6f3c67e86ff2fad",
+  "hash": "655a55d2939c744d228a58eed3fbf34587f02ec8",
   "lastmod": "2026-12-08"
  },
  "/products.html": {
-  "hash": "4302f1ef6ee14e69c89f33ab2e48f60a46d58464",
+  "hash": "2152a48f4189b9047a16b84db7b2b3006841f5a8",
   "lastmod": "2026-12-08"
  }
 }
