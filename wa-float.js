@@ -1,4 +1,5 @@
-/* Floating WhatsApp button, shown on every public page so customers can ask about stock and delivery fees in one tap.
+/* Floating WhatsApp buttons, shown on every public page so customers can ask about stock and delivery fees in one tap.
+   Two customer care numbers, one button each (#wa-float and #wa-float-2). Change the numbers in the NUMBERS list below.
    Loaded directly by the info pages, and from /img-protect.js and /analytics.js (storefront, product, category and blog pages).
    Loading it twice is harmless: the second run sees the button and stops. */
 /* 2026-11-08: on the mobile shell (the page that has the full-screen product view #page-product) this also loads /mobile-shell/pp-whatsapp.js,
@@ -33,27 +34,39 @@
 (function () {
   if (document.getElementById('wa-float')) return;
   if (/admin|upload-photos/.test(location.pathname)) return;
-  var NUMBER = '254789514060';
+  /* The two WhatsApp customer care numbers. id = button id, number = international format without +, label = text on wide screens. */
+  var NUMBERS = [
+    { id: 'wa-float', number: '254748888230', label: 'WhatsApp 0748 888 230' },
+    { id: 'wa-float-2', number: '254789514060', label: 'WhatsApp 0789 514 060' }
+  ];
   var page = document.title || 'your website';
   var pathSlug = location.pathname.match(/^\/p\/([^/]+)\.html$/i);
   var productLink = pathSlug && window.shellProductLink ? window.shellProductLink(decodeURIComponent(pathSlug[1])) : location.href;
   var msg = 'Hello Stermont Arcade, I would like to ask about stock and delivery for: ' + page + ' (' + productLink + ')';
-  var a = document.createElement('a');
-  a.id = 'wa-float';
-  a.href = 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(msg);
-  a.target = '_blank';
-  a.rel = 'noopener';
-  a.setAttribute('aria-label', 'Chat with us on WhatsApp');
-  /* On the storefront the chat button and back-to-top button already sit bottom right, so this one sits above them. */
-  if (document.getElementById('music-gear')) a.className = 'wa-store';
-  a.innerHTML = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.7 10.7 0 1 1 16 26.700zm5.9-8c-.3-.2-1.9-.9-2.200-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.300-.2-.3 0-.5.100-.7l.5-.6c.2-.2.200-.3.300-.5.100-.2.100-.4 0-.6l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.200 1.400 3.500c.2.200 2.400 3.700 5.800 5.100.8.4 1.400.600 1.900.700.8.300 1.500.200 2.100.100.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.3-.6-.4z"/></svg><span class="wa-t">Chat with us on WhatsApp</span>';
+  var icon = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.7 10.7 0 1 1 16 26.700zm5.9-8c-.3-.2-1.9-.9-2.200-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.300-.2-.3 0-.5.100-.7l.5-.6c.2-.2.200-.3.300-.5.100-.2.100-.4 0-.6l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.200 1.400 3.500c.2.200 2.400 3.700 5.800 5.100.8.4 1.400.600 1.900.700.8.300 1.500.200 2.100.100.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.3-.6-.4z"/></svg>';
+  NUMBERS.forEach(function (n) {
+    var a = document.createElement('a');
+    a.id = n.id;
+    a.href = 'https://wa.me/' + n.number + '?text=' + encodeURIComponent(msg);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', 'Chat with us on WhatsApp, ' + n.label.replace('WhatsApp ', ''));
+    a.title = n.label;
+    /* On the storefront the chat button and back-to-top button already sit bottom right, so these sit above them. */
+    if (document.getElementById('music-gear')) a.className = 'wa-store';
+    a.innerHTML = icon + '<span class="wa-t">' + n.label + '</span>';
+    document.body.appendChild(a);
+  });
   var s = document.createElement('style');
-  s.textContent = '#wa-float{box-sizing:border-box;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;align-items:center;justify-content:center;gap:9px;width:56px;height:56px;border-radius:28px;background:#0f7a37;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.3);font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:transform .15s}' +
-    '#wa-float .wa-t{display:none}' +
-    '@media(min-width:600px){#wa-float{width:auto;padding:0 18px 0 14px}#wa-float .wa-t{display:inline}}' +
-    '#wa-float:hover{transform:scale(1.06)}#wa-float:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}' +
-    '#wa-float.wa-store{bottom:calc(214px + env(safe-area-inset-bottom,0px))}@media(min-width:760px){#wa-float.wa-store{bottom:84px}}' +
-    '@media print{#wa-float{display:none}}';
+  s.textContent = '#wa-float,#wa-float-2{box-sizing:border-box;position:fixed;right:16px;z-index:9999;display:flex;align-items:center;justify-content:center;gap:9px;width:56px;height:56px;border-radius:28px;background:#0f7a37;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.3);font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:transform .15s}' +
+    '#wa-float{bottom:calc(16px + env(safe-area-inset-bottom,0px))}' +
+    '#wa-float-2{bottom:calc(84px + env(safe-area-inset-bottom,0px))}' +
+    '#wa-float .wa-t,#wa-float-2 .wa-t{display:none}' +
+    '@media(min-width:600px){#wa-float,#wa-float-2{width:auto;padding:0 18px 0 14px}#wa-float .wa-t,#wa-float-2 .wa-t{display:inline}}' +
+    '#wa-float:hover,#wa-float-2:hover{transform:scale(1.06)}#wa-float:focus-visible,#wa-float-2:focus-visible{outline:3px solid #7c3aed;outline-offset:3px}' +
+    '#wa-float.wa-store{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#wa-float-2.wa-store{bottom:calc(282px + env(safe-area-inset-bottom,0px))}' +
+    '@media(min-width:760px){#wa-float.wa-store{bottom:84px}#wa-float-2.wa-store{bottom:152px}}' +
+    'body.stm-chrome #wa-float-2{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}' +
+    '@media print{#wa-float,#wa-float-2{display:none}}';
   document.head.appendChild(s);
-  document.body.appendChild(a);
 })();
