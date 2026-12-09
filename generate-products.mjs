@@ -1388,3 +1388,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: publish verified ImageKit-backed WQ garden spade STM-002748 on 2026-12-09.
 
 // V8 catalogue rebuild trigger: refresh static product pricing for STM-002748 after owner price change to KSh 1,499 (2026-12-09).
+
+// V8 catalogue rebuild trigger: publish ImageKit-verified garden shears set STM-002749 and bypass secateurs STM-002750 (2026-12-09).
