@@ -343,7 +343,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-02"
     },
     {
       "slug": "mice-vs-rats-how-to-tell-the-difference-kenya",
