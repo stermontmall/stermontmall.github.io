@@ -1,3 +1,9 @@
+## 2026-12-09 — STM-002748 static price rebuild verified
+- User requested KSh 1,499. Neon `public.products` price is KSh 1,499 (cost KSh 700), active true.
+- Build product pages workflow run [48392323660](https://github.com/stermontmall/stermontmall.github.io/actions/runs/48392323660) completed successfully; all build job steps succeeded, including static page generation, sitemap build, product-page guard, and save changes.
+- Verified generated `p/wq-heavy-duty-garden-spade-with-stainless-handle.html` on main (blob SHA `e42b617880e22151d1d528e2e121f28e97997182`): visible price KSh 1,499; OG product price amount 1499; Product JSON-LD price 1499; FAQ states KSh 1,499. No KSh 900 price remains in the product's generated price/FAQ/WhatsApp snippets.
+- `sitemap-products.xml` includes the product URL. Static repository file verification passed. Direct external HTTP fetch through web tool was inaccessible; GitHub Actions build succeeded.
+
 ## 2026-12-09 — WQ garden spade Version 8 publication
 - Done: appended the WQ YW garden spade product-page source to the append-only photo queue; ImageKit upload workflow run [48388398943](https://github.com/stermontmall/stermontmall.github.io/actions/runs/48388398943) completed successfully. Verified JPEG: https://ik.imagekit.io/w6hxfnwmw/products/wq-heavy-duty-garden-spade-stainless-handle-v8-20261209_bT0F5Awyi.jpg (800×800, HTTP 200).
 - Done: inserted and activated Neon product STM-002748, slug `wq-heavy-duty-garden-spade-with-stainless-handle`; cost KSh 700, trigger-calculated price KSh 900, stock 1000, low_at 50, active true. Added admin_audit_log entry 1398.
