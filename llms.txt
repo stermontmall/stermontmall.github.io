@@ -47,6 +47,7 @@
 - [Fridges & Freezers in Kenya](https://stermontarcade.co.ke/c/fridges-freezers.html): Browse fridges and freezers in Kenya at Stermont Arcade. Review listed capacity, layout, features and delivery details before ordering.
 - [Fumigation Chemicals in Kenya](https://stermontarcade.co.ke/c/fumigation-chemicals.html): Buy fumigation chemicals online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
 - [Fungicides in Kenya](https://stermontarcade.co.ke/c/fungicides.html): Buy fungicides for crop disease control online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
+- [Garden & Outdoors in Kenya](https://stermontarcade.co.ke/c/garden-outdoors.html): Shop Garden & Outdoors in Kenya at Stermont Arcade. Compare options, check prices and availability, and order with confidence.
 - [Health & Beauty Products in Kenya](https://stermontarcade.co.ke/c/health-beauty.html): Browse health, beauty and wellness products in Kenya. Check ingredients, pack size, intended use and product instructions before ordering.
 - [Herbicides in Kenya](https://stermontarcade.co.ke/c/herbicides.html): Buy herbicides and weed killers online in Kenya. Pay by M-Pesa, delivery to all 47 counties.
 - [Home & Kitchen in Kenya](https://stermontarcade.co.ke/c/home-kitchen.html): Browse home and kitchen products in Kenya at Stermont Arcade. Review available product details, included items and prices before checkout.
@@ -97,7 +98,7 @@
 - [Bromarat 0.005 RB: setting up bait stations for rats and…](https://stermontarcade.co.ke/blog/bromarat-bait-stations-how-many-and-where-kenya.html): Why Bromarat 0.005 RB rodent bait goes inside bait stations, where to put them in a home, shop or store in Kenya, and how long to keep baiting.
 - [Bugnil 20EC for landlords: treating a rental between tenants](https://stermontarcade.co.ke/blog/bugnil-20ec-landlords-treating-a-rental-between-tenants-kenya.html): A practical routine for landlords and agents using Bugnil 20EC bed bug insecticide to treat a rental unit between tenants in Kenya.
 - [Buying Vet Drugs and Vaccines Online in Kenya: What to Check](https://stermontarcade.co.ke/blog/buying-veterinary-drugs-and-vaccines-online-kenya.html): Planning to buy veterinary drugs and animal vaccines online in Kenya? Learn what to check, cold chain steps, reading labels, and ordering safely.
-- [Cockroach Control in Nairobi: Kitchens, Apartments and Businesses](https://stermontarcade.co.ke/blog/cockroach-control-nairobi-apartments-restaurants.html): Practical cockroach control in Nairobi: find harbourages, reduce food and water, use baits safely and know when an inspection-led treatment is needed.
+- [Cockroach Control in Nairobi: Kitchens, Apartments and…](https://stermontarcade.co.ke/blog/cockroach-control-nairobi-apartments-restaurants.html): Practical cockroach control in Nairobi: find harbourages, reduce food and water, use baits safely and know when an inspection-led treatment is needed.
 - [Cockroach gel bait in your kitchen: how Tatua Advion works](https://stermontarcade.co.ke/blog/cockroach-gel-bait-in-the-kitchen-tatua-advion-kenya.html): How to place Tatua Advion cockroach gel bait in kitchens, restaurants and offices in Kenya, and why small dots work better than long lines.
 - [Cockroach gel, spray or powder: which suits your home in…](https://stermontarcade.co.ke/blog/cockroach-gel-spray-or-powder-kenya.html): Compare cockroach gel baits, sprays and powders for Kenyan homes and kitchens: where each works, safety around food and children, and what to do first.
 - [Darvin 50EW 28 ml: a small pack for a bedsitter or rental](https://stermontarcade.co.ke/blog/darvin-50ew-28-ml-pack-for-bedsitters-and-rentals-kenya.html): Darvin 50EW is an emulsion-in-water insecticide for bed bugs, cockroaches and ants. See why the 28 ml pack suits a bedsitter or rental unit in Kenya.
@@ -171,6 +172,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 825 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 830 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
