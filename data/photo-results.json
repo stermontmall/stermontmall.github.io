@@ -15998,5 +15998,53 @@
     "image_source": "https://grekkon-eldoret.co.ke/wp-content/uploads/2020/06/shade-nets-4-scaled.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "governor-580se-1l-v8-20261209",
+    "source": "https://www.greenlife.co.ke/product/governor-580se/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/governor-580se-1l-v8-20261209_c8YOthTKj.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/governor-580se-1l-v8-20261209_c8YOthTKj.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 21763,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/governor_580SE.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mistress-72wp-40g-v8-20261209",
+    "source": "https://shop.oshochem.com/product/mistress-72-wp/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mistress-72wp-40g-v8-20261209_Nrb_WML9U.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mistress-72wp-40g-v8-20261209_Nrb_WML9U.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 124462,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Mistress%C2%AE-72WP.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "triatix-stock-spray-100ml-v8-20261209",
+    "source": "https://www.ckl.africa/product/triatix-stock-spray/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/triatix-stock-spray-100ml-v8-20261209_npSKf_Heb.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/triatix-stock-spray-100ml-v8-20261209_npSKf_Heb.jpg",
+    "width": 370,
+    "height": 448,
+    "bytes": 28338,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.ckl.africa/wp-content/uploads/2018/02/Triatix-Stock-Spray-7.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
