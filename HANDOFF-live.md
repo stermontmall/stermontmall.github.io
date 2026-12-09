@@ -1,3 +1,9 @@
+## 2026-12-09 — WQ garden spade Version 8 publication
+- Done: appended the WQ YW garden spade product-page source to the append-only photo queue; ImageKit upload workflow run [48388398943](https://github.com/stermontmall/stermontmall.github.io/actions/runs/48388398943) completed successfully. Verified JPEG: https://ik.imagekit.io/w6hxfnwmw/products/wq-heavy-duty-garden-spade-stainless-handle-v8-20261209_bT0F5Awyi.jpg (800×800, HTTP 200).
+- Done: inserted and activated Neon product STM-002748, slug `wq-heavy-duty-garden-spade-with-stainless-handle`; cost KSh 700, trigger-calculated price KSh 900, stock 1000, low_at 50, active true. Added admin_audit_log entry 1398.
+- In progress: static catalogue rebuild not yet confirmed. A no-runtime-change rebuild marker was committed to `generate-products.mjs` on main (commit `1ac76f956025c2362635e7c3a10f677e158b723e`), but no product-pages workflow run is visible yet. The product URL has not been verified live.
+- Next: verify/dispatch the Build product pages workflow for the latest main commit; confirm generated `/p/wq-heavy-duty-garden-spade-with-stainless-handle.html`, `product-names.json` and `sitemap-products.xml`. Do not edit generated files or `.github/workflows/product-pages.yml`.
+
 ## 2026-12-04 (Africa/Nairobi) — Old product URL recovery started
 - Done: read `CLAUDE.md`, `HANDOFF-live.md`, `HANDOFF-old-url-redirects.md`, `PUBLISHING_RULES.md`, and live Neon Version 8 `publish_products` rule.
 - Done: created `wip-old-product-url-recovery-2026-12-04` from `main`; no production deployment, Neon mutation, product activation, redirect page or sitemap edit has been made.
