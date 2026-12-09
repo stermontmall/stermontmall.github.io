@@ -15846,5 +15846,29 @@
     "source": "https://www.jumia.co.ke/generic-chicken-wire-mesh-316823937.html",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "garden-bird-squirrel-netting-2m-x-5m-v8-manufacturer-20261209",
+    "source": "https://cdn-fgjdfhd.nitrocdn.com/RTVZuFQrJPPUNQpabSIaEBqKCYahgwPs/assets/images/optimized/rev-96ef332/www.birdcontrolnetting.com/wp-content/uploads/2021/11/DRAPE-OVER-NET-300x225.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "garden-bird-squirrel-netting-4m-x-10m-v8-manufacturer-20261209",
+    "source": "https://cdn-fgjdfhd.nitrocdn.com/RTVZuFQrJPPUNQpabSIaEBqKCYahgwPs/assets/images/optimized/rev-96ef332/www.birdcontrolnetting.com/wp-content/uploads/2021/12/Hex-Net-300x199.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "humane-live-catch-squirrel-rodent-cage-trap-medium-v8-manufacturer-20261209",
+    "source": "https://www.stvuk.com/animal-trap-medium-cage-1",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "galvanized-chicken-wire-hexagonal-mesh-half-inch-1m-x-10m-v8-manufacturer-20261209",
+    "source": "https://bluenilegroup.co.ke/shop",
+    "ok": false,
+    "error": "fetch failed"
   }
 ]
