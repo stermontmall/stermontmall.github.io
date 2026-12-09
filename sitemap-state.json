@@ -436,7 +436,7 @@
   "lastmod": "2026-12-09T05:51:11.749Z"
  },
  "/p/stainless-steel-pruning-shears-secateurs.html": {
-  "hash": "a5230d055b3f6bf785e00b8c471c63932871f11c",
+  "hash": "b052cfb27b20fc4ef76ba0f36d4b8073af790e81",
   "lastmod": "2026-12-09T05:51:11.749Z"
  },
  "/p/promax-20ec-insecticide-1-litre.html": {
@@ -3056,7 +3056,7 @@
   "lastmod": "2026-12-09T05:51:11.749Z"
  },
  "/p/seedling-tray-200-holes.html": {
-  "hash": "52c615c83ae1367748898cd057fd034e75ce9d99",
+  "hash": "500ecf8b29abd3702df4da68b29474b30c458f86",
   "lastmod": "2026-12-09T05:49:30.815Z"
  },
  "/p/macropro-npk-foliar-fertilizer-1l.html": {
@@ -3128,7 +3128,7 @@
   "lastmod": "2026-12-09T05:51:11.749Z"
  },
  "/p/sprinkler-5-arm-irrigation-tool.html": {
-  "hash": "9e475e2cb2b400ef33f021ee422725731f284f1d",
+  "hash": "f8713a24e3ca4a17b08f87342b3354657fd02270",
   "lastmod": "2026-12-09T05:49:30.815Z"
  },
  "/p/40-litre-poultry-drinker-with-automatic-cup-drinkers.html": {
@@ -3308,8 +3308,16 @@
   "lastmod": "2026-12-09T05:49:30.815Z"
  },
  "/p/wq-heavy-duty-garden-spade-with-stainless-handle.html": {
-  "hash": "1b91516bd7a81b832cb5a1e016be098466a2f0e2",
+  "hash": "9a351c863ea42f558810bac19e0451c235317c31",
   "lastmod": "2026-12-09T19:56:01.437Z"
+ },
+ "/p/ingco-3-piece-garden-shears-set-hlt78033.html": {
+  "hash": "d83168294399c4e171825c049ae3339a174a26c2",
+  "lastmod": "2026-12-09T20:21:59.305Z"
+ },
+ "/p/wq-bypass-secateurs-20mm.html": {
+  "hash": "3b302bd1c4d4cc13d90e40f491efef9e7707eff5",
+  "lastmod": "2026-12-09T20:21:59.305Z"
  },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
@@ -3383,6 +3391,10 @@
   "hash": "cc282e3710d57b453b0be9f2de39efcaeb2bb943",
   "lastmod": "2026-12-09"
  },
+ "/c/farm-garden-tools.html": {
+  "hash": "f3979377cbe0493136e6b52cabf0ed9c39f67d67",
+  "lastmod": "2026-12-09"
+ },
  "/c/termite-control.html": {
   "hash": "09374a53da94f1bb89b7c41428ccfb3e0f27f5c0",
   "lastmod": "2026-12-09"
@@ -3448,11 +3460,11 @@
   "lastmod": "2026-12-09"
  },
  "/c/": {
-  "hash": "94bac6a81abd629f385f7114d88e7a9606d6e81f",
+  "hash": "5f7bf5fc3a2fc7eab1adeec2d0ff36066d2134a2",
   "lastmod": "2026-12-09"
  },
  "/products.html": {
-  "hash": "1f17bf1cf0ae0f443a653fcb37c705f7ec315eb9",
+  "hash": "08121b808e5fba4d4c33ec4ee6f4f6805ba042a5",
   "lastmod": "2026-12-09"
  }
 }
