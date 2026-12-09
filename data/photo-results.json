@@ -15770,5 +15770,21 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/12/Snow-Knapsack-Sprayer.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "chicken-wire-mesh-half-inch-30m-roll-v8-20261209",
+    "source": "https://www.myagrovet.co.ke/images/products/7628/23685aea35493e2c135b108e8ba0408b.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/chicken-wire-mesh-half-inch-30m-roll-v8-20261209_xkBqKgwc0.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/chicken-wire-mesh-half-inch-30m-roll-v8-20261209_xkBqKgwc0.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 101433,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/chicken-wire-mesh-1-2-inch-30m-roll-rust-resistant/05-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
