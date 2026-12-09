@@ -444,7 +444,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "duplicate",
+      "note": "too similar to an existing post"
     },
     {
       "slug": "fleas-ticks-and-lice-around-the-home-kenya",
@@ -811,7 +812,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-09"
     },
     {
       "slug": "dairy-cow-hygiene-and-tick-control-basics-kenya",
