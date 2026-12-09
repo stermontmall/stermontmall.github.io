@@ -16062,5 +16062,43 @@
     "image_source": "https://www.myagrovet.co.ke/media/products/garden-spade-with-metallic-handle-heavy-duty-garden-spade/01-800.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "wq-hand-hedge-shears-orange-handles-v8-20261209",
+    "source": "https://www.myagrovet.co.ke/products.php?id=8175",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "ingco-3pcs-garden-shears-set-hlt78033-v8-20261209",
+    "source": "https://www.myagrovet.co.ke/products.php?id=7477",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-3pcs-garden-shears-set-hlt78033-v8-20261209_Cn3qf8Wah.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-3pcs-garden-shears-set-hlt78033-v8-20261209_Cn3qf8Wah.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 12225,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/ingco-3pcs-garden-shears-set-pruning-hedge-lopper-heat-treated-blades/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "wq-bypass-secateurs-20mm-v8-20261209",
+    "source": "https://www.myagrovet.co.ke/products.php?id=7466",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-bypass-secateurs-20mm-v8-20261209_DtYNNUhYiE.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-bypass-secateurs-20mm-v8-20261209_DtYNNUhYiE.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 56405,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/bypass-secateurs-precision-cutting-ideal-for-pruning-tasks/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
