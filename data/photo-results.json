@@ -16046,5 +16046,21 @@
     "image_source": "https://www.ckl.africa/wp-content/uploads/2018/02/Triatix-Stock-Spray-7.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "wq-heavy-duty-garden-spade-stainless-handle-v8-20261209",
+    "source": "https://www.myagrovet.co.ke/products.php?id=8163",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-heavy-duty-garden-spade-stainless-handle-v8-20261209_bT0F5Awyi.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/wq-heavy-duty-garden-spade-stainless-handle-v8-20261209_bT0F5Awyi.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 14882,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.myagrovet.co.ke/media/products/garden-spade-with-metallic-handle-heavy-duty-garden-spade/01-800.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
