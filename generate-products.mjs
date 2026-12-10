@@ -1393,3 +1393,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: publish active ImageKit-verified agrochemical listings STM-002755–STM-002758 (2026-12-10).
 
 // V8 catalogue rebuild trigger: refresh static product pages after KSh 500 price increase for STM-002755–STM-002758 (2026-12-10).
+
+// V8 catalogue rebuild trigger: publish four new ImageKit-verified crop insecticides STM-002759–STM-002762 (2026-12-10).
