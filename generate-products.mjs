@@ -1401,3 +1401,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: apply the owner's 20% selling-price increase from Neon (2026-12-10); regenerate static pages and price offers.
 
 // V8 catalogue rebuild trigger: publish 7 high-demand poultry products with verified ImageKit images (2026-12-10).
+
+// V8 catalogue rebuild trigger: publish four PCPB-registered public-health pest-control packs (2026-12-10).
