@@ -16772,5 +16772,37 @@
     "source": "https://shop.rafikipestcontrol.com/products/fly-catcher",
     "ok": false,
     "error": "blocked competitor photo source: shop.rafikipestcontrol.com"
+  },
+  {
+    "name": "metro-200-sc-50ml-v8-20261210",
+    "source": "https://agriguardagrovet.co.ke/product/metro-200-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/metro-200-sc-50ml-v8-20261210_Dzt2NJKps.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/metro-200-sc-50ml-v8-20261210_Dzt2NJKps.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 19961,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/9.-Metro-200-SL.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mos-kill-aerosol-120g-v8-20261210",
+    "source": "https://agriguardagrovet.co.ke/product/mos-kill-aerosol/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-aerosol-120g-v8-20261210_tZIWOhlqN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-aerosol-120g-v8-20261210_tZIWOhlqN.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 18230,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/33.-Mos-kill-Aerosol.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
