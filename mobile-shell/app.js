@@ -300,6 +300,16 @@ const catUrl = () => { const s = store.get(), z = s.tab === 'home' && !s.q ? cat
 const catTitle = () => { const s = store.get(), z = catUrl() !== '/' ? (s.sub || (CATS.find(c => c.id === s.chip) || {}).name) : ''; return z ? z + ' | Stermont Arcade' : BASE_TITLE; };
 function syncProductMeta() {   // tab title + address follow the open product (and the chosen size), else the open category; both return to normal when nothing is open
   const open = qb.p && stack.some(id => PRODUCT_OVERLAYS.includes(id));
+  // A product opened from a customer-facing ?product= link owns that URL only while its overlay is visible.
+  // Once the shopper closes it, remove the stale product query so refreshing the Home page stays on Home.
+  // Direct /p/<slug>.html SEO pages are intentionally untouched and still refresh as that product.
+  if (!open && deepOpen && !PRODUCT_PATH && location.pathname === '/') {
+    const params = new URLSearchParams(location.search);
+    params.delete('product'); params.delete('item');
+    const rest = params.toString();
+    history.replaceState(history.state, '', '/' + (rest ? '?' + rest : '') + location.hash);
+    deepOpen = false;
+  }
   const cu = catUrl(), share = $('#cat-share');
   if (share) share.style.display = cu === '/' ? 'none' : '';   // the share-link button next to the grid title only shows inside a category
   document.title = open ? qb.p.name + ' | Stermont Arcade' : catTitle();
