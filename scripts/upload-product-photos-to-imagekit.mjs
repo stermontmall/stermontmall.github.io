@@ -156,7 +156,7 @@ async function uploadOne(name, src) {
   try {
     const image = sharp(input, { failOn: 'error', limitInputPixels: 40000000, animated: false });
     const metadata = await image.metadata();
-    if (!['jpeg','png','webp','heif','avif','tiff','gif'].includes(metadata.format)) {
+    if (!['jpeg','png','webp','heif','avif','tiff','gif','svg'].includes(metadata.format)) {
       return { error: `unsupported raster image encoding: ${metadata.format || contentType}` };
     }
     const rotated = await image.rotate().toBuffer({ resolveWithObject: true });
