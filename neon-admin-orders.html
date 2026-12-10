@@ -20,6 +20,7 @@ details.trk{margin-top:12px;border-top:1px solid #f0ecf6;padding-top:10px}detail
 <div id="notice" class="msg hidden"></div>
 <div id="orders"><p class="muted">Loading…</p></div></div>
 </main>
+<script src="/receipt.js"></script>
 <script src="/order-emails.js"></script>
 <script type="module">
 import { createAuthClient } from "https://esm.sh/@neon/auth";
@@ -169,6 +170,7 @@ function card(o){
   if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
   if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
   const row=el("div","row"),btns=[];
+  if(o.status==="paid"&&o.pay_verified&&o.pay_code){const receiptBtn=el("button","green","Download stamped receipt PDF");receiptBtn.onclick=async()=>{receiptBtn.disabled=true;try{await window.STM_RECEIPT.pdf(o);say("Receipt PDF generated for "+o.ref+".",true)}catch(e){say("Receipt could not be generated: "+e.message,false)}finally{receiptBtn.disabled=false}};row.append(receiptBtn)}
   if(o.status==="paid"&&!o.pay_verified){
     const verifyBtn=el("button","green",hasUnmappedProductLines(o)?"Verify M-Pesa receipt only":"Verify receipt & reconcile sale");
     verifyBtn.onclick=()=>reconcileLegacyPaidOrder(o,btns);
