@@ -3196,7 +3196,7 @@
   "lastmod": "2026-12-06T22:42:03.590Z"
  },
  "/p/triger-5-ec-insecticide-50ml.html": {
-  "hash": "03094bbaaac871bf83ed7cb7442a266177307705",
+  "hash": "99fbb18010e3ae1303a237cb9c31ce090a2b5005",
   "lastmod": "2026-12-09T05:49:30.815Z"
  },
  "/p/flower-dudu-spray-1l.html": {
@@ -3232,15 +3232,15 @@
   "lastmod": "2026-12-08T10:28:49.904Z"
  },
  "/p/profile-440-ec-insecticide-1l.html": {
-  "hash": "883ba8d77c14b196eb79886d95b39058f68ce03e",
+  "hash": "047193e6f69814370229b3aff5fb992fd68bbd35",
   "lastmod": "2026-12-08T10:38:08.859Z"
  },
  "/p/taurus-500-sp-insecticide-1kg.html": {
-  "hash": "ae7adbe029e25c010328d9d8297604dd68c872d7",
+  "hash": "92b864427168296d01c3711954114dd06652eda0",
   "lastmod": "2026-12-08T10:38:08.859Z"
  },
  "/p/protap-500-wp-insecticide-400g.html": {
-  "hash": "95702204f531c80804eb3660eb55715378c247d4",
+  "hash": "22bdd8fefc318eba77ef47cb29b12037c1519af5",
   "lastmod": "2026-12-08T10:38:08.859Z"
  },
  "/p/pressure-sprayer-pump-8l.html": {
@@ -3320,7 +3320,7 @@
   "lastmod": "2026-12-09T20:21:59.305Z"
  },
  "/p/pyrimite-200ec-insecticide-100ml.html": {
-  "hash": "3dc3d78600bd6fac75c42f19a26ffc9d3100fc70",
+  "hash": "96379a5303d5d4da1c1ccd94f97f6ed4969141ff",
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/nativo-sc-300-fungicide-100ml.html": {
@@ -3328,12 +3328,28 @@
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/atom-insecticide-100ml.html": {
-  "hash": "3407a755421e8b5b15b8ad56e047c8227a08ba06",
+  "hash": "4dc9c68c71b9c61777ecf8558052fde650e3dcac",
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/topguard-fungicide-100ml.html": {
   "hash": "2018009e09e139484449df22ef6f9d31f923c7cd",
   "lastmod": "2026-12-10T08:08:28.186Z"
+ },
+ "/p/billionaire-500-wp-insecticide-100g.html": {
+  "hash": "e8e65687d2a29f822a2269c567169d9012b6857b",
+  "lastmod": "2026-12-10T08:20:22.469Z"
+ },
+ "/p/dynamo-70-wg-insecticide-100g.html": {
+  "hash": "6ca5e0e956561493405277fc8639cb4d24635225",
+  "lastmod": "2026-12-10T08:20:22.469Z"
+ },
+ "/p/nemamectin-50ew-insecticide-50ml.html": {
+  "hash": "b02f3868c2649b7d05768940f47523f68a459803",
+  "lastmod": "2026-12-10T08:20:22.469Z"
+ },
+ "/p/kilpest-90sc-insecticide-100ml.html": {
+  "hash": "53738832c927a681ac2efd13e356a754aed9ba52",
+  "lastmod": "2026-12-10T08:20:22.469Z"
  },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
@@ -3380,7 +3396,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/crop-insecticides.html": {
-  "hash": "470a675ee611b55982eba6a36b987c3e288a94fe",
+  "hash": "f8358be5d309d48f038f87d578a4b4d87d17604e",
   "lastmod": "2026-12-10"
  },
  "/c/pest-control-fumigation.html": {
@@ -3392,7 +3408,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/agrovet.html": {
-  "hash": "3ae824fbaca90193078db40bd9cb56c772c51d0a",
+  "hash": "97d56530c68d4a4f6a7ca1300ccbcadf769d58bb",
   "lastmod": "2026-12-10"
  },
  "/c/appliances.html": {
@@ -3452,7 +3468,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/agrochemicals.html": {
-  "hash": "f44c10cace0cda0d4e57d55229cf1a6c2267dde8",
+  "hash": "b1e55ca26febc49bd6ad4191296941a7994d35ea",
   "lastmod": "2026-12-10"
  },
  "/c/tvs-audio.html": {
@@ -3476,11 +3492,11 @@
   "lastmod": "2026-12-09"
  },
  "/c/": {
-  "hash": "08e661cd5d4aee3acaf4e040f1186bdb90917c08",
+  "hash": "c41a36d3afa32812f54e9ffc83d07fa7b0e47b1d",
   "lastmod": "2026-12-10"
  },
  "/products.html": {
-  "hash": "d9ff348282a8e549fcdcd98b9ec541143e9b2d25",
+  "hash": "e4b6d170ff6eb92614b1bd22dcace7e0776641da",
   "lastmod": "2026-12-10"
  }
 }
