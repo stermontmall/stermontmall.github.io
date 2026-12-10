@@ -448,7 +448,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-11-12"
     },
     {
       "slug": "fleas-ticks-and-lice-around-the-home-kenya",
