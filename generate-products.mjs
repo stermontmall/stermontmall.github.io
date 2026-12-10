@@ -1395,3 +1395,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: refresh static product pages after KSh 500 price increase for STM-002755–STM-002758 (2026-12-10).
 
 // V8 catalogue rebuild trigger: publish four new ImageKit-verified crop insecticides STM-002759–STM-002762 (2026-12-10).
+
+// V8 catalogue rebuild trigger: publish Betacyde 25EC 1L, Indostar 300 SC 50ml and restricted-use Climb 18EC 1L with verified ImageKit photos (2026-12-10).
