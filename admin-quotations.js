@@ -1,7 +1,6 @@
 /* Stermont Arcade · admin Quotations: create, save, edit, duplicate and send quotations to different clients.
    Mounted by admin.html through STMQuotations.mount(containerEl). The PDF, email and WhatsApp text are built by receipt.js
-   (STM_RECEIPT.quote) so a quotation looks exactly like the receipt. Saved in Supabase table public.client_quotations
-   (setup-client-quotations.sql). Uses window.STMAdmin (api, ready, money, fmt, email). All text is set with textContent. */
+   (STM_RECEIPT.quote) so a quotation looks exactly like the receipt. Saved in Neon public.client_quotations through the authenticated Neon Data API. Uses window.STMAdmin (api, ready, money, fmt, email). All text is set with textContent. */
 (function () {
   var D = document;
   function A() { return window.STMAdmin; }
@@ -10,7 +9,7 @@
   function money(n) { return 'KSh ' + Number(n || 0).toLocaleString('en-KE'); }
   function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
   function ymd(d) { function p(n) { return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
-  /* Supabase returns at most 1000 rows per request: read big tables page by page */
+  /* Neon Data API returns at most 1000 rows per request: read big tables page by page */
   function reqAll(path) { var rows = [], size = null; function page(off) { return req(path + '&limit=1000&offset=' + off).then(function (r) { r = Array.isArray(r) ? r : []; rows = rows.concat(r); if (size === null) size = r.length; if (!r.length || r.length < size || off > 100000) return rows; return page(off + r.length); }); } return page(0); }
   function req(path, method, body, prefer) {
     return A().ready().then(function () { return A().api(path, { method: method || 'GET', body: body, headers: prefer ? { Prefer: prefer } : {} }); })
