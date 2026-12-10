@@ -16400,5 +16400,33 @@
     "image_source": "https://ag.fmc.com/ke/sites/default/files/styles/card_2_1440x1980/public/2020-12/Product%20category-Herbicide-card.jpg?itok=osgyI5eF",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "betacyde-25ec-1l-official-photo-v8-20261210",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Betacyde%C2%AE-25EC-600x600.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/betacyde-25ec-1l-official-photo-v8-20261210__JfdRaIyB.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/betacyde-25ec-1l-official-photo-v8-20261210__JfdRaIyB.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 27257,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Betacyde%C2%AE-25EC-600x600.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "indostar-300-sc-50ml-official-photo-v8-20261210",
+    "source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg",
+    "ok": false,
+    "error": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg: unsupported raster image encoding: svg"
+  },
+  {
+    "name": "bestox-100ec-1l-official-photo-v8-20261210",
+    "source": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg",
+    "ok": false,
+    "error": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg: unsupported raster image encoding: svg"
   }
 ]
