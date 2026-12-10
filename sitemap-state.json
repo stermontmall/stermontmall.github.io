@@ -3320,7 +3320,7 @@
   "lastmod": "2026-12-09T20:21:59.305Z"
  },
  "/p/pyrimite-200ec-insecticide-100ml.html": {
-  "hash": "96379a5303d5d4da1c1ccd94f97f6ed4969141ff",
+  "hash": "df6efa4d5da70a5321948ff14be3624988554068",
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/nativo-sc-300-fungicide-100ml.html": {
@@ -3328,7 +3328,7 @@
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/atom-insecticide-100ml.html": {
-  "hash": "4dc9c68c71b9c61777ecf8558052fde650e3dcac",
+  "hash": "8d02b61d084453d6bf06511e461066dfbda173d8",
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/topguard-fungicide-100ml.html": {
@@ -3336,20 +3336,32 @@
   "lastmod": "2026-12-10T08:08:28.186Z"
  },
  "/p/billionaire-500-wp-insecticide-100g.html": {
-  "hash": "e8e65687d2a29f822a2269c567169d9012b6857b",
+  "hash": "183960f2ce232521fb28419ed17f53cc00d40758",
   "lastmod": "2026-12-10T08:20:22.469Z"
  },
  "/p/dynamo-70-wg-insecticide-100g.html": {
-  "hash": "6ca5e0e956561493405277fc8639cb4d24635225",
+  "hash": "e89692c637d7d0be549075a5039918a54d5c6cce",
   "lastmod": "2026-12-10T08:20:22.469Z"
  },
  "/p/nemamectin-50ew-insecticide-50ml.html": {
-  "hash": "b02f3868c2649b7d05768940f47523f68a459803",
+  "hash": "167cb9cfd524d6708e590b3d6850a8e5d3e47218",
   "lastmod": "2026-12-10T08:20:22.469Z"
  },
  "/p/kilpest-90sc-insecticide-100ml.html": {
-  "hash": "53738832c927a681ac2efd13e356a754aed9ba52",
+  "hash": "f217d30d858cfa37aab4684ef7b0ca4602cd7650",
   "lastmod": "2026-12-10T08:20:22.469Z"
+ },
+ "/p/betacyde-25ec-insecticide-1l.html": {
+  "hash": "da038f18291a04987645a620456fca7080110a1e",
+  "lastmod": "2026-12-10T08:38:18.764Z"
+ },
+ "/p/indostar-300-sc-insecticide-50ml.html": {
+  "hash": "f2efd1c6a24b01f26927774254b56db3ef783b8a",
+  "lastmod": "2026-12-10T08:38:18.764Z"
+ },
+ "/p/climb-18ec-miticide-insecticide-1l.html": {
+  "hash": "726b1cb68bea6c2989334049fd854ea676535f1a",
+  "lastmod": "2026-12-10T08:38:46.571Z"
  },
  "/c/televisions.html": {
   "hash": "90a27ca5f4b81517611c23c971b5987293a6e462",
@@ -3396,7 +3408,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/crop-insecticides.html": {
-  "hash": "f8358be5d309d48f038f87d578a4b4d87d17604e",
+  "hash": "4d4762b71559b7165bdb2321abd425496086bfbe",
   "lastmod": "2026-12-10"
  },
  "/c/pest-control-fumigation.html": {
@@ -3408,7 +3420,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/agrovet.html": {
-  "hash": "97d56530c68d4a4f6a7ca1300ccbcadf769d58bb",
+  "hash": "55e335b8e07b905ede584dfc6f89aed5d5ebb909",
   "lastmod": "2026-12-10"
  },
  "/c/appliances.html": {
@@ -3468,7 +3480,7 @@
   "lastmod": "2026-12-09"
  },
  "/c/agrochemicals.html": {
-  "hash": "b1e55ca26febc49bd6ad4191296941a7994d35ea",
+  "hash": "177c49597b5e6116c4d1fdeef2ddf33366e386ee",
   "lastmod": "2026-12-10"
  },
  "/c/tvs-audio.html": {
@@ -3492,11 +3504,11 @@
   "lastmod": "2026-12-09"
  },
  "/c/": {
-  "hash": "c41a36d3afa32812f54e9ffc83d07fa7b0e47b1d",
+  "hash": "512407c1e0cb6ce1f6d914ea02a6ce5637921a6e",
   "lastmod": "2026-12-10"
  },
  "/products.html": {
-  "hash": "e4b6d170ff6eb92614b1bd22dcace7e0776641da",
+  "hash": "7e9845df4107472581d4378d415d226915b79a76",
   "lastmod": "2026-12-10"
  }
 }
