@@ -532,7 +532,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-11-15"
     },
     {
       "slug": "is-pest-control-spray-safe-for-babies-and-pets-kenya",
