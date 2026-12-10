@@ -1390,3 +1390,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: refresh static product pricing for STM-002748 after owner price change to KSh 1,499 (2026-12-09).
 
 // V8 catalogue rebuild trigger: publish ImageKit-verified garden shears set STM-002749 and bypass secateurs STM-002750 (2026-12-09).
+// V8 catalogue rebuild trigger: publish active ImageKit-verified agrochemical listings STM-002755–STM-002758 (2026-12-10).
