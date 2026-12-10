@@ -16,7 +16,7 @@
     return A().ready().then(function () { return A().api(path, { method: method || 'GET', body: body, headers: prefer ? { Prefer: prefer } : {} }); })
       .then(function (r) {
         if (r.status === 401) throw new Error('Your session expired. Sign in again.');
-        if (r.status === 404) throw new Error('Table missing. Run setup-client-quotations.sql in Supabase.');
+        if (r.status === 404) throw new Error('Neon table public.client_quotations was not found. Check the Neon quotation schema.');
         if (!r.ok) return r.text().then(function (t) { var m = ''; try { m = JSON.parse(t).message; } catch (e) {} throw new Error(m || 'Request failed (' + r.status + ')'); });
         return r.status === 204 ? null : r.text().then(function (t) { return t ? JSON.parse(t) : null; });
       });
