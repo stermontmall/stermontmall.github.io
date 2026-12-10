@@ -933,3 +933,5 @@ bestox-100ec-1l-v8-20261210|https://ag.fmc.com/ke/en/insecticides/bestox-100-ec-
 betacyde-25ec-1l-official-photo-v8-20261210|https://shop.oshochem.com/wp-content/uploads/2023/10/Betacyde%C2%AE-25EC-600x600.png
 indostar-300-sc-50ml-official-photo-v8-20261210|https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg
 bestox-100ec-1l-official-photo-v8-20261210|https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg
+indostar-300-sc-50ml-official-photo-v8b-20261210|https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg
+bestox-100ec-1l-official-photo-v8b-20261210|https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg
