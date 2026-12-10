@@ -16712,5 +16712,11 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Dragon%C2%AE-5WP.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "ecocatch-fly-trap-305852-v8-20261210",
+    "source": "https://www.rentokil.co.ke/flies/ecocatch-fly-trap/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
