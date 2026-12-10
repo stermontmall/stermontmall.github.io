@@ -1397,3 +1397,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: publish four new ImageKit-verified crop insecticides STM-002759–STM-002762 (2026-12-10).
 
 // V8 catalogue rebuild trigger: publish Betacyde 25EC 1L, Indostar 300 SC 50ml and restricted-use Climb 18EC 1L with verified ImageKit photos (2026-12-10).
+
+// V8 catalogue rebuild trigger: apply the owner's 20% selling-price increase from Neon (2026-12-10); regenerate static pages and price offers.
