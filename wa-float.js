@@ -54,6 +54,9 @@
     a.title = n.label;
     /* On the storefront the chat button and back-to-top button already sit bottom right, so these sit above them. */
     if (document.getElementById('music-gear')) a.className = 'wa-store';
+    /* 2026-12-10: the shell home page and the checkout page need their own stacking (buttons overlapped each other; on checkout they covered Place order and the form, and checkout has its own Need help WhatsApp link, so they are hidden there). */
+    if (document.getElementById('page-product')) a.className = (a.className + ' wa-shell').trim();
+    if (/^\/checkout/.test(location.pathname)) a.className = (a.className + ' wa-checkout').trim();
     a.innerHTML = icon + '<span class="wa-t">' + n.label + '</span>';
     document.body.appendChild(a);
   });
@@ -67,6 +70,8 @@
     '#wa-float.wa-store{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#wa-float-2.wa-store{bottom:calc(282px + env(safe-area-inset-bottom,0px))}' +
     '@media(min-width:760px){#wa-float.wa-store{bottom:84px}#wa-float-2.wa-store{bottom:152px}}' +
     'body.stm-chrome #wa-float-2{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}' +
+    '#wa-float-2.wa-shell{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}' +
+    '#wa-float.wa-checkout,#wa-float-2.wa-checkout{display:none!important}' +
     '@media print{#wa-float,#wa-float-2{display:none}}';
   document.head.appendChild(s);
 })();

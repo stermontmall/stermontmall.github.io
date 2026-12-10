@@ -96,7 +96,7 @@
   </script>
   <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#7c3aed"><link rel="apple-touch-icon" href="/icon-192.png">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="stylesheet" href="/mobile-shell/tailwind.css?v=5">
+  <link rel="stylesheet" href="/mobile-shell/tailwind.css?v=6">
 <style>/* WhatsApp button: sit above the bottom nav, and get out of the way while a sheet or page is open (it covered Buy now) */#wa-float{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}body.no-scroll #wa-float{display:none!important}</style>
   <style>/* the build bot rewrites the crawler links between the seo-links markers (generate-products.mjs); these variables style them */
   :root{--panel:#f3f4f6;--line:#e5e7eb;--ink:#1f2937}.seo-links .wrap{padding:0 12px 8px}.seo-links h2{color:var(--ink)}</style>
@@ -143,7 +143,7 @@
     @keyframes stm-page-glow{0%,100%{opacity:.28}50%{opacity:.78}}
     @media(prefers-reduced-motion:reduce){.stm-christmas-hero:before,.stm-christmas-hero:after{animation:none!important}}
     @media(max-width:480px){.stm-christmas-hero{padding:10px 8px 0;margin:18px auto 14px;border-radius:12px}.stm-christmas-hero img{border-radius:12px}}
-    @media(min-width:900px){.stm-christmas-hero{padding:0 18px;margin:14px auto 18px}}
+    @media(min-width:900px){.stm-christmas-hero{max-width:1000px;padding:0 18px;margin:14px auto 18px}}
     .sa-brand{display:flex;align-items:center;gap:8px;padding:7px 14px 5px;color:#092c61;text-decoration:none;background:#fff;min-height:54px}
     .sa-brand svg{width:43px;height:39px;flex:none}
     .sa-brand-copy{display:flex;flex-direction:column;line-height:1.02}
