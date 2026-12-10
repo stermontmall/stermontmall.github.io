@@ -16466,5 +16466,11 @@
     "image_source": "https://cdn.prod.website-files.com/64cf2681ab6afe52697adcc9/64ddd6af8dfeff755494c8f1_Climb-miticide.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "goodknight-multi-insect-killer-aerosol-180ml-v8-20261210",
+    "source": "https://diciistores.co.ke/product/good-knight-multi-insect-killer-spray-180ml/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
