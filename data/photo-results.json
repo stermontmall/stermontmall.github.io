@@ -16428,5 +16428,27 @@
     "source": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg",
     "ok": false,
     "error": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg: unsupported raster image encoding: svg"
+  },
+  {
+    "name": "indostar-300-sc-50ml-official-photo-v8b-20261210",
+    "source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/indostar-300-sc-50ml-official-photo-v8b-20261210_Tx6_GPfws.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/indostar-300-sc-50ml-official-photo-v8b-20261210_Tx6_GPfws.jpg",
+    "width": 300,
+    "height": 200,
+    "bytes": 6445,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Indostar-300-SC.svg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "bestox-100ec-1l-official-photo-v8b-20261210",
+    "source": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg",
+    "ok": false,
+    "error": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg: source image is 689x82; both source sides must be at least 150px"
   }
 ]
