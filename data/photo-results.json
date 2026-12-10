@@ -16766,5 +16766,11 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2026/08/kilpestt-.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "fly-catcher-8-piece-v8-20261210",
+    "source": "https://shop.rafikipestcontrol.com/products/fly-catcher",
+    "ok": false,
+    "error": "blocked competitor photo source: shop.rafikipestcontrol.com"
   }
 ]
