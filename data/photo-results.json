@@ -16362,5 +16362,43 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2026/05/NEMAMECTIN.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "betacyde-25ec-1l-v8-20261210",
+    "source": "https://shop.oshochem.com/product/betacyde-25-ec/",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "indostar-300-sc-50ml-v8-20261210",
+    "source": "https://growmate.ke/growmate-product/indostar-300-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/indostar-300-sc-50ml-v8-20261210_5tcwul6XV.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/indostar-300-sc-50ml-v8-20261210_5tcwul6XV.jpg",
+    "width": 1620,
+    "height": 1080,
+    "bytes": 227081,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://growmate.ke/wp-content/uploads/2025/08/protect-with-integrity-grow-with-purpose-african-farmer-harvesting-carrots.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "bestox-100ec-1l-v8-20261210",
+    "source": "https://ag.fmc.com/ke/en/insecticides/bestox-100-ec-insecticide",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bestox-100ec-1l-v8-20261210_dfGsNuKHY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bestox-100ec-1l-v8-20261210_dfGsNuKHY.jpg",
+    "width": 1440,
+    "height": 1980,
+    "bytes": 390773,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://ag.fmc.com/ke/sites/default/files/styles/card_2_1440x1980/public/2020-12/Product%20category-Herbicide-card.jpg?itok=osgyI5eF",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
