@@ -16450,5 +16450,21 @@
     "source": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg",
     "ok": false,
     "error": "https://ag.fmc.com/ke/sites/default/files/2024-06/BESTOX%C2%AE%20100%20EC%20outlined.svg: source image is 689x82; both source sides must be at least 150px"
+  },
+  {
+    "name": "climb-18ec-1l-official-photo-v8-20261210",
+    "source": "https://cdn.prod.website-files.com/64cf2681ab6afe52697adcc9/64ddd6af8dfeff755494c8f1_Climb-miticide.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/climb-18ec-1l-official-photo-v8-20261210_hkBzVZYz9.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/climb-18ec-1l-official-photo-v8-20261210_hkBzVZYz9.jpg",
+    "width": 960,
+    "height": 1105,
+    "bytes": 73154,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://cdn.prod.website-files.com/64cf2681ab6afe52697adcc9/64ddd6af8dfeff755494c8f1_Climb-miticide.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
