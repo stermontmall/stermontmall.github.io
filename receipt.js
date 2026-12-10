@@ -17,7 +17,7 @@
   var BIZ = {
     name: 'Stermont Arcade',
     tag: 'Everything you need, one trusted store.',
-    phone: '+254 748 888 230',
+    phone: '+254 789 514 060',
     email: 'support@stermontarcade.co.ke',
     web: 'stermontarcade.co.ke',
     place: 'Nairobi, Kenya',
