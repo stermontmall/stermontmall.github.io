@@ -2,9 +2,8 @@
 // Run: node --test price-watch.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync, spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { mkdtempSync, writeFileSync, readFileSync, copyFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readFileSync, copyFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -197,7 +196,7 @@ test('within tolerance is ok, one listing is not trusted, no listings is nomatch
   assert.equal(median([3, 1, 2]), 2);
 });
 
-// End to end: the real script run against saved pages (no internet, no Supabase). Kilimall has no saved page, so it must be reported as unreadable.
+// End to end: the real script run against saved pages (no internet, no Neon). Kilimall has no saved page, so it must be reported as unreadable.
 test('end to end: four sources, cuts and raises are found, a missing source is flagged, report-only changes nothing', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pw-'));
   writeFileSync(join(dir, 'products.json'), JSON.stringify([
@@ -211,7 +210,7 @@ test('end to end: four sources, cuts and raises are found, a missing source is f
     { name: 'Knapsack Sprayer 16L', is_in_stock: true, prices: { price: '285000', currency_minor_unit: 2 } },
     { name: 'Electric Kettle 1.8L', is_in_stock: true, prices: { price: '195000', currency_minor_unit: 2 } }]));
   const script = scriptIn(dir);
-  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '0', SUPABASE_SERVICE_KEY: '' } });
+  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '0' } });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /Kilimall returned no readable listings/);
   assert.match(run.stdout, /\*\*1\*\* clearly above market, \*\*1\*\* clearly under market/);
@@ -222,53 +221,31 @@ test('end to end: four sources, cuts and raises are found, a missing source is f
   assert.match(csv, /"c3","Rare Gadget 9000","nomatch"/);
 });
 
-// Apply path against a fake Supabase: the change goes out with the right filters and body, a price edited meanwhile is skipped,
-// and the backup file is written first.
-test('apply: sends guarded updates, skips a price changed meanwhile, writes the backup', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pw-apply-'));
+test('price watch is report-only even when legacy apply flags are set', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pw-report-only-'));
   writeFileSync(join(dir, 'products.json'), JSON.stringify([
-    { id: 'a1', name: 'Knapsack Sprayer 16L', price: 3500, cost: 2000, old_price: 4200 },
-    { id: 'b2', name: 'Electric Kettle 1.8L', price: 1200, cost: 800, old_price: 1500 },
+    { id: 'a1', name: 'Knapsack Sprayer 16L', price: 3500, old_price: 4200 },
+    { id: 'b2', name: 'Electric Kettle 1.8L', price: 1200, old_price: 1500 }
   ]));
   writeFileSync(join(dir, 'jumia.html'), jumiaPage.replace('Sprayer Nozzle Spare', 'Electric Kettle 1.8L').replace('KSh 250 - KSh 400', 'KSh 1,900'));
   writeFileSync(join(dir, 'agroduka.html'), csCartPage);
-  const calls = [];
-  const server = createServer((req, res) => {
-    let body = ''; req.on('data', c => body += c);
-    req.on('end', () => {
-      calls.push({ method: req.method, url: req.url, auth: req.headers.authorization, body: JSON.parse(body || '{}') });
-      res.setHeader('content-type', 'application/json');
-      res.end(req.url.includes('id=eq.a1') ? '[{"id":"a1"}]' : '[]');      // b2 "was edited by hand": the price filter matches nothing
-    });
+  writeFileSync(join(dir, 'imaginecare.json'), JSON.stringify([
+    { name: 'Knapsack Sprayer 16L', is_in_stock: true, prices: { price: '285000', currency_minor_unit: 2 } },
+    { name: 'Electric Kettle 1.8L', is_in_stock: true, prices: { price: '195000', currency_minor_unit: 2 } }
+  ]));
+  const script = scriptIn(dir, { autoApply: true });
+  const run = spawnSync(process.execPath, [script], {
+    cwd: dir, encoding: 'utf8',
+    env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '1' }
   });
-  await new Promise(r => server.listen(0, r));
-  const script = scriptIn(dir);
-  const out = await new Promise(resolve => {
-    const c = spawn(process.execPath, [script], { cwd: dir, env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '1', SUPABASE_SERVICE_KEY: 'svc-test', SUPABASE_URL: `http://127.0.0.1:${server.address().port}` } });
-    let o = ''; c.stdout.on('data', d => o += d); c.on('close', code => resolve({ code, o }));
-  });
-  server.close();
-  assert.equal(out.code, 0);
-  assert.equal(calls.length, 2);
-  const a1 = calls.find(c => c.url.includes('id=eq.a1')), b2 = calls.find(c => c.url.includes('id=eq.b2'));
-  assert.equal(a1.method, 'PATCH');
-  assert.equal(a1.auth, 'Bearer svc-test');
-  assert.match(a1.url, /price=eq\.3500/);                                  // only if the price is still what we read
-  assert.deepEqual(a1.body, { price: 2850 });                              // old "was" price 4200 is still above it: untouched
-  assert.deepEqual(b2.body, { price: 1500, old_price: null });             // "was" price 1500 would not be above the new price: cleared
-  assert.match(out.o, /Changed \*\*1\*\* price/);
-  assert.match(out.o, /cut \*\*Knapsack Sprayer 16L\*\*: KSh 3,500 → KSh 2,850/);
-  assert.match(out.o, /skipped \*\*Electric Kettle 1.8L\*\*/);
-  assert.match(readFileSync(join(dir, 'price-watch-backup.csv'), 'utf8'), /"a1","Knapsack Sprayer 16L","3500","2850","4200"/);
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /report-only and never writes prices to Neon/);
+  assert.equal(existsSync(join(dir, 'price-watch-backup.csv')), false);
+  assert.ok(existsSync(join(dir, 'price-watch.csv')));
 });
 
-test('apply without the service key changes nothing and says why', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pw-nokey-'));
-  writeFileSync(join(dir, 'products.json'), JSON.stringify([{ id: 'a1', name: 'Knapsack Sprayer 16L', price: 3500, cost: 2000 }]));
-  writeFileSync(join(dir, 'jumia.html'), jumiaPage);
-  writeFileSync(join(dir, 'agroduka.html'), csCartPage);
-  const script = scriptIn(dir);
-  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '', SUPABASE_SERVICE_KEY: '' } });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /SUPABASE_SERVICE_KEY secret is not set, so nothing was changed/);
+test('price watch source contains no Supabase integration or price-write request', () => {
+  const source = readFileSync(fileURLToPath(new URL('./price-watch.mjs', import.meta.url)), 'utf8');
+  assert.doesNotMatch(source, /supabase/i);
+  assert.doesNotMatch(source, /method:\s*['"]PATCH['"]/i);
 });
