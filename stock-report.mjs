@@ -1,14 +1,47 @@
-// Stermont Arcade - read-only daily low-stock and sold-out report from Neon PostgreSQL.
-// Requires NEON_DATABASE_URL and the PostgreSQL client (psql); no product rows are changed.
-import { execFileSync } from 'node:child_process';
+// Stermont Arcade - read-only daily low-stock and sold-out report from the live Neon Data API.
+// Uses the same anonymous Neon Auth + Data API path as the storefront and product publisher.
 import { appendFileSync } from 'node:fs';
 
 const DEFAULT_LOW = 5;
-const SQL = 'SELECT COALESCE(json_agg(json_build_object(' +
-  "'name', p.name, 'stock', p.stock, 'low_at', p.low_at, 'variant_label', p.variant_label, 'unit', p.unit, 'category', c.name" +
-  ') ORDER BY p.name, p.variant_label), ' + "'[]'::json" + ')::text ' +
-  'FROM public.products AS p LEFT JOIN public.categories AS c ON c.id = p.category_id ' +
-  'WHERE p.active IS TRUE;';
+const PAGE_SIZE = 200;
+const AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
+const REST = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
+
+async function getJson(url, headers = {}, fetchImpl = fetch) {
+  let last = 'no attempt';
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const response = await fetchImpl(url, {
+        headers: { accept: 'application/json', ...headers },
+        signal: AbortSignal.timeout(30000)
+      });
+      if (response.ok) return await response.json();
+      last = 'HTTP ' + response.status + ': ' + (await response.text()).replace(/\s+/g, ' ').slice(0, 250);
+      if (response.status === 401 || response.status === 403 || response.status === 404) break;
+    } catch (error) {
+      last = String(error?.message || error).slice(0, 250);
+    }
+    if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+  }
+  throw new Error(last);
+}
+
+export async function fetchActiveProducts(fetchImpl = fetch) {
+  const tokenPayload = await getJson(AUTH + '/token/anonymous', {}, fetchImpl);
+  if (typeof tokenPayload?.token !== 'string' || !tokenPayload.token) throw new Error('Neon Auth returned no anonymous token');
+  const headers = { Authorization: 'Bearer ' + tokenPayload.token };
+  const columns = 'name,stock,low_at,variant_label,unit,categories(name)';
+  const rows = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const url = REST + 'products?active=eq.true&select=' + encodeURIComponent(columns) +
+      '&order=name.asc&limit=' + PAGE_SIZE + '&offset=' + offset;
+    const batch = await getJson(url, headers, fetchImpl);
+    if (!Array.isArray(batch)) throw new Error('Neon returned a non-array product response at offset ' + offset);
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+  }
+  return rows.map(row => ({ ...row, category: row.categories?.name || '' }));
+}
 
 export function summarizeStock(rows, defaultLow = DEFAULT_LOW) {
   const active = (Array.isArray(rows) ? rows : []).filter(row => row && row.name);
@@ -43,31 +76,13 @@ export function renderStockReport(summary, date = new Date().toISOString().slice
   return md;
 }
 
-function main() {
-  const databaseUrl = process.env.NEON_DATABASE_URL;
-  if (!databaseUrl) {
-    console.error('Stock report requires the NEON_DATABASE_URL GitHub Actions secret.');
-    process.exitCode = 1;
-    return;
-  }
-  let raw;
-  try {
-    raw = execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-qAt', '-c', SQL, databaseUrl], {
-      encoding: 'utf8',
-      maxBuffer: 10 * 1024 * 1024
-    }).trim();
-  } catch {
-    // Do not print the psql error object: it can include the connection string.
-    console.error('Unable to read live Neon stock data. Check the NEON_DATABASE_URL secret and PostgreSQL client.');
-    process.exitCode = 1;
-    return;
-  }
+async function main() {
   let rows;
   try {
-    rows = JSON.parse(raw || '[]');
-    if (!Array.isArray(rows)) throw new Error('Expected an array');
+    rows = await fetchActiveProducts();
   } catch {
-    console.error('Neon stock query returned invalid JSON; no report was generated.');
+    // Do not print the anonymous token or request headers.
+    console.error('Unable to read live Neon stock data through the anonymous Data API; no report was generated.');
     process.exitCode = 1;
     return;
   }
