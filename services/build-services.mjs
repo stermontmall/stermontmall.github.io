@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(fs.readFileSync(path.join(dir, 'services-data.json'), 'utf8'));
+const overlongGuideTitles = [...(data.services || []), ...(data.guides || [])].filter(item => item.title && item.title.length > 60);
+if (overlongGuideTitles.length) throw new Error('Service/guide titles exceed 60 characters: ' + overlongGuideTitles.map(item => `${item.slug}: ${item.title.length}`).join(', '));
 const xf = path.join(dir, 'services-extra.json');
 const extra = fs.existsSync(xf) ? JSON.parse(fs.readFileSync(xf, 'utf8')) : { services: {}, guides: {} };
 for (const s of data.services) {
@@ -184,6 +186,8 @@ const write = (rel, txt) => { const f = path.join(dir, rel); fs.mkdirSync(path.d
 // Source: services/pests-src/*.json ({ pests: [...] }). Output: services/pests/<slug>.html, services/pests/index.html, services/pests-data.json.
 // The build fails if a page uses a banned claim word, a related slug does not exist, or a required field is missing.
 const PEST_LANDING = 'pest-control-fumigation-nairobi';
+const PEST_INDEX_TITLE = 'Pests We Control in Kenya | Stermont Arcade';
+if (PEST_INDEX_TITLE.length > 60) throw new Error('Pest index title exceeds 60 characters');
 const PEST_BANNED = /\b(best|100\s?%|permanent(ly)?|guarantee[ds]?|certified|licen[sc]ed|non-toxic|eco-friendly|kitale)\b/i;
 const pests = [];
 {
@@ -196,7 +200,7 @@ const pests = [];
     if ((p.faqs || []).length < 4) bad.push(`${p.slug}: needs at least 4 FAQs`);
     for (const r of p.related || []) if (!slugs.has(r) || r === p.slug) bad.push(`${p.slug}: bad related slug ${r}`);
     const m = JSON.stringify(p).match(PEST_BANNED); if (m) bad.push(`${p.slug}: banned word "${m[0]}"`);
-    if (p.title && p.title.length > 70) bad.push(`${p.slug}: title over 70 characters`);
+    if (p.title && p.title.length > 60) bad.push(`${p.slug}: title over 60 characters`);
     if (p.desc && (p.desc.length < 80 || p.desc.length > 170)) bad.push(`${p.slug}: description should be 80-170 characters (${p.desc.length})`);
   }
   if (bad.length) { console.error('PEST DATA PROBLEMS:\n' + bad.join('\n')); process.exit(1); }
@@ -359,7 +363,7 @@ ${pestCoverage(p)}
         { '@type': 'ListItem', position: 2, name: 'Services', item: SITE + '/services/' },
         { '@type': 'ListItem', position: 3, name: 'Pests', item: url }] }
     ];
-    let h = head({ title: 'Pests We Control in Kenya: Every Common Variety | Stermont Arcade', desc: `Guides to ${pests.length} common pests in Kenya, from bed bugs, cockroaches and termites to rodents, mosquitoes, stored grain pests and locusts. Book an inspection.`, url, extra: jsonld.map(ld).join('') });
+    let h = head({ title: PEST_INDEX_TITLE, desc: `Guides to ${pests.length} common pests in Kenya, from bed bugs, cockroaches and termites to rodents, mosquitoes, stored grain pests and locusts. Book an inspection.`, url, extra: jsonld.map(ld).join('') });
     h += `<nav class="crumbs"><a href="/">Home</a> / <a href="/services/">Services</a> / Pests</nav>
 ${hero({ eyebrow: 'Pest control', h1: 'Pests we control in Nairobi and across Kenya', lead: `Pick your pest to see the varieties found in Kenya, the signs, the health risks, how to prevent it and how we treat it. ${pests.length} pests, one inspection-first approach.`, cta: `<a class="btn light" href="${wa('Hello Stermont Arcade, I need pest control. The pest is: ')}">Get a quote on WhatsApp</a><a class="btn ghost" href="${parentUrl}">Pest control service</a>`, chips: ['Inspection first', 'Quote after inspection', 'Nairobi and all 47 counties'] })}
 <p>Pest control works best when you know the pest. Bed bugs, cockroaches, termites and rats each live, breed and spread in their own way, so the right treatment, the right products and the right follow-up differ. These pages explain what we look for and what you can do yourself, in plain language.</p>
