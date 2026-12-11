@@ -21,6 +21,7 @@ has(generator, 'hasVariant: p.variants.map', 'ProductGroup must link its variant
 has(generator, "'@type': 'BreadcrumbList'", 'product pages must emit breadcrumb schema');
 has(generator, 'shippingDetails: SHIPPING', 'offers must include Kenya delivery metadata');
 has(generator, 'availableAtOrFrom: PICKUP_PLACE', 'offers must include Sarit Centre pickup metadata');
+for (const key of ['min_price', 'max_price', 'cat', 'cart', 'tab', 'page']) has(generator, '"' + key + '"', 'product and category pages must noindex ' + key + ' query states');
 has(generator, 'All 47 counties in Kenya', 'store and delivery schema must name the full service area');
 has(generator, 'Sarit Centre, Westlands, Nairobi', 'store schema must identify the pickup location');
 
