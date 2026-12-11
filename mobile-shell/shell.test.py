@@ -30,17 +30,22 @@ CATS_FIX = [
     dict(id=77, name='Others', slug='others', parent_id=None, sort_order=14, is_promo=False),          # no products: must not become a chip
     dict(id=83, name='Kili Featured', slug='kili-featured', parent_id=None, sort_order=1, is_promo=True),  # promo bucket: must not become a chip
 ]
-def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK):
+def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK, unit=None):
     return dict(id=id, slug=id, name=name, category_id=cat, price=str(price), old_price=str(old), stock=stock, featured=featured, product_code='STM-' + str(id).upper(),
-                images=[img] if img else [], unit=None, variant_group=group, variant_label=label)
+                images=[img] if img else [], unit=unit, variant_group=group, variant_label=label)
 ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True)]
-ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', label=l)
+ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', unit=l)
          for l, pr in [('1 Litre', 6450), ('250 ml', 1550), ('100 ml', 690), ('50 ml', 390)]]
 ROWS += [row(f'outdoor-{i}', 32, f'Garden Hose Nozzle {i}', 300 + i * 250, 300 + i * 250 + 60 * (i % 3)) for i in range(1, 6)]
 ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
 ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettle 1.8L', 1800, 2100), row('home-3', 24, 'Blender', 3200, 3900)]
+ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
+ROWS += [row('storm-20g', 24, 'Storm Secure Block 20g', 750, 750, group='storm-flocoumafen', unit='20g block'), row('storm-3kg-a', 24, 'Storm Wax Block Bait Rodenticide 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg'), row('storm-3kg-b', 24, 'Storm Wax Block Rodenticide Bait 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg pack of 20g wax blocks')]
+ROWS += [row('zinc-250-a', 24, 'Zincbomate 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-250-b', 24, 'Zincbomate Foliar Fertilizer 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-500', 24, 'Zincbomate Foliar Fertilizer 500ml', 2199, 2199, group='zincbomate', unit='500ml')]
+ROWS += [row('nav-20ml', 24, 'Navigator 100SC Insecticide 20ml', 1150, 1150, group='navigator-100sc', unit='20ml'), row('nav-1l-a', 24, 'Navigator 100 SC Insecticide 1L', 5350, 5350, group='navigator-100sc', unit='1L'), row('nav-1l-b', 24, 'Navigator 100 SC Public Health Insecticide 1 Litre', 7800, 7800, group='navigator-100sc', unit='1 litre bottle')]
+ROWS += [row('incomplete-a', 24, 'Incomplete Pack Test A', 500, 500, group='incomplete-pack-test', unit='100ml'), row('incomplete-b', 24, 'Incomplete Pack Test B', 600, 600, group='incomplete-pack-test')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
@@ -181,7 +186,7 @@ with sync_playwright() as p:
     c0.route('**/mobile-shell/app.js*', lambda rt: rt.fulfill(status=200, content_type='application/javascript', body=''))
     p0 = c0.new_page(); p0.goto(URL, wait_until='domcontentloaded')
     check('server-rendered home grid exposes canonical crawlable product links before hydration', p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count() >= 6, p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count())
-    check('initial empty-state message stays hidden before hydration', p0.locator('#grid-empty').is_hidden())
+    check('initial empty-state message stays hidden and aria-hidden before hydration', p0.locator('#grid-empty').is_hidden() and p0.locator('#grid-empty').get_attribute('aria-hidden') == 'true')
     c0.close()
 
     ctx = b.new_context(viewport={'width': 390, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -245,6 +250,21 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelector('#grid .card[data-id=\\\"garden-set\\\"]')?.textContent.includes('4 sizes')", timeout=10000)
     pack_card = pg.locator('#grid .card[data-id="garden-set"]')
     check('pack sizes fold into ONE card with a From price', pack_card.count() == 1 and 'From KSh 390' in pack_card.inner_text() and '4 sizes' in pack_card.inner_text(), pack_card.inner_text() if pack_card.count() else 'card missing')
+    pg.fill('#search', 'wipes'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('different brands sharing a generic category group remain separate products', pg.locator('#grid .card[data-id="wipe-nipnap"]').count() == 1 and pg.locator('#grid .card[data-id="wipe-softcare"]').count() == 1, pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'storm'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('Storm 20g and duplicate 3kg records remain separate pending catalogue reconciliation', all(pg.locator('#grid .card[data-id="' + id + '"]').count() == 1 for id in ['storm-20g','storm-3kg-a','storm-3kg-b']), pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'zincbomate'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('duplicate Zincbomate 250ml records are not offered as ambiguous pack variants', all(pg.locator('#grid .card[data-id="' + id + '"]').count() == 1 for id in ['zinc-250-a','zinc-250-b','zinc-500']), pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'navigator'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('duplicate Navigator 1L sizes prevent the whole family from becoming an ambiguous pack selector', all(pg.locator('#grid .card[data-id="' + id + '"]').count() == 1 for id in ['nav-20ml','nav-1l-a','nav-1l-b']), pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'incomplete pack test'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('a pack family with one unlabelled member is kept as separate product cards', pg.locator('#grid .card[data-id="incomplete-a"]').count() == 1 and pg.locator('#grid .card[data-id="incomplete-b"]').count() == 1, pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.locator('#chips [data-chip="all"]').click()
     pg.wait_for_selector('#grid .card[data-id]')
     pg.wait_for_timeout(300)
@@ -264,6 +284,7 @@ with sync_playwright() as p:
     check('tapping a product opens its full product page directly', pg.locator('#page-product.open').count() == 1)
     check('opening product pushed one history entry', pg.evaluate('history.length') == h0 + 1)
     check('body scroll locked', pg.evaluate("document.body.classList.contains('no-scroll')"))
+    check('both floating WhatsApp buttons hide while the product view locks scrolling', not pg.locator('#wa-float').is_visible() and not pg.locator('#wa-float-2').is_visible())
     pg.wait_for_timeout(450); pg.screenshot(path=f'{OUT}/shot-product.png')
     pg.go_back()
     pg.wait_for_timeout(350)
@@ -278,7 +299,7 @@ with sync_playwright() as p:
     pg.locator('#grid .card[data-id="garden-set"] [data-add]').click()
     check('plus on a multi-size card opens the size sheet', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.locator('#bottom-nav [data-badge="cart"]').inner_text() == '1')
     qb_pack_texts = pg.locator('#qb-sizes .chip').all_inner_texts()
-    check('sizes listed smallest price first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'], qb_pack_texts)
+    check('null variant labels use verified units and sizes sort smallest first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'] and all(x.splitlines()[0] != 'Standard' for x in qb_pack_texts), qb_pack_texts)
     check('every quick-buy pack card shows its own price', all('KSh ' in x for x in qb_pack_texts) and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), qb_pack_texts)
     pg.locator('#qb-sizes [data-size="250 ml"]').click()
     check('selected quick-buy pack stays highlighted and its price is visible on the card', pg.locator('#qb-sizes [data-size="250 ml"]').get_attribute('aria-pressed') == 'true' and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text() and 'KSh 1,782' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), pg.locator('#qb-sizes [data-size="250 ml"]').inner_text())
@@ -305,16 +326,26 @@ with sync_playwright() as p:
     check('product page: selected pack card keeps its own price visible', 'KSh 1,550' in pg.locator('#pp-sizes [data-pp-size="250 ml"]').inner_text(), pg.locator('#pp-sizes [data-pp-size="250 ml"]').inner_text())
     pg.go_back(); pg.wait_for_function("!document.querySelector('#page-product.open')", timeout=5000)
     check('Back from the product page returns to the sheet, still on the shell', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.url == url_before, pg.url)
+    # The selected pack and separate quantity stepper must survive into cart and the M-Pesa checkout handoff.
+    pg.locator('#qb-plus').click()
+    pg.locator('#qb-buy').click()
+    pg.wait_for_function("document.querySelector('#cart-list').textContent.includes('250 ml')", timeout=5000)
+    pg.locator('#checkout').click()
+    pg.wait_for_function("localStorage.getItem('stm_handoff') !== null", timeout=5000)
+    handoff = pg.evaluate("JSON.parse(localStorage.getItem('stm_handoff'))")
+    garden_line = next((item for item in handoff if item['rowId'] == 'garden-set-250ml'), None)
+    check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity alongside existing cart items', garden_line is not None and garden_line['price'] == 1550 and garden_line['size'] == '250 ml' and garden_line['qty'] == 2, handoff)
     pg.go_back(); pg.wait_for_timeout(350)
-    pg.locator('#chips [data-chip="all"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
+    pg.locator('#bottom-nav [data-tab="home"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
 
     # forward must not reopen a stale sheet with no data? (it has data in-session, so allowed); just ensure no errors
-    # stacked overlays: filters, then back
+    # stacked overlays: closing a sheet must restore the exact route that was underneath it.
+    base_url_before_filters = pg.url
     pg.locator('#open-filters').click()
     check('filters sheet opens', pg.locator('#sheet-filters.open').count() == 1)
     pg.locator('#scrim').click(position={'x': 195, 'y': 60})
     pg.wait_for_timeout(350)
-    check('scrim tap closes filters via history', pg.locator('#sheet-filters.open').count() == 0 and pg.url == URL)
+    check('scrim tap closes filters via history and restores underlying route', pg.locator('#sheet-filters.open').count() == 0 and pg.url == base_url_before_filters, 'url=' + pg.url + ' expected=' + base_url_before_filters + ' filters=' + str(pg.locator('#sheet-filters.open').count()) + ' quickbuy=' + str(pg.locator('#sheet-quickbuy.open').count()) + ' history=' + str(pg.evaluate('history.state')))
 
     # filters apply
     pg.locator('#open-filters').click()
@@ -386,6 +417,9 @@ with sync_playwright() as p:
     pg.fill('#search', 'air fryer'); pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
     t = pg.locator('#grid-title').inner_text()
     check('search filters grid', 'air fryer' in t.lower() and pg.locator('#grid .card[data-id]').count() >= 1, t)
+    pg.fill('#search', 'no product matches this query'); pg.keyboard.press('Enter')
+    pg.wait_for_selector('#grid-empty:not([hidden])', timeout=10000)
+    check('empty search result is exposed to assistive technology only after a user search', pg.locator('#grid-empty').get_attribute('aria-hidden') == 'false' and 'No products match' in pg.locator('#grid-empty').inner_text())
 
     # reload with a sheet open does not reopen it; clear the search first so the fixture has a visible product to open
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')

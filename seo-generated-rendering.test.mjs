@@ -14,3 +14,28 @@ for (const file of files) {
   checked++;
 }
 console.log('seo-generated-rendering: ' + checked + ' generated product pages passed escaped-HTML and Markdown-link checks.');
+
+
+// Pack selector regression: the live Bolt Odourless family must expose verified pack sizes in ascending size order.
+const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', 'utf8');
+assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
+const boltLabels = [...boltPage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]);
+assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
+assert.match(boltPage, /class="pack-option-price">KSh 1,950/);
+assert.match(boltPage, /max-width:359px/);
+assert.match(boltPage, /min-width:768px/);
+assert.match(boltPage, /pack-selected-badge/);
+console.log('seo-generated-rendering: verified Bolt pack labels, price cards and responsive selector.');
+
+
+// DIY-versus-professional cross-sell must exist for every requested pest category.
+const { buildPestServiceCrosslink } = await import('./pest-service-crosslinks.mjs');
+for (const slug of ['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant-killers', 'rodent-control', 'termite-control', 'mosquito-fly-control', 'fumigation-chemicals']) {
+  const section = buildPestServiceCrosslink(slug);
+  assert.match(section, /DIY pest control or professional fumigation\?/i, slug + ': comparison heading missing');
+  assert.match(section, /Browse DIY products in this category/i, slug + ': DIY product route missing');
+  assert.ok(section.includes('href="/c/' + slug + '.html"'), slug + ': canonical DIY category link missing');
+  assert.match(section, /professional inspection/i, slug + ': professional guidance missing');
+  assert.match(section, /href="\/services\//i, slug + ': service or guidance link missing');
+}
+console.log('seo-generated-rendering: verified DIY vs professional guidance for all seven pest categories.');
