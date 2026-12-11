@@ -358,12 +358,28 @@ const comparePackVariants = (a, b) => {
   if (x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value) return x.value - y.value;
   return Number(a.price) - Number(b.price) || byAgeThenId(a, b);
 };
-const gmap = {};
+const packIdentity = label => {
+  const size = packSizeKey(label);
+  return size.kind && Number.isFinite(size.value)
+    ? size.kind + ':' + size.value
+    : String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+};
+const candidates = new Map();
 rows.forEach(p => {
-  const label = packLabelOf(p);
   const group = String(p.variant_group || '').trim().toLowerCase();
-  if (p.variant_group && !NON_PRODUCT_VARIANT_GROUPS.has(group) && label) (gmap[p.variant_group] = gmap[p.variant_group] || []).push({ ...p, variant_label: label });
+  if (p.variant_group && !NON_PRODUCT_VARIANT_GROUPS.has(group)) {
+    (candidates.get(p.variant_group) || candidates.set(p.variant_group, []).get(p.variant_group)).push(p);
+  }
 });
+const gmap = {};
+for (const [group, members] of candidates) {
+  if (members.length < 2) continue;
+  const labels = members.map(packLabelOf);
+  if (labels.some(label => !label)) continue;
+  const identities = labels.map(packIdentity);
+  if (new Set(identities).size !== identities.length) continue;
+  gmap[group] = members.map((p, i) => ({ ...p, variant_label: labels[i] }));
+}
 const products = [], aliases = [];
 // One customer-facing listing for this multi-pack product; legacy pack URLs redirect to it.
 const SINGLE_LISTING_VARIANT_GROUPS = new Set(['shenke-electric-mosquito-mats-v8-20261211']);
