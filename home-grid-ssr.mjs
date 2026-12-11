@@ -12,6 +12,30 @@ const canonicalHref = href => {
   return shell ? crawlProductLink(shell[1]) : '';
 };
 
+
+/**
+ * Normalise the initial homepage shell before SSR card generation.
+ * The empty-filter message is hidden until a user actively searches; the
+ * seasonal hero is pinned to the canonical host to avoid host-relative leaks.
+ */
+export function normalizeHomepageCwvMarkup(html) {
+  let out = String(html || '');
+  out = out.replace(/<p\b([^>]*\bid=["']grid-empty["'][^>]*)>/i, (tag, attrs) => {
+    let next = attrs;
+    if (!/\bhidden\b/i.test(next)) next += ' hidden';
+    if (/\baria-hidden\s*=/.test(next)) next = next.replace(/\baria-hidden\s*=\s*(["'])[^"']*\1/i, 'aria-hidden="true"');
+    else next += ' aria-hidden="true"';
+    return '<p' + next + '>';
+  });
+  out = out.replace('src="/assets/stermont-christmas-2027.svg"', 'src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"');
+  out = out.replace(/<div id="(qb-sizes|pp-sizes)" style="display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:8px">/g, '<div id="$1" class="pack-selector-grid">');
+  if (!out.includes('id="stm-pack-selector-responsive"')) {
+    const style = '<style id="stm-pack-selector-responsive">.pack-selector-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pack-selected-badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:700}@media(max-width:359px){.pack-selector-grid{grid-template-columns:minmax(0,1fr)}}@media(min-width:768px){.pack-selector-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>';
+    out = out.replace('</head>', style + '</head>');
+  }
+  return out;
+}
+
 export function renderHomeGridFallback(products, { limit = 8 } = {}) {
   if (!Array.isArray(products) || !Number.isInteger(limit) || limit < 1) return '';
   return products

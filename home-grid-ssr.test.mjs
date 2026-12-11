@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { renderHomeGridFallback } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
 const rows = [
   { name: 'Sprayer & <Nozzle>', price: 1250, stock: 9, href: 'https://stermontarcade.co.ke/?product=spray-1', image: 'https://images.example/spray.webp' },
   { name: 'Sold Out Item', price: 500, stock: 0, href: 'https://stermontarcade.co.ke/?product=sold-out' },
@@ -18,3 +18,16 @@ assert.match(html, /width="320" height="320" loading="lazy"/, 'homepage product 
 assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, canonical static product URLs, escaping and KES prices');
+
+const initialHome = '<p id="grid-empty" class="text-center" hidden>No products match these filters.</p><img src="/assets/stermont-christmas-2027.svg" width="1600" height="720" fetchpriority="high"><div id="qb-sizes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><div id="pp-sizes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div></head>';
+const normalHome = normalizeHomepageCwvMarkup(initialHome);
+assert.match(normalHome, /id="grid-empty"[^>]*hidden[^>]*aria-hidden="true"/);
+assert.ok(normalHome.includes('src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"'));
+assert.match(normalHome, /width="1600" height="720" fetchpriority="high"/);
+assert.match(normalHome, /id="qb-sizes" class="pack-selector-grid"/);
+assert.match(normalHome, /id="pp-sizes" class="pack-selector-grid"/);
+assert.match(normalHome, /max-width:359px/);
+assert.match(normalHome, /min-width:768px/);
+assert.match(normalHome, /id="stm-pack-selector-responsive"/);
+assert.equal(normalizeHomepageCwvMarkup(normalHome), normalHome, 'homepage CWV normalization is idempotent');
+console.log('OK: initial empty state is hidden from assistive technology and hero uses canonical HTTPS host');
