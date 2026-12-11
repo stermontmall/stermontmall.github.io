@@ -44,7 +44,8 @@ export function injectCat(html, _slug) { return stripRoute(normalizeDocumentOrde
 // the homepage and catalogue index obey the same doctype/head order as /p/ and /c/ pages.
 export function normalizeRootHtmlDocuments() {
   let changed = 0;
-  for (const file of readdirSync('.').filter(name => name.endsWith('.html'))) {
+  const ROOT_HTML_OUTPUTS = new Set(['index.html', 'products.html', 'checkout.html', 'fashion.html', 'cars-for-sale.html']);
+  for (const file of readdirSync('.').filter(name => ROOT_HTML_OUTPUTS.has(name))) {
     try {
       const before = readFileSync(file, 'utf8');
       const after = normalizeDocumentOrder(before);
