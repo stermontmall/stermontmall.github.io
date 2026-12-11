@@ -17,6 +17,8 @@ has(generator, 'sku: String(p.product_code || p.id)', 'SKU must come from the ca
 has(generator, "brand: { '@type': 'Brand'", 'brand must use Schema.org Brand');
 has(generator, 'productIdentifiers(p)', 'GTIN/MPN must come only from verified catalogue identifiers');
 has(generator, "'@type': 'ProductGroup'", 'verified pack variants must emit ProductGroup');
+has(generator, 'encodeURIComponent(pageSlugFor(v.id))', 'ProductGroup variant offers must point to canonical product pages');
+has(generator, 'p.variants?.length > 1 && !singleListing', 'single-listing packs must not emit sibling crawl links to themselves');
 has(generator, 'hasVariant: p.variants.map', 'ProductGroup must link its variants');
 has(generator, "'@type': 'BreadcrumbList'", 'product pages must emit breadcrumb schema');
 has(generator, 'shippingDetails: SHIPPING', 'offers must include Kenya delivery metadata');
