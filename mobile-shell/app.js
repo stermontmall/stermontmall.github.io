@@ -130,7 +130,13 @@ function buildCatalog(rows, cats, names) {
   const byId = new Map(cats.map(c => [c.id, c]));
   const topOf = c => (c && c.parent_id && byId.get(c.parent_id)) || c;
   const groups = new Map();
-  rows.forEach(r => { const k = r.variant_group || r.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads']);
+  rows.forEach(r => {
+    const group = String(r.variant_group || '').trim().toLowerCase();
+    const k = r.variant_group && !nonProductGroups.has(group) ? r.variant_group : r.id;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  });
   const out = [];
   groups.forEach((rs, key) => {
     const live = rs.filter(r => r.stock > 0);
@@ -140,11 +146,11 @@ function buildCatalog(rows, cats, names) {
       if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
       const unit = String(r.unit || '').trim();
       if (unit && unit.toLowerCase() !== 'standard') return unit;
-      const match = String(r.name || '').match(/(\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\\b/i);
-      return match ? match[1].replace(/\\s+/g, ' ').trim() : 'Pack details unavailable';
+      const match = String(r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
+      return match ? match[1].replace(/\s+/g, ' ').trim() : 'Pack details unavailable';
     };
     const packSizeKey = label => {
-      const match = String(label || '').match(/(\\d+(?:\\.\\d+)?)\\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\\b/i);
+      const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
       if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
       const amount = Number(match[1]), unit = match[2].toLowerCase();
       if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter') || unit === 'ltr') return { kind: 'volume', value: amount * 1000 };
