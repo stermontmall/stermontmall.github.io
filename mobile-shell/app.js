@@ -142,7 +142,7 @@ function buildCatalog(rows, cats, names) {
     const photos = [...new Set(live.map(r => r.cover_image).filter(u => typeof u === 'string' && u.trim()))];
     const low = sizes[0], img = photos[0] || '';
     out.push({
-      id: key, slug: rep.slug, cat: top.slug, catName: top.name, sub: c.parent_id ? c.name : '', name: (names && names[rep.id]) || rep.name,
+      id: key, slug: key === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : rep.slug, cat: top.slug, catName: top.name, sub: c.parent_id ? c.name : '', name: (names && names[rep.id]) || rep.name,
       img, photos, emoji: ICONS[top.slug] || '🛍️', bg: BGS[hashStr(key) % BGS.length],
       price: low.price, old: low.old, sizes, featured: !!rep.featured, rating: 0, reviews: 0   // no ratings exist in the database
     });
@@ -281,6 +281,7 @@ const productUrl = () => {
 };
 const productCanonicalUrl = () => {
   if (!qb.p) return '/';
+  if (qb.p.id === 'shenke-electric-mosquito-mats-v8-20261211') return '/p/shenke-electric-mosquito-mats.html';
   const slug = deepOpen && PRODUCT_ROUTE_SLUG
     ? PRODUCT_ROUTE_SLUG
     : (sizeOf(qb.p, qb.size).slug || qb.p.slug);
