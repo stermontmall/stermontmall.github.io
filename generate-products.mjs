@@ -342,6 +342,21 @@ const packLabelOf = p => {
   const matches = [...String(p.name || '').matchAll(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/gi)];
   return matches.length ? matches[matches.length - 1][1].replace(/\s+/g, ' ').trim() : '';
 };
+const packSizeKey = label => {
+  const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
+  if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
+  const amount = Number(match[1]), unit = match[2].toLowerCase();
+  if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter')) return { kind: 'volume', value: amount * 1000 };
+  if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
+  if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
+  if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
+  return { kind: 'count', value: amount };
+};
+const comparePackVariants = (a, b) => {
+  const x = packSizeKey(a.variant_label), y = packSizeKey(b.variant_label);
+  if (x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value) return x.value - y.value;
+  return Number(a.price) - Number(b.price) || byAgeThenId(a, b);
+};
 const gmap = {};
 rows.forEach(p => {
   const label = packLabelOf(p);
@@ -359,7 +374,7 @@ for (const p of rows) {
   const group = String(p.variant_group || '').trim().toLowerCase();
   const g = p.variant_group && !NON_PRODUCT_VARIANT_GROUPS.has(group) && label ? gmap[p.variant_group] : null;
   if (g && g.length > 1) {
-    const variants = [...g].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
+    const variants = [...g].sort(comparePackVariants);
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
     const namedLabel = packLabelOf(named);
     const baseName = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) ? 'Shenke Electric Mosquito Mats' : (named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name);
@@ -398,7 +413,7 @@ const pageSlugFor = id => rowById.get(id)?.variant_group === 'shenke-electric-mo
 // Preserve each pack's former URL as a redirect to the single selectable product page.
 for (const group of Object.values(gmap)) {
   if (!group.length || !SINGLE_LISTING_VARIANT_GROUPS.has(group[0].variant_group)) continue;
-  const variants = [...group].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
+  const variants = [...group].sort(comparePackVariants);
   const primary = variants[0];
   for (const variant of variants) {
     if (variant.id === primary.id && sl(variant.id) !== 'shenke-electric-mosquito-mats') aliases.push({ id: sl(variant.id), to: primary.id });
@@ -882,8 +897,8 @@ for (const p of pageProducts) {
   const variantCrawlLinks = p.variants?.length > 1
     ? `<section class="variant-crawl-links" aria-label="Other pack sizes"><h2>Other available pack sizes</h2><ul>${p.variants.filter(v => v.id !== p.id).map(v => `<li><a href="${crawlProductLink(sl(v.id))}">${esc(v.variant_label || v.name || 'Other pack size')}</a></li>`).join('')}</ul></section>`
     : '';
-  const sizeBox = p.variants ? `<section class="box pack-select" data-pack-selector aria-label="Choose product pack size"><h2>Select pack size:</h2><div class="pack-options" role="group" aria-label="Available pack sizes">${p.variants.map((v, i) => `<button type="button" class="pack-option${v.id === defaultVariant?.id ? ' is-selected' : ''}" data-pack-index="${i}" aria-pressed="${v.id === defaultVariant?.id ? 'true' : 'false'}"><span class="pack-option-label">${esc(v.variant_label)}</span><small class="pack-option-code">Code: ${esc(v.product_code || v.id)}</small></button>`).join('')}</div><p class="pack-selected-note" aria-live="polite">Selected: <b data-pack-label>${esc(defaultVariant?.variant_label || '')}</b></p></section>
-<script>(function(){var root=document.querySelector('[data-pack-selector]');if(!root)return;var variants=${JSON.stringify(p.variants.map(v=>({label:v.variant_label,price:Number(v.price)||0,code:v.product_code||v.id,available:inS(v),url:shellProductLink(v.slug||p.slug||p.id),slug:v.slug||'',id:v.id||''}))).replace(/</g,'\\u003c')};var price=document.querySelector('[data-pack-price]'),stock=document.querySelector('[data-pack-stock]'),code=document.querySelector('[data-pack-code]'),label=root.querySelector('[data-pack-label]'),order=document.querySelector('[data-pack-order]'),sticky=document.querySelector('[data-pack-sticky]');root.addEventListener('click',function(e){var b=e.target.closest('[data-pack-index]');if(!b)return;var v=variants[Number(b.dataset.packIndex)];if(!v)return;root.querySelectorAll('[data-pack-index]').forEach(function(x){var on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));});if(price)price.textContent='KSh '+Math.round(v.price).toLocaleString('en-KE');if(stock){stock.textContent=v.available?'In stock':'Sold out';stock.className=v.available?'ok':'no';}if(code)code.textContent=v.code;if(label)label.textContent=v.label;var href=v.available?'https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hello ${BRAND}, I want to order: ${p.name} – '+v.label+' (KSh '+Math.round(v.price).toLocaleString('en-KE')+') '+v.url):'${esc(ask)}';[order,sticky].forEach(function(el){if(el){el.href=href;el.textContent=v.available?'Order this pack on WhatsApp':'Ask about availability';}});carts.forEach(function(el){el.href=shellProductLink(v.slug||v.id);});});})();</script>` : '';
+  const sizeBox = p.variants ? `<style id="stm-product-pack-selector">.pack-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pack-option{min-width:0;white-space:normal;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:flex-start}.pack-option.is-selected{border:2px solid #6d28d9;box-shadow:0 0 0 2px rgba(109,40,217,.15)}.pack-selected-badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:700}@media(max-width:359px){.pack-options{grid-template-columns:minmax(0,1fr)}}@media(min-width:768px){.pack-options{grid-template-columns:repeat(3,minmax(0,1fr))}}</style><section class="box pack-select" data-pack-selector aria-label="Choose product pack size"><h2>Select pack size:</h2><div class="pack-options" role="group" aria-label="Available pack sizes">${p.variants.map((v, i) => `<button type="button" class="pack-option${v.id === defaultVariant?.id ? ' is-selected' : ''}" data-pack-index="${i}" aria-pressed="${v.id === defaultVariant?.id ? 'true' : 'false'}"><span class="pack-option-label">${esc(v.variant_label)}</span><strong class="pack-option-price">${money(v.price)}</strong>${v.id === defaultVariant?.id ? '<small class="pack-selected-badge">Selected</small>' : ''}<small class="pack-option-code">Code: ${esc(v.product_code || v.id)}</small></button>`).join('')}</div><p class="pack-selected-note" aria-live="polite">Selected: <b data-pack-label>${esc(defaultVariant?.variant_label || '')}</b></p></section>
+<script>(function(){var root=document.querySelector('[data-pack-selector]');if(!root)return;var variants=${JSON.stringify(p.variants.map(v=>({label:v.variant_label,price:Number(v.price)||0,code:v.product_code||v.id,available:inS(v),url:shellProductLink(v.slug||p.slug||p.id),slug:v.slug||'',id:v.id||''}))).replace(/</g,'\\u003c')};var price=document.querySelector('[data-pack-price]'),stock=document.querySelector('[data-pack-stock]'),code=document.querySelector('[data-pack-code]'),label=root.querySelector('[data-pack-label]'),order=document.querySelector('[data-pack-order]'),sticky=document.querySelector('[data-pack-sticky]');root.addEventListener('click',function(e){var b=e.target.closest('[data-pack-index]');if(!b)return;var v=variants[Number(b.dataset.packIndex)];if(!v)return;root.querySelectorAll('[data-pack-index]').forEach(function(x){var on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));var badge=x.querySelector('.pack-selected-badge');if(on&&!badge){var n=document.createElement('small');n.className='pack-selected-badge';n.textContent='Selected';x.appendChild(n);}else if(!on&&badge){badge.remove();}});if(price)price.textContent='KSh '+Math.round(v.price).toLocaleString('en-KE');if(stock){stock.textContent=v.available?'In stock':'Sold out';stock.className=v.available?'ok':'no';}if(code)code.textContent=v.code;if(label)label.textContent=v.label;var href=v.available?'https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hello ${BRAND}, I want to order: ${p.name} – '+v.label+' (KSh '+Math.round(v.price).toLocaleString('en-KE')+') '+v.url):'${esc(ask)}';[order,sticky].forEach(function(el){if(el){el.href=href;el.textContent=v.available?'Order this pack on WhatsApp':'Ask about availability';}});carts.forEach(function(el){el.href=shellProductLink(v.slug||v.id);});});})();</script>` : '';
   // Local-utility sections (H2s): what it is used for, price and M-Pesa ordering, delivery and Sarit Centre pickup. Facts match shipping.html and nairobi.html.
   const nameE = esc(p.name), priceTxt = `${p.variants ? 'from ' : ''}${money(p.price)}${p.unit ? ' / ' + esc(p.unit) : ''}`;
   const usesTxt = isPcpb(cat?.slug)
