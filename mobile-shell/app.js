@@ -135,8 +135,30 @@ function buildCatalog(rows, cats, names) {
   groups.forEach((rs, key) => {
     const live = rs.filter(r => r.stock > 0);
     if (!live.length) return;                                   // sold out everywhere: not shown in the shell
-    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: r.variant_label || 'Standard', price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
-      .sort((a, b) => a.price - b.price);
+    const packLabel = r => {
+      const explicit = String(r.variant_label || '').trim();
+      if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
+      const unit = String(r.unit || '').trim();
+      if (unit && unit.toLowerCase() !== 'standard') return unit;
+      const match = String(r.name || '').match(/(\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\\b/i);
+      return match ? match[1].replace(/\\s+/g, ' ').trim() : 'Pack details unavailable';
+    };
+    const packSizeKey = label => {
+      const match = String(label || '').match(/(\\d+(?:\\.\\d+)?)\\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\\b/i);
+      if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
+      const amount = Number(match[1]), unit = match[2].toLowerCase();
+      if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter') || unit === 'ltr') return { kind: 'volume', value: amount * 1000 };
+      if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
+      if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
+      if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
+      return { kind: 'count', value: amount };
+    };
+    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: packLabel(r), price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
+      .sort((a, b) => {
+        const x = packSizeKey(a.label), y = packSizeKey(b.label);
+        return x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value
+          ? x.value - y.value : a.price - b.price;
+      });
     const rep = live[0], c = byId.get(rep.category_id), top = topOf(c); if (!c || !top) return;
     // The lightweight public catalogue RPC returns only each row's lead photo; full galleries load on product open.
     const photos = [...new Set(live.map(r => r.cover_image).filter(u => typeof u === 'string' && u.trim()))];
