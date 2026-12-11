@@ -56,7 +56,7 @@ import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
-import { HUBS, applyCategoryHubs } from './category-hubs.mjs';
+import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
 import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
@@ -73,8 +73,9 @@ const brandOf = (name, attributes = {}) => { const explicit = String(attributes?
 const RETURNS = { '@type': 'MerchantReturnPolicy', applicableCountry: 'KE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, url: 'https://stermontarcade.co.ke/returns.html' };
 // Delivery facts from shipping.html: all of Kenya, usually 1 to 3 days. The fee depends on location and is confirmed before payment, so no fixed rate is claimed here.
 const PICKUP_PLACE = { '@type': 'Place', name: 'Stermont Arcade pickup at Sarit Centre, Westlands, Nairobi', address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road', addressLocality: 'Westlands, Nairobi', postalCode: '00800', addressCountry: 'KE' } };
-const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } };
-// Store facts match the live Nairobi pickup page and returns/shipping policies.
+const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' } };
+// Store facts match the live Nairobi pickup page and returns/shipping policies. The service area explicitly covers all 47 Kenyan counties.
+// V8 rebuild trigger: refresh product pages after Neon customer-care contact correction (2026-12-11).
 const STORE_LD = {
   '@context': 'https://schema.org',
   '@type': ['Store', 'OnlineStore'],
@@ -90,14 +91,14 @@ const STORE_LD = {
     postalCode: '00800',
     addressCountry: 'KE'
   },
-  description: 'Walk-in customers are welcome at Sarit Centre, Westlands daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.',
+  description: 'Delivery is available across all 47 counties in Kenya. Walk-in pickup is available at Sarit Centre, Westlands, Nairobi, daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.',
   openingHoursSpecification: [{
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     opens: '08:00',
     closes: '20:00'
   }],
-  areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'Country', name: 'Kenya' }],
+  areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, { '@type': 'Country', name: 'Kenya' }],
   paymentAccepted: 'M-Pesa',
   currenciesAccepted: 'KES'
 };
@@ -276,7 +277,7 @@ const shell = ({ title, desc, path, og, ogTitle, ogDesc, body, ld, ogType = 'web
 <html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${path}"><meta name="robots" content="${esc(robots)}">
-<script>(function(){var q=new URLSearchParams(location.search);if(["search","sort","filter"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(["search","q","sort","filter","min_price","max_price","cat","cart","tab","page"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
 <meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="en_KE">
 <meta property="og:title" content="${esc(ogTitle || title)}"><meta property="og:description" content="${esc(ogDesc || desc)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:secure_url" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">
@@ -460,6 +461,7 @@ async function getHistoricalSlugs() {
   });
 }
 const fileOf = path => `.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m));
+const categoryPath = slug => slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
 const rawByCat = {};
 products.forEach(p => { const s = p.categories?.slug; if (s) { const category = rawByCat[s] || { name: p.categories.name, description: p.categories.description, meta_title: p.categories.meta_title, meta_description: p.categories.meta_description, items: [] }; category.items.push(p); rawByCat[s] = category; } });
 const byCat = applyCategoryHubs(rawByCat);
@@ -741,7 +743,7 @@ function productSiloHtml(p, cat, related) {
     <p>Browse the main category, compare related products and read practical guides before choosing.</p>
     <h3>Shop the main category</h3>
     <div class="silo-links"><a href="${hubUrl}">${esc(hub.name || cat.name)} in Kenya</a></div>
-    ${children.length ? `<h3>Related categories</h3><div class="silo-links">${children.map(slug => `<a href="/c/${encodeURIComponent(slug)}.html">${esc(byCat[slug].name)}</a>`).join('')}</div>` : ''}
+    ${children.length ? `<h3>Related categories</h3><div class="silo-links">${children.map(slug => `<a href="${categoryPath(slug)}">${esc(byCat[slug].name)}</a>`).join('')}</div>` : ''}
     ${related.length ? `<h3>Related products</h3><div class="silo-products">${related.slice(0,6).map(x => `<a data-crawl-link href="${crawlProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div>` : ''}
     ${guides.length ? `<h3>Helpful guides</h3><ul class="silo-guides">${guides.map(([url,label]) => `<li><a href="${url}">${esc(label)}</a></li>`).join('')}</ul>` : ''}
   </section>`;
@@ -885,7 +887,7 @@ for (const p of pageProducts) {
       // Merchant Listings wants a description on every variant: use the pack's own text, else the product's, else the same generic line as the group.
       description: clip(cleanProductDescriptionText(v.description), 500) || clip(cleanDescription, 500) || `Buy ${p.name} – ${v.variant_label} online in Kenya at ${BRAND}. Pay by M-Pesa, delivery to all 47 counties.`,
       image: (v.images || []).filter(Boolean).length ? (v.images || []).filter(Boolean) : undefined,
-      offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(sl(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
+      offers: { '@type': 'Offer', url: SITE + '/p/' + encodeURIComponent(pageSlugFor(v.id)) + '.html', priceCurrency: 'KES', price: Number(Math.round(Number(v.price) || 0)),
         availability: 'https://schema.org/' + (inS(v) ? 'InStock' : 'OutOfStock'), validFrom: offerValidFrom(v), priceValidUntil: priceValidUntil(), itemCondition: 'https://schema.org/NewCondition', hasMerchantReturnPolicy: RETURNS, shippingDetails: SHIPPING,
         availableAtOrFrom: PICKUP_PLACE, seller: { '@id': `${SITE}/#store` } } }))
   }) : '';
@@ -894,8 +896,8 @@ for (const p of pageProducts) {
   const ld = (p.variants ? ldGroup : ldOne) + jsonLd(STORE_LD) + (cat ? crumbLd([['Home', SITE + '/'], [cat.name, `${SITE}/c/${encodeURIComponent(cat.slug)}.html`], [p.name, SITE + path]]) : '') + productFaqLd;
   const defaultVariant = p.variants?.find(v => v.id === p.id) || p.variants?.find(inS) || p.variants?.[0] || null;
   const variantWa = v => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I want to order: ${p.variant_base_name || p.name} – ${v.variant_label} (${money(v.price)}) ${shellProductLink(v.slug || p.slug || p.id)}`)}`;
-  const variantCrawlLinks = p.variants?.length > 1
-    ? `<section class="variant-crawl-links" aria-label="Other pack sizes"><h2>Other available pack sizes</h2><ul>${p.variants.filter(v => v.id !== p.id).map(v => `<li><a href="${crawlProductLink(sl(v.id))}">${esc(v.variant_label || v.name || 'Other pack size')}</a></li>`).join('')}</ul></section>`
+  const variantCrawlLinks = p.variants?.length > 1 && !SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group)
+    ? `<section class="variant-crawl-links" aria-label="Other pack sizes"><h2>Other available pack sizes</h2><ul>${p.variants.filter(v => v.id !== p.id).map(v => `<li><a href="${crawlProductLink(pageSlugFor(v.id))}">${esc(v.variant_label || v.name || 'Other pack size')}</a></li>`).join('')}</ul></section>`
     : '';
   const sizeBox = p.variants ? `<style id="stm-product-pack-selector">.pack-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pack-option{min-width:0;white-space:normal;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:flex-start}.pack-option.is-selected{border:2px solid #6d28d9;box-shadow:0 0 0 2px rgba(109,40,217,.15)}.pack-selected-badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:700}@media(max-width:359px){.pack-options{grid-template-columns:minmax(0,1fr)}}@media(min-width:768px){.pack-options{grid-template-columns:repeat(3,minmax(0,1fr))}}</style><section class="box pack-select" data-pack-selector aria-label="Choose product pack size"><h2>Select pack size:</h2><div class="pack-options" role="group" aria-label="Available pack sizes">${p.variants.map((v, i) => `<button type="button" class="pack-option${v.id === defaultVariant?.id ? ' is-selected' : ''}" data-pack-index="${i}" aria-pressed="${v.id === defaultVariant?.id ? 'true' : 'false'}"><span class="pack-option-label">${esc(v.variant_label)}</span><strong class="pack-option-price">${money(v.price)}</strong>${v.id === defaultVariant?.id ? '<small class="pack-selected-badge">Selected</small>' : ''}<small class="pack-option-code">Code: ${esc(v.product_code || v.id)}</small></button>`).join('')}</div><p class="pack-selected-note" aria-live="polite">Selected: <b data-pack-label>${esc(defaultVariant?.variant_label || '')}</b></p></section>
 <script>(function(){var root=document.querySelector('[data-pack-selector]');if(!root)return;var variants=${JSON.stringify(p.variants.map(v=>({label:v.variant_label,price:Number(v.price)||0,code:v.product_code||v.id,available:inS(v),url:shellProductLink(v.slug||p.slug||p.id),slug:v.slug||'',id:v.id||''}))).replace(/</g,'\\u003c')};var price=document.querySelector('[data-pack-price]'),stock=document.querySelector('[data-pack-stock]'),code=document.querySelector('[data-pack-code]'),label=root.querySelector('[data-pack-label]'),order=document.querySelector('[data-pack-order]'),sticky=document.querySelector('[data-pack-sticky]');root.addEventListener('click',function(e){var b=e.target.closest('[data-pack-index]');if(!b)return;var v=variants[Number(b.dataset.packIndex)];if(!v)return;root.querySelectorAll('[data-pack-index]').forEach(function(x){var on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on));var badge=x.querySelector('.pack-selected-badge');if(on&&!badge){var n=document.createElement('small');n.className='pack-selected-badge';n.textContent='Selected';x.appendChild(n);}else if(!on&&badge){badge.remove();}});if(price)price.textContent='KSh '+Math.round(v.price).toLocaleString('en-KE');if(stock){stock.textContent=v.available?'In stock':'Sold out';stock.className=v.available?'ok':'no';}if(code)code.textContent=v.code;if(label)label.textContent=v.label;var href=v.available?'https://wa.me/${WHATSAPP}?text='+encodeURIComponent('Hello ${BRAND}, I want to order: ${p.name} – '+v.label+' (KSh '+Math.round(v.price).toLocaleString('en-KE')+') '+v.url):'${esc(ask)}';[order,sticky].forEach(function(el){if(el){el.href=href;el.textContent=v.available?'Order this pack on WhatsApp':'Ask about availability';}});carts.forEach(function(el){el.href=shellProductLink(v.slug||v.id);});});})();</script>` : '';
@@ -942,7 +944,7 @@ for (const a of aliases) {
 
 for (const [slug, c] of Object.entries(byCat)) {
   const oldPath = `/c/${encodeURIComponent(slug)}.html`;
-  const path = slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : oldPath;
+  const path = categoryPath(slug);
   const info = INFO[slug] || {};
   const title = info.title || c.meta_title || catTitle(c.name);   // approved category metadata takes precedence over generated fallback
   const desc = info.desc || c.meta_description || catDescription(c.name, slug);
@@ -969,7 +971,7 @@ ${categoryFaqHtml}
     const destination = `${SITE}${legacyDestination}`;
     writeFileSync(`.${oldPath}`, `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Category moved | ${BRAND}</title><link rel="canonical" href="${destination}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${legacyDestination}"></head><body><p>This category has moved. <a href="${legacyDestination}">Continue to Stermont Arcade</a>.</p><script>window.location.replace(${JSON.stringify(legacyDestination)})</script></body></html>`);
   }
-  const robots = c.items.length < 5 ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const robots = c.items.length < 5 || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, body, robots, ld: ld + faqLd + crumbLd([['Home', SITE + '/'], [c.name, SITE + path]]) }));
   urls.push(path);
 }
@@ -979,7 +981,7 @@ ${categoryFaqHtml}
   const order = Object.entries(byCat).filter(([slug]) => !['stermont-cars-for-sale', 'mens-fashion'].includes(slug)).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
   const body = `<nav class="bc"><a href="${SITE}/">Home</a> › All categories</nav><h1>Shop by category in Kenya</h1>
 <p>Pest control and fumigation, agrovet, electronics, home goods and more. Pay by M-Pesa, delivery to all 47 counties.</p>
-<ul class="g">${order.map(([slug, c]) => `<li><a href="/c/${encodeURIComponent(slug)}.html">${esc(c.name)}</a><span>${c.items.length} product${c.items.length === 1 ? '' : 's'}</span></li>`).join('')}</ul>`;
+<ul class="g">${order.map(([slug, c]) => `<li><a href="${categoryPath(slug)}">${esc(c.name)}</a><span>${c.items.length} product${c.items.length === 1 ? '' : 's'}</span></li>`).join('')}</ul>`;
   writeFileSync('c/index.html', shell({ title: `Shop by Category in Kenya | ${BRAND}`, desc: `Browse all categories at ${BRAND}: pest control and fumigation, agrovet, electronics, home goods and more. Pay by M-Pesa, delivery to all 47 counties.`, path: '/c/', body,
     ld: crumbLd([['Home', SITE + '/'], ['All categories', SITE + '/c/']]) }));
   urls.push('/c/');
@@ -1095,7 +1097,11 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 {
   const HOME = 'index.html', A = '<!-- seo-links:start -->', B = '<!-- seo-links:end -->';
   if (existsSync(HOME) && readFileSync(HOME, 'utf8').includes(A) && readFileSync(HOME, 'utf8').includes(B)) {
-    const catsAll = Object.entries(byCat).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
+    // Homepage category links should point only to indexable canonical hubs; noindex children remain reachable from /c/.
+    const catsAll = Object.entries(byCat).filter(([slug]) => {
+      const path = categoryPath(slug), file = fileOf(path);
+      return existsSync(file) && isIndexablePage(readFileSync(file, 'utf8'), SITE + path);
+    }).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
     const seen = new Set(), picks = [];
     for (const p of products) {
       const k = p.categories?.slug, ok = p.stock == null || Number(p.stock) > 0;
@@ -1107,7 +1113,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 <section class="seo-links" aria-labelledby="seo-cats"><div class="wrap">
 <style>.seo-links{padding:1.5rem 0 .5rem}.seo-links h2{font-size:1.25rem;margin:0 0 .6rem}.seo-links ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem;padding:0}.seo-links li a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .85rem;font-size:.92rem;color:var(--ink);text-decoration:none}.seo-links li a:hover{border-color:currentColor}</style>
 <h2 id="seo-cats">Shop by category</h2>
-<ul>${catsAll.map(([slug, c]) => `<li><a href="/c/${encodeURIComponent(slug)}.html">${esc(c.name)}</a></li>`).join('')}</ul>
+<ul>${catsAll.map(([slug, c]) => `<li><a href="${categoryPath(slug)}">${esc(c.name)}</a></li>`).join('')}</ul>
 <h2>Popular products</h2>
 <ul>${picks.slice(0, 12).map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <h2>Professional services and business orders</h2>
