@@ -16900,5 +16900,21 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2025/09/KILEX-0.5-GEL.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "osefin-7-5-wp-dudu-dust-200g-v8-20261211",
+    "source": "https://shop.oshochem.com/product/osefin-dudu-dust/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/osefin-7-5-wp-dudu-dust-200g-v8-20261211_U7EGHkdXj.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/osefin-7-5-wp-dudu-dust-200g-v8-20261211_U7EGHkdXj.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 68308,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Osefin%C2%AE-7.5WP.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
