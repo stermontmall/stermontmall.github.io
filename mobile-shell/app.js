@@ -212,7 +212,7 @@ function loadCatalog() {
     const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot').then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
       .then(d => [d.products.map(withCover), d.categories]);
     catalogP = live.catch(e => { console.warn('Neon unavailable, using catalog-snapshot.json:', e); window.STM_LAST_ERROR = String(e && e.message || e); return snap().catch(() => { throw e; }); })
-      .then(async ([rows, cats]) => { buildCatalog(rows, cats, await names); fullCatalog = true; syncProductMeta(); })
+      .then(async ([rows, cats]) => { buildCatalog(rows, cats, await names); fullCatalog = true; })
       .catch(e => { catalogP = null; throw e; });  // a failed load can be retried
   }
   return catalogP;
