@@ -52,7 +52,7 @@ function main() {
   }
   let raw;
   try {
-    raw = execFileSync('psql', [databaseUrl, '-v', 'ON_ERROR_STOP=1', '-qAt', '-c', SQL], {
+    raw = execFileSync('psql', ['-v', 'ON_ERROR_STOP=1', '-qAt', '-c', SQL, databaseUrl], {
       encoding: 'utf8',
       maxBuffer: 10 * 1024 * 1024
     }).trim();
