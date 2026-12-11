@@ -34,6 +34,7 @@ for (const slug of ['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant
   const section = buildPestServiceCrosslink(slug);
   assert.match(section, /DIY pest control or professional fumigation\?/i, slug + ': comparison heading missing');
   assert.match(section, /Browse DIY products in this category/i, slug + ': DIY product route missing');
+  assert.ok(section.includes('href="/c/' + slug + '.html"'), slug + ': canonical DIY category link missing');
   assert.match(section, /professional inspection/i, slug + ': professional guidance missing');
   assert.match(section, /href="\/services\//i, slug + ': service or guidance link missing');
 }
