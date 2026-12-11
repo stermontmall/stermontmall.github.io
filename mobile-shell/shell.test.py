@@ -41,7 +41,7 @@ ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
 ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettle 1.8L', 1800, 2100), row('home-3', 24, 'Blender', 3200, 3900)]
-ROWS += [row('wipe-nipnap', 71, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 71, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
+ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
