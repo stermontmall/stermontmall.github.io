@@ -622,12 +622,14 @@ with sync_playwright() as p:
     check('address: opening the address shows that product page with that size', 'Garden Hose Connector Set' in p9.locator('#pp-name').inner_text() and p9.locator('#pp-price').inner_text() == 'KSh 1,550', p9.locator('#pp-price').inner_text())
     check('address: a legacy product query stays on the customer shell route and the tab title shows the product', p9.evaluate("location.pathname === '/' && location.search.startsWith('?product=')") and 'Garden Hose Connector Set' in p9.title())
     p9.go_back(); p9.wait_for_function("!document.querySelector('#page-product.open')")
-    check('Back closes a deep-linked product without leaving a stale product query', p9.locator('#page-product.open').count() == 0 and 'product=' not in p9.url and 'item=' not in p9.url, p9.url)
+    p9.wait_for_function("location.pathname === '/c/home-living.html' && !location.search.includes('product=') && !location.search.includes('item=')", timeout=15000)
+    closed_product_path = urlsplit(p9.url).path
+    check('Back closes a deep-linked product and restores the selected category address', p9.locator('#page-product.open').count() == 0 and closed_product_path == '/c/home-living.html' and 'product=' not in p9.url and 'item=' not in p9.url, p9.url)
     p9.reload(); p9.wait_for_selector('#grid .card[data-id]')
     p9.wait_for_function("!document.querySelector('#page-product.open')", timeout=15000)
     p9.wait_for_function("document.querySelector('#grid-title')?.textContent === 'Home & Living'", timeout=15000)
-    refresh_state = {'url': p9.url, 'product_overlay_count': p9.locator('#page-product.open').count(), 'grid_title': p9.locator('#grid-title').inner_text()}
-    check('refresh after closing a deep-linked product restores Home & Living without reopening the product', p9.locator('#page-product.open').count() == 0 and p9.locator('#grid-title').inner_text() == 'Home & Living' and 'product=' not in p9.url and 'item=' not in p9.url, refresh_state)
+    refresh_state = {'url': p9.url, 'expected_path': closed_product_path, 'actual_path': urlsplit(p9.url).path, 'product_overlay_count': p9.locator('#page-product.open').count(), 'grid_title': p9.locator('#grid-title').inner_text()}
+    check('refresh after closing a deep-linked product stays on the selected category', p9.locator('#page-product.open').count() == 0 and urlsplit(p9.url).path == closed_product_path and p9.locator('#grid-title').inner_text() == 'Home & Living' and 'product=' not in p9.url and 'item=' not in p9.url, refresh_state)
     p9.goto(f'{BASE}/?product=home-1'); p9.wait_for_selector('#page-product.open', timeout=10000)
     check('address: a single-size product opens from its address too', 'Air Fryer' in p9.locator('#pp-name').inner_text())
     p9.evaluate("window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }")
