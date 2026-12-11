@@ -1,3 +1,9 @@
+## 2026-12-11 11:27 (Africa/Nairobi) - Share link for pack products (branch wip-share-pack-lead; replaces PR 1650)
+- Main already shares `/p/<slug>.html` with product Open Graph tags (commit cb3f6e9, 11:19). Gap left: `qb.p.slug` of a grid-opened pack product is the first row by id, which for the Shenke mats is the 120-pack redirect stub (no preview tags).
+- Fix: `#pp-share` shares the cheapest size's page (`qb.p.sizes[0].slug`, the published page) and puts the chosen size slug in the `#hash` when different. `app.js?v=65` in `index.html` and `shell-route-loader.js` (main had changed app.js without bumping v=64).
+- Tested: Chrome 390px, database blocked: default share is the 30-pack page; 90-pack share adds `#shenke-electric-mosquito-mats-90-pieces`. `shell.test.py` 183 PASS / 0 FAIL; no-classic-hop, no-static-share-links, admin-app-quality, seo-shell-redirect pass.
+- Next: merge, then share a Shenke product again from the shop and check the WhatsApp preview.
+
 ## 2026-12-11 11:10 (Africa/Nairobi) - Pack sizes: only "30 mats" showed on pack product pages (branch wip-shenke-pack-sizes)
 - Cause: `openStaticProductFallback` in `mobile-shell/app.js` built the product from the published page with ONE size, and relied on the full catalogue to add the others. If the live catalogue is slow or unreachable, only the first pack showed. `catalog-snapshot.json` also has no Shenke rows.
 - Fix: the fast path now reads every size from the page's `var variants=[...]` list (label, price, row id), so all packs show at once; cart rows use each pack's own row id. `app.js?v=64` in `index.html` and `shell-route-loader.js`.
