@@ -1,6 +1,5 @@
-# Stermont Arcade - price watch. Compares product prices with competitor listings and opens a report issue.
-# All scheduled runs are report-only. A manual run changes prices only when you explicitly tick "Apply price changes".
-# Changes still require the SUPABASE_SERVICE_KEY repository secret and are limited by price-watch.config.json.
+# Stermont Arcade - report-only competitor price watch. Reads current prices from Neon and opens a review issue when warranted.
+# This workflow never changes product prices; any approved price update is made manually in Neon.
 # Do not treat weak or single-source competitor matches as permission to change product prices.
 name: Price watch
 
@@ -8,11 +7,6 @@ on:
   schedule:
     - cron: '0 5 * * *'
   workflow_dispatch:
-    inputs:
-      apply_changes:
-        description: 'Apply price changes (leave unchecked for report only)'
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -36,8 +30,6 @@ jobs:
       - name: Check prices
         id: rep
         env:
-          APPLY: ${{ inputs.apply_changes && '1' || '0' }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: node price-watch.mjs > price-watch.md
       - uses: actions/upload-artifact@v7
         if: always()
@@ -45,7 +37,6 @@ jobs:
           name: price-watch
           path: |
             price-watch.csv
-            price-watch-backup.csv
           retention-days: 90
       - name: Open or refresh the issue
         env:
