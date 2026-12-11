@@ -20,7 +20,7 @@ const files = [
 ];
 for (const path of files) {
   const source = read(path);
-  assert.doesNotMatch(source, /(?:\+254\s*748\s*888\s*230|254748888230)/, path + ' must not publish the retired customer-care number');
+  assert.doesNotMatch(source, retiredPhone, path + ' must not publish the retired customer-care number');
 }
 const checkout = read('checkout.html');
 assert.match(checkout, /0748888230/, 'M-Pesa Paybill account number must remain unchanged');
