@@ -16970,5 +16970,21 @@
     "image_source": "https://mlxyik0mmoha.i.optimole.com/w:500/h:500/q:mauto/ig:avif/https://atlantislife.co.ke/wp-content/uploads/2023/09/D.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "no-mozzies-natural-mosquito-repellent-patch-20s-v8-20261211",
+    "source": "https://www.peekaboo.ke/products/no-mozzies-natural-mosquito-repellent-patch",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/no-mozzies-natural-mosquito-repellent-patch-20s-v8-20261211_vHeo8CyqX.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/no-mozzies-natural-mosquito-repellent-patch-20s-v8-20261211_vHeo8CyqX.jpg",
+    "width": 900,
+    "height": 900,
+    "bytes": 57310,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.peekaboo.ke/cdn/shop/products/NO_MOZZIES_MOSQUITO_REPELENT_PATCH_2_1024x1024.jpg?v=1777384649",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
