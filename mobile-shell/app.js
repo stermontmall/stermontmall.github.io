@@ -129,11 +129,50 @@ let PRODUCTS = [];  // one entry per product (pack sizes folded in)
 function buildCatalog(rows, cats, names) {
   const byId = new Map(cats.map(c => [c.id, c]));
   const topOf = c => (c && c.parent_id && byId.get(c.parent_id)) || c;
-  const groups = new Map();
   const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
+  const packLabel = r => {
+    const explicit = String(r.variant_label || '').trim();
+    if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
+    const unit = String(r.unit || '').trim();
+    if (unit && unit.toLowerCase() !== 'standard') return unit;
+    const match = String(r.name || '').match(/(\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\\b/i);
+    return match ? match[1].replace(/\\s+/g, ' ').trim() : '';
+  };
+  const packSizeKey = label => {
+    const match = String(label || '').match(/(\\d+(?:\\.\\d+)?)\\s*(ml|millilitres?|milliliters?|l|litres?|liters?|ltr|g|grams?|kg|kilograms?|pcs?|pieces?)\\b/i);
+    if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
+    const amount = Number(match[1]), unit = match[2].toLowerCase();
+    if (unit === 'l' || unit === 'ltr' || unit.startsWith('litre') || unit.startsWith('liter')) return { kind: 'volume', value: amount * 1000 };
+    if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
+    if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
+    if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
+    return { kind: 'count', value: amount };
+  };
+  const packIdentity = label => {
+    const size = packSizeKey(label);
+    return size.kind && Number.isFinite(size.value)
+      ? size.kind + ':' + size.value
+      : String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  };
+  const candidates = new Map();
   rows.forEach(r => {
     const group = String(r.variant_group || '').trim().toLowerCase();
-    const k = r.variant_group && !nonProductGroups.has(group) ? r.variant_group : r.id;
+    if (r.variant_group && !nonProductGroups.has(group)) {
+      if (!candidates.has(r.variant_group)) candidates.set(r.variant_group, []);
+      candidates.get(r.variant_group).push(r);
+    }
+  });
+  const safeGroups = new Set();
+  for (const [group, members] of candidates) {
+    if (members.length < 2) continue;
+    const labels = members.map(packLabel);
+    if (labels.some(label => !label)) continue;
+    const identities = labels.map(packIdentity);
+    if (new Set(identities).size === identities.length) safeGroups.add(group);
+  }
+  const groups = new Map();
+  rows.forEach(r => {
+    const k = r.variant_group && safeGroups.has(r.variant_group) ? r.variant_group : r.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   });
@@ -141,38 +180,19 @@ function buildCatalog(rows, cats, names) {
   groups.forEach((rs, key) => {
     const live = rs.filter(r => r.stock > 0);
     if (!live.length) return;                                   // sold out everywhere: not shown in the shell
-    const packLabel = r => {
-      const explicit = String(r.variant_label || '').trim();
-      if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
-      const unit = String(r.unit || '').trim();
-      if (unit && unit.toLowerCase() !== 'standard') return unit;
-      const match = String(r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
-      return match ? match[1].replace(/\s+/g, ' ').trim() : 'Pack details unavailable';
-    };
-    const packSizeKey = label => {
-      const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
-      if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
-      const amount = Number(match[1]), unit = match[2].toLowerCase();
-      if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter') || unit === 'ltr') return { kind: 'volume', value: amount * 1000 };
-      if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
-      if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
-      if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
-      return { kind: 'count', value: amount };
-    };
-    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: packLabel(r), price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
+    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: packLabel(r) || 'Single item', price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
       .sort((a, b) => {
         const x = packSizeKey(a.label), y = packSizeKey(b.label);
         return x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value
           ? x.value - y.value : a.price - b.price;
       });
     const rep = live[0], c = byId.get(rep.category_id), top = topOf(c); if (!c || !top) return;
-    // The lightweight public catalogue RPC returns only each row's lead photo; full galleries load on product open.
     const photos = [...new Set(live.map(r => r.cover_image).filter(u => typeof u === 'string' && u.trim()))];
     const low = sizes[0], img = photos[0] || '';
     out.push({
       id: key, slug: key === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : rep.slug, cat: top.slug, catName: top.name, sub: c.parent_id ? c.name : '', name: (names && names[rep.id]) || rep.name,
       img, photos, emoji: ICONS[top.slug] || '🛍️', bg: BGS[hashStr(key) % BGS.length],
-      price: low.price, old: low.old, sizes, featured: !!rep.featured, rating: 0, reviews: 0   // no ratings exist in the database
+      price: low.price, old: low.old, sizes, featured: !!rep.featured, rating: 0, reviews: 0
     });
   });
   PRODUCTS = out; CATROWS = cats;
@@ -181,6 +201,7 @@ function buildCatalog(rows, cats, names) {
     .map(c => ({ id: c.slug, name: c.name, icon: ICONS[c.slug] || '🛍️',
       subs: cats.filter(s => s.parent_id === c.id && subHave.has(c.slug + '|' + s.name)).sort(byOrder).map(s => s.name) }));
 }
+
 let catalogP = null;
 let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the product link fast path in section 9b must never overwrite it)
 function loadCatalog() {
