@@ -1,3 +1,4 @@
+// V8 catalogue publication refresh: publish Guardian Rodent Bait Station 5pcs STM-002789 (2026-12-11).
 // V8 catalogue publication refresh: publish Osefin 7.5 WP Dudu-Dust 200g STM-002788 (2026-12-11).
 // V8 catalogue publication refresh: publish Kilex 0.5 Gel Cockroach Bait 5g STM-002787 (2026-12-11).
 // V8 catalogue rebuild trigger: publish garden crop-protection batch STM-002737–STM-002740 (2026-12-09).
