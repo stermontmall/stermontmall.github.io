@@ -16986,5 +16986,11 @@
     "image_source": "https://www.peekaboo.ke/cdn/shop/products/NO_MOZZIES_MOSQUITO_REPELENT_PATCH_2_1024x1024.jpg?v=1777384649",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "superman-flycatcher-sticky-trap-v8-20261211",
+    "source": "https://www.jumia.co.ke/superman-flycatcher-sticky-tap-for-mechanical-restraining-of-houseflies-323702281.html",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
