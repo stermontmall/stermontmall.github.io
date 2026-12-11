@@ -144,16 +144,16 @@ async function getProducts() {
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
                 // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
                 // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
                 'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
                 'id,product_code,created_at,updated_at,name,price,stock,images,description,categories(name,slug)'];
   const PAGE_SIZE = 200;
