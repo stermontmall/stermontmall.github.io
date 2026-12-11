@@ -14,7 +14,10 @@ assert.equal(fetched.length, 1);
 assert.equal(fetched[0].category, 'Agrovet');
 assert.equal(calls[1].headers.Authorization, 'Bearer test-anonymous-token');
 assert.ok(calls[1].url.includes('active=eq.true'));
-assert.ok(calls[1].url.includes('active=eq.true'));
+assert.ok(calls[1].url.includes('limit=200&offset=0'));
+await assert.rejects(() => fetchActiveProducts(async url => url.endsWith('/token/anonymous')
+  ? { ok: true, json: async () => ({ token: 'test-token' }) }
+  : { ok: true, json: async () => [] }), /no active products/);
 
 const rows = [
   { name: 'Out of stock product', stock: 0, low_at: 5, category: 'Pest Control' },
