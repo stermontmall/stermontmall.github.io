@@ -236,7 +236,7 @@ function productContentHtml(p) {
       (s.bullets && s.bullets.length ? '<ul>' + s.bullets.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</section>').join('') + '</div>';
 }
 
-const CSS = `*{box-sizing:border-box}:root{color-scheme:light;--ink:#172033;--muted:#64748b;--brand:#6d28d9;--brand-dark:#4c1d95;--line:#e5e7eb;--surface:#fff;--wash:#f6f7fb;--green:#15803d}
+const CSS = `*{box-sizing:border-box}:root{color-scheme:light;--ink:#172033;--muted:#64748b;--brand:#6d28d9;--brand-dark:#4c1d95;--line:#e5e7eb;--surface:#fff;--wash:#f8f9fd;--green:#15803d}
 html{scroll-behavior:smooth}body{margin:0;font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--wash)}
 a{color:var(--brand)}header{background:#fff;color:var(--ink);padding:1rem;border-bottom:1px solid var(--line)}header a{color:var(--brand);text-decoration:none;font-weight:850;font-size:1.15rem}
 main{width:min(1160px,100%);margin:0 auto;padding:1.25rem clamp(1rem,3vw,2rem) 2rem}nav.bc{font-size:.82rem;color:var(--muted);margin:.25rem 0 1.2rem}nav.bc a{color:#5b21b6;text-decoration:none;font-weight:650}
