@@ -26,3 +26,15 @@ assert.match(boltPage, /max-width:359px/);
 assert.match(boltPage, /min-width:768px/);
 assert.match(boltPage, /pack-selected-badge/);
 console.log('seo-generated-rendering: verified Bolt pack labels, price cards and responsive selector.');
+
+
+// DIY-versus-professional cross-sell must exist for every requested pest category.
+const { buildPestServiceCrosslink } = await import('./pest-service-crosslinks.mjs');
+for (const slug of ['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant-killers', 'rodent-control', 'termite-control', 'mosquito-fly-control', 'fumigation-chemicals']) {
+  const section = buildPestServiceCrosslink(slug);
+  assert.match(section, /DIY pest control or professional fumigation\?/i, slug + ': comparison heading missing');
+  assert.match(section, /Browse DIY products in this category/i, slug + ': DIY product route missing');
+  assert.match(section, /professional inspection/i, slug + ': professional guidance missing');
+  assert.match(section, /href="\/services\//i, slug + ': service or guidance link missing');
+}
+console.log('seo-generated-rendering: verified DIY vs professional guidance for all seven pest categories.');
