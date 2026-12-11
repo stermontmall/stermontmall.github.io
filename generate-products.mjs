@@ -341,7 +341,7 @@ for (const p of rows) {
     const baseName = named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name;
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
-    const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : `${p.name} – `${label}`);
+    const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : (p.name + ' – ' + label));
     const exactSeoName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
     const seoName = singleListing ? baseName : (exactSeoName && labelInName(exactSeoName, label) ? exactSeoName : displayName);
     products.push({ ...p, variant_label: label, name: displayName, seo_name: seoName, variant_base_name: baseName, variants });
