@@ -6,7 +6,6 @@ const files = [
   'seo-agro/build.mjs',
   'seo-pest/build.mjs',
   'seo-extras.mjs',
-  'seo-blog-chrome.mjs',
   'seo-product-extras.mjs',
   'generate-products.mjs',
   'wa-float.js',
