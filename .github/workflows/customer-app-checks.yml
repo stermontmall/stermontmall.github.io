@@ -1,0 +1,60 @@
+name: Customer PWA and account checks
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'manifest.json'
+      - 'sw.js'
+      - 'pwa-install.js'
+      - 'app.html'
+      - 'account.html'
+      - 'checkout.html'
+      - 'track.html'
+      - 'sql/customer-accounts-and-guest-tracking.sql'
+      - 'customer-app-pwa.test.mjs'
+      - 'android-customer/**'
+      - '.github/workflows/build-customer-apk.yml'
+      - '.github/workflows/customer-app-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check pwa-install.js
+          node --check sw.js
+          node --check shell-chrome.js
+      - name: Validate customer app configuration and flows
+        run: node customer-app-pwa.test.mjs
+      - name: Set up Java for Android package validation
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 20.0
+          packages: platform-tools
+      - name: Install Android API 36 and build tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build Android customer app debug variant
+        run: |
+          mkdir -p android-customer/app/src/main/res/drawable-nodpi
+          cp icon-512.png android-customer/app/src/main/res/drawable-nodpi/ic_launcher.png
+          gradle -p android-customer --no-daemon clean assembleDebug
+          test -s android-customer/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging android-customer/app/build/outputs/apk/debug/app-debug.apk | grep -q "package: name='co.ke.stermontarcade.shop'"
