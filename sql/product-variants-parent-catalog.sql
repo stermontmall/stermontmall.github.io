@@ -1,5 +1,5 @@
 -- Parent-product variant storage for the Stermont catalogue.
--- Applied to Neon project restless-shape-79120240 / database stermmont on 2026-12-11.
+-- Applied to Neon project restless-shape-79120240 / database ster mont on 2026-12-11.
 CREATE TABLE IF NOT EXISTS public.product_variants (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id text NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
