@@ -229,6 +229,8 @@ jobs:
         run: node seo-safe-category-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/10b-safe-category-meta.log"
       - name: Test safe consumer-guide meta descriptions
         run: node seo-safe-blog-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/11-seo-safe-blog-meta.log"
+      - name: Test read-only Neon stock report logic
+        run: node stock-report.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/11a-stock-report.log"
       - name: Test hand-written product content
         run: node product-content.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/12-product-content.log"
       # Do not make unrelated admin/backend PRs depend on the legacy live Supabase catalogue.
