@@ -45,6 +45,7 @@ on:
       - 'home-grid-ssr.mjs'
       - 'home-grid-ssr.test.mjs'
       - 'seo-product-schema-guard.test.mjs'
+      - 'seo-phone-number-guard.test.mjs'
       - 'kili-pages.js'
       - 'recent-orders.js'
       - 'product-content.json'
@@ -130,6 +131,8 @@ jobs:
         run: node home-grid-ssr.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03-home-grid-ssr.log"
       - name: Guard canonical product URLs, commerce schema and Kenyan coverage
         run: node seo-product-schema-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03a-product-schema.log"
+      - name: Guard official customer-care number and preserve M-Pesa paybill
+        run: node seo-phone-number-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03b-phone-number.log"
       - name: Test legacy product URL fallback behaviour
         run: node not-found-fallback.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03b-not-found-fallback.log"
       - name: Prepare generated product/category fixtures with the production mobile-shell routing
