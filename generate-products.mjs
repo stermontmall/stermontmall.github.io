@@ -59,7 +59,7 @@ import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText 
 import { HUBS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
-import { renderHomeGridFallback } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
 const WHATSAPP = '254789514060';
@@ -1048,7 +1048,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 {
   const HOME = 'index.html';
   if (existsSync(HOME)) {
-    const html = readFileSync(HOME, 'utf8');
+    const html = normalizeHomepageCwvMarkup(readFileSync(HOME, 'utf8'));
     const match = html.match(/(<ul id="grid"[^>]*>)[\s\S]*?(<\/ul>)/);
     if (!match) throw new Error('Homepage product grid #grid was not found; refusing to skip SSR fallback generation.');
     const seen = new Set(), picks = [];
@@ -1110,7 +1110,7 @@ ${B}`;
   const HOME = 'index.html';
   const OPEN = '<ul id="grid" class="grid grid-cols-2 gap-2 px-2">';
   if (existsSync(HOME)) {
-    const current = readFileSync(HOME, 'utf8');
+    const current = normalizeHomepageCwvMarkup(readFileSync(HOME, 'utf8'));
     const start = current.indexOf(OPEN), close = start < 0 ? -1 : current.indexOf('</ul>', start);
     if (start >= 0 && close >= 0) {
       const buckets = new Map();
