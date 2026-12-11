@@ -1,7 +1,7 @@
 # Stermont Arcade - tells Google to re-read the sitemaps.
 # Schedule (recommended practice - Google only needs a nudge when a sitemap actually changed):
 #   - once a day at 04:30 UTC, always
-#   - after a "Build product pages" run, ONLY if a sitemap file changed since the last successful ping,
+#   - after the split sitemap publisher has committed its outputs, ONLY if a sitemap file changed since the last successful ping,
 #     and at most once every COOLDOWN_HOURS (3) hours
 #   - on demand (Run workflow) and when this script or workflow changes
 # Before this change every 30-minute rebuild re-submitted all 5 sitemaps (about 20 pings an hour) even when nothing had changed.
@@ -20,7 +20,7 @@ on:
     # Catch-up: sends a sitemap change that was skipped by the cooldown. Skips when nothing changed.
     - cron: '50 */3 * * *'
   workflow_run:
-    workflows: ['Build product pages']
+    workflows: ['Publish split SEO sitemaps']
     types: [completed]
 
 permissions:
@@ -50,12 +50,12 @@ jobs:
           skip() { echo "go=false" >> "$GITHUB_OUTPUT"; echo "Skipping ping: $1"; exit 0; }
           if [ "$EVENT" = "workflow_run" ]; then
             [ "$BUILD_RESULT" = "success" ] || skip "the page build did not succeed."
-            # A successful build that changed the product/category sitemap gets an immediate
+            # A successful split-sitemap publish gets an immediate
             # Google sitemap submission; the three-hour catch-up cooldown does not delay deploys.
             changed=$(git log --since="$BUILD_CREATED_AT" --format=%h -n 1 -- '*sitemap*.xml')
             [ -n "$changed" ] || skip "the successful build did not change a sitemap."
             echo "go=true" >> "$GITHUB_OUTPUT"
-            echo "Successful sitemap-changing deploy ($changed) - submitting immediately."
+            echo "Successful split-sitemap deploy ($changed) - submitting immediately."
             exit 0
           fi
           if [ "$EVENT" != "workflow_run" ] && [ "$SCHEDULE" != "50 */3 * * *" ]; then
