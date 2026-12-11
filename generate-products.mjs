@@ -265,14 +265,15 @@ const normalizeCustomerProductLinks = html => {
   return out.replace(/__STM_CRAWL_LINK_(\d+)__/g, (match, index) => preserved[Number(index)] || match);
 };
 
-const shell = ({ title, desc, path, og, body, ld, ogType = 'website', extra = '', robots = 'index, follow, max-image-preview:large' }) => `<!doctype html>
+const shell = ({ title, desc, path, og, ogTitle, ogDesc, body, ld, ogType = 'website', extra = '', robots = 'index, follow, max-image-preview:large' }) => `<!doctype html>
 <html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${path}"><meta name="robots" content="${esc(robots)}">
 <script>(function(){var q=new URLSearchParams(location.search);if(["search","sort","filter"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
 <meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="en_KE">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:alt" content="${esc(og ? title + ' product photo' : BRAND + ' logo')}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta name="twitter:image:alt" content="${esc(og ? title + ' product photo' : BRAND + ' logo')}">${extra}
+<meta property="og:title" content="${esc(ogTitle || title)}"><meta property="og:description" content="${esc(ogDesc || desc)}"><meta property="og:url" content="${SITE}${path}">
+<meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:secure_url" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogTitle || title)}"><meta name="twitter:description" content="${esc(ogDesc || desc)}"><meta name="twitter:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta name="twitter:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">${extra}
 ${path.startsWith('/p/') && og ? '<link rel="preload" as="image" href="' + esc(og) + '" fetchpriority="high">' : ''}
 <meta name="theme-color" content="#7c3aed"><style>${CSS}</style>${ld || ''}</head><body>
 <header><a href="${SITE}/">${BRAND}</a></header><main>${normalizeCustomerProductLinks(body)}</main>
@@ -287,6 +288,16 @@ const rawRows = (await getProducts()).filter(p => p && p.id && p.name).map(p => 
 
 // Use ImageKit Web Proxy for rendered images; keep original source URLs in catalogue data.
 const optimizedImageUrl = (source, width) => imageKitUrl(source, width);
+// Social crawlers do not execute JavaScript: provide one absolute, directly fetchable
+// JPEG URL per product. ImageKit performs the resize/pad/format conversion at delivery.
+const socialImageUrl = source => {
+  const value = String(source || '').trim();
+  if (!/^https:\/\//i.test(value)) return '';
+  if (/^https:\/\/ik\.imagekit\.io\//i.test(value)) {
+    return value.replace(/^(https:\/\/ik\.imagekit\.io\/[^/]+)\//i, '$1/tr:w-1200,h-630,c-pad_resize,bg-FFFFFF,f-jpg/');
+  }
+  return value;
+};
 const rows = rawRows;
 // Fail closed before generating pages if active catalogue rows violate indexing readiness.
 const readiness = auditProducts(rows);
@@ -795,6 +806,14 @@ for (const p of pageProducts) {
   const storedDescription = String(p.meta_description || '').trim();
   const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
   const desc = storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const socialProductName = p.variant_base_name || p.name;
+  const socialPrice = p.variants?.length
+    ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
+    : Math.round(Number(p.price) || 0);
+  const socialTitle = `${socialProductName} – ${p.variants?.length ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
+  const socialPackText = p.variants?.length ? ` Available packs: ${p.variants.map(v => v.variant_label).filter(Boolean).join(', ')}.` : '';
+  const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
+  const socialOgImage = socialImageUrl(img[0]);
   const h1 = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx), tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
   // Pack-size aliases must keep their own approved SEO name; copying the group heading
@@ -876,7 +895,7 @@ ${seoBoxes}
 ${revs.length ? `<div class="box"><h2 style="margin-top:0">Customer reviews (${(revs.reduce((a, r) => a + Number(r.rating), 0) / revs.length).toFixed(1)} / 5 from ${revs.length})</h2>${revs.slice(0, 10).map(r => `<p><b>${'\u2605'.repeat(r.rating)}${'\u2606'.repeat(5 - r.rating)}</b> ${esc(r.reviewer || 'Customer')}${r.body ? '<br>' + esc(r.body) : ''}</p>`).join('')}</div>` : ''}
 ${productSiloHtml(p, cat, related)}
 <div class="stk" role="complementary" aria-label="Order this product"><a class="call" data-pack-sticky href="${esc(defaultVariant ? (inS(defaultVariant) ? variantWa(defaultVariant) : ask) : (inStock ? stickyWa : ask))}">Order via WhatsApp</a><a data-pack-cart href="${esc(defaultVariant ? `/?product=${encodeURIComponent(defaultVariant.slug || defaultVariant.id)}` : cartUrl)}">Add to Cart / Pay with M-Pesa</a><a class="call" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I need help with ${p.name}.`)}" rel="noopener">WhatsApp – Safaricom</a><a class="call" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello ${BRAND}, I need help with ${p.name}.`)}" rel="noopener">WhatsApp – Airtel</a><a class="call" href="tel:+254789514060">Call – Airtel</a></div>`;
-  writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, og: img[0], body, ld, ogType: 'product', extra: `<meta name="stm-id" content="${esc(p.id)}"><meta name="stm-variant-group" content="${esc(p.variant_group || "")}"><meta name="stm-variant-label" content="${esc(p.variant_label || "")}"><meta name="stm-seo" content="v2"><meta property="product:price:amount" content="${Math.round(Number(p.price) || 0)}"><meta property="product:price:currency" content="KES"><meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}">` }));
+  writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, og: socialOgImage || img[0], ogTitle: socialTitle, ogDesc: socialDesc, body, ld, ogType: 'product', extra: `<meta name="stm-id" content="${esc(p.id)}"><meta name="stm-variant-group" content="${esc(p.variant_group || "")}"><meta name="stm-variant-label" content="${esc(p.variant_label || "")}"><meta name="stm-seo" content="v2"><meta property="product:price:amount" content="${Number.isFinite(socialPrice) ? socialPrice : Math.round(Number(p.price) || 0)}"><meta property="product:price:currency" content="KES"><meta property="product:availability" content="${inStock ? 'in stock' : 'out of stock'}">` }));
   urls.push(path);
 }
 
