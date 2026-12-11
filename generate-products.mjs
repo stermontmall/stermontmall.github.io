@@ -1,3 +1,4 @@
+// V8 catalogue publication refresh: publish Kilex 0.5 Gel Cockroach Bait 5g STM-002787 (2026-12-11).
 // V8 catalogue rebuild trigger: publish garden crop-protection batch STM-002737–STM-002740 (2026-12-09).
 // V8 catalogue publication refresh: publish Shenke electric mosquito mat packs (30/60/90/120) and heater machine STM-002782–STM-002786 on 2026-12-11.
 // V8 catalogue rebuild trigger: publish STM-002732 Premier Knapsack Sprayer Pump 16L, STM-002733 Hand Sprayer Pump 1L, STM-002734 Pressure Sprayer Pump 8L (2026-12-08).
