@@ -49,6 +49,7 @@ on:
       - 'seo-split-sitemaps.mjs'
       - 'seo-split-sitemaps.test.mjs'
       - '.github/workflows/seo-split-sitemaps.yml'
+      - '.github/workflows/google-sitemap-ping.yml'
       - 'kili-pages.js'
       - 'recent-orders.js'
       - 'product-content.json'
