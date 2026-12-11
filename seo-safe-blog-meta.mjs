@@ -31,9 +31,17 @@ export const SAFE_BLOG_META = Object.freeze({
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+export function safeBlogMetaIsCurrent(html, canonical, description) {
+  const actual = html.match(/<link\s+rel=['"]canonical['"]\s+href=['"]([^'"]*)['"]/i)?.[1];
+  const currentDescription = html.match(/<meta\s+name=['"]description['"]\s+content=['"]([^'"]*)['"]/i)?.[1];
+  const currentOgDescription = html.match(/<meta\s+property=['"]og:description['"]\s+content=['"]([^'"]*)['"]/i)?.[1];
+  return actual === canonical && currentDescription === description && currentOgDescription === description;
+}
+
 export function applySafeBlogMeta(html, canonical, description) {
   const actual = html.match(/<link\s+rel=['"]canonical['"]\s+href=['"]([^'"]*)['"]/i)?.[1];
   if (!actual || actual !== canonical || !description || description.length < 70 || description.length > 155) return html;
+  if (safeBlogMetaIsCurrent(html, canonical, description)) return html;
   const d = esc(description);
   return html
     .replace(/(<meta\s+name=['"]description['"]\s+content=['"])[^'"]*(['"])/i, '$1' + d + '$2')
@@ -41,16 +49,20 @@ export function applySafeBlogMeta(html, canonical, description) {
 }
 
 export function runSafeBlogMeta({ dir = 'blog' } = {}) {
-  let changed = 0, skipped = 0;
+  let changed = 0, unchanged = 0, skipped = 0;
   for (const [file, item] of Object.entries(SAFE_BLOG_META)) {
     const path = dir + '/' + file;
     if (!existsSync(path)) { skipped++; continue; }
     const before = readFileSync(path, 'utf8');
     const after = applySafeBlogMeta(before, item.canonical, item.description);
-    if (after === before) { skipped++; console.log('safe-blog-meta: canonical/description check failed for ' + file + '; left unchanged.'); continue; }
+    if (after === before) {
+      if (safeBlogMetaIsCurrent(before, item.canonical, item.description)) { unchanged++; console.log('safe-blog-meta: already current for ' + file + '.'); }
+      else { skipped++; console.log('safe-blog-meta: canonical/description check failed for ' + file + '; left unchanged.'); }
+      continue;
+    }
     writeFileSync(path, after); changed++;
   }
-  console.log('safe-blog-meta: updated ' + changed + ' allowlisted ordinary buying guide(s); skipped ' + skipped + '.');
+  console.log('safe-blog-meta: updated ' + changed + ', already current ' + unchanged + ', skipped ' + skipped + ' allowlisted ordinary buying guide(s).');
 }
 
 if (process.argv[1] && process.argv[1].endsWith('seo-safe-blog-meta.mjs')) runSafeBlogMeta();
