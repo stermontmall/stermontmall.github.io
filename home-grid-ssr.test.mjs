@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
 const rows = [
   { name: 'Sprayer & <Nozzle>', price: 1250, stock: 9, href: 'https://stermontarcade.co.ke/?product=spray-1', image: 'https://images.example/spray.webp' },
@@ -31,3 +32,7 @@ assert.match(normalHome, /min-width:768px/);
 assert.match(normalHome, /id="stm-pack-selector-responsive"/);
 assert.equal(normalizeHomepageCwvMarkup(normalHome), normalHome, 'homepage CWV normalization is idempotent');
 console.log('OK: initial empty state is hidden from assistive technology and hero uses canonical HTTPS host');
+
+const mobileShell = readFileSync(new URL('./mobile-shell/app.js', import.meta.url), 'utf8');
+assert.ok(mobileShell.includes('<img ${source} alt="${esc(productName)} product photo" width="320" height="320"'), 'mobile-shell product-card images must reserve intrinsic dimensions');
+console.log('OK: hydrated mobile product cards reserve intrinsic image dimensions');
