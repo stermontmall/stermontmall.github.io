@@ -114,3 +114,17 @@
   border-radius: 50%;
   background: #8b5cf6;
 }
+
+
+/* Responsive pack selector: keep options readable on phones and desktops. */
+#qb-sizes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+@media (max-width: 359px) {
+  #qb-sizes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 768px) {
+  #qb-sizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
