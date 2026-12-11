@@ -26,7 +26,8 @@ function walk(dir) {
   }
   return files;
 }
-const files = [...new Set([...rootFiles.filter(existsSync), ...generatedDirs.flatMap(walk)])];
+const rootHtmlFiles = readdirSync('.', { withFileTypes: true }).filter(entry => entry.isFile() && /\\.html$/i.test(entry.name)).map(entry => entry.name);
+const files = [...new Set([...rootFiles.filter(existsSync), ...rootHtmlFiles, ...generatedDirs.flatMap(walk)])];
 const matches = files.filter(path => retiredPhone.test(readFileSync(path, 'utf8')));
 assert.deepEqual(matches, [], 'Generated/customer-facing files must not contain the retired customer-care number. The M-Pesa account is not matched by this guard.');
 console.log('OK: ' + files.length + ' generated and customer-facing files contain no retired customer-care number; M-Pesa account details remain untouched.');
