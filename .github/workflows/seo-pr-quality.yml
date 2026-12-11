@@ -47,6 +47,7 @@ on:
       - 'seo-product-schema-guard.test.mjs'
       - 'seo-phone-number-guard.test.mjs'
       - 'seo-generated-phone-number-guard.test.mjs'
+      - 'seo-contact-number.mjs'
       - 'seo-split-sitemaps.mjs'
       - 'seo-split-sitemaps.test.mjs'
       - '.github/workflows/seo-split-sitemaps.yml'
@@ -304,6 +305,8 @@ jobs:
         env:
           STM_CHECK_GENERATED_PRODUCT_PAGES: '1'
         run: node no-static-share-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15b-generated-product-links.log"
+      - name: Normalize retired contact number in generated customer-facing pages
+        run: node seo-contact-number.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/phone-normalize.log"
       - name: Run full on-page SEO audit against production-equivalent generated pages
         if: steps.live_catalogue.outputs.required == 'true'
         run: |
