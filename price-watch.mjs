@@ -358,6 +358,7 @@ const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
 async function main() {
   let products = (await getProducts()).filter(p => p && p.id && p.name && Number(p.price) > 0);
+  if (!products.length) throw new Error('Neon returned no active products; refusing an empty price-watch report');
   if (process.env.LIMIT) products = products.slice(0, Number(process.env.LIMIT));
   else if (process.env.GITHUB_ACTIONS && products.length > 1) {
     // start somewhere different each day, so if a run runs out of time the same products are not always the ones left unchecked
