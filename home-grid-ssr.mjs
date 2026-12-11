@@ -28,6 +28,11 @@ export function normalizeHomepageCwvMarkup(html) {
     return '<p' + next + '>';
   });
   out = out.replace('src="/assets/stermont-christmas-2027.svg"', 'src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"');
+  out = out.replace(/<div id="(qb-sizes|pp-sizes)" style="display:grid;grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\);gap:8px">/g, '<div id="$1" class="pack-selector-grid">');
+  if (!out.includes('id="stm-pack-selector-responsive"')) {
+    const style = '<style id="stm-pack-selector-responsive">.pack-selector-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pack-selected-badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:10px;font-weight:700}@media(max-width:359px){.pack-selector-grid{grid-template-columns:minmax(0,1fr)}}@media(min-width:768px){.pack-selector-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>';
+    out = out.replace('</head>', style + '</head>');
+  }
   return out;
 }
 
