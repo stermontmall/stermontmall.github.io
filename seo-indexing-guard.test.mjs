@@ -15,7 +15,7 @@ assert.match(generator, /<link rel="canonical" href="\$\{SITE\}\$\{path\}">/);
 // resulting robots meta tag is populated from that option (not a brittle literal).
 assert.ok(generator.includes("robots = 'index, follow, max-image-preview:large'"), 'generated pages must default to index, follow and large image previews');
 assert.ok(generator.includes('<meta name="robots" content="${esc(robots)}">'), 'generated pages must render the configured robots directive');
-assert.match(generator, /\["search","sort","filter"\]/);
+assert.ok(generator.includes('["search","q","sort","filter","min_price","max_price","cat","cart","tab","page"]'), "search, sort, filter, cart, tab and pagination query states must be noindex");
 assert.match(generator, /noindex,follow/);
 
 // Keep parameter URLs crawlable so Google can see the noindex directive.
