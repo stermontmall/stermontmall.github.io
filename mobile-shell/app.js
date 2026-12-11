@@ -932,7 +932,7 @@ $('#pp-share').addEventListener('click', async () => {
   // Social previews are read from the static product document's server-rendered Open Graph tags.
   // Share the canonical /p/ URL, never the JavaScript-only homepage query route.
   const shareSlug = qb.p.slug || qb.p.id;
-  const url = 'https://stermontarcade.co.ke/p/' + encodeURIComponent(shareSlug) + '.html', title = qb.p.name + ' | Stermont Arcade';
+  const url = location.origin + '/p/' + encodeURIComponent(shareSlug) + '.html', title = qb.p.name + ' | Stermont Arcade';
   try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); }
 });
