@@ -74,7 +74,8 @@ const RETURNS = { '@type': 'MerchantReturnPolicy', applicableCountry: 'KE', retu
 // Delivery facts from shipping.html: all of Kenya, usually 1 to 3 days. The fee depends on location and is confirmed before payment, so no fixed rate is claimed here.
 const PICKUP_PLACE = { '@type': 'Place', name: 'Stermont Arcade pickup at Sarit Centre, Westlands, Nairobi', address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road', addressLocality: 'Westlands, Nairobi', postalCode: '00800', addressCountry: 'KE' } };
 const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } };
-// Store facts match the live Nairobi pickup page and returns/shipping policies.
+// Store facts match the live Nairobi pickup page and returns/shipping policies. The service area explicitly covers all 47 Kenyan counties.
+// V8 rebuild trigger: refresh product pages after Neon customer-care contact correction (2026-12-11).
 const STORE_LD = {
   '@context': 'https://schema.org',
   '@type': ['Store', 'OnlineStore'],
@@ -90,14 +91,14 @@ const STORE_LD = {
     postalCode: '00800',
     addressCountry: 'KE'
   },
-  description: 'Walk-in customers are welcome at Sarit Centre, Westlands daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.',
+  description: 'Delivery is available across all 47 counties in Kenya. Walk-in pickup is available at Sarit Centre, Westlands, Nairobi, daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.',
   openingHoursSpecification: [{
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
     opens: '08:00',
     closes: '20:00'
   }],
-  areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'Country', name: 'Kenya' }],
+  areaServed: [{ '@type': 'City', name: 'Nairobi' }, { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, { '@type': 'Country', name: 'Kenya' }],
   paymentAccepted: 'M-Pesa',
   currenciesAccepted: 'KES'
 };
