@@ -1,3 +1,9 @@
+## 2026-12-11 11:10 (Africa/Nairobi) - Pack sizes: only "30 mats" showed on pack product pages (branch wip-shenke-pack-sizes)
+- Cause: `openStaticProductFallback` in `mobile-shell/app.js` built the product from the published page with ONE size, and relied on the full catalogue to add the others. If the live catalogue is slow or unreachable, only the first pack showed. `catalog-snapshot.json` also has no Shenke rows.
+- Fix: the fast path now reads every size from the page's `var variants=[...]` list (label, price, row id), so all packs show at once; cart rows use each pack's own row id. `app.js?v=64` in `index.html` and `shell-route-loader.js`.
+- Tested: Chrome at 390px with Neon blocked, /p/shenke-electric-mosquito-mats-30-pieces.html shows 4 pack buttons and a clean title. `shell.test.py` 183 PASS / 0 FAIL; no-classic-hop, no-static-share-links, admin-app-quality pass.
+- Next: merge the PR, then check the live Shenke page on a phone.
+
 ## 2026-12-11 — SEO PR CI blocker: stale Bajaj price assertion
 - The new related-link regression passed in PR #1634. The SEO quality gate then failed in the existing mobile-shell browser suite, not in the changed SEO generator.
 - Root cause verified against the current generated Bajaj Boxer BM150 Cylinder Block page: the product page displays KSh 5,950, while `mobile-shell/shell.test.py` still expected KSh 4,950. The product name and shell hydration were correct; the hard-coded test price was stale.

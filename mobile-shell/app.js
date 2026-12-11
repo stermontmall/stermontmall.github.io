@@ -1047,6 +1047,17 @@ async function openStaticProductFallback(slug) {
   const p = { id, slug, cat: categorySlug || 'others', catName: category?.name || 'Products', sub: crumbData.length > 3 ? crumbData[crumbData.length - 2].name : '',
     name: product.name, img: photos[0] || '', photos, emoji: '🛍️', bg: BGS[hashStr(id) % BGS.length], price, old: 0,
     sizes: [{ rowId: id, slug, label, price, old: 0 }], featured: false, rating: 0, reviews: 0 };
+  // 2026-12-11: pack pages carry every size in their `variants` list. Show them all straight away, so a pack
+  // product never opens with only its first size when the live catalogue is slow or unreachable.
+  try {
+    const m = [...doc.querySelectorAll('script:not([src]):not([type])')].map(n => n.textContent || '').join('\n').match(/var variants=(\[[\s\S]*?\]);/);
+    const packs = (m ? JSON.parse(m[1]) : []).filter(v => v && v.available && v.label && v.id && Number(v.price) > 0)
+      .map(v => ({ rowId: v.id, slug: v.slug || v.id, label: String(v.label), price: Number(v.price), old: 0, code: v.code || '' })).sort((a, b) => a.price - b.price);
+    if (packs.length > 1 && packs.some(z => z.rowId === id || z.slug === slug) && new Set(packs.map(z => z.label)).size === packs.length) {
+      p.sizes = packs.map(({ code, ...z }) => z);
+      packs.forEach(z => { if (!staticDetails.has(z.rowId)) staticDetails.set(z.rowId, { description, unit: z.label, stock, low_at: 5, slug: z.slug, images: photos, product_code: z.code }); });
+    }
+  } catch {}
   PRODUCTS = [p, ...PRODUCTS.filter(x => x.id !== id)];
   openDeepLink(slug);
 }
