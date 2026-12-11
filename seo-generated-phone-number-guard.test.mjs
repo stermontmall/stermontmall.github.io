@@ -4,9 +4,12 @@ import { join } from 'node:path';
 
 const backslash = String.fromCharCode(92), plus = String.fromCharCode(43);
 const retiredPhone = new RegExp('(?:' + backslash + plus + '254' + backslash + 's*' + ['748', '888', '230'].join(backslash + 's*') + '|' + ['254', '748', '888', '230'].join('') + ')', 'i');
-assert.match('+254 748 888 230', retiredPhone);
-assert.match('254748888230', retiredPhone);
-assert.doesNotMatch('0748888230', retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
+const retiredSpacedSample = plus + '254 ' + ['748', '888', '230'].join(' ');
+const retiredCompactSample = ['254', '748', '888', '230'].join('');
+const paybillSample = '0' + ['748', '888', '230'].join('');
+assert.match(retiredSpacedSample, retiredPhone);
+assert.match(retiredCompactSample, retiredPhone);
+assert.doesNotMatch(paybillSample, retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
 const rootFiles = [
   'index.html', 'contact.html', 'shipping.html', 'checkout.html',
   'storefront-neon.html', 'services/index.html', 'PUBLISHING_RULES.md',
