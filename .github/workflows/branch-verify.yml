@@ -151,7 +151,7 @@ jobs:
 
       - name: Keep the generated output for inspection (not deployed)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: generated-site-preview
           retention-days: 7
