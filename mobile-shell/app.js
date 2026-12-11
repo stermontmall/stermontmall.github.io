@@ -130,13 +130,41 @@ function buildCatalog(rows, cats, names) {
   const byId = new Map(cats.map(c => [c.id, c]));
   const topOf = c => (c && c.parent_id && byId.get(c.parent_id)) || c;
   const groups = new Map();
-  rows.forEach(r => { const k = r.variant_group || r.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
+  rows.forEach(r => {
+    const group = String(r.variant_group || '').trim().toLowerCase();
+    const k = r.variant_group && !nonProductGroups.has(group) ? r.variant_group : r.id;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  });
   const out = [];
   groups.forEach((rs, key) => {
     const live = rs.filter(r => r.stock > 0);
     if (!live.length) return;                                   // sold out everywhere: not shown in the shell
-    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: r.variant_label || 'Standard', price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
-      .sort((a, b) => a.price - b.price);
+    const packLabel = r => {
+      const explicit = String(r.variant_label || '').trim();
+      if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
+      const unit = String(r.unit || '').trim();
+      if (unit && unit.toLowerCase() !== 'standard') return unit;
+      const match = String(r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
+      return match ? match[1].replace(/\s+/g, ' ').trim() : 'Pack details unavailable';
+    };
+    const packSizeKey = label => {
+      const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
+      if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
+      const amount = Number(match[1]), unit = match[2].toLowerCase();
+      if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter') || unit === 'ltr') return { kind: 'volume', value: amount * 1000 };
+      if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
+      if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
+      if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
+      return { kind: 'count', value: amount };
+    };
+    const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: packLabel(r), price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
+      .sort((a, b) => {
+        const x = packSizeKey(a.label), y = packSizeKey(b.label);
+        return x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value
+          ? x.value - y.value : a.price - b.price;
+      });
     const rep = live[0], c = byId.get(rep.category_id), top = topOf(c); if (!c || !top) return;
     // The lightweight public catalogue RPC returns only each row's lead photo; full galleries load on product open.
     const photos = [...new Set(live.map(r => r.cover_image).filter(u => typeof u === 'string' && u.trim()))];
@@ -444,6 +472,7 @@ function showGridError() {
   // This is an explicit network-error message, not the no-results empty state; SSR cards remain visible beneath it.
   el.innerHTML = 'Could not load products. <button class="underline text-brand" data-retry>Try again</button><br><a class="underline text-brand" href="/">Reload the shell</a>';
   el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
 }
 const feed = { page: 1, hasMore: true, loading: false, token: 0, items: new Map() };
 
@@ -460,6 +489,7 @@ async function loadPage(reset) {
     keepSSR = q.cat === 'all' && !q.sub && !q.q && q.sort === 'rec' && !q.disc && !q.min && !q.max && !!grid.querySelector('.ssr-product-card');
     if (!keepSSR) grid.innerHTML = ''; // preserve crawlable cards for the default home view until the live response succeeds
     $('#grid-empty').hidden = true;
+    $('#grid-empty').setAttribute('aria-hidden', 'true');
   }
   if (!feed.hasMore) return;
   const token = feed.token; feed.loading = true;
@@ -483,7 +513,13 @@ async function loadPage(reset) {
     grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
   }
   feed.page++; feed.hasMore = hasMore; feed.loading = false;
-  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = !!grid.querySelector('.card:not([aria-hidden="true"])');
+  const em = $('#grid-empty');
+  em.textContent = EMPTY_TEXT;
+  const s = store.get();
+  const activeFilter = !!String(s.q || '').trim() || s.chip !== 'all' || !!s.sub || !!s.filters.disc || !!s.filters.min || !!s.filters.max;
+  const hasVisibleProducts = !!grid.querySelector('.card:not([aria-hidden="true"])');
+  em.hidden = !activeFilter || hasVisibleProducts;
+  em.setAttribute('aria-hidden', em.hidden ? 'true' : 'false');
   if (feed.hasMore && store.get().tab === 'home' && sentinel.getBoundingClientRect().top < innerHeight + 400) loadPage(false);
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting && store.get().tab === 'home') loadPage(false); }, { rootMargin: '400px' }).observe(sentinel);
@@ -573,7 +609,7 @@ function packOptions(sizes, selected, dataAttr) {
   return sizes.map(s => {
     const active = s.label === selected;
     const style = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;width:100%;padding:10px 12px;border:1px solid ' + (active ? '#7c3aed' : '#e5e7eb') + ';border-radius:12px;background:' + (active ? '#f5f0ff' : '#fff') + ';color:#1f2937;text-align:left;white-space:normal;line-height:1.25';
-    return `<button type="button" class="chip pack-option" ${dataAttr}="${esc(s.label)}" aria-selected="${active}" aria-pressed="${active}" style="${style}"><span style="font-size:12px;font-weight:600">${esc(s.label)}</span><strong style="font-size:14px;color:#6d28d9">KSh ${fmt(s.price)}</strong>${s.old ? `<s style="font-size:11px;color:#6b7280">KSh ${fmt(s.old)}</s>` : ''}</button>`;
+    return `<button type="button" class="chip pack-option" ${dataAttr}="${esc(s.label)}" aria-selected="${active}" aria-pressed="${active}" style="${style}"><span style="font-size:12px;font-weight:600">${esc(s.label)}</span><strong style="font-size:14px;color:#6d28d9">KSh ${fmt(s.price)}</strong>${s.old ? `<s style="font-size:11px;color:#6b7280">KSh ${fmt(s.old)}</s>` : ''}${active ? '<small class="pack-selected-badge">Selected</small>' : ''}</button>`;
   }).join('');
 }
 function renderQB() {
