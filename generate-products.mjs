@@ -326,6 +326,8 @@ rows.forEach(p => {
   if (p.variant_group && label) (gmap[p.variant_group] = gmap[p.variant_group] || []).push({ ...p, variant_label: label });
 });
 const products = [], aliases = [];
+// One customer-facing listing for this multi-pack product; legacy pack URLs redirect to it.
+const SINGLE_LISTING_VARIANT_GROUPS = new Set(['shenke-electric-mosquito-mats-v8-20261211']);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
 const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
@@ -337,9 +339,11 @@ for (const p of rows) {
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
     const namedLabel = packLabelOf(named);
     const baseName = named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name;
-    const displayName = labelInName(p.name, label) ? p.name : `${p.name} – ${label}`;
+    if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
+    const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
+    const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : `${p.name} – `${label}`);
     const exactSeoName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
-    const seoName = exactSeoName && labelInName(exactSeoName, label) ? exactSeoName : displayName;
+    const seoName = singleListing ? baseName : (exactSeoName && labelInName(exactSeoName, label) ? exactSeoName : displayName);
     products.push({ ...p, variant_label: label, name: displayName, seo_name: seoName, variant_base_name: baseName, variants });
   } else {
     products.push(g && !labelInName(p.name, label) ? { ...p, variant_label: label, name: `${p.name} – ${label}` } : p);
@@ -363,6 +367,15 @@ const slugOf = {};
   }
 }
 const sl = id => slugOf[id] || id;
+// Preserve each pack's former URL as a redirect to the single selectable product page.
+for (const group of Object.values(gmap)) {
+  if (!group.length || !SINGLE_LISTING_VARIANT_GROUPS.has(group[0].variant_group)) continue;
+  const variants = [...group].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
+  const primary = variants[0];
+  for (const variant of variants) {
+    if (variant.id !== primary.id) aliases.push({ id: sl(variant.id), to: primary.id });
+  }
+}
 // The old id address of a renamed product becomes a redirect to its clean page.
 products.forEach(p => { if (sl(p.id) !== p.id) aliases.push({ id: p.id, to: p.id }); });
 // Fetch permanent historical slugs from the same Neon database as the product catalogue.
@@ -755,7 +768,7 @@ function productBuyingNotes(p, cat) {
 
 const NAMES = {};   // product id -> the heading its page shows; the shop list reads this (product-names.json) so list, view and page always carry the same wording
 const sitemapEligibleProductPaths = new Set(); // only explicitly in-stock product pages enter the product sitemap
-// One indexable page per product / pack size (each has its own price, stock, SKU and canonical).
+// One indexable page per product; configured multi-pack groups share one selector page.
 // Old addresses (renamed slugs, id addresses, retired duplicates) are NOT pages: they get a small redirect page below,
 // so Google keeps a single canonical URL and the sitemap never lists a duplicate.
 const productById = new Map(products.map(p => [p.id, p]));
