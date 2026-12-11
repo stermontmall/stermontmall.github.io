@@ -595,7 +595,7 @@ function packOptions(sizes, selected, dataAttr) {
   return sizes.map(s => {
     const active = s.label === selected;
     const style = 'display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;width:100%;padding:10px 12px;border:1px solid ' + (active ? '#7c3aed' : '#e5e7eb') + ';border-radius:12px;background:' + (active ? '#f5f0ff' : '#fff') + ';color:#1f2937;text-align:left;white-space:normal;line-height:1.25';
-    return `<button type="button" class="chip pack-option" ${dataAttr}="${esc(s.label)}" aria-selected="${active}" aria-pressed="${active}" style="${style}"><span style="font-size:12px;font-weight:600">${esc(s.label)}</span><strong style="font-size:14px;color:#6d28d9">KSh ${fmt(s.price)}</strong>${s.old ? `<s style="font-size:11px;color:#6b7280">KSh ${fmt(s.old)}</s>` : ''}</button>`;
+    return `<button type="button" class="chip pack-option" ${dataAttr}="${esc(s.label)}" aria-selected="${active}" aria-pressed="${active}" style="${style}"><span style="font-size:12px;font-weight:600">${esc(s.label)}</span><strong style="font-size:14px;color:#6d28d9">KSh ${fmt(s.price)}</strong>${s.old ? `<s style="font-size:11px;color:#6b7280">KSh ${fmt(s.old)}</s>` : ''}${active ? '<small class="pack-selected-badge">Selected</small>' : ''}</button>`;
   }).join('');
 }
 function renderQB() {
