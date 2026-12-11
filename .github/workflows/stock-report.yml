@@ -29,8 +29,6 @@ jobs:
         run: node stock-report.test.mjs
       - name: Build the report
         id: rep
-        env:
-          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node stock-report.mjs > stock-report.md
       - name: Open or refresh the issue
         env:
