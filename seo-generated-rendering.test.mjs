@@ -14,3 +14,15 @@ for (const file of files) {
   checked++;
 }
 console.log('seo-generated-rendering: ' + checked + ' generated product pages passed escaped-HTML and Markdown-link checks.');
+
+
+// Pack selector regression: the live Bolt Odourless family must expose verified pack sizes in ascending size order.
+const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', 'utf8');
+assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
+const boltLabels = [...boltPage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]);
+assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
+assert.match(boltPage, /class="pack-option-price">KSh 1,950/);
+assert.match(boltPage, /max-width:359px/);
+assert.match(boltPage, /min-width:768px/);
+assert.match(boltPage, /pack-selected-badge/);
+console.log('seo-generated-rendering: verified Bolt pack labels, price cards and responsive selector.');
