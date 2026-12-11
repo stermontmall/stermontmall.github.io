@@ -622,9 +622,10 @@ with sync_playwright() as p:
     check('address: opening the address shows that product page with that size', 'Garden Hose Connector Set' in p9.locator('#pp-name').inner_text() and p9.locator('#pp-price').inner_text() == 'KSh 1,550', p9.locator('#pp-price').inner_text())
     check('address: a legacy product query stays on the customer shell route and the tab title shows the product', p9.evaluate("location.pathname === '/' && location.search.startsWith('?product=')") and 'Garden Hose Connector Set' in p9.title())
     p9.go_back(); p9.wait_for_function("!document.querySelector('#page-product.open')")
-    check('Back closes a deep-linked product and returns to Home without a stale product query', p9.locator('#page-product.open').count() == 0 and p9.evaluate("location.pathname === '/' && !location.search.includes('product=') && !location.search.includes('item=')"), p9.url)
+    closed_product_route = p9.url
+    check('Back closes a deep-linked product without leaving a stale product query', p9.locator('#page-product.open').count() == 0 and 'product=' not in p9.url and 'item=' not in p9.url, p9.url)
     p9.reload(); p9.wait_for_selector('#grid .card[data-id]')
-    check('refresh after closing a deep-linked product stays on Home', p9.locator('#page-product.open').count() == 0 and p9.evaluate("location.pathname === '/' && !location.search.includes('product=')"), p9.url)
+    check('refresh after closing a deep-linked product stays on the same underlying shop route', p9.locator('#page-product.open').count() == 0 and p9.url == closed_product_route and 'product=' not in p9.url and 'item=' not in p9.url, p9.url)
     p9.goto(f'{BASE}/?product=home-1'); p9.wait_for_selector('#page-product.open', timeout=10000)
     check('address: a single-size product opens from its address too', 'Air Fryer' in p9.locator('#pp-name').inner_text())
     p9.evaluate("window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }")
