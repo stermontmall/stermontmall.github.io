@@ -959,3 +959,9 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Found and downgraded 13 clear pack-size mismatches to relevant live categories: Betacyde 50ml vs 500ml; Chariot 50ml vs 1L; Compliant 100ml vs 1L; Easygro Vegetative 1kg vs 120g; Green Cop 500g vs 1kg; Jacto PJB and XP 20L vs 16L; Premier 20L vs 16L; RodiRid 10g vs 20g; T-Kab 25g vs 100g; Tatua Zyrox 500g vs 20g; Trevin Dudu 200g vs 100g; Undertaker 50ml vs 1L. All category destinations verified to exist on main.
 - Added build-time logging of the CSV mapping count in `generate-products.mjs`. This makes the mapping volume visible in build logs and ensures both the SEO PR quality gate and production product-pages push workflow run when the redirect list is released. The product-pages workflow itself remains unchanged.
 - Owner has now explicitly requested the redirects be made live. Proceed with a reviewable PR and merge only after the required checks pass; no direct main write. The CSV contains 859 mapped old slugs at this checkpoint; the remainder of the 1,097 URL list still needs classification and is not represented as fixed.
+
+
+## 2026-12-11 — relevant pest category service links
+- Google Search Console shows product/category intent pages are being crawled alongside service pages; the category generator previously attached both termite and bed-bug guide links to every pest category.
+- Added a small pure helper so bed-bug, termite, cockroach/ant, rodent and mosquito/fly categories link to their matching service and pest-guide pages. General pest-control and fallback categories point to the broad service and pest directories.
+- Added regression assertions to the existing category editorial test. No generated HTML, product records, prices, Neon data, ImageKit assets, sitemap files or workflows were edited.
