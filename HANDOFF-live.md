@@ -1,3 +1,10 @@
+## 2026-12-11 11:19 (Africa/Nairobi) - Share link previewed as the company logo (branch wip-share-product-preview)
+- Cause: the product Share button gave out `/?product=<slug>`, which is the homepage document, so WhatsApp showed the homepage logo and title. Pack slugs of single-listing groups (Shenke 60/90/120) are redirect stubs with no preview tags.
+- Fix (owner request): `#pp-share` in `mobile-shell/app.js` now shares `/p/<cheapest size slug>.html` (product photo, name, price in the preview; the page opens the shell product view in place), with the chosen size slug in the `#hash` when it is not the cheapest. `app.js?v=65` in `index.html` and `shell-route-loader.js`. Two share tests in `mobile-shell/shell.test.py` updated to the new address.
+- NOTE: this reverses the old rule that share links use the `/?product=` shell route. Checkout and WhatsApp ORDER links still use `/?product=` (unchanged). CLAUDE.md wording about share links is not edited.
+- Tested: Chrome 390px, database blocked: default share `/p/shenke-electric-mosquito-mats-30-pieces.html`; 90-pack share adds `#shenke-electric-mosquito-mats-90-pieces`. `shell.test.py` 183 PASS / 0 FAIL; no-classic-hop, no-static-share-links, admin-app-quality, seo-shell-redirect pass.
+- Next: merge, then share a product again (WhatsApp keeps the old preview for a link it has already shown).
+
 ## 2026-12-11 11:10 (Africa/Nairobi) - Pack sizes: only "30 mats" showed on pack product pages (branch wip-shenke-pack-sizes)
 - Cause: `openStaticProductFallback` in `mobile-shell/app.js` built the product from the published page with ONE size, and relied on the full catalogue to add the others. If the live catalogue is slow or unreachable, only the first pack showed. `catalog-snapshot.json` also has no Shenke rows.
 - Fix: the fast path now reads every size from the page's `var variants=[...]` list (label, price, row id), so all packs show at once; cart rows use each pack's own row id. `app.js?v=64` in `index.html` and `shell-route-loader.js`.

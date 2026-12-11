@@ -925,12 +925,16 @@ document.addEventListener('click', e => {
   if (t.closest('[data-pp-retry]')) return renderPP();
   if (t.closest('[data-pp-cart]')) return closeAllThen(() => goTab('cart'));
 });
-/* Share links always open the customer-facing mobile shell route. The static /p/<slug>.html
-   documents remain independently published and self-canonical for search engines. */
+/* Product share links give out the published product page (/p/<slug>.html): it carries the product's own photo, name and price
+   for WhatsApp/Facebook link previews (the /?product= shell address is the homepage document, so it previewed as the company logo), and
+   it opens the full shell product view in place for the person who taps it. 2026-12-11 (owner). Pack products share the cheapest size's
+   page (the one page that is always published and indexed for the group) with the chosen size in the #hash. */
 $('#pp-share').addEventListener('click', async () => {
   if (!qb.p) return;
-  const shareSlug = sizeOf(qb.p, qb.size).slug || qb.p.slug;
-      const url = (window.shellProductLink || (s => '/?product=' + encodeURIComponent(s)))(shareSlug), title = qb.p.name + ' | Stermont Arcade';
+  const chosen = sizeOf(qb.p, qb.size), lead = qb.p.sizes[0];   // sizes are sorted cheapest first
+  const crawl = s => location.origin + '/p/' + encodeURIComponent(s) + '.html';
+  const leadSlug = lead.slug || qb.p.slug, chosenSlug = chosen.slug || leadSlug;
+  const url = crawl(leadSlug) + (chosenSlug !== leadSlug ? '#' + encodeURIComponent(chosenSlug) : ''), title = qb.p.name + ' | Stermont Arcade';
   try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); }
 });
