@@ -16916,5 +16916,21 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Osefin%C2%AE-7.5WP.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "guardian-rodent-bait-station-5pcs-v8-20261211",
+    "source": "https://pesafrica.net/product/guardian-bait-station/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/guardian-rodent-bait-station-5pcs-v8-20261211_BqGb3qz5D.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/guardian-rodent-bait-station-5pcs-v8-20261211_BqGb3qz5D.jpg",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 68401,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://pesafrica.net/wp-content/uploads/2022/10/Guardian-Bait-Station_Black.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
