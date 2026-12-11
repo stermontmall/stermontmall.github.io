@@ -277,7 +277,7 @@ const shell = ({ title, desc, path, og, ogTitle, ogDesc, body, ld, ogType = 'web
 <html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${path}"><meta name="robots" content="${esc(robots)}">
-<script>(function(){var q=new URLSearchParams(location.search);if(["search","sort","filter"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
+<script>(function(){var q=new URLSearchParams(location.search);if(["search","q","sort","filter","min_price","max_price","cat","cart","tab","page"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
 <meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="en_KE">
 <meta property="og:title" content="${esc(ogTitle || title)}"><meta property="og:description" content="${esc(ogDesc || desc)}"><meta property="og:url" content="${SITE}${path}">
 <meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:secure_url" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">
