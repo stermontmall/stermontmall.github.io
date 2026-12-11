@@ -38,7 +38,8 @@ export function buildPestServiceCrosslink(slug) {
     service: ['/services/pest-control-fumigation-nairobi.html', 'Professional pest-control assessment'],
     guides: [['/services/pests/', 'Pest identification and treatment guides']]
   };
-  const diyUrl = '/?cat=' + encodeURIComponent(String(slug || 'pest-control-fumigation'));
+  const diySlug = String(slug || 'pest-control-fumigation').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const diyUrl = '/c/' + diySlug + '.html';
   const [serviceUrl, serviceLabel] = config.service;
   const guideLinks = config.guides.map(([href, label]) => '<a href="' + href + '">' + label + '</a>').join(' · ');
   return '<section class="box diy-vs-professional" aria-label="DIY pest control versus professional fumigation">' +
