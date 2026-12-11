@@ -20,14 +20,14 @@ const canonicalHref = href => {
  */
 export function normalizeHomepageCwvMarkup(html) {
   let out = String(html || '');
-  out = out.replace(/<p\\b([^>]*\\bid=["']grid-empty["'][^>]*)>/i, (tag, attrs) => {
+  out = out.replace(/<p\b([^>]*\bid=["']grid-empty["'][^>]*)>/i, (tag, attrs) => {
     let next = attrs;
-    if (!/\\bhidden\\b/i.test(next)) next += ' hidden';
-    if (/\\baria-hidden\\s*=/.test(next)) next = next.replace(/\\baria-hidden\\s*=\\s*(["'])[^"']*\\1/i, 'aria-hidden="true"');
+    if (!/\bhidden\b/i.test(next)) next += ' hidden';
+    if (/\baria-hidden\s*=/.test(next)) next = next.replace(/\baria-hidden\s*=\s*(["'])[^"']*\1/i, 'aria-hidden="true"');
     else next += ' aria-hidden="true"';
     return '<p' + next + '>';
   });
-  out = out.replace(/src=(["'])\\/assets\\/stermont-christmas-2027\\.svg\\1/i, 'src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"');
+  out = out.replace('src="/assets/stermont-christmas-2027.svg"', 'src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"');
   return out;
 }
 
