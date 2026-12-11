@@ -16948,5 +16948,11 @@
     "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2025/02/Termikil-35-SC.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "agita-10wg-fly-bait-50g-v8-20261211",
+    "source": "https://chemsasa.co.ke/product/agita-fly-bait-10wg-50g/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
   }
 ]
