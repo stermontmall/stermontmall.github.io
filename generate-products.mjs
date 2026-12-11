@@ -847,16 +847,26 @@ for (const p of pageProducts) {
   // Meta title (max 60 chars) and description (max 155 chars) come from seo-meta.mjs: "[Original] <name> \u2013 Price in Kenya | Stermont Arcade".
   // "Original / genuine" is only claimed for known brands and farm inputs; the price stays in the Product schema and on the page.
   const ctx = { brand: brandOf(p.name, p.attributes), catSlug: cat?.slug };
-  const cleanDescription = cleanProductDescriptionText(p.description);
+  const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && Array.isArray(p.variants) && p.variants.length > 1;
+  const singleListingLabels = singleListing ? p.variants.map(v => v.variant_label).filter(Boolean) : [];
+  // A shared parent page must not inherit the first pack's count-specific title or copy.
+  // Keep the verified compatibility/safety facts, but describe the selector's full pack range.
+  const descriptionSource = singleListing
+    ? String(p.description || '')
+        .replace(/<h2\b[^>]*>[\s\S]*?<\/h2>/i, '<h2>' + esc(p.name) + '</h2>')
+        .replace(/Pack contains \d+ mats\./i, 'Available pack sizes: ' + singleListingLabels.join(', ') + '. Select the required pack size above.')
+        .replace(/\d+ mats only; no heater is included\./i, 'The selected pack contains the chosen number of mats only; the heater is not included.')
+    : p.description;
+  const cleanDescription = cleanProductDescriptionText(descriptionSource);
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
   const generatedTitle = pdpTitle(p.name, ctx);
   const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
   const storedTitle = String(p.meta_title || p.seo_title || '').trim();
-  const title = storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
+  const title = !singleListing && storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
   const storedDescription = String(p.meta_description || '').trim();
   const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
-  const desc = storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const desc = !singleListing && storedDescriptionIsClean ? storedDescription : generatedDescription;
   const socialProductName = p.variant_base_name || p.name;
   const socialPrice = p.variants?.length
     ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
