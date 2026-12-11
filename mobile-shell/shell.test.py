@@ -317,6 +317,14 @@ with sync_playwright() as p:
     check('product page: selected pack card keeps its own price visible', 'KSh 1,550' in pg.locator('#pp-sizes [data-pp-size="250 ml"]').inner_text(), pg.locator('#pp-sizes [data-pp-size="250 ml"]').inner_text())
     pg.go_back(); pg.wait_for_function("!document.querySelector('#page-product.open')", timeout=5000)
     check('Back from the product page returns to the sheet, still on the shell', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.url == url_before, pg.url)
+    # The selected pack and separate quantity stepper must survive into cart and the M-Pesa checkout handoff.
+    pg.locator('#qb-plus').click()
+    pg.locator('#qb-buy').click()
+    pg.wait_for_function("document.querySelector('#cart-list').textContent.includes('250 ml')", timeout=5000)
+    pg.locator('#checkout').click()
+    pg.wait_for_function("localStorage.getItem('stm_handoff') !== null", timeout=5000)
+    handoff = pg.evaluate("JSON.parse(localStorage.getItem('stm_handoff'))")
+    check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity', len(handoff) == 1 and handoff[0]['rowId'] == 'garden-set-250ml' and handoff[0]['price'] == 1550 and handoff[0]['size'] == '250 ml' and handoff[0]['qty'] == 2, handoff)
     pg.go_back(); pg.wait_for_timeout(350)
     pg.locator('#chips [data-chip="all"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
 
