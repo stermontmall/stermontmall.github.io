@@ -440,6 +440,7 @@ async function getHistoricalSlugs() {
   });
 }
 const fileOf = path => `.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m));
+const categoryPath = slug => slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
 const rawByCat = {};
 products.forEach(p => { const s = p.categories?.slug; if (s) { const category = rawByCat[s] || { name: p.categories.name, description: p.categories.description, meta_title: p.categories.meta_title, meta_description: p.categories.meta_description, items: [] }; category.items.push(p); rawByCat[s] = category; } });
 const byCat = applyCategoryHubs(rawByCat);
@@ -922,7 +923,7 @@ for (const a of aliases) {
 
 for (const [slug, c] of Object.entries(byCat)) {
   const oldPath = `/c/${encodeURIComponent(slug)}.html`;
-  const path = slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : oldPath;
+  const path = categoryPath(slug);
   const info = INFO[slug] || {};
   const title = info.title || c.meta_title || catTitle(c.name);   // approved category metadata takes precedence over generated fallback
   const desc = info.desc || c.meta_description || catDescription(c.name, slug);
@@ -1075,7 +1076,6 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 {
   const HOME = 'index.html', A = '<!-- seo-links:start -->', B = '<!-- seo-links:end -->';
   if (existsSync(HOME) && readFileSync(HOME, 'utf8').includes(A) && readFileSync(HOME, 'utf8').includes(B)) {
-    const categoryPath = slug => slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
     // Homepage category links should point only to indexable canonical hubs; noindex children remain reachable from /c/.
     const catsAll = Object.entries(byCat).filter(([slug]) => {
       const path = categoryPath(slug), file = fileOf(path);
@@ -1092,7 +1092,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 <section class="seo-links" aria-labelledby="seo-cats"><div class="wrap">
 <style>.seo-links{padding:1.5rem 0 .5rem}.seo-links h2{font-size:1.25rem;margin:0 0 .6rem}.seo-links ul{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem;padding:0}.seo-links li a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .85rem;font-size:.92rem;color:var(--ink);text-decoration:none}.seo-links li a:hover{border-color:currentColor}</style>
 <h2 id="seo-cats">Shop by category</h2>
-<ul>${catsAll.map(([slug, c]) => `<li><a href="/c/${encodeURIComponent(slug)}.html">${esc(c.name)}</a></li>`).join('')}</ul>
+<ul>${catsAll.map(([slug, c]) => `<li><a href="${categoryPath(slug)}">${esc(c.name)}</a></li>`).join('')}</ul>
 <h2>Popular products</h2>
 <ul>${picks.slice(0, 12).map(p => `<li><a data-crawl-link href="${crawlProductLink(sl(p.id))}">${esc(p.name)}</a></li>`).join('')}</ul>
 <h2>Professional services and business orders</h2>
