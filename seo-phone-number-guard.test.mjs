@@ -4,9 +4,12 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const backslash = String.fromCharCode(92), plus = String.fromCharCode(43);
 const retiredPhone = new RegExp('(?:' + backslash + plus + '254' + backslash + 's*' + ['748', '888', '230'].join(backslash + 's*') + '|' + ['254', '748', '888', '230'].join('') + ')', 'i');
-assert.match('+254 748 888 230', retiredPhone);
-assert.match('254748888230', retiredPhone);
-assert.doesNotMatch('0748888230', retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
+const retiredSpacedSample = plus + '254 ' + ['748', '888', '230'].join(' ');
+const retiredCompactSample = ['254', '748', '888', '230'].join('');
+const paybillSample = '0' + ['748', '888', '230'].join('');
+assert.match(retiredSpacedSample, retiredPhone);
+assert.match(retiredCompactSample, retiredPhone);
+assert.doesNotMatch(paybillSample, retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
 const files = [
   'seo-agro/build.mjs',
   'seo-pest/build.mjs',
