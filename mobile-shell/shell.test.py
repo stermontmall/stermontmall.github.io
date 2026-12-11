@@ -284,6 +284,7 @@ with sync_playwright() as p:
     check('tapping a product opens its full product page directly', pg.locator('#page-product.open').count() == 1)
     check('opening product pushed one history entry', pg.evaluate('history.length') == h0 + 1)
     check('body scroll locked', pg.evaluate("document.body.classList.contains('no-scroll')"))
+    check('both floating WhatsApp buttons hide while the product view locks scrolling', not pg.locator('#wa-float').is_visible() and not pg.locator('#wa-float-2').is_visible())
     pg.wait_for_timeout(450); pg.screenshot(path=f'{OUT}/shot-product.png')
     pg.go_back()
     pg.wait_for_timeout(350)
