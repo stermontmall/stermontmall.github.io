@@ -378,8 +378,10 @@ const slugOf = {};
   }
 }
 const sl = id => slugOf[id] || id;
+// Resolve parent-page slugs from the current Neon rows before the redirect map is built.
+const rowById = new Map(rows.map(row => [row.id, row]));
 // Shenke's four pack-size rows are one parent listing for canonical URLs and social previews.
-const pageSlugFor = id => productById.get(id)?.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : sl(id);
+const pageSlugFor = id => rowById.get(id)?.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : sl(id);
 // Preserve each pack's former URL as a redirect to the single selectable product page.
 for (const group of Object.values(gmap)) {
   if (!group.length || !SINGLE_LISTING_VARIANT_GROUPS.has(group[0].variant_group)) continue;
