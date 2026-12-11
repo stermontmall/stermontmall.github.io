@@ -130,7 +130,7 @@ function buildCatalog(rows, cats, names) {
   const byId = new Map(cats.map(c => [c.id, c]));
   const topOf = c => (c && c.parent_id && byId.get(c.parent_id)) || c;
   const groups = new Map();
-  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
+  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
   rows.forEach(r => {
     const group = String(r.variant_group || '').trim().toLowerCase();
     const k = r.variant_group && !nonProductGroups.has(group) ? r.variant_group : r.id;
