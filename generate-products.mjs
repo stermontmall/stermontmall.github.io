@@ -272,7 +272,7 @@ const shell = ({ title, desc, path, og, ogTitle, ogDesc, body, ld, ogType = 'web
 <script>(function(){var q=new URLSearchParams(location.search);if(["search","sort","filter"].some(function(k){return q.has(k)})){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute("content","noindex,follow");}})();</script>
 <meta property="og:type" content="${ogType}"><meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="en_KE">
 <meta property="og:title" content="${esc(ogTitle || title)}"><meta property="og:description" content="${esc(ogDesc || desc)}"><meta property="og:url" content="${SITE}${path}">
-<meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:secure_url" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">
+<meta property="og:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:secure_url" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogTitle || title)}"><meta name="twitter:description" content="${esc(ogDesc || desc)}"><meta name="twitter:image" content="${esc(og || SITE + '/stermont-arcade-logo-v2.png')}"><meta name="twitter:image:alt" content="${esc(og ? (ogTitle || title) : BRAND + ' logo')}">${extra}
 ${path.startsWith('/p/') && og ? '<link rel="preload" as="image" href="' + esc(og) + '" fetchpriority="high">' : ''}
 <meta name="theme-color" content="#7c3aed"><style>${CSS}</style>${ld || ''}</head><body>
@@ -378,12 +378,15 @@ const slugOf = {};
   }
 }
 const sl = id => slugOf[id] || id;
+// Shenke's four pack-size rows are one parent listing for canonical URLs and social previews.
+const pageSlugFor = id => productById.get(id)?.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : sl(id);
 // Preserve each pack's former URL as a redirect to the single selectable product page.
 for (const group of Object.values(gmap)) {
   if (!group.length || !SINGLE_LISTING_VARIANT_GROUPS.has(group[0].variant_group)) continue;
   const variants = [...group].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
   const primary = variants[0];
   for (const variant of variants) {
+    if (variant.id === primary.id && sl(variant.id) !== 'shenke-electric-mosquito-mats') aliases.push({ id: sl(variant.id), to: primary.id });
     if (variant.id !== primary.id) {
       aliases.push({ id: sl(variant.id), to: primary.id });
       if (sl(variant.id) !== variant.id) aliases.push({ id: variant.id, to: primary.id });
@@ -418,7 +421,7 @@ async function getHistoricalSlugs() {
 {
   const hist = await getHistoricalSlugs();
   const topOf = {}; aliases.forEach(x => { topOf[x.id] = x.to; });
-  const taken = new Set(); products.forEach(p => { taken.add(p.id); taken.add(sl(p.id)); }); aliases.forEach(x => taken.add(x.id));
+  const taken = new Set(); products.forEach(p => { taken.add(p.id); taken.add(pageSlugFor(p.id)); }); aliases.forEach(x => taken.add(x.id));
   (Array.isArray(hist) ? hist : []).forEach(h => {
     if (!h || !h.old_slug || !h.product_id || taken.has(h.old_slug) || !/^[a-z0-9][a-z0-9-]*$/.test(h.old_slug)) return;
     const to = topOf[h.product_id] || h.product_id;
@@ -788,7 +791,7 @@ const sitemapEligibleProductPaths = new Set(); // only explicitly in-stock produ
 const productById = new Map(products.map(p => [p.id, p]));
 const pageProducts = products;
 for (const p of pageProducts) {
-  const pageSlug = sl(p.id);
+  const pageSlug = pageSlugFor(p.id);
   const path = `/p/${encodeURIComponent(pageSlug)}.html`, cat = p.categories, img = (p.images || []).filter(Boolean).map(u => optimizedImageUrl(u, 900));
   const inStock = p.stock == null || Number(p.stock) > 0, hasOld = Number(p.old_price) > Number(p.price);
   if (Number(p.stock) > 0) sitemapEligibleProductPaths.add(path);
@@ -902,8 +905,8 @@ ${productSiloHtml(p, cat, related)}
 // Old product addresses forward to the current page (canonical + meta refresh). They are never listed in the sitemap.
 for (const a of aliases) {
   const target = productById.get(a.to);
-  if (!target || a.id === sl(target.id)) continue;   // a real page already lives at this address
-  const from = `/p/${encodeURIComponent(a.id)}.html`, to = `${SITE}/p/${encodeURIComponent(sl(a.to))}.html`;
+  if (!target || a.id === pageSlugFor(target.id)) continue;   // a real page already lives at this address
+  const from = `/p/${encodeURIComponent(a.id)}.html`, to = `${SITE}/p/${encodeURIComponent(pageSlugFor(a.to))}.html`;
   writeFileSync(fileOf(from), `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><title>Redirecting\u2026</title><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0;url=${to}"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><p>This product moved. <a href="${crawlProductLink(sl(a.to))}">Continue to the product page</a>.</p></body></html>`);
 }
 
