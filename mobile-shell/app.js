@@ -356,10 +356,18 @@ function syncProductMeta() {   // tab title + address follow the open product (a
   if (open) { const u = productUrl(); if (u && location.pathname + location.search + location.hash !== u) history.replaceState(history.state, '', u); }
   else if (cu !== '/') { if (location.pathname + location.search + location.hash !== cu) history.replaceState(history.state, '', cu); }
   else if (/^\/c\/[^/]+\.html$/.test(location.pathname)) history.replaceState(history.state, '', '/');   // only an address this code set is reset: other parameters (campaign tags) stay
-  else if (location.pathname === '/' && new URLSearchParams(location.search).has('cat')) {
-    const params = new URLSearchParams(location.search); params.delete('cat');
+  else if (location.pathname === '/') {
+    const params = new URLSearchParams(location.search);
+    // Closing a product overlay must return the browser to Home, not leave a stale
+    // ?product= address that reopens the same product after refresh.
+    params.delete('product');
+    params.delete('item');
+    params.delete('cat');
     const rest = params.toString();
-    history.replaceState(history.state, '', '/' + (rest ? '?' + rest : '') + location.hash);
+    const next = '/' + (rest ? '?' + rest : '') + (params.has('product') || params.has('item') ? location.hash : '');
+    if (location.pathname + location.search + location.hash !== next) {
+      history.replaceState(history.state, '', next);
+    }
   }
   // The browser route is customer-friendly (?product=); canonical and og:url remain on the static /p/ SEO document.
   const canonicalPath = open ? productCanonicalUrl()
