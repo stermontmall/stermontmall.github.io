@@ -338,7 +338,7 @@ for (const p of rows) {
     const variants = [...g].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
     const namedLabel = packLabelOf(named);
-    const baseName = named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name;
+    const baseName = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) ? 'Shenke Electric Mosquito Mats' : (named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name);
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
     const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : (p.name + ' – ' + label));
