@@ -280,7 +280,7 @@ with sync_playwright() as p:
     pg.locator('#grid .card[data-id="garden-set"] [data-add]').click()
     check('plus on a multi-size card opens the size sheet', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.locator('#bottom-nav [data-badge="cart"]').inner_text() == '1')
     qb_pack_texts = pg.locator('#qb-sizes .chip').all_inner_texts()
-    check('null variant labels use the verified unit and sizes sort smallest first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'] and all(x.splitlines()[0] != 'Standard' for x in qb_pack_texts), qb_pack_texts)
+    check('null variant labels use verified units and sizes sort smallest first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'] and all(x.splitlines()[0] != 'Standard' for x in qb_pack_texts), qb_pack_texts)
     check('every quick-buy pack card shows its own price', all('KSh ' in x for x in qb_pack_texts) and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), qb_pack_texts)
     pg.locator('#qb-sizes [data-size="250 ml"]').click()
     check('selected quick-buy pack stays highlighted and its price is visible on the card', pg.locator('#qb-sizes [data-size="250 ml"]').get_attribute('aria-pressed') == 'true' and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text() and 'KSh 1,782' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), pg.locator('#qb-sizes [data-size="250 ml"]').inner_text())
@@ -290,7 +290,6 @@ with sync_playwright() as p:
     check('details: link to the full product page of that size', pg.locator('#qb-page').get_attribute('href') == f'{URL.rstrip('/')}/?product=garden-set-250ml' and pg.locator('#qb-page').is_visible(), pg.locator('#qb-page').get_attribute('href'))
     check('details: extra photos listed and tapping one changes the main photo', pg.locator('#qb-photos [data-photo]').count() == 2 and (pg.locator('#qb-photos [data-photo]').nth(1).click() or True) and pg.locator('#qb-img img').count() == 1)
     pg.screenshot(path=f'{OUT}/shot-details.png')
-
     # the full product page opens INSIDE the shell (no navigation to /p/...)
     url_before = pg.url
     pg.evaluate("window.__shellStillLoaded = true")   # survives only if the document is NOT reloaded or navigated away
@@ -392,7 +391,7 @@ with sync_playwright() as p:
     pg.fill('#search', 'no product matches this query'); pg.keyboard.press('Enter')
     pg.wait_for_selector('#grid-empty:not([hidden])', timeout=10000)
     check('empty search result is exposed to assistive technology only after a user search', pg.locator('#grid-empty').get_attribute('aria-hidden') == 'false' and 'No products match' in pg.locator('#grid-empty').inner_text())
-    
+
     # reload with a sheet open does not reopen it; clear the search first so the fixture has a visible product to open
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.locator('#grid .card[data-id]').first.locator('p').first.click()
@@ -468,7 +467,9 @@ with sync_playwright() as p:
     # ---- the shell is now the home page (/): SEO head, handoff to the proven checkout, redirects ----
     BASE = URL.rstrip('/')
     html = pg.evaluate("fetch('/').then(r => r.text())")   # the HTML the server sends (the live page's title changes while a product is open)
-    check('home page keeps the SEO head (brand-first title, canonical, index robots, JSON-LD)', re.search(r'<title>Stermont Arcade \|[^<]*</title>', html) and 'rel="canonical" href="https://stermontarcade.co.ke/"' in html and 'index, follow' in html and html.count('application/ld+json') >= 2 and 'noindex' not in html)
+    robots_meta = re.search(r'<meta name="robots" content="([^"]+)"', html, re.I)
+    check('home page keeps the SEO head (brand-first title, canonical, index robots, JSON-LD)', re.search(r'<title>Stermont Arcade \|[^<]*</title>', html) and 'rel="canonical" href="https://stermontarcade.co.ke/"' in html and robots_meta and robots_meta.group(1).lower().startswith('index, follow') and html.count('application/ld+json') >= 2)
+    check('mobile-shell product and category deep links use clean static canonicals; search/cart/filter states support noindex', "params.get('product')" in html and "params.get('cat')" in html and "'noindex,follow'" in html)
     check('home page carries the seo-links markers the build bot fills (crawlable category + product links)', html.count('<!-- seo-links:start -->') == 1 and html.count('<!-- seo-links:end -->') == 1 and '/c/' in html and '/p/' in html)
     cls = open(os.path.join(ROOT, 'classic.html'), encoding='utf-8').read()
     chk = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
