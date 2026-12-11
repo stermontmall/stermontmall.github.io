@@ -26,13 +26,25 @@ if (!existsSync(DIR)) { console.log('related-fill: no p/ folder, nothing to do.'
 const pages = [];
 for (const f of readdirSync(DIR).sort()) {
   if (!f.endsWith('.html')) continue;
-  const html = readFileSync(`${DIR}/${f}`, 'utf8');
-  if (!html.includes('<meta name="stm-id"')) continue;            // redirect stubs have no stm-id
+  const originalHtml = readFileSync(`${DIR}/${f}`, 'utf8');
+  if (!originalHtml.includes('<meta name="stm-id"')) continue;
+  // Rebuild our own marked related block every run so new catalogue items can receive links from older products.
+  let html = originalHtml;
+  const markerAt = html.indexOf(MARK);
+  const hadRelatedBlock = markerAt >= 0;
+  if (hadRelatedBlock) {
+    const blockEnd = html.indexOf('</ul>', markerAt);
+    if (blockEnd < 0) throw new Error(`Malformed ${MARK} block in ${f}: missing </ul>`);
+    let afterBlock = blockEnd + '</ul>'.length;
+    if (html[afterBlock] === '\n') afterBlock++;
+    else if (html[afterBlock] === '\r' && html[afterBlock + 1] === '\n') afterBlock += 2;
+    html = html.slice(0, markerAt) + html.slice(afterBlock);
+  }            // redirect stubs have no stm-id
   const name = pick(html, /<h1>([\s\S]*?)<\/h1>/);
   if (!name) continue;
   const img = pick(html, /<meta property="og:image" content="([^"]*)"/);
   pages.push({
-    file: f, html, name: name.trim(), href: `/p/${f}`,
+    file: f, html, originalHtml, hadRelatedBlock, name: name.trim(), href: `/p/${f}`,
     cat: pick(html, /<nav class="bc">[\s\S]*?<a href="\/c\/([^"\/]+)\.html"/),
     price: pick(html, /<meta property="product:price:amount" content="([^"]*)"/),
     from: /<div class="pr">(?:<s>[^<]*<\/s> )?From /.test(html),
@@ -45,23 +57,29 @@ const N = pages.length, idx = new Map(pages.map((p, i) => [p.file, i]));
 const familyOf = cat => FAMILIES.find(fam => fam.includes(cat)) || [];
 const card = p => `<li><a data-crawl-link href="${crawlProductLink(p.file.replace(/\.html$/i, ''))}">${p.img ? `<img src="${p.img}" alt="${p.name.replace(/"/g, '&quot;')}" width="160" height="150" loading="lazy" decoding="async">` : ''}${p.name}</a><span>${p.from ? 'From ' : ''}${money(p.price)}</span></li>`;
 
-let changed = 0, already = 0;
+let changed = 0, refreshed = 0;
 for (const p of pages) {
-  if (p.html.includes(MARK)) { already++; continue; }
   const stk = p.html.indexOf('<div class="stk"');
   if (stk < 0) continue;
   const moreAt = p.html.indexOf('<h2>More in ');
   const existing = moreAt >= 0 && moreAt < stk ? p.html.slice(moreAt, stk) : '';
   const have = new Set((existing.match(/<li><a href="\/p\/[^"]+/g) || []).map(s => s.replace('<li><a href="', '')));
   const need = TARGET - have.size;
-  if (need <= 0) continue;
+  if (need <= 0) {
+    if (p.hadRelatedBlock) { writeFileSync(`${DIR}/${p.file}`, p.html); refreshed++; }
+    continue;
+  }
   const self = idx.get(p.file), fam = new Set(familyOf(p.cat));
   const dist = o => (idx.get(o.file) - self + N) % N;                // rotate so links are spread across the whole catalogue
   const pool = pages.filter(o => o.file !== p.file && o.inStock && !have.has(o.href)).sort((a, b) => (fam.has(b.cat) - fam.has(a.cat)) || (dist(a) - dist(b)));
   const add = pool.slice(0, need);
-  if (!add.length) continue;
+  if (!add.length) {
+    if (p.hadRelatedBlock) { writeFileSync(`${DIR}/${p.file}`, p.html); refreshed++; }
+    continue;
+  }
   const block = `${MARK}<h2>${have.size ? 'You may also like' : 'More from ' + BRAND}</h2><ul class="g">${add.map(card).join('')}</ul>\n`;
   writeFileSync(`${DIR}/${p.file}`, p.html.slice(0, stk) + block + p.html.slice(stk));
   changed++;
+  if (p.hadRelatedBlock) refreshed++;
 }
-console.log(`related-fill: added related links to ${changed} product page(s); ${already} already had them; ${N} product pages scanned.`);
+console.log(`related-fill: rebuilt related links on ${changed} product page(s); refreshed ${refreshed} existing blocks; ${N} product pages scanned.`);
