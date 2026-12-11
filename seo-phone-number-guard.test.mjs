@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const retiredPhone = new RegExp('(?:\\\\+254\\\\s*' + ['748', '888', '230'].join('\\\\s*') + '|' + ['254', '748', '888', '230'].join('') + ')');
 const files = [
   'seo-agro/build.mjs',
   'seo-pest/build.mjs',
