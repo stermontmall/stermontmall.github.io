@@ -6,7 +6,14 @@ import { renderText, words } from './build.mjs';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 let checks = 0; const bad = [];
 const ok = (cond, msg) => { checks++; if (!cond) bad.push(msg); };
-const BANNED = [/\bguarantee/i, /100\s?%/, /\bcure[sd]?\b/i, /\bcertified\b/i, /\bbest\b/i, /#1/, /top-rated/i, /pcpb[- ]approved/i, /\bsafe for (babies|children|kids|pets)\b/i, /\bnon-?toxic\b/i, /\bKSh\s?\d/i];
+const BANNED = [
+  /\b(?:Agropests|AgriGuard)\b/i,
+  /\bsupplier[- ](?:listed|reference|retail)\b/i,
+  /\b(?:baseline cost|source price|retail estimate)\b/i,
+  /\d+(?:\.\d+)?\s*(?:%|percent)\s*(?:markup|margin)\b/i,
+  /\b(?:markup|margin)\s*(?:of|at|=)?\s*\d+(?:\.\d+)?\s*(?:%|percent)\b/i,
+  /\bguarantee/i, /100\s?%/, /\bcure[sd]?\b/i, /\bcertified\b/i, /\bbest\b/i, /#1/, /top-rated/i, /pcpb[- ]approved/i, /\bsafe for (babies|children|kids|pets)\b/i, /\bnon-?toxic\b/i, /\bKSh\s?\d/i
+];
 const DOSE = /\b\d+(?:\.\d+)?\s?(?:ml|g|kg|l|litres?)\s?(?:per|\/)\s?(?:litre|liter|l|kg|acre|hectare|tank|knapsack|bird|animal|water|m2|m²)\b/i;
 for (const f of fs.readdirSync(dir).filter(f => /^batch-\d+\.json$/.test(f))) {
   const items = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
@@ -19,7 +26,7 @@ for (const f of fs.readdirSync(dir).filter(f => /^batch-\d+\.json$/.test(f))) {
     const noStrength = (p.strength || []).reduce((s, x) => s.split(x).join(''), t);
     if (!p.dose) ok(!DOSE.test(noStrength), `${id}: contains a dose and the batch file has no label data (dose)`);
     ok(p.faq.length >= 3, `${id}: needs 3 or more FAQs`);
-    ok(/WhatsApp \+254 748 888 230/.test(t) && /M-Pesa/.test(t) && /47 counties/.test(t), `${id}: order line missing`);
+    ok(/WhatsApp \+254 789 514 060/.test(t) && /M-Pesa/.test(t) && /47 counties/.test(t), `${id}: order line missing`);
     ok(t.startsWith(p.name), `${id}: title line must start with the product name`);
     ok(!/\bAs an AI\b/i.test(t), `${id}: mentions AI`);
     ok(new Set(p.faq.map(x => x[0])).size === p.faq.length, `${id}: duplicate FAQ`);

@@ -7,6 +7,11 @@ import './seo-document-order.test.mjs'; // product pages must start with a valid
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+const homepage = readFileSync('index.html', 'utf8');
+const mobileShell = readFileSync('mobile-shell/app.js', 'utf8');
+const sitemap = readFileSync('sitemap.xml', 'utf8');
+const productSitemap = readFileSync('sitemap-products.xml', 'utf8');
+const napFiles = ['index.html','nairobi.html','about.html','contact.html','checkout.html','services/index.html','services/cockroach-fumigation-nairobi.html','services/rodent-control-nairobi-kenya.html','services/property-manager-construction-pest-control-kenya.html'];
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -17,6 +22,47 @@ assert.ok(generator.includes("robots = 'index, follow, max-image-preview:large'"
 assert.ok(generator.includes('<meta name="robots" content="${esc(robots)}">'), 'generated pages must render the configured robots directive');
 assert.match(generator, /\["search","sort","filter"\]/);
 assert.match(generator, /noindex,follow/);
+
+assert.ok(generator.includes('function sanitizeDescription(source)'), 'product descriptions must be sanitized before rendering');
+assert.ok(generator.includes('LEAKED_DESCRIPTION_RE'), 'supplier and markup leakage patterns must be blocked');
+assert.doesNotMatch(generator, /'@type': 'AggregateRating'/, 'name-matched aggregate ratings must not be emitted');
+assert.doesNotMatch(generator, /'@type': 'Review'/, 'unverified SKU reviews must not be emitted as structured data');
+assert.ok(generator.includes("'@type': 'CollectionPage'"), 'category pages must identify their collection');
+assert.ok(generator.includes("'@type': 'ItemList'"), 'category pages must expose their product list');
+assert.ok(generator.includes("'@type': 'BreadcrumbList'"), 'category pages must expose breadcrumb structured data');
+assert.ok(generator.includes("seller: { '@type': 'Organization'") && generator.includes('name: BRAND }'), 'product offers must identify Stermont Arcade as seller');
+assert.ok(generator.includes("shippingDestination: { '@type': 'DefinedRegion'") && generator.includes("addressCountry: 'KE'"), 'product offers must specify Kenya as the shipping destination');
+assert.ok(generator.includes("availability: 'https://schema.org/'"), 'product offers must declare availability');
+assert.doesNotMatch(sitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'root sitemap must exclude batch directories and product query routes');
+assert.doesNotMatch(productSitemap, /seo-agro\/|seo-pest\/|\?product=/i, 'product sitemap must contain only canonical product pages');
+
+const sourceNap = {
+  'seo-product-extras.mjs': '254789514060',
+  'seo-extras.mjs': '+254 789 514 060',
+  'seo-pest/build.mjs': '+254 789 514 060',
+  'services/build-services.mjs': '+254789514060'
+};
+for (const [file, contact] of Object.entries(sourceNap)) {
+  const source = readFileSync(file, 'utf8');
+  assert.ok(source.includes(contact), file + ': source generator must use the official contact number');
+  assert.doesNotMatch(source, /254748888230|\+254 748 888 230/, file + ': source generator must not use the retired contact number');
+}
+for (const file of napFiles) {
+  const html = readFileSync(file, 'utf8');
+  assert.doesNotMatch(html, /254748888230|\+254 748 888 230/, file + ': retired contact number must not remain in active page templates');
+  assert.ok(html.includes('254789514060') || html.includes('+254 789 514 060'), file + ': official phone/WhatsApp number must be present');
+  if (file !== 'checkout.html') {
+    assert.ok(html.includes('The Sarit Centre, Karuna Road'), file + ': official Sarit Centre street address must be present');
+    assert.ok(html.includes('Westlands, Nairobi'), file + ': official Westlands, Nairobi locality must be present');
+  }
+}
+
+assert.ok(homepage.includes("q.get('product')") && homepage.includes('noindex, follow'), 'homepage boot must detect and noindex product query URLs');
+assert.ok(homepage.includes("/p/'+encodeURIComponent(slug)+'.html"), 'homepage product query URLs must canonicalize to /p/');
+assert.ok(mobileShell.includes("robotsMeta.content = queryProduct ? 'noindex, follow'"), 'mobile shell must keep product query URLs noindex');
+assert.ok(mobileShell.includes("queryProduct ? '/p/' + encodeURIComponent(requestedProduct) + '.html'"), 'mobile shell must canonicalize product query URLs');
+assert.ok(mobileShell.includes("new URL(canonicalPath || '/', 'https://stermontarcade.co.ke').href"), 'mobile-shell canonicals must use the production origin');
+
 
 // Keep parameter URLs crawlable so Google can see the noindex directive.
 // Keep the published sitemap endpoints discoverable.

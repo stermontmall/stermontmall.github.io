@@ -25,6 +25,8 @@ on:
       - 'category-link-normalizer.mjs'
       - 'category-parent-map.json'
       - 'seo-pest/**'
+      - 'seo-agro/**'
+      - 'sql/seo-description-audit-cleanup.sql'
       - 'catalog-v10.js'
       - 'admin.html'
       - 'admin-bulk.js'
@@ -191,6 +193,13 @@ jobs:
             node --check product-content.test.mjs
             node --check seo-meta.mjs
             node --check seo-safe-category-meta.mjs
+            node --check seo-indexing-guard.test.mjs
+            node --check seo-extras.mjs
+            node --check seo-pest/build.mjs
+            node --check seo-pest/build.test.mjs
+            node --check seo-agro/build.mjs
+            node --check seo-agro/build.test.mjs
+            node --check services/build-services.mjs
           } 2>&1 | tee "$RUNNER_TEMP/ci-logs/07-syntax.log"
       - name: Test canonical admin pricing and posting rules
         run: node pricing-rule-defaults.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/07b-pricing-rule-defaults.log"
@@ -204,6 +213,12 @@ jobs:
         run: node mobile-shell/description.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08b-mobile-description.log"
       - name: Test product category and safety enrichment
         run: node seo-product-extras.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08-product-extras.log"
+      - name: Test pest product batch content sanitation
+        run: node seo-pest/build.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08a-pest-batch.log"
+      - name: Test agro product batch content sanitation
+        run: node seo-agro/build.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08aa-agro-batch.log"
+      - name: Test SEO extras sitemap namespace
+        run: node seo-extras-namespace.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/08ab-seo-extras.log"
       - name: Test product and category SEO metadata
         run: node seo-meta.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/09-seo-meta.log"
       - name: Test allowlisted ordinary-product meta descriptions
