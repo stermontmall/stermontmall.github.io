@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { renderHomeGridFallback } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
 const rows = [
   { name: 'Sprayer & <Nozzle>', price: 1250, stock: 9, href: 'https://stermontarcade.co.ke/?product=spray-1', image: 'https://images.example/spray.webp' },
   { name: 'Sold Out Item', price: 500, stock: 0, href: 'https://stermontarcade.co.ke/?product=sold-out' },
@@ -18,3 +18,11 @@ assert.match(html, /width="320" height="320" loading="lazy"/, 'homepage product 
 assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, canonical static product URLs, escaping and KES prices');
+
+const initialHome = '<p id="grid-empty" class="text-center" hidden>No products match these filters.</p><img src="/assets/stermont-christmas-2027.svg" width="1600" height="720" fetchpriority="high">';
+const normalHome = normalizeHomepageCwvMarkup(initialHome);
+assert.match(normalHome, /id="grid-empty"[^>]*hidden[^>]*aria-hidden="true"/);
+assert.match(normalHome, /src="https:\/\/stermontarcade\\.co\\.ke\/assets\/stermont-christmas-2027\\.svg"/);
+assert.match(normalHome, /width="1600" height="720" fetchpriority="high"/);
+assert.equal(normalizeHomepageCwvMarkup(normalHome), normalHome, 'homepage CWV normalization is idempotent');
+console.log('OK: initial empty state is hidden from assistive technology and hero uses canonical HTTPS host');
