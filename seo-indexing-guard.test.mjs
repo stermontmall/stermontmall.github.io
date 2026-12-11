@@ -62,12 +62,12 @@ assert.ok(generator.includes("isIndexablePage(readFileSync(file, 'utf8'), SITE +
 // Ensure this protection test remains part of the production page-build gate.
 assert.match(workflow, /node seo-indexing-guard\.test\.mjs/);
 
-// Variant pack URLs must be full, self-canonical product pages with their own offer URLs.
+// Variant offers must resolve to the canonical page for each pack group (shared parent for single-listing groups).
 assert.ok(generator.includes('const pageProducts = products;'), 'only real products and pack sizes get full pages');
 assert.ok(!generator.includes('legacyPageProducts'), 'old addresses must not be duplicate full pages');
 assert.ok(generator.includes('const packLabelOf = p =>'), 'missing variant labels should be recovered only from explicit pack quantities in product names');
 assert.ok(generator.includes('p.variants?.find(v => v.id === p.id)'));
-assert.ok(generator.includes("encodeURIComponent(sl(v.id)) + '.html'"));
+assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
 // Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
 assert.ok(generator.includes('product_slug_redirects?select=old_slug,product_id'));
