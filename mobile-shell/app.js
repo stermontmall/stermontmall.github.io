@@ -129,7 +129,7 @@ let PRODUCTS = [];  // one entry per product (pack sizes folded in)
 function buildCatalog(rows, cats, names) {
   const byId = new Map(cats.map(c => [c.id, c]));
   const topOf = c => (c && c.parent_id && byId.get(c.parent_id)) || c;
-  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
+  const nonProductGroups = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'navigator-100sc', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
   const packLabel = r => {
     const explicit = String(r.variant_label || '').trim();
     if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
