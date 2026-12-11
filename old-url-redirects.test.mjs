@@ -25,7 +25,12 @@ assert.throws(() => parseRedirects('a,/c/x.html\na,/c/y.html'), /repeats/);
 rmSync(root, { recursive: true, force: true });
 
 // The real list must parse, and the builder must apply it after it has written the real pages.
-assert.ok(parseRedirects(readFileSync(LIST, 'utf8')).size >= 797);
+const realMap = parseRedirects(readFileSync(LIST, 'utf8'));
+assert.ok(realMap.size >= 797);
+assert.equal(realMap.get('uv-treated-bird-net-4m-x-50m-roll'), '/c/pest-control-fumigation.html');
+assert.equal(realMap.get('menno-florades-90sl-disinfectant-1l'), '/c/agrovet.html');
+assert.equal(realMap.get('philips-s10-fluorescent-starter-4-65w'), '/c/home-kitchen.html');
+assert.equal(realMap.get('aico-3hp-dw3000-deep-borehole-submersible-pump-220m'), '/c/agrovet.html');
 const generator = readFileSync('generate-products.mjs', 'utf8');
 assert.ok(generator.indexOf('writeOldRedirects(') > generator.indexOf("writeFileSync('products.html'"), 'old redirects must be written after the real pages');
 // Redirect source edits must trigger the catalogue workflow, and the redirect test must run in it.
