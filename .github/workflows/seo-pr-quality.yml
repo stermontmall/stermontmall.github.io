@@ -44,6 +44,7 @@ on:
       - 'checkout-network-guard.test.mjs'
       - 'home-grid-ssr.mjs'
       - 'home-grid-ssr.test.mjs'
+      - 'seo-product-schema-guard.test.mjs'
       - 'kili-pages.js'
       - 'recent-orders.js'
       - 'product-content.json'
@@ -127,6 +128,8 @@ jobs:
         run: node seo-crawl-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02c-seo-crawl-links.log"
       - name: Test server-rendered homepage product cards
         run: node home-grid-ssr.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03-home-grid-ssr.log"
+      - name: Guard canonical product URLs, commerce schema and Kenyan coverage
+        run: node seo-product-schema-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03a-product-schema.log"
       - name: Test legacy product URL fallback behaviour
         run: node not-found-fallback.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03b-not-found-fallback.log"
       - name: Prepare generated product/category fixtures with the production mobile-shell routing
