@@ -56,7 +56,7 @@ import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
-import { HUBS, applyCategoryHubs } from './category-hubs.mjs';
+import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
 import { renderHomeGridFallback } from './home-grid-ssr.mjs';
@@ -721,7 +721,7 @@ function productSiloHtml(p, cat, related) {
     <p>Browse the main category, compare related products and read practical guides before choosing.</p>
     <h3>Shop the main category</h3>
     <div class="silo-links"><a href="${hubUrl}">${esc(hub.name || cat.name)} in Kenya</a></div>
-    ${children.length ? `<h3>Related categories</h3><div class="silo-links">${children.map(slug => `<a href="/c/${encodeURIComponent(slug)}.html">${esc(byCat[slug].name)}</a>`).join('')}</div>` : ''}
+    ${children.length ? `<h3>Related categories</h3><div class="silo-links">${children.map(slug => `<a href="${categoryPath(slug)}">${esc(byCat[slug].name)}</a>`).join('')}</div>` : ''}
     ${related.length ? `<h3>Related products</h3><div class="silo-products">${related.slice(0,6).map(x => `<a data-crawl-link href="${crawlProductLink(sl(x.id))}">${esc(x.name)}<small>${money(x.price)}</small></a>`).join('')}</div>` : ''}
     ${guides.length ? `<h3>Helpful guides</h3><ul class="silo-guides">${guides.map(([url,label]) => `<li><a href="${url}">${esc(label)}</a></li>`).join('')}</ul>` : ''}
   </section>`;
@@ -949,7 +949,7 @@ ${categoryFaqHtml}
     const destination = `${SITE}${legacyDestination}`;
     writeFileSync(`.${oldPath}`, `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Category moved | ${BRAND}</title><link rel="canonical" href="${destination}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${legacyDestination}"></head><body><p>This category has moved. <a href="${legacyDestination}">Continue to Stermont Arcade</a>.</p><script>window.location.replace(${JSON.stringify(legacyDestination)})</script></body></html>`);
   }
-  const robots = c.items.length < 5 ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const robots = c.items.length < 5 || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, body, robots, ld: ld + faqLd + crumbLd([['Home', SITE + '/'], [c.name, SITE + path]]) }));
   urls.push(path);
 }
@@ -1075,7 +1075,12 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
 {
   const HOME = 'index.html', A = '<!-- seo-links:start -->', B = '<!-- seo-links:end -->';
   if (existsSync(HOME) && readFileSync(HOME, 'utf8').includes(A) && readFileSync(HOME, 'utf8').includes(B)) {
-    const catsAll = Object.entries(byCat).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
+    const categoryPath = slug => slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
+    // Homepage category links should point only to indexable canonical hubs; noindex children remain reachable from /c/.
+    const catsAll = Object.entries(byCat).filter(([slug]) => {
+      const path = categoryPath(slug), file = fileOf(path);
+      return existsSync(file) && isIndexablePage(readFileSync(file, 'utf8'), SITE + path);
+    }).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
     const seen = new Set(), picks = [];
     for (const p of products) {
       const k = p.categories?.slug, ok = p.stock == null || Number(p.stock) > 0;
