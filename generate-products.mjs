@@ -344,10 +344,10 @@ const packLabelOf = p => {
   return matches.length ? matches[matches.length - 1][1].replace(/\s+/g, ' ').trim() : '';
 };
 const packSizeKey = label => {
-  const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
+  const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|ltr|l|litres?|liters?|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
   if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
   const amount = Number(match[1]), unit = match[2].toLowerCase();
-  if (unit === 'l' || unit.startsWith('litre') || unit.startsWith('liter')) return { kind: 'volume', value: amount * 1000 };
+  if (unit === 'l' || unit === 'ltr' || unit.startsWith('litre') || unit.startsWith('liter')) return { kind: 'volume', value: amount * 1000 };
   if (unit === 'kg' || unit.startsWith('kilogram')) return { kind: 'mass', value: amount * 1000 };
   if (unit === 'g' || unit.startsWith('gram')) return { kind: 'mass', value: amount };
   if (unit === 'ml' || unit.startsWith('millilitre') || unit.startsWith('milliliter')) return { kind: 'volume', value: amount };
