@@ -373,7 +373,10 @@ for (const group of Object.values(gmap)) {
   const variants = [...group].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
   const primary = variants[0];
   for (const variant of variants) {
-    if (variant.id !== primary.id) aliases.push({ id: sl(variant.id), to: primary.id });
+    if (variant.id !== primary.id) {
+      aliases.push({ id: sl(variant.id), to: primary.id });
+      if (sl(variant.id) !== variant.id) aliases.push({ id: variant.id, to: primary.id });
+    }
   }
 }
 // The old id address of a renamed product becomes a redirect to its clean page.
