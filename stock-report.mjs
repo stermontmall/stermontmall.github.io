@@ -40,6 +40,7 @@ export async function fetchActiveProducts(fetchImpl = fetch) {
     rows.push(...batch);
     if (batch.length < PAGE_SIZE) break;
   }
+  if (!rows.length) throw new Error('Neon returned no active products; refusing to produce an empty-catalogue stock report');
   return rows.map(row => ({ ...row, category: row.categories?.name || '' }));
 }
 
