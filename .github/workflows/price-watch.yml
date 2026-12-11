@@ -29,7 +29,6 @@ jobs:
         run: node --test price-watch.test.mjs
       - name: Check prices
         id: rep
-        env:
         run: node price-watch.mjs > price-watch.md
       - uses: actions/upload-artifact@v7
         if: always()
