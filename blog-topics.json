@@ -985,7 +985,8 @@
         "/c/sprayers-equipment.html",
         "/c/agrovet.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-08"
     },
     {
       "slug": "how-to-choose-a-herbicide-kenya",
