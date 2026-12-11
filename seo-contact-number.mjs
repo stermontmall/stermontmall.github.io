@@ -6,7 +6,12 @@ const backslash = String.fromCharCode(92), plus = String.fromCharCode(43);
 const retiredPhone = new RegExp(backslash + plus + '?254' + backslash + 's*748' + backslash + 's*888' + backslash + 's*230', 'g');
 
 export function replaceCustomerCareNumber(source) {
-  return source.replace(retiredPhone, match => match.startsWith('+') ? '+254 789 514 060' : '254789514060');
+  return source.replace(retiredPhone, (match, offset, full) => {
+    const before = full.slice(Math.max(0, offset - 12), offset).toLowerCase();
+    if (before.endsWith('tel:')) return '+254789514060';
+    if (before.endsWith('wa.me/')) return '254789514060';
+    return match.startsWith('+') ? '+254 789 514 060' : '254789514060';
+  });
 }
 
 const rootFiles = [
