@@ -463,7 +463,7 @@ with sync_playwright() as p:
     BASE = URL.rstrip('/')
     html = pg.evaluate("fetch('/').then(r => r.text())")   # the HTML the server sends (the live page's title changes while a product is open)
     robots_meta = re.search(r'<meta name="robots" content="([^"]+)"', html, re.I)
-    check('home page keeps the SEO head (brand-first title, canonical, index robots, JSON-LD)', re.search(r'<title>Stermont Arcade \\|[^<]*</title>', html) and 'rel="canonical" href="https://stermontarcade.co.ke/"' in html and robots_meta and robots_meta.group(1).lower().startswith('index, follow') and html.count('application/ld+json') >= 2)
+    check('home page keeps the SEO head (brand-first title, canonical, index robots, JSON-LD)', re.search(r'<title>Stermont Arcade \|[^<]*</title>', html) and 'rel="canonical" href="https://stermontarcade.co.ke/"' in html and robots_meta and robots_meta.group(1).lower().startswith('index, follow') and html.count('application/ld+json') >= 2)
     check('mobile-shell product and category deep links use clean static canonicals; search/cart/filter states support noindex', "params.get('product')" in html and "params.get('cat')" in html and "'noindex,follow'" in html)
     check('home page carries the seo-links markers the build bot fills (crawlable category + product links)', html.count('<!-- seo-links:start -->') == 1 and html.count('<!-- seo-links:end -->') == 1 and '/c/' in html and '/p/' in html)
     cls = open(os.path.join(ROOT, 'classic.html'), encoding='utf-8').read()
