@@ -1168,9 +1168,12 @@ for (const u of sitemapUrls) {
   const hash = createHash('sha1').update(readFileSync(file)).digest('hex');
   const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
   const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
-  const neonContentChanged = productRow?.content_updated_at || productRow?.created_at || null;
-  const lastmod = productRow && neonContentChanged
-    ? new Date(neonContentChanged).toISOString()
+  // Sitemap lastmod tracks the newest timestamp that can change rendered product facts.
+  // content_updated_at is preferred; updated_at catches price/availability changes; created_at is the legacy baseline.
+  const neonPageChanges = [productRow?.content_updated_at, productRow?.updated_at, productRow?.created_at]
+    .filter(Boolean).map(value => Date.parse(value)).filter(Number.isFinite);
+  const lastmod = productRow && neonPageChanges.length
+    ? new Date(Math.max(...neonPageChanges)).toISOString()
     : (prev[u] && prev[u].hash === hash ? prev[u].lastmod : today);
   next[u] = { hash, lastmod };
 }
