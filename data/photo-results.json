@@ -16884,5 +16884,21 @@
     "image_source": "https://img2.tradewheel.com/uploads/images/products/8/7/ceramic-ptc-electric-mosquito-repellent-machine-for-liquid-mat-vaporizer5-0439696001678645854.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "kilex-0-5-gel-5g-v8-20261211",
+    "source": "https://shop.oshochem.com/product/kilex-0-5-gel/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kilex-0-5-gel-5g-v8-20261211_K36Clh6Go.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kilex-0-5-gel-5g-v8-20261211_K36Clh6Go.jpg",
+    "width": 1000,
+    "height": 1126,
+    "bytes": 59130,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2025/09/KILEX-0.5-GEL.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
