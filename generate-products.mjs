@@ -73,7 +73,7 @@ const brandOf = (name, attributes = {}) => { const explicit = String(attributes?
 const RETURNS = { '@type': 'MerchantReturnPolicy', applicableCountry: 'KE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, url: 'https://stermontarcade.co.ke/returns.html' };
 // Delivery facts from shipping.html: all of Kenya, usually 1 to 3 days. The fee depends on location and is confirmed before payment, so no fixed rate is claimed here.
 const PICKUP_PLACE = { '@type': 'Place', name: 'Stermont Arcade pickup at Sarit Centre, Westlands, Nairobi', address: { '@type': 'PostalAddress', streetAddress: 'The Sarit Centre, Karuna Road', addressLocality: 'Westlands, Nairobi', postalCode: '00800', addressCountry: 'KE' } };
-const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' }, deliveryTime: { '@type': 'ShippingDeliveryTime', transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' } } };
+const SHIPPING = { '@type': 'OfferShippingDetails', shippingDestination: { '@type': 'DefinedRegion', name: 'All 47 counties in Kenya', addressCountry: 'KE' } };
 // Store facts match the live Nairobi pickup page and returns/shipping policies. The service area explicitly covers all 47 Kenyan counties.
 // V8 rebuild trigger: refresh product pages after Neon customer-care contact correction (2026-12-11).
 const STORE_LD = {
