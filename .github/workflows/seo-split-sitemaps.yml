@@ -25,18 +25,20 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Normalize generated customer-care contact details
+        run: node seo-contact-number.mjs
       - name: Test split sitemap filtering and index
         run: node seo-split-sitemaps.test.mjs
       - name: Build canonical split sitemaps
         run: node seo-split-sitemaps.mjs
-      - name: Commit sitemap outputs only
+      - name: Commit generated contact cleanup and sitemap outputs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- sitemap-products.xml sitemap-categories.xml sitemap-static.xml sitemap-index.xml
+          git add -- p c guides blog services pest-control index.html contact.html shipping.html checkout.html storefront-neon.html PUBLISHING_RULES.md SEO-PLAYBOOK.md HANDOFF-phone-number.md HANDOFF-live.md llms.txt sitemap-products.xml sitemap-categories.xml sitemap-static.xml sitemap-index.xml
           if git diff --cached --quiet; then
             echo "Split sitemaps are already current."
           else
-            git commit -m "Publish canonical split sitemaps"
+            git commit -m "Publish canonical split sitemaps and clean customer-care contacts"
             git push origin main
           fi
