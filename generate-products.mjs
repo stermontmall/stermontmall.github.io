@@ -135,18 +135,18 @@ async function getProducts() {
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
                 // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
                 // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,stock,images,description,categories(name,slug)'];
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,priority_score,featured,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'];
   const PAGE_SIZE = 200;
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   let lastError = 'No request attempted';
@@ -208,6 +208,25 @@ async function getProducts() {
     }
     if (!failed) {
       console.log(`Loaded ${all.length} active products from Neon using ${PAGE_SIZE}-row pages.`);
+      // Sales stats are optional and non-blocking; a missing/empty table must never block publishing.
+      try {
+        const statsUrl = `${NEON_REST}product_stats?select=product_id,sold,sales&order=sold.desc&limit=5000`;
+        const statsResponse = await fetch(statsUrl, {
+          headers: { Authorization: 'Bearer ' + token, accept: 'application/json' },
+          signal: AbortSignal.timeout(15000)
+        });
+        if (statsResponse.ok) {
+          const stats = await statsResponse.json();
+          const byId = new Map(Array.isArray(stats) ? stats.map(s => [String(s.product_id), s]) : []);
+          for (const p of all) {
+            const s = byId.get(String(p.id));
+            if (s) { p.sold = Number(s.sold || 0); p.sales = Number(s.sales || 0); }
+          }
+          console.log(`Loaded optional sales stats for ${byId.size} products.`);
+        } else console.warn(`Optional product sales stats unavailable (HTTP ${statsResponse.status}); using Neon priority scores only.`);
+      } catch (error) {
+        console.warn('Optional product sales stats unavailable; using Neon priority scores only:', String(error?.message || error).slice(0, 180));
+      }
       return fixProducts(all);
     }
   }
@@ -1056,42 +1075,45 @@ ${B}`;
   } else console.log('Homepage markers not found - skipped homepage links.');
 }
 
-// Server-render a small set of positive-stock product links inside the home grid.
-// mobile-shell/app.js replaces these cards during hydration; without JS they remain crawlable links.
+// Render dedicated static homepage product sections outside the JavaScript-hydrated catalogue grid.
 {
   const HOME = 'index.html';
-  const OPEN = '<ul id="grid" class="grid grid-cols-2 gap-2 px-2">';
+  const A = '<!-- stm-home-static-products:start -->', B = '<!-- stm-home-static-products:end -->';
   if (existsSync(HOME)) {
     const current = readFileSync(HOME, 'utf8');
-    const start = current.indexOf(OPEN), close = start < 0 ? -1 : current.indexOf('</ul>', start);
-    if (start >= 0 && close >= 0) {
-      const buckets = new Map();
-      for (const p of products) {
-        if (!(Number(p.stock) > 0) || !(Number(p.price) > 0) || !(p.images || []).some(u => /^https:\/\//i.test(String(u)))) continue;
-        const key = p.categories?.slug || '_';
-        if (!buckets.has(key)) buckets.set(key, []);
-        buckets.get(key).push(p);
-      }
-      const priority = ['pest-control-fumigation', 'crop-insecticides', 'sprayers-equipment', 'poultry-dairy-equipment', 'farm-garden-tools', 'veterinary-drugs', 'animal-feeds', 'fertilizers'];
-      const order = [...priority, ...[...buckets.keys()].filter(k => !priority.includes(k)).sort()];
-      const picked = [];
-      for (const key of order) {
-        const p = buckets.get(key)?.shift();
-        if (p) picked.push(p);
-        if (picked.length >= 8) break;
-      }
-      while (picked.length < 8) {
-        const bucket = [...buckets.values()].find(items => items.length);
-        if (!bucket) break;
-        picked.push(bucket.shift());
-      }
-      const cards = renderHomeGridFallback(picked.map(p => ({
-        id: p.id, name: p.name, price: p.price, stock: p.stock, image: optimizedImageUrl(p.images?.[0], 320), href: shellProductLink(sl(p.id))
-      })), { limit: 8 });
-      const updated = current.slice(0, start) + OPEN + cards + current.slice(close);
-      if (updated !== current) writeFileSync(HOME, updated);
-      console.log(`Homepage SSR grid: ${picked.length} positive-stock product links.`);
-    } else console.log('Homepage grid marker not found - skipped SSR product cards.');
+    const markerStart = current.indexOf(A), markerEnd = current.indexOf(B);
+    if (markerStart < 0 || markerEnd < markerStart) throw new Error('Homepage static product markers missing; refusing to skip flagship rendering.');
+    const eligible = rows.filter(p => Number(p.stock) > 0 && Number(p.price) > 0 &&
+      Array.isArray(p.images) && p.images.some(u => /^https:\/\//i.test(String(u))) && p.slug);
+    const bySales = p => Number(p.sold || p.sales_sold || 0);
+    const effectivePriority = p => Number(p.priority_score || 0) + Math.min(100, bySales(p));
+    const byPriority = (x, y) => effectivePriority(y) - effectivePriority(x) ||
+      bySales(y) - bySales(x) || (Date.parse(y.updated_at) || 0) - (Date.parse(x.updated_at) || 0) ||
+      String(x.name).localeCompare(String(y.name));
+    const topSellers = [...eligible].sort(byPriority).slice(0, 8);
+    const topIds = new Set(topSellers.map(p => p.id));
+    const newArrivals = eligible.filter(p => !topIds.has(p.id))
+      .sort((x, y) => (Date.parse(y.created_at) || 0) - (Date.parse(x.created_at) || 0) ||
+        String(x.name).localeCompare(String(y.name))).slice(0, 20);
+    const cardData = p => ({
+      name: p.seo_name || p.name, price: p.price, old_price: p.old_price, stock: p.stock,
+      image: optimizedImageUrl(p.images.find(u => /^https:\/\//i.test(String(u))), 480),
+      href: crawlProductLink(sl(p.id))
+    });
+    const topHtml = renderHomeGridFallback(topSellers.map(cardData), { limit: 8, eagerFirst: true });
+    const arrivalsHtml = renderHomeGridFallback(newArrivals.map(cardData), { limit: 20 });
+    if (!topHtml) throw new Error('No eligible static homepage flagship products were available.');
+    const sections = `<section id="homepage-top-sellers" aria-labelledby="homepage-top-sellers-title" class="px-2 pt-3">
+  <h2 id="homepage-top-sellers-title" class="px-1 pb-2 text-sm font-semibold">Top Selling &amp; Recommended in Kenya</h2>
+  <ul class="grid grid-cols-2 gap-2">${topHtml}</ul>
+</section>
+<section id="new-arrivals" aria-labelledby="new-arrivals-title" class="px-2 pt-4">
+  <h2 id="new-arrivals-title" class="px-1 pb-2 text-sm font-semibold">New Arrivals</h2>
+  <ul class="grid grid-cols-2 gap-2">${arrivalsHtml}</ul>
+</section>`;
+    const out = current.slice(0, markerStart + A.length) + '\n' + sections + '\n' + current.slice(markerEnd);
+    if (out !== current) writeFileSync(HOME, out);
+    console.log(`Homepage static flagship grid: ${topSellers.length}; separate static new arrivals: ${newArrivals.length}.`);
   }
 }
 
@@ -1142,7 +1164,12 @@ const staticEntries = [...previousSitemap.matchAll(/<url>[\s\S]*?<\/url>/g)]
     const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1] || '';
     return !loc.startsWith(SITE + '/p/') && !loc.startsWith(SITE + '/c/') && (!loc.startsWith(SITE + '/') || mayList(loc.slice(SITE.length)));
   });
-const catalogEntries = sitemapUrls.map(u => '  <url><loc>' + SITE + u + '</loc><lastmod>' + next[u].lastmod + '</lastmod></url>');
+const catalogEntries = sitemapUrls.map(u => {
+  const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
+  const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
+  const priority = Number(productRow?.priority_score || 0) > 0 ? '0.9' : '0.8';
+  return '  <url><loc>' + SITE + u + '</loc><lastmod>' + next[u].lastmod + '</lastmod><priority>' + priority + '</priority></url>';
+});
 const entryMap = new Map();
 for (const entry of staticEntries) {
   const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
