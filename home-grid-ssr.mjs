@@ -19,7 +19,7 @@ export function renderHomeGridFallback(products, { limit = 8 } = {}) {
     .slice(0, limit)
     .map(p => {
       const image = typeof p.image === 'string' && /^https:\/\//i.test(p.image)
-        ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;background:#fff">`
+        ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" width="320" height="320" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain;background:#fff">`
         : '<span class="text-sm text-mute">Product details</span>';
       const price = Math.round(Number(p.price)).toLocaleString('en-KE');
       const href = canonicalHref(p.href);
