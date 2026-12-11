@@ -44,6 +44,8 @@ ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettl
 ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
 ROWS += [row('storm-20g', 24, 'Storm Secure Block 20g', 750, 750, group='storm-flocoumafen', unit='20g block'), row('storm-3kg-a', 24, 'Storm Wax Block Bait Rodenticide 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg'), row('storm-3kg-b', 24, 'Storm Wax Block Rodenticide Bait 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg pack of 20g wax blocks')]
 ROWS += [row('zinc-250-a', 24, 'Zincbomate 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-250-b', 24, 'Zincbomate Foliar Fertilizer 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-500', 24, 'Zincbomate Foliar Fertilizer 500ml', 2199, 2199, group='zincbomate', unit='500ml')]
+ROWS += [row('nav-20ml', 24, 'Navigator 100SC Insecticide 20ml', 1150, 1150, group='navigator-100sc', unit='20ml'), row('nav-1l-a', 24, 'Navigator 100 SC Insecticide 1L', 5350, 5350, group='navigator-100sc', unit='1L'), row('nav-1l-b', 24, 'Navigator 100 SC Public Health Insecticide 1 Litre', 7800, 7800, group='navigator-100sc', unit='1 litre bottle')]
+ROWS += [row('incomplete-a', 24, 'Incomplete Pack Test A', 500, 500, group='incomplete-pack-test', unit='100ml'), row('incomplete-b', 24, 'Incomplete Pack Test B', 600, 600, group='incomplete-pack-test')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
@@ -256,6 +258,12 @@ with sync_playwright() as p:
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.fill('#search', 'zincbomate'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
     check('duplicate Zincbomate 250ml records are not offered as ambiguous pack variants', all(pg.locator('#grid .card[data-id="' + id + '"]').count() == 1 for id in ['zinc-250-a','zinc-250-b','zinc-500']), pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'navigator'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('duplicate Navigator 1L sizes prevent the whole family from becoming an ambiguous pack selector', all(pg.locator('#grid .card[data-id="' + id + '"]').count() == 1 for id in ['nav-20ml','nav-1l-a','nav-1l-b']), pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'incomplete pack test'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('a pack family with one unlabelled member is kept as separate product cards', pg.locator('#grid .card[data-id="incomplete-a"]').count() == 1 and pg.locator('#grid .card[data-id="incomplete-b"]').count() == 1, pg.locator('#grid').inner_text())
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.locator('#chips [data-chip="all"]').click()
     pg.wait_for_selector('#grid .card[data-id]')
