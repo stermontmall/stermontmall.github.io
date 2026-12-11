@@ -135,11 +135,11 @@ function buildCatalog(rows, cats, names) {
     if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
     const unit = String(r.unit || '').trim();
     if (unit && unit.toLowerCase() !== 'standard') return unit;
-    const match = String(r.name || '').match(/(\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\\b/i);
-    return match ? match[1].replace(/\\s+/g, ' ').trim() : '';
+    const match = String(r.name || '').match(/(\d+(?:\\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
+    return match ? match[1].replace(/\s+/g, ' ').trim() : '';
   };
   const packSizeKey = label => {
-    const match = String(label || '').match(/(\\d+(?:\\.\\d+)?)\\s*(ml|millilitres?|milliliters?|l|litres?|liters?|ltr|g|grams?|kg|kilograms?|pcs?|pieces?)\\b/i);
+    const match = String(label || '').match(/(\d+(?:\\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|ltr|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
     if (!match) return { kind: '', value: Number.POSITIVE_INFINITY };
     const amount = Number(match[1]), unit = match[2].toLowerCase();
     if (unit === 'l' || unit === 'ltr' || unit.startsWith('litre') || unit.startsWith('liter')) return { kind: 'volume', value: amount * 1000 };
