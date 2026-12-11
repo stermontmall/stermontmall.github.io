@@ -42,3 +42,18 @@ const fallbackLinks = buildPestServiceCrosslink('other-pest-category');
 assert.ok(fallbackLinks.includes('/services/'));
 assert.ok(fallbackLinks.includes('/services/pests/'));
 console.log('Pest category service links stay relevant to category intent.');
+
+const commercialLinks = buildPestServiceCrosslink('fumigation-chemicals');
+for (const slug of [
+  'k-othrine-wg-250-insecticide-20-g',
+  'indoking-300sc-insecticide-1-litre',
+  'navigator-100sc-20ml',
+  'bedlam-200sl-insecticide-100ml',
+  'goliath-gel-35g'
+]) assert.ok(commercialLinks.includes('https://stermontarcade.co.ke/p/' + slug + '.html'), slug + ' must have an absolute canonical product link');
+for (const place of ['Westlands', 'Kilimani', 'Karen', 'Kileleshwa', 'Lavington', 'Embakasi', 'Kasarani', 'Mombasa', 'Kisumu', 'Nakuru', 'Eldoret', 'Kitale', 'all 47 counties', 'Sarit Centre', '+254 789 514 060']) {
+  assert.ok(commercialLinks.toLowerCase().includes(place.toLowerCase()), 'commercial cross-links must include ' + place);
+}
+const rodentLinks = buildPestServiceCrosslink('rodent-control');
+assert.ok(!rodentLinks.includes('goliath-gel-35g'), 'cockroach gel must not be promoted in rodent-control content');
+console.log('Commercial pest cross-links include verified product pages, Nairobi enquiry areas and nationwide delivery information.');

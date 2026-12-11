@@ -23,6 +23,8 @@ on:
       - 'cat-feel.js'
       - 'blog-build.mjs'
       - 'category-link-normalizer.mjs'
+      - 'pest-service-crosslinks.mjs'
+      - 'category-editorial.test.mjs'
       - 'category-parent-map.json'
       - 'seo-pest/**'
       - 'catalog-v10.js'
@@ -164,6 +166,7 @@ jobs:
         run: |
           {
             node --check category-editorial.mjs
+            node --check pest-service-crosslinks.mjs
             node --check category-link-normalizer.mjs
             node --check generate-products.mjs
             node --check product-description-html.mjs
