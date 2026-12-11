@@ -30,13 +30,18 @@ CATS_FIX = [
     dict(id=77, name='Others', slug='others', parent_id=None, sort_order=14, is_promo=False),          # no products: must not become a chip
     dict(id=83, name='Kili Featured', slug='kili-featured', parent_id=None, sort_order=1, is_promo=True),  # promo bucket: must not become a chip
 ]
-def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK):
+def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK, unit=None):
     return dict(id=id, slug=id, name=name, category_id=cat, price=str(price), old_price=str(old), stock=stock, featured=featured, product_code='STM-' + str(id).upper(),
-                images=[img] if img else [], unit=None, variant_group=group, variant_label=label)
+                images=[img] if img else [], unit=unit, variant_group=group, variant_label=label)
 ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True)]
 ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', label=l)
          for l, pr in [('1 Litre', 6450), ('250 ml', 1550), ('100 ml', 690), ('50 ml', 390)]]
 ROWS += [row(f'outdoor-{i}', 32, f'Garden Hose Nozzle {i}', 300 + i * 250, 300 + i * 250 + 60 * (i % 3)) for i in range(1, 6)]
+ROWS += [
+    row('bolt-280', 71, 'Bolt Odourless Insecticide Spray 280ml', 1950, 1950, group='bolt-odourless', unit='280ml can'),
+    row('bolt-400', 71, 'Bolt Odourless Insecticide Spray 400ml', 2199, 2199, group='bolt-odourless', unit='400ml can'),
+    row('bolt-600', 71, 'Bolt Odourless Insecticide Spray 600ml', 1999, 1999, group='bolt-odourless', unit='600ml can'),
+]
 ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
@@ -278,7 +283,7 @@ with sync_playwright() as p:
     pg.locator('#grid .card[data-id="garden-set"] [data-add]').click()
     check('plus on a multi-size card opens the size sheet', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.locator('#bottom-nav [data-badge="cart"]').inner_text() == '1')
     qb_pack_texts = pg.locator('#qb-sizes .chip').all_inner_texts()
-    check('sizes listed smallest price first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'], qb_pack_texts)
+    check('sizes listed smallest pack size first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'], qb_pack_texts)
     check('every quick-buy pack card shows its own price', all('KSh ' in x for x in qb_pack_texts) and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), qb_pack_texts)
     pg.locator('#qb-sizes [data-size="250 ml"]').click()
     check('selected quick-buy pack stays highlighted and its price is visible on the card', pg.locator('#qb-sizes [data-size="250 ml"]').get_attribute('aria-pressed') == 'true' and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text() and 'KSh 1,782' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), pg.locator('#qb-sizes [data-size="250 ml"]').inner_text())
@@ -288,6 +293,15 @@ with sync_playwright() as p:
     check('details: link to the full product page of that size', pg.locator('#qb-page').get_attribute('href') == f'{URL.rstrip('/')}/?product=garden-set-250ml' and pg.locator('#qb-page').is_visible(), pg.locator('#qb-page').get_attribute('href'))
     check('details: extra photos listed and tapping one changes the main photo', pg.locator('#qb-photos [data-photo]').count() == 2 and (pg.locator('#qb-photos [data-photo]').nth(1).click() or True) and pg.locator('#qb-img img').count() == 1)
     pg.screenshot(path=f'{OUT}/shot-details.png')
+    # Realistic product data often has a null variant_label; the unit field must supply the customer-facing pack name.
+    pg.locator('#grid .card[data-id="bolt-280"] [data-add]').click()
+    bolt_labels = [x.splitlines()[0] for x in pg.locator('#qb-sizes .chip').all_inner_texts()]
+    check('missing variant labels fall back to verified unit sizes, never Standard', bolt_labels == ['280ml can', '400ml can', '600ml can'] and all(x != 'Standard' for x in bolt_labels), bolt_labels)
+    check('Bolt options sort by pack size, not price', bolt_labels == sorted(bolt_labels, key=lambda x: int(x.split('ml')[0])), bolt_labels)
+    pg.locator('#qb-sizes [data-size="600ml can"]').click()
+    check('selecting Bolt 600ml applies its own price and pack', pg.locator('#qb-price').inner_text() == 'KSh 1,999' and pg.locator('#qb-sizes [data-size="600ml can"]').get_attribute('aria-pressed') == 'true', pg.locator('#qb-price').inner_text())
+    pg.locator('#sheet-quickbuy [data-close], #sheet-quickbuy .close').first.click() if pg.locator('#sheet-quickbuy [data-close], #sheet-quickbuy .close').count() else None
+
     # the full product page opens INSIDE the shell (no navigation to /p/...)
     url_before = pg.url
     pg.evaluate("window.__shellStillLoaded = true")   # survives only if the document is NOT reloaded or navigated away
