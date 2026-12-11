@@ -622,6 +622,7 @@ with sync_playwright() as p:
     check('address: opening the address shows that product page with that size', 'Garden Hose Connector Set' in p9.locator('#pp-name').inner_text() and p9.locator('#pp-price').inner_text() == 'KSh 1,550', p9.locator('#pp-price').inner_text())
     check('address: a legacy product query stays on the customer shell route and the tab title shows the product', p9.evaluate("location.pathname === '/' && location.search.startsWith('?product=')") and 'Garden Hose Connector Set' in p9.title())
     p9.go_back(); p9.wait_for_function("!document.querySelector('#page-product.open')")
+    p9.wait_for_function("location.pathname === '/c/home-living.html' && !location.search.includes('product=') && !location.search.includes('item=')", timeout=10000)
     closed_product_path = urlsplit(p9.url).path
     check('Back closes a deep-linked product without leaving a stale product query', p9.locator('#page-product.open').count() == 0 and 'product=' not in p9.url and 'item=' not in p9.url, p9.url)
     p9.reload(); p9.wait_for_selector('#grid .card[data-id]')
