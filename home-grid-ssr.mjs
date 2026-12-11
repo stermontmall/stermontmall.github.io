@@ -12,6 +12,25 @@ const canonicalHref = href => {
   return shell ? crawlProductLink(shell[1]) : '';
 };
 
+
+/**
+ * Normalise the initial homepage shell before SSR card generation.
+ * The empty-filter message is hidden until a user actively searches; the
+ * seasonal hero is pinned to the canonical host to avoid host-relative leaks.
+ */
+export function normalizeHomepageCwvMarkup(html) {
+  let out = String(html || '');
+  out = out.replace(/<p\\b([^>]*\\bid=["']grid-empty["'][^>]*)>/i, (tag, attrs) => {
+    let next = attrs;
+    if (!/\\bhidden\\b/i.test(next)) next += ' hidden';
+    if (/\\baria-hidden\\s*=/.test(next)) next = next.replace(/\\baria-hidden\\s*=\\s*(["'])[^"']*\\1/i, 'aria-hidden="true"');
+    else next += ' aria-hidden="true"';
+    return '<p' + next + '>';
+  });
+  out = out.replace(/src=(["'])\\/assets\\/stermont-christmas-2027\\.svg\\1/i, 'src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"');
+  return out;
+}
+
 export function renderHomeGridFallback(products, { limit = 8 } = {}) {
   if (!Array.isArray(products) || !Number.isInteger(limit) || limit < 1) return '';
   return products
