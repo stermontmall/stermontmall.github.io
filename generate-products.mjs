@@ -1,3 +1,4 @@
+// V8 catalogue publication refresh: publish No MoZZies Natural Mosquito Repellent Patches 20 Pack STM-002792 (2026-12-11).
 // V8 catalogue publication refresh: publish Difly 0.55% GB Granular Fly Bait 30g STM-002791 (2026-12-11).
 // V8 catalogue publication refresh: publish Termikil 35 SC 100ml STM-002790 and group 25ml/100ml pack selector (2026-12-11).
 // V8 catalogue publication refresh: publish Guardian Rodent Bait Station 5pcs STM-002789 (2026-12-11).
