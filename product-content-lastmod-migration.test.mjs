@@ -13,7 +13,7 @@ assert.doesNotMatch(migration, /NEW\.(?:active|stock|stock_status)\b/i, 'activat
 assert.doesNotMatch(migration, /UPDATE\s+public\.products\s+SET\s+active\s*=/i, 'SEO migration must never change product activation');
 assert.match(migration, /WHERE key = 'publish_products'/i, 'only the Version 8 publishing rule is extended');
 assert.match(migration, /MUST NOT block active = true/i, 'standing rule explicitly preserves unrestricted activation');
-assert.match(generator, /productRow\?\.content_updated_at\s*\|\|\s*productRow\?\.created_at/i, 'product sitemap lastmod comes from Neon content timestamp, with a legacy baseline');
+assert.match(generator, /productRow\?\.content_updated_at[\s\S]*productRow\?\.updated_at[\s\S]*productRow\?\.created_at/i, 'product sitemap lastmod considers content, row-update and creation timestamps in priority order');
 assert.match(sync, /lastmod timestamptz/i, 'Neon inspection snapshot preserves timestamp precision');
 assert.match(sync, /NULLIF\(u\.lastmod,' '\)\s*::timestamptz|NULLIF\(u\.lastmod,''\)::timestamptz/i, 'Neon queue sync stores timestamp values, not date-only values');
 const selectShapes = [...generator.matchAll(/^\s*'(id,product_code,[^']+)'/gm)].map(m => m[1]);

@@ -8,7 +8,7 @@ import { createSign } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
 const SITE = 'https://stermontarcade.co.ke';
-const SITEMAPS = [`${SITE}/sitemap.xml`, `${SITE}/sitemap-products.xml`, `${SITE}/sitemap-images.xml`, `${SITE}/services/sitemap-services.xml`, `${SITE}/pest-control/sitemap.xml`];
+const SITEMAPS = [`${SITE}/sitemap-index.xml`, `${SITE}/sitemap.xml`, `${SITE}/sitemap-products.xml`, `${SITE}/sitemap-categories.xml`, `${SITE}/sitemap-static.xml`, `${SITE}/sitemap-images.xml`, `${SITE}/services/sitemap-services.xml`, `${SITE}/pest-control/sitemap.xml`];
 const raw = process.env.GSC_SERVICE_ACCOUNT_JSON, property = process.env.GSC_PROPERTY;
 if (!raw || !property) {
   console.error('Google sitemap submission is NOT configured. Add repository Actions secrets GSC_SERVICE_ACCOUNT_JSON and GSC_PROPERTY, then rerun this workflow.');

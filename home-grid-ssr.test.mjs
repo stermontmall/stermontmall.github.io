@@ -14,6 +14,7 @@ assert.ok(html.includes('href="https://stermontarcade.co.ke/p/second.html"'));
 assert.doesNotMatch(html, /href="[^"]*\?product=/);
 assert.match(html, /Sprayer &amp; &lt;Nozzle&gt;/);
 assert.match(html, /KSh 1,250/);
+assert.match(html, /width="320" height="320" loading="lazy"/, 'homepage product images reserve intrinsic dimensions and remain lazy-loaded');
 assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, canonical static product URLs, escaping and KES prices');

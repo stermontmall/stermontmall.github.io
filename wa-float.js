@@ -36,7 +36,7 @@
   if (/admin|upload-photos/.test(location.pathname)) return;
   /* The two WhatsApp customer care numbers. id = button id, number = international format without +, label = text on wide screens. */
   var NUMBERS = [
-    { id: 'wa-float', number: '254748888230', label: 'WhatsApp 0748 888 230' },
+    { id: 'wa-float', number: '254789514060', label: 'WhatsApp 0789 514 060' },
     { id: 'wa-float-2', number: '254789514060', label: 'WhatsApp 0789 514 060' }
   ];
   var page = document.title || 'your website';

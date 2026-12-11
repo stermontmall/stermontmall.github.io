@@ -1168,16 +1168,28 @@ for (const u of sitemapUrls) {
   const hash = createHash('sha1').update(readFileSync(file)).digest('hex');
   const productMatch = u.match(/^\/p\/([^/]+)\.html$/);
   const productRow = productMatch ? rows.find(r => encodeURIComponent(sl(r.id)) === productMatch[1]) : null;
-  const neonContentChanged = productRow?.content_updated_at || productRow?.created_at || null;
-  const lastmod = productRow && neonContentChanged
-    ? new Date(neonContentChanged).toISOString()
+  // Sitemap lastmod tracks the newest timestamp that can change rendered product facts.
+  // content_updated_at is preferred; updated_at catches price/availability changes; created_at is the legacy baseline.
+  const neonPageChanges = [productRow?.content_updated_at, productRow?.updated_at, productRow?.created_at]
+    .filter(Boolean).map(value => Date.parse(value)).filter(Number.isFinite);
+  const lastmod = productRow && neonPageChanges.length
+    ? new Date(Math.max(...neonPageChanges)).toISOString()
     : (prev[u] && prev[u].hash === hash ? prev[u].lastmod : today);
   next[u] = { hash, lastmod };
 }
 writeFileSync('product-names.json', JSON.stringify(NAMES));
 writeFileSync(STATE, JSON.stringify(next, null, 1));
-writeFileSync('sitemap-products.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  sitemapUrls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\n') + `\n</urlset>\n`);
+const sitemapXml = list => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  list.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\n') + `\n</urlset>\n`;
+const productSitemapUrls = sitemapUrls.filter(u => /^\/p\/[^/]+\.html$/.test(u));
+const categorySitemapUrls = sitemapUrls.filter(u => /^\/c\/(?:[^/]+\.html)?$/.test(u));
+const staticSitemapUrls = sitemapUrls.filter(u => !/^\/(?:p|c)\//.test(u));
+writeFileSync('sitemap-products.xml', sitemapXml(productSitemapUrls));
+writeFileSync('sitemap-categories.xml', sitemapXml(categorySitemapUrls));
+writeFileSync('sitemap-static.xml', sitemapXml(staticSitemapUrls));
+const sitemapIndexChildren = ['sitemap-products.xml', 'sitemap-categories.xml', 'sitemap-static.xml', 'sitemap-images.xml', 'services/sitemap-services.xml', 'pest-control/sitemap.xml'];
+writeFileSync('sitemap-index.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  sitemapIndexChildren.map(name => `<sitemap><loc>${SITE}/${name}</loc></sitemap>`).join('\n') + `\n</sitemapindex>\n`);
 
 // Rebuild the primary sitemap on every catalogue build. Keep the hand-maintained
 // blog, guide, service and static-page entries, but replace any old product/category
@@ -1212,6 +1224,7 @@ writeFileSync('robots.txt', [
   'Disallow: /admin.html',
   'Disallow: /account.html',
   '',
+  'Sitemap: https://stermontarcade.co.ke/sitemap-index.xml',
   'Sitemap: https://stermontarcade.co.ke/sitemap.xml',
   'Sitemap: https://stermontarcade.co.ke/sitemap-products.xml',
   'Sitemap: https://stermontarcade.co.ke/sitemap-images.xml',

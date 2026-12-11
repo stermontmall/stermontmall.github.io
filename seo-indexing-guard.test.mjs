@@ -25,6 +25,12 @@ assert.match(robots, /^Allow: \/$/m);
 assert.doesNotMatch(robots, /^Disallow: \/(p|c|blog|guides)\//m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap\.xml$/m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-products\.xml$/m);
+assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-index\.xml$/m);
+assert.ok(generator.includes("writeFileSync('sitemap-index.xml'"), 'build must emit a sitemap index');
+assert.ok(generator.includes("writeFileSync('sitemap-categories.xml'"), 'build must emit a category sitemap');
+assert.ok(generator.includes("writeFileSync('sitemap-static.xml'"), 'build must emit a static sitemap');
+assert.ok(generator.includes('const productSitemapUrls = sitemapUrls.filter'), 'product sitemap must contain product URLs only');
+assert.ok(generator.includes('const categorySitemapUrls = sitemapUrls.filter'), 'category sitemap must contain category URLs only');
 // The build must rebuild the root sitemap from current active catalogue page outputs,
 // preserving editorial URLs while replacing stale product/category URLs.
 assert.match(generator, /previousSitemap\.matchAll\(\/<url>/);
