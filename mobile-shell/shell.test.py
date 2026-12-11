@@ -182,7 +182,7 @@ with sync_playwright() as p:
     c0.route('**/mobile-shell/app.js*', lambda rt: rt.fulfill(status=200, content_type='application/javascript', body=''))
     p0 = c0.new_page(); p0.goto(URL, wait_until='domcontentloaded')
     check('server-rendered home grid exposes canonical crawlable product links before hydration', p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count() >= 6, p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count())
-    check('initial empty-state message stays hidden before hydration', p0.locator('#grid-empty').is_hidden())
+    check('initial empty-state message stays hidden and aria-hidden before hydration', p0.locator('#grid-empty').is_hidden() and p0.locator('#grid-empty').get_attribute('aria-hidden') == 'true')
     c0.close()
 
     ctx = b.new_context(viewport={'width': 390, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -389,7 +389,10 @@ with sync_playwright() as p:
     pg.fill('#search', 'air fryer'); pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
     t = pg.locator('#grid-title').inner_text()
     check('search filters grid', 'air fryer' in t.lower() and pg.locator('#grid .card[data-id]').count() >= 1, t)
-
+    pg.fill('#search', 'no product matches this query'); pg.keyboard.press('Enter')
+    pg.wait_for_selector('#grid-empty:not([hidden])', timeout=10000)
+    check('empty search result is exposed to assistive technology only after a user search', pg.locator('#grid-empty').get_attribute('aria-hidden') == 'false' and 'No products match' in pg.locator('#grid-empty').inner_text())
+    
     # reload with a sheet open does not reopen it; clear the search first so the fixture has a visible product to open
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.locator('#grid .card[data-id]').first.locator('p').first.click()
