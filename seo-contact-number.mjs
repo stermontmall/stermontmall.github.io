@@ -28,7 +28,8 @@ function walk(dir) {
 }
 
 export function normalizeCustomerCareFiles() {
-  const files = [...new Set([...rootFiles.filter(existsSync), ...generatedDirs.flatMap(walk)])];
+  const rootHtmlFiles = readdirSync('.', { withFileTypes: true }).filter(entry => entry.isFile() && /\\.html$/i.test(entry.name)).map(entry => entry.name);
+const files = [...new Set([...rootFiles.filter(existsSync), ...rootHtmlFiles, ...generatedDirs.flatMap(walk)])];
   const changed = [];
   for (const path of files) {
     const before = readFileSync(path, 'utf8');
