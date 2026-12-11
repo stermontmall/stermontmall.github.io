@@ -114,3 +114,14 @@
   border-radius: 50%;
   background: #8b5cf6;
 }
+
+/* Screen-reader-only text (the header search button's "Search" label was showing under the icon) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Desktop and tablet: the phone layout used to stretch to two giant product columns. */
+@media (min-width: 640px)  { #grid, #deals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px)  { #grid, #deals-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { #grid, #deals-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
