@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: '0 5 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'stock-report.mjs'
+      - 'stock-report.test.mjs'
+      - '.github/workflows/stock-report.yml'
 
 permissions:
   contents: read
@@ -19,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
+      - name: Test stock report logic
+        run: node stock-report.test.mjs
       - name: Build the report
         id: rep
         run: node stock-report.mjs > stock-report.md
