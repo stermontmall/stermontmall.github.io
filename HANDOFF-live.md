@@ -1,3 +1,9 @@
+## 2026-12-11 — SEO PR CI blocker: stale Bajaj price assertion
+- The new related-link regression passed in PR #1634. The SEO quality gate then failed in the existing mobile-shell browser suite, not in the changed SEO generator.
+- Root cause verified against the current generated Bajaj Boxer BM150 Cylinder Block page: the product page displays KSh 5,950, while `mobile-shell/shell.test.py` still expected KSh 4,950. The product name and shell hydration were correct; the hard-coded test price was stale.
+- Updated only the test expectation to the currently published KSh 5,950. No product price, generated page, product data, or checkout code was changed.
+- Re-running the PR quality gate is required before merge. Production remains unchanged.
+
 ## 2026-12-11 — SEO related-product crawl links refresh fix (in progress)
 - Done: created branch `wip-refresh-related-crawl-links-20261211` from main at `0593b604582e65f803ca7aa20740770ae8c8545b`.
 - Finding: `seo-related-fill.mjs` skipped every product page once its `<!--stm-also-->` block existed. New catalogue items therefore could not become inbound links from older products, even though the helper ran after catalogue generation. This weakens the Version 8 static crawl-link graph for newly published products.
