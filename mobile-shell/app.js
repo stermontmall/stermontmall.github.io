@@ -472,6 +472,7 @@ function showGridError() {
   // This is an explicit network-error message, not the no-results empty state; SSR cards remain visible beneath it.
   el.innerHTML = 'Could not load products. <button class="underline text-brand" data-retry>Try again</button><br><a class="underline text-brand" href="/">Reload the shell</a>';
   el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
 }
 const feed = { page: 1, hasMore: true, loading: false, token: 0, items: new Map() };
 
@@ -488,6 +489,7 @@ async function loadPage(reset) {
     keepSSR = q.cat === 'all' && !q.sub && !q.q && q.sort === 'rec' && !q.disc && !q.min && !q.max && !!grid.querySelector('.ssr-product-card');
     if (!keepSSR) grid.innerHTML = ''; // preserve crawlable cards for the default home view until the live response succeeds
     $('#grid-empty').hidden = true;
+    $('#grid-empty').setAttribute('aria-hidden', 'true');
   }
   if (!feed.hasMore) return;
   const token = feed.token; feed.loading = true;
@@ -511,7 +513,13 @@ async function loadPage(reset) {
     grid.insertAdjacentHTML('beforeend', items.map((p, i) => cardHTML(p, categoryView && feed.page === 1 && i === 0)).join(''));
   }
   feed.page++; feed.hasMore = hasMore; feed.loading = false;
-  const em = $('#grid-empty'); em.textContent = EMPTY_TEXT; em.hidden = !!grid.querySelector('.card:not([aria-hidden="true"])');
+  const em = $('#grid-empty');
+  em.textContent = EMPTY_TEXT;
+  const s = store.get();
+  const activeFilter = !!String(s.q || '').trim() || s.chip !== 'all' || !!s.sub || !!s.filters.disc || !!s.filters.min || !!s.filters.max;
+  const hasVisibleProducts = !!grid.querySelector('.card:not([aria-hidden="true"])');
+  em.hidden = !activeFilter || hasVisibleProducts;
+  em.setAttribute('aria-hidden', em.hidden ? 'true' : 'false');
   if (feed.hasMore && store.get().tab === 'home' && sentinel.getBoundingClientRect().top < innerHeight + 400) loadPage(false);
 }
 new IntersectionObserver(es => { if (es[0].isIntersecting && store.get().tab === 'home') loadPage(false); }, { rootMargin: '400px' }).observe(sentinel);
