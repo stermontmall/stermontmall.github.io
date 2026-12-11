@@ -931,8 +931,11 @@ $('#pp-share').addEventListener('click', async () => {
   if (!qb.p) return;
   // Social previews are read from the static product document's server-rendered Open Graph tags.
   // Share the canonical /p/ URL, never the JavaScript-only homepage query route.
-  const shareSlug = qb.p.slug || qb.p.id;
-  const url = location.origin + '/p/' + encodeURIComponent(shareSlug) + '.html', title = qb.p.name + ' | Stermont Arcade';
+  // Pack products: qb.p.slug can be a redirect stub with no preview tags (single-listing groups such as the Shenke mats), so share the cheapest
+  // size's page (always the published, indexed one) and put the chosen size in the #hash, which openDeepLink reads to preselect it.
+  const lead = qb.p.sizes[0], chosen = sizeOf(qb.p, qb.size);
+  const shareSlug = (lead && lead.slug) || qb.p.slug || qb.p.id, chosenSlug = (chosen && chosen.slug) || shareSlug;
+  const url = location.origin + '/p/' + encodeURIComponent(shareSlug) + '.html' + (chosenSlug !== shareSlug ? '#' + encodeURIComponent(chosenSlug) : ''), title = qb.p.name + ' | Stermont Arcade';
   try { if (navigator.share) { await navigator.share({ title, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); }
 });
