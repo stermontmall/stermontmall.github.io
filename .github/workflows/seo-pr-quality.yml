@@ -44,6 +44,14 @@ on:
       - 'checkout-network-guard.test.mjs'
       - 'home-grid-ssr.mjs'
       - 'home-grid-ssr.test.mjs'
+      - 'seo-product-schema-guard.test.mjs'
+      - 'seo-phone-number-guard.test.mjs'
+      - 'seo-generated-phone-number-guard.test.mjs'
+      - 'seo-contact-number.mjs'
+      - 'seo-split-sitemaps.mjs'
+      - 'seo-split-sitemaps.test.mjs'
+      - '.github/workflows/seo-split-sitemaps.yml'
+      - '.github/workflows/google-sitemap-ping.yml'
       - 'kili-pages.js'
       - 'recent-orders.js'
       - 'product-content.json'
@@ -127,6 +135,12 @@ jobs:
         run: node seo-crawl-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/02c-seo-crawl-links.log"
       - name: Test server-rendered homepage product cards
         run: node home-grid-ssr.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03-home-grid-ssr.log"
+      - name: Guard canonical product URLs, commerce schema and Kenyan coverage
+        run: node seo-product-schema-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03a-product-schema.log"
+      - name: Guard official customer-care number and preserve M-Pesa paybill
+        run: node seo-phone-number-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03b-phone-number.log"
+      - name: Test canonical split sitemap outputs
+        run: node seo-split-sitemaps.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03c-split-sitemaps.log"
       - name: Test legacy product URL fallback behaviour
         run: node not-found-fallback.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/03b-not-found-fallback.log"
       - name: Prepare generated product/category fixtures with the production mobile-shell routing
@@ -291,6 +305,8 @@ jobs:
         env:
           STM_CHECK_GENERATED_PRODUCT_PAGES: '1'
         run: node no-static-share-links.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15b-generated-product-links.log"
+      - name: Normalize retired contact number in generated customer-facing pages
+        run: node seo-contact-number.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/phone-normalize.log"
       - name: Run full on-page SEO audit against production-equivalent generated pages
         if: steps.live_catalogue.outputs.required == 'true'
         run: |
@@ -301,6 +317,8 @@ jobs:
             { echo "--- last 80 lines of seo-pr-report.md ---"; tail -n 80 seo-pr-report.md; } | tee -a "$log"
             exit "$rc"
           fi
+      - name: Scan generated and customer-facing pages for retired contact number
+        run: node seo-generated-phone-number-guard.test.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/phone-generated.log"
       - name: Add audit summary
         if: always()
         run: |

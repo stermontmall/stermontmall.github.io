@@ -25,6 +25,33 @@
   <meta property="og:image:alt" content="Stermont Arcade logo">
   <meta property="og:description" content="Shop pest control products and agrovet supplies in Kenya. Request fumigation, termite, rodent, bed bug and CCTV services. M-Pesa and nationwide delivery.">
   <meta property="og:url" content="https://stermontarcade.co.ke/">
+  <script>
+(function () {
+  try {
+    var params = new URLSearchParams(location.search);
+    var product = params.get('product') || params.get('item');
+    var category = params.get('cat');
+    var canonical = '';
+    if (product && /^[a-z0-9][a-z0-9._~-]{0,120}$/i.test(product)) {
+      canonical = 'https://stermontarcade.co.ke/p/' + encodeURIComponent(product) + '.html';
+    } else if (category && /^[a-z0-9][a-z0-9-]{0,120}$/i.test(category) &&
+      !['q', 'search', 'sort', 'filter', 'min_price', 'max_price', 'page'].some(function (key) { return params.has(key); })) {
+      canonical = 'https://stermontarcade.co.ke/c/' + encodeURIComponent(category) + '.html';
+    }
+    if (canonical) {
+      var canonicalTag = document.querySelector('link[rel="canonical"]');
+      var ogUrl = document.querySelector('meta[property="og:url"]');
+      if (canonicalTag) canonicalTag.href = canonical;
+      if (ogUrl) ogUrl.content = canonical;
+      return;
+    }
+    if (['q', 'search', 'sort', 'filter', 'min_price', 'max_price', 'cart', 'tab', 'page'].some(function (key) { return params.has(key); })) {
+      var robots = document.querySelector('meta[name="robots"]');
+      if (robots) robots.content = 'noindex,follow';
+    }
+  } catch (_) {}
+})();
+</script>
   <meta property="og:locale" content="en_KE">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Stermont Arcade | Pest Control &amp; Online Shopping Kenya">
@@ -48,14 +75,14 @@
       "addressCountry": "KE"
     },
     "hasMap": "https://www.google.com/maps/search/?api=1&query=The+Sarit+Centre+Westlands+Nairobi",
-    "description": "Online store for pest control products, agrovet supplies and everyday essentials in Kenya. Walk-in customers are welcome at Sarit Centre, Westlands daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.",
+    "description": "Online store for pest control products, agrovet supplies and everyday essentials in Kenya, with delivery across all 47 counties. Walk-in customers are welcome at Sarit Centre, Westlands, Nairobi daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.",
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       "opens": "08:00",
       "closes": "20:00"
     },
-    "areaServed": { "@type": "Country", "name": "Kenya" },
+    "areaServed": [{ "@type": "Country", "name": "Kenya" }, { "@type": "DefinedRegion", "name": "All 47 counties in Kenya", "addressCountry": "KE" }],
     "priceRange": "KSh",
     "currenciesAccepted": "KES",
     "paymentAccepted": "M-Pesa"
@@ -78,8 +105,9 @@
       "postalCode": "00800",
       "addressCountry": "KE"
     },
+    "areaServed": [{ "@type": "City", "name": "Nairobi" }, { "@type": "DefinedRegion", "name": "All 47 counties in Kenya", "addressCountry": "KE" }],
     "hasMap": "https://www.google.com/maps/search/?api=1&query=The+Sarit+Centre+Westlands+Nairobi",
-    "description": "Walk-in customers are welcome daily from 8:00 AM to 8:00 PM. Confirm product stock on WhatsApp before travelling.",
+    "description": "Walk-in pickup is available at Sarit Centre, Westlands, Nairobi, Kenya daily from 8:00 AM to 8:00 PM. Delivery is available across all 47 counties in Kenya. Confirm product stock on WhatsApp before travelling.",
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
