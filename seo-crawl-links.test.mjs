@@ -91,6 +91,15 @@ for (let n = 1; n <= 7; n++) {
   assert.ok(!relatedBlock.includes('/?product='), 'related-product crawl links never use customer-action URLs');
 }
 console.log('OK: related-fill uses canonical marked links and puts same-family products first');
+// Existing product pages must refresh their marked block when a new same-family product is added.
+writeFileSync(join(relatedDir, 'p', 'tv-8.html'), relatedProduct('TV 8', 'tv-8', 'televisions'));
+const refreshRun = spawnSync(process.execPath, [resolve('seo-related-fill.mjs')], { cwd: relatedDir, encoding: 'utf8' });
+assert.equal(refreshRun.status, 0, refreshRun.stderr || refreshRun.stdout);
+const refreshedTv7 = readFileSync(join(relatedDir, 'p', 'tv-7.html'), 'utf8');
+const refreshedBlock = refreshedTv7.slice(refreshedTv7.indexOf('<!--stm-also-->'), refreshedTv7.indexOf('<div class="stk"'));
+assert.ok(refreshedBlock.includes('/p/tv-8.html'), 'an existing product receives a crawl link to a newly added catalogue item');
+assert.equal(refreshedTv7.split('<!--stm-also-->').length - 1, 1, 'refresh does not duplicate the generated related block');
+assert.equal(refreshedBlock.split('data-crawl-link href="https://stermontarcade.co.ke/p/').length - 1, 6, 'refreshed block keeps exactly six related links');
 
 
 
