@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './old-url-redirects.test.mjs'; // old product addresses must keep working after each rebuild
 import './seo-document-order.test.mjs'; // product pages must start with a valid HTML5 doctype
+import './category-hubs.test.mjs'; // duplicate category children must not compete with their parent hub
 
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
