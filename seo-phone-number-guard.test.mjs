@@ -24,6 +24,6 @@ for (const path of files) {
 const checkout = read('checkout.html');
 assert.match(checkout, /0748888230/, 'M-Pesa Paybill account number must remain unchanged');
 assert.match(checkout, /https:\/\/wa\.me\/254789514060/, 'checkout WhatsApp support must use the official customer-care number');
-assert.match(read('seo-blog-chrome.mjs'), /254748888230/g, 'blog generator must repair legacy post and index phone references during build');
+assert.match(read('seo-blog-chrome.mjs'), /replaceAll\\(LEGACY_PHONE_COMPACT/, 'blog generator must repair existing legacy phone references during build');
 
 console.log('OK: retired customer-care number removed from maintained sources; M-Pesa Paybill 0748888230 preserved.');
