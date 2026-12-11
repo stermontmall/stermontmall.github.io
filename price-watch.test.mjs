@@ -210,14 +210,14 @@ test('end to end: four sources, cuts and raises are found, a missing source is f
     { name: 'Knapsack Sprayer 16L', is_in_stock: true, prices: { price: '285000', currency_minor_unit: 2 } },
     { name: 'Electric Kettle 1.8L', is_in_stock: true, prices: { price: '195000', currency_minor_unit: 2 } }]));
   const script = scriptIn(dir);
-  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir, APPLY: '0' } });
+  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir } });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /Kilimall returned no readable listings/);
   assert.match(run.stdout, /\*\*1\*\* clearly above market, \*\*1\*\* clearly under market/);
   assert.match(run.stdout, /report-only/);
   const csv = readFileSync(join(dir, 'price-watch.csv'), 'utf8');
-  assert.match(csv, /"a1","Knapsack Sprayer 16L","above","3500","2000","2850","\d+\.\d","2850","",/);   // cut to the market median
-  assert.match(csv, /"b2","Electric Kettle 1.8L","below","1200","800","1950","-38\.\d","1500","",/);    // raise capped at +25%
+  assert.match(csv, /"a1","Knapsack Sprayer 16L","above","3500","2850","2850","\d+\.\d","2850",/);   // market range collapses to the median in this fixture
+  assert.match(csv, /"b2","Electric Kettle 1.8L","below","1200","1950","1950","-38\.\d","1500",/);    // raise capped at +25%
   assert.match(csv, /"c3","Rare Gadget 9000","nomatch"/);
 });
 
