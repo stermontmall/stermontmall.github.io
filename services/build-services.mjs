@@ -201,7 +201,7 @@ const pests = [];
     for (const r of p.related || []) if (!slugs.has(r) || r === p.slug) bad.push(`${p.slug}: bad related slug ${r}`);
     const m = JSON.stringify(p).match(PEST_BANNED); if (m) bad.push(`${p.slug}: banned word "${m[0]}"`);
     if (p.title && p.title.length > 60) bad.push(`${p.slug}: title over 60 characters`);
-    if (p.desc && (p.desc.length < 80 || p.desc.length > 170)) bad.push(`${p.slug}: description should be 80-170 characters (${p.desc.length})`);
+    if (p.desc && (p.desc.length < 80 || p.desc.length > 160)) bad.push(`${p.slug}: description should be 80-160 characters (${p.desc.length})`);
   }
   if (bad.length) { console.error('PEST DATA PROBLEMS:\n' + bad.join('\n')); process.exit(1); }
 }
