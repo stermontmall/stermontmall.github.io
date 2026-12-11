@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { replaceCustomerCareNumber } from './seo-contact-number.mjs';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -10,6 +11,8 @@ const paybillSample = '0' + ['748', '888', '230'].join('');
 assert.match(retiredSpacedSample, retiredPhone);
 assert.match(retiredCompactSample, retiredPhone);
 assert.doesNotMatch(paybillSample, retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
+const cleanedSample = replaceCustomerCareNumber(retiredSpacedSample + ' https://wa.me/' + retiredCompactSample + ' ' + paybillSample);
+assert.equal(cleanedSample, '+254 789 514 060 https://wa.me/254789514060 ' + paybillSample, 'cleanup must update visible/WhatsApp numbers and preserve the M-Pesa account');
 const files = [
   'seo-agro/build.mjs',
   'seo-pest/build.mjs',
