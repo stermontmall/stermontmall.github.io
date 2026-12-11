@@ -330,18 +330,23 @@ const reviewLd = list => list.length ? {
 // Every sellable pack size gets its own canonical, indexable page. The pages share a
 // ProductGroup and pack selector, but each page keeps its own price, stock, SKU,
 // description and URL. This avoids sending pack-size searches to a different pack.
+const NON_PRODUCT_VARIANT_GROUPS = new Set(['baby diapers', 'baby wipes', 'sanitary pads']);
 const packLabelOf = p => {
   const explicit = typeof p.variant_label === 'string' ? p.variant_label.trim() : '';
-  if (explicit) return explicit;
-  // Imported catalogue rows sometimes have a variant_group but no variant_label.
+  if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
+  const unit = typeof p.unit === 'string' ? p.unit.trim() : '';
+  if (unit && unit.toLowerCase() !== 'standard') return unit;
+  const attributePack = typeof p.attributes?.pack_size === 'string' ? p.attributes.pack_size.trim() : '';
+  if (attributePack) return attributePack;
   // Recover only an explicit pack quantity/unit from the product name; never guess a size.
-  const matches = [...String(p.name || '').matchAll(/(\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\\b/gi)];
-  return matches.length ? matches[matches.length - 1][1].replace(/\\s+/g, ' ').trim() : '';
+  const matches = [...String(p.name || '').matchAll(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/gi)];
+  return matches.length ? matches[matches.length - 1][1].replace(/\s+/g, ' ').trim() : '';
 };
 const gmap = {};
 rows.forEach(p => {
   const label = packLabelOf(p);
-  if (p.variant_group && label) (gmap[p.variant_group] = gmap[p.variant_group] || []).push({ ...p, variant_label: label });
+  const group = String(p.variant_group || '').trim().toLowerCase();
+  if (p.variant_group && !NON_PRODUCT_VARIANT_GROUPS.has(group) && label) (gmap[p.variant_group] = gmap[p.variant_group] || []).push({ ...p, variant_label: label });
 });
 const products = [], aliases = [];
 // One customer-facing listing for this multi-pack product; legacy pack URLs redirect to it.
@@ -351,7 +356,8 @@ const inS = x => Number(x.stock) > 0;
 const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
 for (const p of rows) {
   const label = packLabelOf(p);
-  const g = p.variant_group && label ? gmap[p.variant_group] : null;
+  const group = String(p.variant_group || '').trim().toLowerCase();
+  const g = p.variant_group && !NON_PRODUCT_VARIANT_GROUPS.has(group) && label ? gmap[p.variant_group] : null;
   if (g && g.length > 1) {
     const variants = [...g].sort((a, b) => Number(a.price) - Number(b.price) || byAgeThenId(a, b));
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
