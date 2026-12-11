@@ -22,7 +22,7 @@ console.log('OK: homepage SSR eligibility, canonical static product URLs, escapi
 const initialHome = '<p id="grid-empty" class="text-center" hidden>No products match these filters.</p><img src="/assets/stermont-christmas-2027.svg" width="1600" height="720" fetchpriority="high">';
 const normalHome = normalizeHomepageCwvMarkup(initialHome);
 assert.match(normalHome, /id="grid-empty"[^>]*hidden[^>]*aria-hidden="true"/);
-assert.match(normalHome, /src="https:\/\/stermontarcade\\.co\\.ke\/assets\/stermont-christmas-2027\\.svg"/);
+assert.ok(normalHome.includes('src="https://stermontarcade.co.ke/assets/stermont-christmas-2027.svg"'));
 assert.match(normalHome, /width="1600" height="720" fetchpriority="high"/);
 assert.equal(normalizeHomepageCwvMarkup(normalHome), normalHome, 'homepage CWV normalization is idempotent');
 console.log('OK: initial empty state is hidden from assistive technology and hero uses canonical HTTPS host');
