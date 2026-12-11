@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
+import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
 
 const priorityCategories = [
   { name: 'Pest Control & Fumigation', slug: 'pest-control-fumigation', items: [{name:'Termidor 96 SC'},{name:'Bedlam 200SL'}] },
@@ -20,3 +21,24 @@ for (const category of priorityCategories) {
   assert.ok(faq.every(([q,a]) => q && a), category.name + ' FAQs must be complete');
 }
 console.log('Priority Kenyan category introductions and FAQ tests passed.');
+
+const serviceLinkCases = [
+  ['bed-bug-killers', '/services/bed-bug-fumigation-nairobi.html', '/services/pests/bed-bugs.html', '/services/pests/termites.html'],
+  ['termite-control', '/services/termite-control-services-kenya.html', '/services/pests/termites.html', '/services/pests/bed-bugs.html'],
+  ['cockroach-ant-killers', '/services/cockroach-fumigation-nairobi.html', '/services/pests/cockroaches.html', '/services/pests/termites.html'],
+  ['rodent-control', '/services/rodent-control-nairobi-kenya.html', '/services/pests/rodents.html', '/services/pests/bed-bugs.html'],
+  ['mosquito-fly-control', '/services/pests/mosquitoes.html', '/services/pests/flies.html', '/services/pests/termites.html']
+];
+for (const [slug, first, second, unrelated] of serviceLinkCases) {
+  const html = buildPestServiceCrosslink(slug);
+  assert.ok(html.includes('href="' + first + '"'), slug + ' should link to its relevant service');
+  assert.ok(html.includes('href="' + second + '"'), slug + ' should link to its relevant pest guide');
+  assert.ok(!html.includes('href="' + unrelated + '"'), slug + ' must not link to an unrelated pest page');
+}
+const generalLinks = buildPestServiceCrosslink('pest-control-fumigation');
+assert.ok(generalLinks.includes('/services/pest-control-fumigation-nairobi.html'));
+assert.ok(generalLinks.includes('/services/pests/'));
+const fallbackLinks = buildPestServiceCrosslink('other-pest-category');
+assert.ok(fallbackLinks.includes('/services/'));
+assert.ok(fallbackLinks.includes('/services/pests/'));
+console.log('Pest category service links stay relevant to category intent.');
