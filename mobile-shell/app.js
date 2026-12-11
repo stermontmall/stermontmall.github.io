@@ -640,6 +640,7 @@ function renderQB() {
   $('#qb-name').textContent = p.name; $('#qb-price').textContent = 'KSh ' + fmt(sz.price);
   $('#qb-old').textContent = sz.old ? 'KSh ' + fmt(sz.old) : '';
   $('#qb-qty').textContent = qb.qty;
+  $('#qb-sizes').hidden = p.sizes.length <= 1;
   $('#qb-sizes').innerHTML = packOptions(p.sizes, qb.size, 'data-size');
   if (qb.shown !== sz.rowId) { qb.shown = sz.rowId; renderDetails(sz.rowId); }   // quantity changes do not reload the details
   syncProductMeta();
@@ -958,6 +959,7 @@ async function renderPP() {
   $('#pp-img').style.background = '#fff'; $('#pp-img').innerHTML = thumb({ img: pp.img || p.img, emoji: p.emoji }, true);
   $('#pp-price').textContent = 'KSh ' + fmt(sz.price); $('#pp-old').textContent = sz.old ? 'KSh ' + fmt(sz.old) : ''; $('#pp-off').textContent = off ? '-' + off + '%' : '';
   $('#pp-qty').textContent = qb.qty;
+  $('#pp-sizes').hidden = p.sizes.length <= 1;
   $('#pp-sizes').innerHTML = packOptions(p.sizes, qb.size, 'data-pp-size');
   const rel = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub)).slice(0, 8);
   $('#pp-related-wrap').hidden = !rel.length;
