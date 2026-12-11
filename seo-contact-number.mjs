@@ -22,7 +22,7 @@ function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) files.push(...walk(path));
-    else if (/\\.html$/i.test(entry.name)) files.push(path);
+    else if (/\.html$/i.test(entry.name)) files.push(path);
   }
   return files;
 }
