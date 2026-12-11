@@ -244,6 +244,15 @@ test('price watch is report-only even when legacy apply flags are set', () => {
   assert.ok(existsSync(join(dir, 'price-watch.csv')));
 });
 
+test('empty product input fails rather than producing a false zero-item report', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pw-empty-'));
+  writeFileSync(join(dir, 'products.json'), '[]');
+  const script = scriptIn(dir);
+  const run = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8', env: { ...process.env, PRODUCTS_JSON: join(dir, 'products.json'), FIXTURE_DIR: dir } });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /no active products/);
+});
+
 test('price watch source contains no Supabase integration or price-write request', () => {
   const source = readFileSync(fileURLToPath(new URL('./price-watch.mjs', import.meta.url)), 'utf8');
   assert.doesNotMatch(source, /supabase/i);
