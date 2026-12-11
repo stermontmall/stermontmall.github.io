@@ -42,6 +42,7 @@ ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 40
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
 ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettle 1.8L', 1800, 2100), row('home-3', 24, 'Blender', 3200, 3900)]
 ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
+ROWS += [row('storm-20g', 24, 'Storm Secure Block 20g', 750, 750, group='storm-flocoumafen', unit='20g block'), row('storm-3kg-a', 24, 'Storm Wax Block Bait Rodenticide 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg'), row('storm-3kg-b', 24, 'Storm Wax Block Rodenticide Bait 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg pack of 20g wax blocks')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
@@ -248,6 +249,9 @@ with sync_playwright() as p:
     check('pack sizes fold into ONE card with a From price', pack_card.count() == 1 and 'From KSh 390' in pack_card.inner_text() and '4 sizes' in pack_card.inner_text(), pack_card.inner_text() if pack_card.count() else 'card missing')
     pg.fill('#search', 'wipes'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
     check('different brands sharing a generic category group remain separate products', pg.locator('#grid .card[data-id="wipe-nipnap"]').count() == 1 and pg.locator('#grid .card[data-id="wipe-softcare"]').count() == 1, pg.locator('#grid').inner_text())
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
+    pg.fill('#search', 'storm'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    check('Storm 20g and duplicate 3kg records remain separate pending catalogue reconciliation', ['storm-20g','storm-3kg-a','storm-3kg-b'].every(id => pg.locator('#grid .card[data-id="' + id + '"]').count() == 1), pg.locator('#grid').inner_text())
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     pg.locator('#chips [data-chip="all"]').click()
     pg.wait_for_selector('#grid .card[data-id]')
