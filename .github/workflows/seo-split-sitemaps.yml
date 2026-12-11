@@ -35,7 +35,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- p c guides blog services pest-control index.html contact.html shipping.html checkout.html storefront-neon.html PUBLISHING_RULES.md SEO-PLAYBOOK.md HANDOFF-phone-number.md HANDOFF-live.md llms.txt sitemap-products.xml sitemap-categories.xml sitemap-static.xml sitemap-index.xml
+          git add -A
           if git diff --cached --quiet; then
             echo "Split sitemaps are already current."
           else
