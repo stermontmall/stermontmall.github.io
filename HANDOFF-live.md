@@ -1,3 +1,10 @@
+## 2026-12-11 — SEO related-product crawl links refresh fix (in progress)
+- Done: created branch `wip-refresh-related-crawl-links-20261211` from main at `0593b604582e65f803ca7aa20740770ae8c8545b`.
+- Finding: `seo-related-fill.mjs` skipped every product page once its `<!--stm-also-->` block existed. New catalogue items therefore could not become inbound links from older products, even though the helper ran after catalogue generation. This weakens the Version 8 static crawl-link graph for newly published products.
+- Fix in progress: rebuild only the generator-owned marked related block on each run, preserve other authored/category links, and add a regression proving an existing product receives a link to a newly added same-family product without duplicate blocks.
+- No generated pages, Neon records, product data, workflow files, or production deployment changed.
+- Next: run `node seo-crawl-links.test.mjs` and the existing branch/SEO quality gates; inspect failures before opening a PR. Do not edit `.github/workflows/product-pages.yml`.
+
 ## 2026-12-09 — STM-002748 static price rebuild verified
 - User requested KSh 1,499. Neon `public.products` price is KSh 1,499 (cost KSh 700), active true.
 - Build product pages workflow run [48392323660](https://github.com/stermontmall/stermontmall.github.io/actions/runs/48392323660) completed successfully; all build job steps succeeded, including static page generation, sitemap build, product-page guard, and save changes.
