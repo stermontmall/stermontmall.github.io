@@ -333,9 +333,10 @@ with sync_playwright() as p:
     pg.locator('#checkout').click()
     pg.wait_for_function("localStorage.getItem('stm_handoff') !== null", timeout=5000)
     handoff = pg.evaluate("JSON.parse(localStorage.getItem('stm_handoff'))")
-    check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity', len(handoff) == 1 and handoff[0]['rowId'] == 'garden-set-250ml' and handoff[0]['price'] == 1550 and handoff[0]['size'] == '250 ml' and handoff[0]['qty'] == 2, handoff)
+    garden_line = next((item for item in handoff if item['rowId'] == 'garden-set-250ml'), None)
+    check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity alongside existing cart items', garden_line is not None and garden_line['price'] == 1550 and garden_line['size'] == '250 ml' and garden_line['qty'] == 2, handoff)
     pg.go_back(); pg.wait_for_timeout(350)
-    pg.locator('#chips [data-chip="all"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
+    pg.locator('#bottom-nav [data-tab="home"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
 
     # forward must not reopen a stale sheet with no data? (it has data in-session, so allowed); just ensure no errors
     # stacked overlays: filters, then back
