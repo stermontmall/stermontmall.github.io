@@ -331,7 +331,7 @@ const reviewLd = list => list.length ? {
 // Every sellable pack size gets its own canonical, indexable page. The pages share a
 // ProductGroup and pack selector, but each page keeps its own price, stock, SKU,
 // description and URL. This avoids sending pack-size searches to a different pack.
-const NON_PRODUCT_VARIANT_GROUPS = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
+const NON_PRODUCT_VARIANT_GROUPS = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'navigator-100sc', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
 const packLabelOf = p => {
   const explicit = typeof p.variant_label === 'string' ? p.variant_label.trim() : '';
   if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
