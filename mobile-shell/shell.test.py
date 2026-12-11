@@ -30,17 +30,18 @@ CATS_FIX = [
     dict(id=77, name='Others', slug='others', parent_id=None, sort_order=14, is_promo=False),          # no products: must not become a chip
     dict(id=83, name='Kili Featured', slug='kili-featured', parent_id=None, sort_order=1, is_promo=True),  # promo bucket: must not become a chip
 ]
-def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK):
+def row(id, cat, name, price, old, featured=False, group=None, label=None, stock=100, img=OK, unit=None):
     return dict(id=id, slug=id, name=name, category_id=cat, price=str(price), old_price=str(old), stock=stock, featured=featured, product_code='STM-' + str(id).upper(),
-                images=[img] if img else [], unit=None, variant_group=group, variant_label=label)
+                images=[img] if img else [], unit=unit, variant_group=group, variant_label=label)
 ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True)]
-ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', label=l)
+ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', unit=l)
          for l, pr in [('1 Litre', 6450), ('250 ml', 1550), ('100 ml', 690), ('50 ml', 390)]]
 ROWS += [row(f'outdoor-{i}', 32, f'Garden Hose Nozzle {i}', 300 + i * 250, 300 + i * 250 + 60 * (i % 3)) for i in range(1, 6)]
 ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
 ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettle 1.8L', 1800, 2100), row('home-3', 24, 'Blender', 3200, 3900)]
+ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
@@ -181,7 +182,7 @@ with sync_playwright() as p:
     c0.route('**/mobile-shell/app.js*', lambda rt: rt.fulfill(status=200, content_type='application/javascript', body=''))
     p0 = c0.new_page(); p0.goto(URL, wait_until='domcontentloaded')
     check('server-rendered home grid exposes canonical crawlable product links before hydration', p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count() >= 6, p0.locator('#grid a[href^="https://stermontarcade.co.ke/p/"]').count())
-    check('initial empty-state message stays hidden before hydration', p0.locator('#grid-empty').is_hidden())
+    check('initial empty-state message stays hidden and aria-hidden before hydration', p0.locator('#grid-empty').is_hidden() and p0.locator('#grid-empty').get_attribute('aria-hidden') == 'true')
     c0.close()
 
     ctx = b.new_context(viewport={'width': 390, 'height': 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
@@ -245,6 +246,7 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelector('#grid .card[data-id=\\\"garden-set\\\"]')?.textContent.includes('4 sizes')", timeout=10000)
     pack_card = pg.locator('#grid .card[data-id="garden-set"]')
     check('pack sizes fold into ONE card with a From price', pack_card.count() == 1 and 'From KSh 390' in pack_card.inner_text() and '4 sizes' in pack_card.inner_text(), pack_card.inner_text() if pack_card.count() else 'card missing')
+    check('different brands sharing a generic category group remain separate products', pg.locator('#grid .card[data-id="wipe-nipnap"]').count() == 1 and pg.locator('#grid .card[data-id="wipe-softcare"]').count() == 1)
     pg.locator('#chips [data-chip="all"]').click()
     pg.wait_for_selector('#grid .card[data-id]')
     pg.wait_for_timeout(300)
@@ -278,7 +280,7 @@ with sync_playwright() as p:
     pg.locator('#grid .card[data-id="garden-set"] [data-add]').click()
     check('plus on a multi-size card opens the size sheet', pg.locator('#sheet-quickbuy.open').count() == 1 and pg.locator('#bottom-nav [data-badge="cart"]').inner_text() == '1')
     qb_pack_texts = pg.locator('#qb-sizes .chip').all_inner_texts()
-    check('sizes listed smallest price first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'], qb_pack_texts)
+    check('null variant labels use verified units and sizes sort smallest first', [x.splitlines()[0] for x in qb_pack_texts] == ['50 ml', '100 ml', '250 ml', '1 Litre'] and all(x.splitlines()[0] != 'Standard' for x in qb_pack_texts), qb_pack_texts)
     check('every quick-buy pack card shows its own price', all('KSh ' in x for x in qb_pack_texts) and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), qb_pack_texts)
     pg.locator('#qb-sizes [data-size="250 ml"]').click()
     check('selected quick-buy pack stays highlighted and its price is visible on the card', pg.locator('#qb-sizes [data-size="250 ml"]').get_attribute('aria-pressed') == 'true' and 'KSh 1,550' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text() and 'KSh 1,782' in pg.locator('#qb-sizes [data-size="250 ml"]').inner_text(), pg.locator('#qb-sizes [data-size="250 ml"]').inner_text())
@@ -386,6 +388,9 @@ with sync_playwright() as p:
     pg.fill('#search', 'air fryer'); pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
     t = pg.locator('#grid-title').inner_text()
     check('search filters grid', 'air fryer' in t.lower() and pg.locator('#grid .card[data-id]').count() >= 1, t)
+    pg.fill('#search', 'no product matches this query'); pg.keyboard.press('Enter')
+    pg.wait_for_selector('#grid-empty:not([hidden])', timeout=10000)
+    check('empty search result is exposed to assistive technology only after a user search', pg.locator('#grid-empty').get_attribute('aria-hidden') == 'false' and 'No products match' in pg.locator('#grid-empty').inner_text())
 
     # reload with a sheet open does not reopen it; clear the search first so the fixture has a visible product to open
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
