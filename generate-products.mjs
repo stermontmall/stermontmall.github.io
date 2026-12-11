@@ -236,7 +236,7 @@ function productContentHtml(p) {
       (s.bullets && s.bullets.length ? '<ul>' + s.bullets.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + '</section>').join('') + '</div>';
 }
 
-const CSS = `*{box-sizing:border-box}:root{color-scheme:light;--ink:#172033;--muted:#64748b;--brand:#6d28d9;--brand-dark:#4c1d95;--line:#e5e7eb;--surface:#fff;--wash:#f6f7fb;--green:#15803d}
+const CSS = `*{box-sizing:border-box}:root{color-scheme:light;--ink:#172033;--muted:#64748b;--brand:#6d28d9;--brand-dark:#4c1d95;--line:#e5e7eb;--surface:#fff;--wash:#f8f9fd;--green:#15803d}
 html{scroll-behavior:smooth}body{margin:0;font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--wash)}
 a{color:var(--brand)}header{background:#fff;color:var(--ink);padding:1rem;border-bottom:1px solid var(--line)}header a{color:var(--brand);text-decoration:none;font-weight:850;font-size:1.15rem}
 main{width:min(1160px,100%);margin:0 auto;padding:1.25rem clamp(1rem,3vw,2rem) 2rem}nav.bc{font-size:.82rem;color:var(--muted);margin:.25rem 0 1.2rem}nav.bc a{color:#5b21b6;text-decoration:none;font-weight:650}
@@ -847,16 +847,26 @@ for (const p of pageProducts) {
   // Meta title (max 60 chars) and description (max 155 chars) come from seo-meta.mjs: "[Original] <name> \u2013 Price in Kenya | Stermont Arcade".
   // "Original / genuine" is only claimed for known brands and farm inputs; the price stays in the Product schema and on the page.
   const ctx = { brand: brandOf(p.name, p.attributes), catSlug: cat?.slug };
-  const cleanDescription = cleanProductDescriptionText(p.description);
+  const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && Array.isArray(p.variants) && p.variants.length > 1;
+  const singleListingLabels = singleListing ? p.variants.map(v => v.variant_label).filter(Boolean) : [];
+  // A shared parent page must not inherit the first pack's count-specific title or copy.
+  // Keep the verified compatibility/safety facts, but describe the selector's full pack range.
+  const descriptionSource = singleListing
+    ? String(p.description || '')
+        .replace(/<h2\b[^>]*>[\s\S]*?<\/h2>/i, '<h2>' + esc(p.name) + '</h2>')
+        .replace(/Pack contains \d+ mats\./i, 'Available pack sizes: ' + singleListingLabels.join(', ') + '. Select the required pack size above.')
+        .replace(/\d+ mats only; no heater is included\./i, 'The selected pack contains the chosen number of mats only; the heater is not included.')
+    : p.description;
+  const cleanDescription = cleanProductDescriptionText(descriptionSource);
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
   const generatedTitle = pdpTitle(p.name, ctx);
   const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
   const storedTitle = String(p.meta_title || p.seo_title || '').trim();
-  const title = storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
+  const title = !singleListing && storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
   const storedDescription = String(p.meta_description || '').trim();
   const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
-  const desc = storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const desc = !singleListing && storedDescriptionIsClean ? storedDescription : generatedDescription;
   const socialProductName = p.variant_base_name || p.name;
   const socialPrice = p.variants?.length
     ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
@@ -1225,14 +1235,12 @@ writeFileSync(STATE, JSON.stringify(next, null, 1));
 const sitemapXml = list => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   list.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${next[u].lastmod}</lastmod></url>`).join('\n') + `\n</urlset>\n`;
 const productSitemapUrls = sitemapUrls.filter(u => /^\/p\/[^/]+\.html$/.test(u));
-const categorySitemapUrls = sitemapUrls.filter(u => /^\/c\/(?:[^/]+\.html)?$/.test(u));
-const staticSitemapUrls = sitemapUrls.filter(u => !/^\/(?:p|c)\//.test(u));
 writeFileSync('sitemap-products.xml', sitemapXml(productSitemapUrls));
-writeFileSync('sitemap-categories.xml', sitemapXml(categorySitemapUrls));
-writeFileSync('sitemap-static.xml', sitemapXml(staticSitemapUrls));
-const sitemapIndexChildren = ['sitemap-products.xml', 'sitemap-categories.xml', 'sitemap-static.xml', 'sitemap-images.xml', 'services/sitemap-services.xml', 'pest-control/sitemap.xml'];
-writeFileSync('sitemap-index.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  sitemapIndexChildren.map(name => `<sitemap><loc>${SITE}/${name}</loc></sitemap>`).join('\n') + `\n</sitemapindex>\n`);
+// Split category/static sitemaps and their index are published by the dedicated
+// seo-split-sitemaps.yml workflow after this catalogue build succeeds. Do not
+// write them here: this workflow's guarded commit stages sitemap.xml and
+// sitemap-products.xml only, and leaving these outputs untouched avoids an
+// unstaged-worktree rebase failure before the split-sitemap publisher runs.
 
 // Rebuild the primary sitemap on every catalogue build. Keep the hand-maintained
 // blog, guide, service and static-page entries, but replace any old product/category

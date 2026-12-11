@@ -8,6 +8,8 @@ import './category-hubs.test.mjs'; // duplicate category children must not compe
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+const splitWorkflow = readFileSync('.github/workflows/seo-split-sitemaps.yml', 'utf8');
+const splitGenerator = readFileSync('seo-split-sitemaps.mjs', 'utf8');
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -27,11 +29,17 @@ assert.doesNotMatch(robots, /^Disallow: \/(p|c|blog|guides)\//m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap\.xml$/m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-products\.xml$/m);
 assert.match(robots, /^Sitemap: https:\/\/stermontarcade\.co\.ke\/sitemap-index\.xml$/m);
-assert.ok(generator.includes("writeFileSync('sitemap-index.xml'"), 'build must emit a sitemap index');
-assert.ok(generator.includes("writeFileSync('sitemap-categories.xml'"), 'build must emit a category sitemap');
-assert.ok(generator.includes("writeFileSync('sitemap-static.xml'"), 'build must emit a static sitemap');
-assert.ok(generator.includes('const productSitemapUrls = sitemapUrls.filter'), 'product sitemap must contain product URLs only');
-assert.ok(generator.includes('const categorySitemapUrls = sitemapUrls.filter'), 'category sitemap must contain category URLs only');
+// The product build writes only the sitemap outputs staged by its protected workflow.
+// A separate publisher runs after a successful build and owns the split category/static
+// sitemaps plus sitemap index; keep that responsibility and its regression test explicit.
+assert.ok(generator.includes("writeFileSync('sitemap-products.xml'"), 'catalogue build must emit the product sitemap');
+assert.doesNotMatch(generator, /writeFileSync\('sitemap-(?:categories|static|index)\.xml'/, 'catalogue build must not leave unstaged split sitemap changes');
+assert.ok(splitWorkflow.includes('workflows: ["Build product pages"]'), 'split sitemap publisher must run after product build');
+assert.ok(splitWorkflow.includes("github.event.workflow_run.conclusion == 'success'"), 'split sitemap publisher must wait for a successful catalogue build');
+assert.ok(splitWorkflow.includes('node seo-split-sitemaps.test.mjs') && splitWorkflow.includes('node seo-split-sitemaps.mjs'), 'split sitemap publisher must test and generate its outputs');
+assert.ok(splitWorkflow.includes('git add -A'), 'split sitemap publisher must stage its complete generated output set');
+assert.ok(splitGenerator.includes("'sitemap-categories.xml'") && splitGenerator.includes("'sitemap-static.xml'"), 'dedicated publisher must create category and static sitemaps');
+assert.ok(splitGenerator.includes("'sitemap-index.xml'"), 'dedicated publisher must create the sitemap index');
 // The build must rebuild the root sitemap from current active catalogue page outputs,
 // preserving editorial URLs while replacing stale product/category URLs.
 assert.match(generator, /previousSitemap\.matchAll\(\/<url>/);
