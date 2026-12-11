@@ -344,7 +344,7 @@ with sync_playwright() as p:
     check('filters sheet opens', pg.locator('#sheet-filters.open').count() == 1)
     pg.locator('#scrim').click(position={'x': 195, 'y': 60})
     pg.wait_for_timeout(350)
-    check('scrim tap closes filters via history', pg.locator('#sheet-filters.open').count() == 0 and pg.url == URL)
+    check('scrim tap closes filters via history', pg.locator('#sheet-filters.open').count() == 0 and pg.url == URL, 'url=' + pg.url + ' expected=' + URL + ' filters=' + str(pg.locator('#sheet-filters.open').count()) + ' quickbuy=' + str(pg.locator('#sheet-quickbuy.open').count()) + ' history=' + str(pg.evaluate('history.state')))
 
     # filters apply
     pg.locator('#open-filters').click()
