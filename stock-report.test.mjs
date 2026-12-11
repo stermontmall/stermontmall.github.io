@@ -1,6 +1,20 @@
 // Run: node stock-report.test.mjs (no external dependencies or database access)
 import assert from 'node:assert/strict';
-import { renderStockReport, summarizeStock } from './stock-report.mjs';
+import { fetchActiveProducts, renderStockReport, summarizeStock } from './stock-report.mjs';
+
+const calls = [];
+const mockFetch = async (url, options = {}) => {
+  calls.push({ url, headers: options.headers || {} });
+  if (url.endsWith('/token/anonymous')) return { ok: true, json: async () => ({ token: 'test-anonymous-token' }) };
+  if (url.includes('/products?')) return { ok: true, json: async () => [{ name: 'Neon test product', stock: 2, low_at: 3, categories: { name: 'Agrovet' } }] };
+  throw new Error('Unexpected URL: ' + url);
+};
+const fetched = await fetchActiveProducts(mockFetch);
+assert.equal(fetched.length, 1);
+assert.equal(fetched[0].category, 'Agrovet');
+assert.equal(calls[1].headers.Authorization, 'Bearer test-anonymous-token');
+assert.match(calls[1].url, /active=eq\\.true/);
+assert.match(calls[1].url, /limit=200&offset=0/);
 
 const rows = [
   { name: 'Out of stock product', stock: 0, low_at: 5, category: 'Pest Control' },
