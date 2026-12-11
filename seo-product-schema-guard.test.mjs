@@ -39,5 +39,6 @@ assert.equal(pickup.telephone, '+254789514060');
 assert.match(store.description, /all 47 counties/i);
 assert.match(pickup.description, /Sarit Centre, Westlands, Nairobi, Kenya/i);
 assert.match(pickup.description, /all 47 counties/i);
+assert.ok(JSON.stringify(pickup.areaServed).includes('All 47 counties in Kenya'), 'LocalBusiness areaServed must cover all 47 counties');
 
 console.log('OK: canonical product URLs, Open Graph, Product/ProductGroup/Offer/BreadcrumbList and Kenyan business coverage are guarded.');
