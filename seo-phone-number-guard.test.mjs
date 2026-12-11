@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const retiredPhone = new RegExp('(?:\\\\+254\\\\s*' + ['748', '888', '230'].join('\\\\s*') + '|' + ['254', '748', '888', '230'].join('') + ')');
+const backslash = String.fromCharCode(92), plus = String.fromCharCode(43);
+const retiredPhone = new RegExp('(?:' + backslash + plus + '254' + backslash + 's*' + ['748', '888', '230'].join(backslash + 's*') + '|' + ['254', '748', '888', '230'].join('') + ')', 'i');
+assert.match('+254 748 888 230', retiredPhone);
+assert.match('254748888230', retiredPhone);
+assert.doesNotMatch('0748888230', retiredPhone, 'M-Pesa Paybill account is not a customer-care phone number');
 const files = [
   'seo-agro/build.mjs',
   'seo-pest/build.mjs',
