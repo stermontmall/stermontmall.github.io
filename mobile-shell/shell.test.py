@@ -339,12 +339,13 @@ with sync_playwright() as p:
     pg.locator('#bottom-nav [data-tab="home"]').click(); pg.wait_for_selector('#grid .card[data-id]'); pg.wait_for_timeout(300)
 
     # forward must not reopen a stale sheet with no data? (it has data in-session, so allowed); just ensure no errors
-    # stacked overlays: filters, then back
+    # stacked overlays: closing a sheet must restore the exact route that was underneath it.
+    base_url_before_filters = pg.url
     pg.locator('#open-filters').click()
     check('filters sheet opens', pg.locator('#sheet-filters.open').count() == 1)
     pg.locator('#scrim').click(position={'x': 195, 'y': 60})
     pg.wait_for_timeout(350)
-    check('scrim tap closes filters via history', pg.locator('#sheet-filters.open').count() == 0 and pg.url == URL, 'url=' + pg.url + ' expected=' + URL + ' filters=' + str(pg.locator('#sheet-filters.open').count()) + ' quickbuy=' + str(pg.locator('#sheet-quickbuy.open').count()) + ' history=' + str(pg.evaluate('history.state')))
+    check('scrim tap closes filters via history and restores underlying route', pg.locator('#sheet-filters.open').count() == 0 and pg.url == base_url_before_filters, 'url=' + pg.url + ' expected=' + base_url_before_filters + ' filters=' + str(pg.locator('#sheet-filters.open').count()) + ' quickbuy=' + str(pg.locator('#sheet-quickbuy.open').count()) + ' history=' + str(pg.evaluate('history.state')))
 
     # filters apply
     pg.locator('#open-filters').click()
