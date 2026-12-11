@@ -180,7 +180,7 @@ const thumb = (p, eager = false) => {
   const original = photos[0];
   const delivered = window.STM_IMAGE_URL ? window.STM_IMAGE_URL(original, 480) : original;
   const source = eager ? `src="${esc(delivered)}" fetchpriority="high" loading="eager"` : `src="${esc(delivered)}" loading="lazy"`;
-  return `<img ${source} alt="${esc(productName)} product photo" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
+  return `<img ${source} alt="${esc(productName)} product photo" width="320" height="320" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
 };
 
 /* Resolves {items, hasMore}; rejects when Neon cannot be reached (the grid shows a retry link). */
