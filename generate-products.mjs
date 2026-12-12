@@ -59,7 +59,7 @@ import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText 
 import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
-import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup, rankHomepageProducts } from './home-grid-ssr.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
 const WHATSAPP = '254789514060';
@@ -144,18 +144,18 @@ async function getProducts() {
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+  const cols = ['id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
                 // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
                 // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,stock,images,description,categories(name,slug)'];
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'];
   const PAGE_SIZE = 200;
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   let lastError = 'No request attempted';
@@ -328,9 +328,8 @@ const reviewLd = list => list.length ? {
     datePublished: String(r.created_at || '').slice(0, 10) || undefined, reviewBody: r.body ? clip(r.body, 500) : undefined }))
 } : {};
 
-// Every sellable pack size gets its own canonical, indexable page. The pages share a
-// ProductGroup and pack selector, but each page keeps its own price, stock, SKU,
-// description and URL. This avoids sending pack-size searches to a different pack.
+// Genuine pack-size families share a selectable ProductGroup page where all members
+// have verified, distinct pack labels. Other variants retain their own canonical URLs.
 const NON_PRODUCT_VARIANT_GROUPS = new Set(['baby diapers', 'baby wipes', 'sanitary pads', 'storm-flocoumafen', 'zincbomate', 'navigator-100sc', 'flower-mossi-chips-30g', 'kitchen-garden-shade-netting-v8-20261209']);
 const packLabelOf = p => {
   const explicit = typeof p.variant_label === 'string' ? p.variant_label.trim() : '';
@@ -382,7 +381,14 @@ for (const [group, members] of candidates) {
 }
 const products = [], aliases = [];
 // One customer-facing listing for this multi-pack product; legacy pack URLs redirect to it.
-const SINGLE_LISTING_VARIANT_GROUPS = new Set(['shenke-electric-mosquito-mats-v8-20261211']);
+const SINGLE_LISTING_VARIANT_GROUPS = new Set([
+  'shenke-electric-mosquito-mats-v8-20261211',
+  'scud-5-wp-insecticide-v1',
+  'termitop-450ec-termiticide',
+  'chariot-500sc',
+  'doom-powergard-odourless-aerosol',
+  'moskill-aerosol-insecticide'
+]);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
 const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
@@ -393,8 +399,7 @@ for (const p of rows) {
   if (g && g.length > 1) {
     const variants = [...g].sort(comparePackVariants);
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
-    const namedLabel = packLabelOf(named);
-    const baseName = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) ? 'Shenke Electric Mosquito Mats' : (named.name.replace(namedLabel, '').replace(/\s*\(\s*\)/g, '').replace(/\s+[–-]\s*$/, '').trim() || named.name);
+    const baseName = p.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'Shenke Electric Mosquito Mats' : (named.name.replace(/\s*\(?\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\)?\s*$/i, '').trim() || named.name);
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
     const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : (p.name + ' – ' + label));
@@ -425,15 +430,22 @@ const slugOf = {};
 const sl = id => slugOf[id] || id;
 // Resolve parent-page slugs from the current Neon rows before the redirect map is built.
 const rowById = new Map(rows.map(row => [row.id, row]));
-// Shenke's four pack-size rows are one parent listing for canonical URLs and social previews.
-const pageSlugFor = id => rowById.get(id)?.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'shenke-electric-mosquito-mats' : sl(id);
+// Single-listing pack groups resolve every variant URL to their selected parent page.
+const pageSlugFor = id => {
+  const row = rowById.get(id);
+  if (!row || !SINGLE_LISTING_VARIANT_GROUPS.has(row.variant_group)) return sl(id);
+  if (row.variant_group === 'shenke-electric-mosquito-mats-v8-20261211') return 'shenke-electric-mosquito-mats';
+  const primary = [...(gmap[row.variant_group] || [])].sort(comparePackVariants)[0];
+  return primary ? sl(primary.id) : sl(id);
+};
 // Preserve each pack's former URL as a redirect to the single selectable product page.
 for (const group of Object.values(gmap)) {
   if (!group.length || !SINGLE_LISTING_VARIANT_GROUPS.has(group[0].variant_group)) continue;
   const variants = [...group].sort(comparePackVariants);
   const primary = variants[0];
+  const canonicalSlug = pageSlugFor(primary.id);
   for (const variant of variants) {
-    if (variant.id === primary.id && sl(variant.id) !== 'shenke-electric-mosquito-mats') aliases.push({ id: sl(variant.id), to: primary.id });
+    if (variant.id === primary.id && sl(variant.id) !== canonicalSlug) aliases.push({ id: sl(variant.id), to: primary.id });
     if (variant.id !== primary.id) {
       aliases.push({ id: sl(variant.id), to: primary.id });
       if (sl(variant.id) !== variant.id) aliases.push({ id: variant.id, to: primary.id });
@@ -1092,29 +1104,25 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
   console.log(`Merchant feed: ${feed.length} items.`);
 }
 
-// Build-time homepage product fallback: Googlebot and no-JS visitors receive product links immediately.
-// The mobile shell continues to own filtering, sorting, pagination and the hydrated catalogue.
+// Build-time homepage product fallback: Googlebot and no-JS visitors receive crawlable product links immediately.
+// Keep the storefront's hydrated filters intact while prioritising pest-control and agrovet products.
 {
   const HOME = 'index.html';
   if (existsSync(HOME)) {
     const html = normalizeHomepageCwvMarkup(readFileSync(HOME, 'utf8'));
     const match = html.match(/(<ul id="grid"[^>]*>)[\s\S]*?(<\/ul>)/);
     if (!match) throw new Error('Homepage product grid #grid was not found; refusing to skip SSR fallback generation.');
-    const seen = new Set(), picks = [];
-    for (const p of products) {
-      const category = p.categories?.slug;
-      if (!category || seen.has(category) || !inS(p) || !(Number(p.price) > 0)) continue;
-      const image = (p.images || []).find(u => typeof u === 'string' && /^https:\/\//i.test(u));
-      if (!image) continue;
-      seen.add(category);
-      picks.push({ name: p.name, price: p.price, stock: p.stock, image, href: crawlProductLink(sl(p.id)), category });
-    }
-    picks.sort((a, b) => (b.category === 'pest-control-fumigation') - (a.category === 'pest-control-fumigation'));
+    const ranked = rankHomepageProducts(products).filter(inS);
+    const picks = ranked.map(p => ({
+      name: p.seo_name || p.name, price: p.price, stock: p.stock,
+      image: (p.images || []).find(u => typeof u === 'string' && u.startsWith('https://')),
+      href: crawlProductLink(sl(p.id))
+    }));
     const cards = renderHomeGridFallback(picks, { limit: 8 });
     if (!cards) throw new Error('No positive-stock, priced, image-backed products are available for the homepage fallback.');
     const updated = html.replace(match[0], match[1] + cards + match[2]);
     if (updated !== html) writeFileSync(HOME, updated);
-    console.log(`Homepage SSR fallback: ${Math.min(picks.length, 8)} crawlable product cards.`);
+    console.log(`Homepage topical SSR fallback: ${Math.min(picks.length, 8)} crawlable pest-control/agrovet-first product cards.`);
   }
 }
 
