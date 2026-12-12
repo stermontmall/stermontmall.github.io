@@ -59,7 +59,7 @@ import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText 
 import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
-import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup, rankHomepageProducts } from './home-grid-ssr.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
 const WHATSAPP = '254789514060';
@@ -144,18 +144,18 @@ async function getProducts() {
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
   // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+  const cols = ['id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
                 // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
                 // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,old_price,unit,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,name,price,stock,images,description,categories(name,slug)'];
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,stock,images,description,categories(name,slug)',
+                'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'];
   const PAGE_SIZE = 200;
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   let lastError = 'No request attempted';
@@ -1092,29 +1092,25 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
   console.log(`Merchant feed: ${feed.length} items.`);
 }
 
-// Build-time homepage product fallback: Googlebot and no-JS visitors receive product links immediately.
-// The mobile shell continues to own filtering, sorting, pagination and the hydrated catalogue.
+// Build-time homepage product fallback: Googlebot and no-JS visitors receive crawlable product links immediately.
+// Keep the storefront's hydrated filters intact while prioritising pest-control and agrovet products.
 {
   const HOME = 'index.html';
   if (existsSync(HOME)) {
     const html = normalizeHomepageCwvMarkup(readFileSync(HOME, 'utf8'));
-    const match = html.match(/(<ul id="grid"[^>]*>)[\s\S]*?(<\/ul>)/);
+    const match = html.match(/(<ul id="grid"[^>]*>)[\\s\\S]*?(<\\/ul>)/);
     if (!match) throw new Error('Homepage product grid #grid was not found; refusing to skip SSR fallback generation.');
-    const seen = new Set(), picks = [];
-    for (const p of products) {
-      const category = p.categories?.slug;
-      if (!category || seen.has(category) || !inS(p) || !(Number(p.price) > 0)) continue;
-      const image = (p.images || []).find(u => typeof u === 'string' && /^https:\/\//i.test(u));
-      if (!image) continue;
-      seen.add(category);
-      picks.push({ name: p.name, price: p.price, stock: p.stock, image, href: crawlProductLink(sl(p.id)), category });
-    }
-    picks.sort((a, b) => (b.category === 'pest-control-fumigation') - (a.category === 'pest-control-fumigation'));
+    const ranked = rankHomepageProducts(products).filter(inS);
+    const picks = ranked.map(p => ({
+      name: p.seo_name || p.name, price: p.price, stock: p.stock,
+      image: (p.images || []).find(u => typeof u === 'string' && /^https:\\/\\//i.test(u)),
+      href: crawlProductLink(sl(p.id))
+    }));
     const cards = renderHomeGridFallback(picks, { limit: 8 });
     if (!cards) throw new Error('No positive-stock, priced, image-backed products are available for the homepage fallback.');
     const updated = html.replace(match[0], match[1] + cards + match[2]);
     if (updated !== html) writeFileSync(HOME, updated);
-    console.log(`Homepage SSR fallback: ${Math.min(picks.length, 8)} crawlable product cards.`);
+    console.log(`Homepage topical SSR fallback: ${Math.min(picks.length, 8)} crawlable pest-control/agrovet-first product cards.`);
   }
 }
 
