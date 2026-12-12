@@ -1098,7 +1098,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
   const HOME = 'index.html';
   if (existsSync(HOME)) {
     const html = normalizeHomepageCwvMarkup(readFileSync(HOME, 'utf8'));
-    const match = html.match(/(<ul id="grid"[^>]*>)[\\s\\S]*?(<\\/ul>)/);
+    const match = html.match(/(<ul id="grid"[^>]*>)[\s\S]*?(<\/ul>)/);
     if (!match) throw new Error('Homepage product grid #grid was not found; refusing to skip SSR fallback generation.');
     const ranked = rankHomepageProducts(products).filter(inS);
     const picks = ranked.map(p => ({
