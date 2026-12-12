@@ -399,7 +399,6 @@ for (const p of rows) {
   if (g && g.length > 1) {
     const variants = [...g].sort(comparePackVariants);
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
-    const namedLabel = packLabelOf(named);
     const baseName = p.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'Shenke Electric Mosquito Mats' : (named.name.replace(/\s*\(?\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\)?\s*$/i, '').trim() || named.name);
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
@@ -431,7 +430,7 @@ const slugOf = {};
 const sl = id => slugOf[id] || id;
 // Resolve parent-page slugs from the current Neon rows before the redirect map is built.
 const rowById = new Map(rows.map(row => [row.id, row]));
-// Shenke's four pack-size rows are one parent listing for canonical URLs and social previews.
+// Single-listing pack groups resolve every variant URL to their selected parent page.
 const pageSlugFor = id => {
   const row = rowById.get(id);
   if (!row || !SINGLE_LISTING_VARIANT_GROUPS.has(row.variant_group)) return sl(id);
