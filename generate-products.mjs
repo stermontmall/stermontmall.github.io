@@ -1115,7 +1115,7 @@ ${letters.map(letter => `<h3>${esc(letter)}</h3><ul>${byLetter[letter].map(p => 
     const ranked = rankHomepageProducts(products).filter(inS);
     const picks = ranked.map(p => ({
       name: p.seo_name || p.name, price: p.price, stock: p.stock,
-      image: (p.images || []).find(u => typeof u === 'string' && /^https:\\/\\//i.test(u)),
+      image: (p.images || []).find(u => typeof u === 'string' && u.startsWith('https://')),
       href: crawlProductLink(sl(p.id))
     }));
     const cards = renderHomeGridFallback(picks, { limit: 8 });
