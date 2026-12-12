@@ -324,7 +324,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "safe-use-of-rat-bait-around-pets-and-children-kenya",
@@ -365,7 +366,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "signs-of-termites-in-house-and-furniture-kenya",
@@ -637,7 +639,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "how-to-buy-agrovet-products-safely-online-kenya",
@@ -678,7 +681,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "pest-and-disease-scouting-on-small-farms-kenya",
@@ -698,7 +702,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "storing-agrochemicals-safely-on-the-farm-kenya",
@@ -718,7 +723,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "choosing-poultry-feed-for-layers-and-broilers-kenya",
@@ -738,7 +744,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "how-to-store-animal-feed-and-avoid-mould-kenya",
@@ -758,7 +765,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "what-are-premixes-and-why-farmers-use-them-kenya",
@@ -860,7 +868,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "pest-control-checklist-for-new-businesses-kenya",
@@ -901,7 +910,8 @@
         "/products.html",
         "/blog/how-to-order-and-pay-by-mpesa-online-kenya.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "note": "post already exists"
     },
     {
       "slug": "how-to-pay-for-pest-control-products-with-mpesa-kenya",
@@ -1026,7 +1036,8 @@
         "/c/seeds-seedlings.html",
         "/c/agrovet.html"
       ],
-      "status": "pending"
+      "status": "drafted",
+      "drafted": "2026-12-12"
     },
     {
       "slug": "protective-gear-for-spraying-chemicals-kenya",
