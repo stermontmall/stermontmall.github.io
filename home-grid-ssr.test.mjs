@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderHomeGridFallback, normalizeHomepageCwvMarkup } from './home-grid-ssr.mjs';
+import { renderHomeGridFallback, normalizeHomepageCwvMarkup, rankHomepageProducts } from './home-grid-ssr.mjs';
 const rows = [
   { name: 'Sprayer & <Nozzle>', price: 1250, stock: 9, href: 'https://stermontarcade.co.ke/?product=spray-1', image: 'https://images.example/spray.webp' },
   { name: 'Sold Out Item', price: 500, stock: 0, href: 'https://stermontarcade.co.ke/?product=sold-out' },
@@ -19,6 +19,14 @@ assert.match(html, /width="320" height="320" loading="lazy"/, 'homepage product 
 assert.doesNotMatch(html, /Sold Out Item|Unknown Stock Item|Unsafe Link/);
 assert.equal(renderHomeGridFallback(rows, { limit: 0 }), '');
 console.log('OK: homepage SSR eligibility, canonical static product URLs, escaping and KES prices');
+const ranked = rankHomepageProducts([
+  { name: 'Television', price: 12000, stock: 2, priority_score: 100, featured: true, categories: { slug: 'televisions' }, images: ['https://images.example/tv.webp'] },
+  { name: 'SCUD 5 WP 100g', price: 650, stock: 10, priority_score: 20, featured: false, categories: { slug: 'pest-control-fumigation' }, images: ['https://images.example/scud.webp'] },
+  { name: 'Fertilizer', price: 900, stock: 3, priority_score: 15, featured: false, categories: { slug: 'fertilizers' }, images: ['https://images.example/fertilizer.webp'] }
+]);
+assert.deepEqual(ranked.map(p => p.name), ['SCUD 5 WP 100g', 'Fertilizer', 'Television'], 'pest-control and agrovet products must precede general merchandise');
+console.log('OK: topical pest-control and agrovet products rank ahead of general merchandise');
+
 
 const initialHome = '<p id="grid-empty" class="text-center" hidden>No products match these filters.</p><img src="/assets/stermont-christmas-2027.svg" width="1600" height="720" fetchpriority="high"><div id="qb-sizes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><div id="pp-sizes" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div></head>';
 const normalHome = normalizeHomepageCwvMarkup(initialHome);
