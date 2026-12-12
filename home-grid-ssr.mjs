@@ -36,6 +36,29 @@ export function normalizeHomepageCwvMarkup(html) {
   return out;
 }
 
+const HOMEPAGE_PRIORITY_CATEGORIES = new Set([
+  'pest-control-fumigation', 'crop-insecticides', 'sprayers-equipment',
+  'poultry-dairy-equipment', 'farm-garden-tools', 'veterinary-drugs',
+  'animal-feeds', 'fertilizers', 'bird-control', 'termite-control',
+  'bed-bug-killers', 'cockroach-ant-killers', 'rodent-control',
+  'mosquito-fly-control', 'fungicides', 'herbicides', 'seeds'
+]);
+
+/** Rank available products so the homepage leads with pest-control and agrovet stock. */
+export function rankHomepageProducts(products) {
+  if (!Array.isArray(products)) return [];
+  return products.filter(p => p && p.name && Number(p.stock) > 0 && Number(p.price) > 0 &&
+    Array.isArray(p.images) && p.images.some(u => typeof u === 'string' && /^https:\/\//i.test(u)))
+    .slice().sort((a, b) => {
+      const topical = p => HOMEPAGE_PRIORITY_CATEGORIES.has(String(p.categories?.slug || '').toLowerCase()) ? 1 : 0;
+      return topical(b) - topical(a) ||
+        Number(b.priority_score || 0) - Number(a.priority_score || 0) ||
+        Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+        (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0) ||
+        String(a.name).localeCompare(String(b.name));
+    });
+}
+
 export function renderHomeGridFallback(products, { limit = 8 } = {}) {
   if (!Array.isArray(products) || !Number.isInteger(limit) || limit < 1) return '';
   return products
