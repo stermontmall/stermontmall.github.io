@@ -17238,5 +17238,53 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/23.-Touchdown-Forte-500-SC.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "acetak-top-700-wg-5g-official-v8-20261213",
+    "source": "https://kenagroeastafrica.com/product/acetak-top-700wg-insecticide/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/acetak-top-700-wg-5g-official-v8-20261213_41YCmmiVt.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/acetak-top-700-wg-5g-official-v8-20261213_41YCmmiVt.jpg",
+    "width": 2084,
+    "height": 2084,
+    "bytes": 329260,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://kenagroeastafrica.com/wp-content/uploads/2022/07/Acetak-Top-01-min.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "herbikill-200-sl-1l-official-v8-20261213",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Herbikill%C2%AE-200SL-600x600.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/herbikill-200-sl-1l-official-v8-20261213_LlhGDcuTe.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/herbikill-200-sl-1l-official-v8-20261213_LlhGDcuTe.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 26336,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Herbikill%C2%AE-200SL-600x600.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "galigan-240-ec-1l-official-v8-20261213",
+    "source": "https://www.adama.com/east-africa/sites/adama_east_africa/files/styles/product_header_image_desktop/public/product-images/GALIGAN-ken--M_tcm141-75950.png?itok=sEBZ_ryK",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/galigan-240-ec-1l-official-v8-20261213_66ni4CN8O.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/galigan-240-ec-1l-official-v8-20261213_66ni4CN8O.jpg",
+    "width": 351,
+    "height": 400,
+    "bytes": 8545,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.adama.com/east-africa/sites/adama_east_africa/files/styles/product_header_image_desktop/public/product-images/GALIGAN-ken--M_tcm141-75950.png?itok=sEBZ_ryK",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
