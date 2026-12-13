@@ -16992,5 +16992,11 @@
     "source": "https://www.jumia.co.ke/superman-flycatcher-sticky-tap-for-mechanical-restraining-of-houseflies-323702281.html",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "horiver-wetstick-yellow-10pcs",
+    "source": "https://www.koppert.co.ke/content/_processed_/f/d/csm_Horiver_Wetstick_dab3f22e00.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
