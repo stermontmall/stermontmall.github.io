@@ -1525,3 +1525,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: publish four PCPB-registered public-health pest-control packs (2026-12-10).
 
 // V8 catalogue rebuild requested after publishing STM-002777–STM-002779 on 2026-12-10.
+
+// V8 catalogue rebuild trigger: publish active Horiver Drystick fly-catcher product from Neon (2026-12-13).
