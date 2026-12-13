@@ -17394,5 +17394,17 @@
     "source": "https://www.syngenta.co.za/product/crop-protection/touchdown-forte",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "ampligo-150-zc-100ml-official-v8-20261213",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/ampligo",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "engeo-247-sc-100ml-official-v8-20261213",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/engeo-247-sc",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
