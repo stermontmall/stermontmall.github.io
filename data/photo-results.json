@@ -17388,5 +17388,11 @@
     "image_source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Pyracopp.svg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "touchdown-forte-500-sl-1l-syngenta-alternate-v8-20261213",
+    "source": "https://www.syngenta.co.za/product/crop-protection/touchdown-forte",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
