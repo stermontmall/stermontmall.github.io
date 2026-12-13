@@ -17286,5 +17286,21 @@
     "image_source": "https://www.adama.com/east-africa/sites/adama_east_africa/files/styles/product_header_image_desktop/public/product-images/GALIGAN-ken--M_tcm141-75950.png?itok=sEBZ_ryK",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "shotgun-20-sp-100g-official-v8-20261213",
+    "source": "https://oshochem.com/wp-content/uploads/2023/11/Shotgun.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/shotgun-20-sp-100g-official-v8-20261213_fLh84YHGY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/shotgun-20-sp-100g-official-v8-20261213_fLh84YHGY.jpg",
+    "width": 402,
+    "height": 589,
+    "bytes": 66368,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Shotgun.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
