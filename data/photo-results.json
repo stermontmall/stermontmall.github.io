@@ -16998,5 +16998,21 @@
     "source": "https://www.koppert.co.ke/content/_processed_/f/d/csm_Horiver_Wetstick_dab3f22e00.jpg",
     "ok": false,
     "error": "source page HTTP 404"
+  },
+  {
+    "name": "horiver-drystick-sticky-traps-10-pack",
+    "source": "https://www.koppert.co.ke/horiver-drystick/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-drystick-sticky-traps-10-pack_8dih0gswJ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-drystick-sticky-traps-10-pack_8dih0gswJ.jpg",
+    "width": 1279,
+    "height": 1280,
+    "bytes": 150887,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.koppert.co.ke/content/_processed_/a/c/csm_Horiver_Drystick_yellow_10x25_-_Monitoring_-_Product_-_Koppert_53d2d2b3aa.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
