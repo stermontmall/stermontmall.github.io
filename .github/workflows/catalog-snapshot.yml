@@ -1,0 +1,46 @@
+# Stermont Arcade - keeps catalog-snapshot.json fresh.
+# The mobile shell falls back to this file when Neon is unreachable or over quota, so it has to hold the whole current catalogue.
+# Runs once a night (03:40 Nairobi time) or on demand. It commits only when the data changed, and the script refuses to
+# write a snapshot that has far fewer products than expected (see scripts/refresh-catalog-snapshot.mjs).
+# Needs the NEON_DATABASE_URL secret (same one the other workflows use).
+name: Refresh catalog snapshot
+
+on:
+  schedule:
+    - cron: '40 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install Neon driver
+        run: npm install --no-save @neondatabase/serverless
+      - name: Rebuild catalog-snapshot.json from Neon
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: node scripts/refresh-catalog-snapshot.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- catalog-snapshot.json; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog-snapshot.json
+          git commit -m "Refresh catalog-snapshot.json from Neon"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
