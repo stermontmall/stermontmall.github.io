@@ -19004,5 +19004,27 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2026/05/placeholder-img.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "spirometer-500-sc-50ml-v8-20261214-b5-alt3",
+    "source": "https://www.kilimall.co.ke/listing/1001802284-Spirometer-500-SC-50ml",
+    "ok": false,
+    "error": "blocked competitor photo source: www.kilimall.co.ke"
+  },
+  {
+    "name": "growprid-700-wdg-1kg-v8-20261214-b5-alt1",
+    "source": "https://growmate.ke/growmate-product/growprid-700-wdg/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/growprid-700-wdg-1kg-v8-20261214-b5-alt1_jcvR09j9G.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/growprid-700-wdg-1kg-v8-20261214-b5-alt1_jcvR09j9G.jpg",
+    "width": 300,
+    "height": 200,
+    "bytes": 5926,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Growprid-700-WG-1.svg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
