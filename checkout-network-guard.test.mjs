@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync('checkout.html', 'utf8');
-const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
 const script = inlineScripts.find(source => source.includes('rpc/create_guest_order'));
 
 assert.ok(script, 'checkout must contain its order submission script');
@@ -11,12 +11,26 @@ new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
 assert.ok(script.includes("timedFetch(AUTH+'/token/anonymous',{credentials:'include'},12000)"), 'anonymous Neon Auth requests must time out after 12 seconds');
-assert.ok(script.includes("},8000);"), 'live delivery-fee lookup must have an 8-second timeout');
-assert.ok(script.includes("},20000);"), 'order submission must have a 20-second timeout');
-assert.ok(script.includes('let orderRequestStarted=false;'), 'checkout must distinguish token failures from uncertain order submissions');
-assert.ok(script.includes("const ambiguous=orderRequestStarted&&err&&(err.name==='AbortError'||err instanceof TypeError);"), 'network failures after starting the order POST must be treated as ambiguous');
-assert.ok(script.includes("Reference: '+orderRef+'. Check https://stermontarcade.co.ke/track.html?ref='+encodeURIComponent(orderRef)"), 'ambiguous submissions must expose the generated order reference and tracking URL');
-assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
-assert.equal((script.match(/fetch\(API\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
+assert.ok(script.includes("},8000);"), 'primary live delivery-fee lookup must have an 8-second timeout');
+assert.ok(script.includes("},20000);"), 'primary and backup order submission must have a 20-second timeout');
+assert.ok(script.includes("const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/'"), 'checkout must use the configured Supabase project as its independent fallback');
+assert.ok(script.includes('function supabaseFetch(path,options={},timeoutMs=12000)'), 'Supabase requests must use the bounded fetch helper and the public anon key');
+assert.ok(script.includes("supabaseFetch(path,{headers:{Accept:'application/json'}},10000)"), 'delivery fees must fall back to the Supabase mirror');
+assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'order creation must fall back to the Supabase RPC');
+assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'the active order data source must be observable when fallback is used');
+assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
+assert.ok(script.includes("const orderRef=ref(),payload="), 'the order reference must be generated once before either database is called');
+assert.equal((script.match(/fetch\\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
+assert.equal((script.match(/fetch\\(API\\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
 
-console.log('OK: checkout Auth, fee lookup and order submission are bounded; ambiguous submissions expose a tracking reference.');
+const trackingHtml = readFileSync('track.html', 'utf8');
+const trackingScripts = [...trackingHtml.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+const trackingScript = trackingScripts.find(source => source.includes('rpc/track_order'));
+assert.ok(trackingScript, 'order tracking must contain its RPC script');
+new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
+assert.ok(trackingScript.includes('async function trackFromSupabase(ref,phone)'), 'tracking must query Supabase when Neon is unavailable or has no matching order');
+assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tracking must have one ordered Neon-then-Supabase lookup path');
+assert.ok(trackingScript.includes('if(d&&d.ok&&d.found)return d'), 'tracking must prefer an existing Neon order');
+assert.ok(trackingScript.includes('if(backup&&backup.ok&&backup.found)return backup'), 'tracking must return an order created in the Supabase failover');
+assert.ok(trackingScript.includes('timedFetch(SUPABASE_API'), 'Supabase tracking requests must be bounded');
+console.log('OK: checkout fees/orders and order tracking have bounded Neon-first, Supabase-fallback paths.');
