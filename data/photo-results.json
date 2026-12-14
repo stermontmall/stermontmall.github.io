@@ -17406,5 +17406,11 @@
     "source": "https://www.syngenta.co.ke/product/crop-protection/engeo-247-sc",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "ampligo-150-zc-100ml-syngenta-official-pack-v8-20261214",
+    "source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/syn_full_width_scale/public/media/image/2019/03/12/final_ampligo_100ml_pack.png?itok=DQ7d-mgE",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
