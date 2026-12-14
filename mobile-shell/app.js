@@ -96,12 +96,9 @@ async function getStorefrontToken() {
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 async function supabaseStorefrontFetch(path) {
-  // Neon exposes a filtered storefront_products view; the mirror uses public.products
-  // with the same columns and an active=true filter.
-  let fallbackPath = String(path).replace(/^storefront_products(?=\?)/, 'products');
-  if (fallbackPath.startsWith('products?') && !/[?&]active=/.test(fallbackPath)) {
-    fallbackPath += '&active=eq.true';
-  }
+  // Neon and Supabase expose the same safe, active-only storefront_products view.
+  // Supabase deliberately does not grant browser access to the underlying products table.
+  const fallbackPath = String(path);
   return fetchWithTimeout(SUPABASE_REST + fallbackPath, {
     headers: {
       apikey: SUPABASE_ANON_KEY,
