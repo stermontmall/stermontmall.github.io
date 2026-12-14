@@ -94,10 +94,10 @@ async function getStorefrontToken() {
 // Supabase is the independent database failover. Its public anon key is safe to ship in
 // browser code; RLS limits these requests to active storefront rows. Never use a service-role key here.
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXV mcm1z bmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8'.replace(/\\s/g, '');
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 async function supabaseStorefrontFetch(path) {
-  // Neon exposes a filtered storefront_products view; the mirror uses the same public.products
-  // rows plus active=true. Keep all requested columns and filters unchanged.
+  // Neon exposes a filtered storefront_products view; the mirror uses public.products
+  // with the same columns and an active=true filter.
   let fallbackPath = String(path).replace(/^storefront_products(?=\\?)/, 'products');
   if (fallbackPath.startsWith('products?') && !/[?&]active=/.test(fallbackPath)) {
     fallbackPath += '&active=eq.true';
