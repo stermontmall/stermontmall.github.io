@@ -15,6 +15,11 @@ for (const [file, item] of Object.entries(SAFE_META)) {
   assert.doesNotMatch(item.description, /#1|top-rated|guaranteed|certified|best price/i);
   n += 6;
 }
+const netting2m = 'uv-stabilized-garden-bird-squirrel-protection-netting-2m-x-5m.html';
+const netting4m = 'uv-stabilized-garden-bird-squirrel-protection-netting-4m-x-10m.html';
+assert.match(SAFE_META[netting2m].description, /2m x 5m/); n++;
+assert.match(SAFE_META[netting4m].description, /4m x 10m/); n++;
+assert.notEqual(SAFE_META[netting2m].description, SAFE_META[netting4m].description); n++;
 for (const file of ['hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html', 'hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html', 'samsung-galaxy-a06-4gb-ram-64gb.html']) {
   assert.ok(SAFE_META[file].description.length >= 145 && SAFE_META[file].description.length <= 155, 'safe product meta description must meet the configured 145–155 character range: ' + file);
   n++;
