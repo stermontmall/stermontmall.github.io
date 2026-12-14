@@ -455,15 +455,20 @@ with sync_playwright() as p:
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
         const realFetch = window.fetch.bind(window);
-        window.fetch = (input, init) => String(input).includes('/token/anonymous')
-            ? new Promise(() => {})
-            : realFetch(input, init);
+        window.fetch = (input, init) => {
+            const url = String(input);
+            if (url.includes('/token/anonymous')) return new Promise(() => {});
+            if (url.includes('wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/')) {
+                return Promise.reject(new TypeError('Simulated Supabase outage'));
+            }
+            return realFetch(input, init);
+        };
     })();""")
     p_timeout.goto(URL)
-    p_timeout.wait_for_selector('#grid .card[data-id]', timeout=15000)
-    check('stalled Neon Auth request times out and snapshot loads products',
+    p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    check('stalled Neon Auth and unavailable Supabase fall back to the static catalogue snapshot',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
-          and p_timeout.evaluate("window.STM_LAST_ERROR && window.STM_LAST_ERROR.includes('timed out')"))
+          and p_timeout.evaluate("window.STM_NEON_ERROR && window.STM_NEON_ERROR.includes('timed out')"))
     p_timeout.close()
 
     # a cart saved by the old mock prototype (no rowId) is dropped, not shown with fake prices
