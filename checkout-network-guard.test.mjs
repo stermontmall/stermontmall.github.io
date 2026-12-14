@@ -40,7 +40,7 @@ assert.ok(syncScript.includes("upsert('orders', 'ref', orders)"), 'order mirror 
 assert.ok(syncScript.includes('FROM public.order_events ORDER BY created_at,order_ref'), 'order tracking history must also be mirrored');
 assert.ok(syncScript.includes("upsert('order_events', 'order_ref,stage,created_at', safeEvents)"), 'order event mirroring must be idempotent');
 assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must page beyond the first 1,000 orders');
-const eventMigration = readFileSync('migrations/2026-12-14-supabase-order-event-mirror.sql', 'utf8');
+const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
 console.log('OK: checkout fees/orders and order tracking have bounded Neon-first, Supabase-fallback paths.');
