@@ -1006,3 +1006,12 @@ touchdown-forte-500-sl-1l-syngenta-alternate-v8-20261213|https://www.syngenta.co
 ampligo-150-zc-100ml-official-v8-20261213|https://www.syngenta.co.ke/product/crop-protection/ampligo
 engeo-247-sc-100ml-official-v8-20261213|https://www.syngenta.co.ke/product/crop-protection/engeo-247-sc
 ampligo-150-zc-100ml-syngenta-official-pack-v8-20261214|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/syn_full_width_scale/public/media/image/2019/03/12/final_ampligo_100ml_pack.png?itok=DQ7d-mgE
+match-050-ec-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/match-050-ec/
+jackpot-50-ec-1l-v8-20261214|https://agriguardagrovet.co.ke/product/jackpot-50-ec/
+hektor-100ec-1l-v8-20261214|https://agriguardagrovet.co.ke/product/hektor-100ec-1l/
+chariot-500-ec-1l-v8-20261214|https://agriguardagrovet.co.ke/product/chariot-500-ec/
+rodazim-50-sc-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/rodazim-50-sc/
+triger-5-ec-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/triger-5-ec-100ml/
+sussita-50ec-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/sussita-50ec-100ml/
+betafos-263-ec-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/betafos-263-ec/
+golan-super-200-sl-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/golan-super-200-sl/
