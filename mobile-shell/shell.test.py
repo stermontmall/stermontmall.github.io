@@ -49,6 +49,8 @@ ROWS += [row('incomplete-a', 24, 'Incomplete Pack Test A', 500, 500, group='inco
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
 FAIL = [False]
+SUPABASE_AVAILABLE = [False]
+SUPABASE_REQUESTS = []
 # Products the Deals badge should count: in stock, lowest size has an old price above its price. 19 = hot plate, Garden Hose Connector Set (one folded product),
 # 4 garden hose sprays (outdoor-3 has no old price), the powder, 8 phones, Garden Gloves, 3 kitchen items; the sold-out item and Watering Can do not count.
 DEALS_EXPECTED = 19
@@ -113,6 +115,40 @@ def on_neon(route):
         'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
     })
 
+def on_supabase(route):
+    origin = URL.rstrip('/')
+    if route.request.method == 'OPTIONS':
+        return route.fulfill(status=204, headers={
+            'access-control-allow-origin': origin,
+            'access-control-allow-credentials': 'true',
+            'access-control-allow-methods': 'GET, POST, OPTIONS',
+            'access-control-allow-headers': 'apikey, Authorization, Content-Type',
+            'vary': 'Origin'
+        })
+    url = route.request.url
+    SUPABASE_REQUESTS.append(url)
+    headers = {'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'}
+    if not SUPABASE_AVAILABLE[0]:
+        return route.fulfill(status=503, content_type='application/json', body='{"message":"standby fixture unavailable"}', headers=headers)
+    if '/categories?' in url:
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(CATS_FIX), headers=headers)
+    if '/storefront_products?' in url:
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(ROWS), headers=headers)
+    if '/delivery_fees?' in url:
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps([
+            {'county':'Nairobi','region':'Nairobi & surroundings','fee':300,'eta':'Same or next day','sort':1}
+        ]), headers=headers)
+    if '/rpc/create_guest_order' in url:
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps({
+            'ok':True,'ref':'STM-TESTSUPA1','subtotal':1800
+        }), headers=headers)
+    if '/rpc/track_order' in url:
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps({
+            'ok':True,'found':True,'ref':'STM-TESTSUPA1','status':'pending','stage':'pending','method':'pickup',
+            'subtotal':1800,'items':[{'name':'Kettle 1.8L','qty':1}],'events':[]
+        }), headers=headers)
+    return route.fulfill(status=404, content_type='application/json', body='{"message":"unmocked standby request"}', headers=headers)
+
 def mock_network(ctx):
     # Safety: checkout regression tests must never send real customer or staff emails.
     # Intercept all outbound email-provider requests at the browser context boundary.
@@ -143,6 +179,7 @@ def mock_network(ctx):
     ctx.route('**/rest/v1/rpc/get_store_catalog*', on_rest)  # legacy fixture compatibility
     ctx.route('**/rest/v1/products*', on_rest)
     ctx.route('**/rest/v1/categories*', on_rest)
+    ctx.route('https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
     for host in ('https://www.googletagmanager.com/**', 'https://cdn.jsdelivr.net/**', 'https://www.google-analytics.com/**', 'https://*.google-analytics.com/**'):
         ctx.route(host, lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))   # analytics.js loads these in production; the sandbox has no internet
     ctx.route('**/rest/v1/stock*', lambda r: serve(r, []))
@@ -834,6 +871,34 @@ with sync_playwright() as p:
     FAIL[0] = False
     c17.close()
 
+    # Neon quota fallback: the Supabase standby supplies the catalogue when it is reachable.
+    SUPABASE_REQUESTS.clear()
+    SUPABASE_AVAILABLE[0] = True
+    FAIL[0] = True
+    c20 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block'); mock_network(c20)
+    p20 = c20.new_page(); e20 = []; p20.on('pageerror', lambda e: e20.append(str(e)))
+    p20.goto(URL); p20.wait_for_selector('#grid .card[data-id]', timeout=15000)
+    check('Neon 402 quota failover hydrates the shop from Supabase', p20.locator('#grid .card[data-id]').count() >= 8 and any('/storefront_products?' in u for u in SUPABASE_REQUESTS) and any('/categories?' in u for u in SUPABASE_REQUESTS), {'cards':p20.locator('#grid .card[data-id]').count(),'requests':SUPABASE_REQUESTS[:3]})
+    check('Supabase catalogue failover has no JavaScript errors', not e20, e20[:3])
+    c20.close()
+
+    # Checkout also falls back after a definitive Neon 402; the standby order is queued.
+    SUPABASE_REQUESTS.clear()
+    c21 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block'); mock_network(c21)
+    p21 = c21.new_page(); e21 = []; p21.on('pageerror', lambda e: e21.append(str(e)))
+    p21.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
+    p21.goto(URL); p21.wait_for_selector('#grid .card[data-id]', timeout=15000)
+    p21.locator('#bottom-nav [data-tab="cart"]').click(); p21.locator('#checkout').click()
+    co21 = p21.frame_locator('#checkout-frame'); co21.locator('#items .item').first.wait_for(timeout=15000)
+    co21.locator('#name').fill('Test Customer'); co21.locator('#phone').fill('0712345678')
+    co21.locator('.seg label', has_text='Pickup').click(); co21.locator('#paycode').fill('ABCD1234'); co21.locator('#payamount').fill('1800')
+    co21.locator('#submit').click(); co21.locator('#success:not(.hidden)').wait_for(timeout=12000)
+    check('checkout queues an order in Supabase after Neon returns 402', 'safely queued' in co21.locator('#success .muted').inner_text() and any('/rpc/create_guest_order' in u for u in SUPABASE_REQUESTS), SUPABASE_REQUESTS[-4:])
+    check('Supabase checkout failover has no JavaScript errors', not e21, e21[:3])
+    c21.close()
+    FAIL[0] = False
+    SUPABASE_AVAILABLE[0] = False
+
     # Direct product routes must paint the published product before loading/building the full catalogue.
     c19 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block')
     mock_network(c19)
@@ -869,7 +934,9 @@ with sync_playwright() as p:
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
-    check('checkout submits orders through Neon without a Supabase endpoint', 'rpc/create_guest_order' in co and '.supabase.co' not in co)
+    check('checkout supports Neon-first and Supabase standby order submission with a publishable key only', 'rpc/create_guest_order' in co and 'wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/' in co and 'sb_publishable_' in co and 'sb_secret_' not in co and 'service_role' not in co)
+    track = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
+    check('order tracking supports Supabase standby without a privileged key', 'wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/' in track and 'sb_publishable_' in track and 'sb_secret_' not in track and 'service_role' not in track)
     check('no console/page errors or unexpected failed requests', not errors and not failed_requests, {'console_or_page_errors': errors[:3], 'script_404s': script_404s[:5], 'failed_requests': failed_requests[:5]})
     b.close()
 
