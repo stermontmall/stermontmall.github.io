@@ -1084,3 +1084,10 @@ mistress-72wp-500g-v8-20261214-b5|https://kuzaagrochem.com/products/mistress-72w
 funguran-oh-50wp-500g-v8-20261214-b5|https://kuzaagrochem.com/products/funguran-oh-50wp-500g-433
 ridomil-gold-mz-68wg-50g-v8-20261214-b5|https://kuzaagrochem.com/products/ridomilgold-50g-439
 isacop-50wp-500g-v8-20261214-b5|https://agropests.com/products/isacop-50wp-copper-500g
+actellic-gold-dust-200g-v8-20261214-b5-alt1|https://agriguardagrovet.co.ke/insecticides/
+actellic-super-dust-200g-v8-20261214-b5-alt1|https://agriguardagrovet.co.ke/insecticides/
+gradometor-480ec-50ml-v8-20261214-b5-alt1|https://agriguardagrovet.co.ke/product-category/termiticides/
+gradometor-480ec-100ml-v8-20261214-b5-alt1|https://agriguardagrovet.co.ke/product-category/termiticides/
+gradometor-480ec-500ml-v8-20261214-b5-alt1|https://agriguardagrovet.co.ke/product-category/termiticides/
+polysil-25ml-v8-20261214-b5-alt1|https://kuzaagrochem.com/products/polysil-25ml
+isacop-50wp-500g-v8-20261214-b5-alt1|https://agrijibu.co.ke/isacop-50-wp/
