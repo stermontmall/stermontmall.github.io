@@ -33,4 +33,14 @@ assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tra
 assert.ok(trackingScript.includes('if(d&&d.ok&&d.found)return d'), 'tracking must prefer an existing Neon order');
 assert.ok(trackingScript.includes('if(backup&&backup.ok&&backup.found)return backup'), 'tracking must return an order created in the Supabase failover');
 assert.ok(trackingScript.includes('timedFetch(SUPABASE_API'), 'Supabase tracking requests must be bounded');
+
+const syncScript = readFileSync('scripts/sync-neon-to-supabase.mjs', 'utf8');
+assert.ok(syncScript.includes('FROM public.orders ORDER BY created_at,ref'), 'hourly backup must mirror existing Neon orders to Supabase');
+assert.ok(syncScript.includes("upsert('orders', 'ref', orders)"), 'order mirror must reconcile by stable order reference');
+assert.ok(syncScript.includes('FROM public.order_events ORDER BY created_at,order_ref'), 'order tracking history must also be mirrored');
+assert.ok(syncScript.includes("upsert('order_events', 'order_ref,stage,created_at', safeEvents)"), 'order event mirroring must be idempotent');
+assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must page beyond the first 1,000 orders');
+const eventMigration = readFileSync('migrations/2026-12-14-supabase-order-event-mirror.sql', 'utf8');
+assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
+
 console.log('OK: checkout fees/orders and order tracking have bounded Neon-first, Supabase-fallback paths.');
