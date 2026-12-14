@@ -1,12 +1,17 @@
 // Regression guard for the Neon -> Supabase -> static-snapshot storefront fallback.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const app = readFileSync('mobile-shell/app.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
 const routeLoader = readFileSync('shell-route-loader.js', 'utf8');
 const checkout = readFileSync('checkout.html', 'utf8');
 const tracking = readFileSync('track.html', 'utf8');
+new vm.Script(app, { filename: 'mobile-shell/app.js' });
+const trackingScript = tracking.split('<script>').map(source => source.split('</script>')[0]).find(source => source.includes('rpc/track_order'));
+assert.ok(trackingScript, 'tracking page must expose its tracking RPC handler');
+new vm.Script(trackingScript, { filename: 'track-inline.js' });
 
 assert.match(app, /const SUPABASE_REST = 'https:\/\/wuuufrmsngawrmgxzlfm\.supabase\.co\/rest\/v1\//);
 assert.match(app, /SUPABASE_PUBLIC_KEY = 'sb_publishable_/);
