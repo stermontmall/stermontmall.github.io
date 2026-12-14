@@ -1,3 +1,4 @@
+// V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002817–STM-002835 on 2026-12-14.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002797–STM-002816 on 2026-12-14.
 // V8 catalogue rebuild requested after publishing STM-002796 Shotgun 20% SP 100g on 2026-12-13.
 // V8 catalogue publication refresh: publish No MoZZies Natural Mosquito Repellent Patches 20 Pack STM-002792 (2026-12-11).
