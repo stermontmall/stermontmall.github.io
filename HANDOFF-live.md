@@ -1,3 +1,19 @@
+## 2026-12-14 10:50 (Africa/Nairobi) — Supabase standby failover repair (in progress)
+
+- Goal: Neon remains the primary database and V8 publishing source. Supabase project `stermont-fallback` (`wuuufrmsngawrmgxzlfm`) is the standby catalogue/order queue so the storefront can keep browsing and accept orders if Neon quota/availability fails.
+- Done — project check: Supabase is `ACTIVE_HEALTHY`. Initial Supabase state had 1,006 product rows (990 active), 0 categories, all 1,006 product category IDs NULL, and RLS enabled without public product/category policies. Existing sync function omitted categories/category_id.
+- Done — Neon least-privilege fix: granted `supabase_sync` SELECT on `public.categories` and added its read-only RLS policy. It already had read access to products/delivery fees and insert/read access to orders.
+- Done — Supabase migration `repair_catalog_failover_sync_and_rls`: syncs categories before products, copies product category IDs and storefront metadata, retains the last good copy on failed sync, adds category foreign keys/indexes, active-only product/category RLS policies, and column-level public read grants. Cost and internal attributes remain unavailable to public clients. Authenticated users were removed from the public guest-order/tracking RPC grants; anonymous checkout/tracking remains intentional.
+- Done — Supabase migration `add_safe_storefront_products_view`: created a `security_invoker` `storefront_products` view matching Neon’s safe storefront projection and grants only the view to public clients.
+- Done — manual sync returned `ok: 1006 products (990 active), 94 categories, 47 fees`. Anonymous-role SQL probe returned 990 storefront products, 94 active categories, and 47 delivery fees. All Neon product rows have non-null category IDs.
+- Done — created branch `fix/supabase-neon-failover`. Updated `mobile-shell/app.js` to try Neon first, Supabase second, and `catalog-snapshot.json` third. Updated cache references to `app.js?v=65` in `index.html` and `shell-route-loader.js`.
+- Done — updated `checkout.html`: delivery fees read from Neon then Supabase; order creation uses Supabase only if Neon Auth fails before POST or Neon returns definitive pre-processing statuses 401/402/403/429. Network timeout/connection errors after a Neon POST are treated as ambiguous and are NOT retried to avoid duplicate orders. Supabase standby orders are queued for the existing 5-minute push-to-Neon job.
+- Done — updated `track.html` to check Supabase if Neon is unavailable or does not yet have the order. Updated `checkout-network-guard.test.mjs`, added `mobile-shell/supabase-fallback.test.mjs`, and wired the new regression guard into `.github/workflows/branch-verify.yml`.
+- Done — updated `CLAUDE.md`: V8 product publishing and price/stock writes remain Neon-only; Supabase is standby only.
+- In progress: run checkout/failover source tests and the full branch verification workflow; inspect Supabase security advisors after changes.
+- Next: run `node checkout-network-guard.test.mjs && node mobile-shell/supabase-fallback.test.mjs`; then verify the GitHub `Verify branch build (no deploy)` run for `fix/supabase-neon-failover`. Do not edit generated `/p/`, `/c/`, `/guides/`, `blog/index.html`, `sitemap*.xml`, or `.github/workflows/product-pages.yml`. Merge/deploy only after tests pass.
+- Cron remains enabled in Supabase: `failover-catalog-pull` every 6 hours; `failover-orders-push` every 5 minutes. The catalogue sync uses Neon as source and keeps the last good Supabase copy if Neon quota is exhausted.
+
 ## 2026-12-14 (Africa/Nairobi) — V8 agrochemicals & pest-control batch 1 (20 products)
 
 - Done: Read the live Neon `public.publishing_rules` Version 8 rule and repo mirror; used Neon `stermont` only (no Supabase).
