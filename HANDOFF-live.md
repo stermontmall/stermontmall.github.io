@@ -1012,3 +1012,13 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Added 19 `admin_audit_log` publication entries (IDs 2318–2336).
 - Triggered the static catalogue rebuild by a comment-only marker in `generate-products.mjs`; no generated `/p/`, `/c/`, `/guides/`, sitemap files, or product workflow definitions were edited.
 - Rebuild and Pages deployment must be checked before calling the new product URLs live on the static site. The database records are active; sitemap inclusion and deployed product-page confirmation are pending.
+
+
+## 2026-12-14 — V8 batch 2 final deployment verification
+- Final batch 2 count: 19/19 active and verified in Neon, codes STM-002817–STM-002835. Every row has stock 1000, low_at 50, one ImageKit URL, selling price equal to `public.price_4tier(cost)`, and exactly one publication audit row.
+- Static build [49223974169](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49223974169) completed successfully. All page-generation, canonical/robots, product-page guard, Version 8 static-link graph and 3+ inbound-link checks passed.
+- All 19 generated `/p/<slug>.html` files were fetched from the repository and checked for page title/canonical; all 19 URLs are present in `sitemap-products.xml` and all 19 product IDs are present in `product-names.json`.
+- GitHub Pages deployment [49224153673](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49224153673) completed successfully.
+- IndexNow step completed successfully in the product-page build. Google sitemap ping [49224162077](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49224162077) completed successfully.
+- Separate `Publish split SEO sitemaps` workflow [49224120501](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49224120501) failed at its commit step; this did not prevent the product-page build, Pages deployment, 19 product URLs in `sitemap-products.xml`, or successful Google sitemap ping. Review that separate workflow if split-sitemap maintenance is needed.
+- Campaign total after batches 1 and 2: 39/400 products (9.75%). Batch 3 should continue with fresh non-duplicate agrochemical and pest-control products.
