@@ -241,20 +241,23 @@ let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the pr
 function loadCatalog() {
   if (!catalogP) {
     const names = fetchWithTimeout('/product-names.json', { cache: 'no-cache' }, 'product names').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-    // Live read from Neon; if the browser cannot reach Neon (CORS, network, outage) use the same-site snapshot so the shop is never empty.
+    // Neon is primary; apiAll/api try Supabase next. The static snapshot is the final safety net.
     const live = Promise.all([apiAll('storefront_products?select=' + PRODUCT_COLS + '&order=id.asc').then(r => r.map(withCover)), api(CAT_Q)]);
     const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot').then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
       .then(d => [d.products.map(withCover), d.categories]);
-    catalogP = live.catch(e => { console.warn('Neon unavailable, using catalog-snapshot.json:', e); window.STM_LAST_ERROR = String(e && e.message || e); return snap().catch(() => { throw e; }); })
-      .then(async ([rows, cats]) => {
-        if (!Array.isArray(rows) || !rows.length || !Array.isArray(cats) || !cats.length) {
-          throw new Error('Catalogue provider returned an incomplete product/category set');
-        }
-        buildCatalog(rows, cats, await names);
-        if (!PRODUCTS.length) throw new Error('Catalogue provider returned no usable products');
-        fullCatalog = true;
-      })
-      .catch(e => { catalogP = null; throw e; });  // a failed load can be retried
+    const build = async ([rows, cats]) => {
+      if (!Array.isArray(rows) || !rows.length || !Array.isArray(cats) || !cats.length) {
+        throw new Error('Catalogue provider returned an incomplete product/category set');
+      }
+      buildCatalog(rows, cats, await names);
+      if (!PRODUCTS.length) throw new Error('Catalogue provider returned no usable products');
+      fullCatalog = true;
+    };
+    catalogP = live.then(build).catch(async e => {
+      console.warn('Neon and Supabase unavailable or incomplete; using catalog-snapshot.json:', e);
+      window.STM_LAST_ERROR = String(e && e.message || e);
+      return build(await snap());
+    }).catch(e => { catalogP = null; throw e; });  // a failed load can be retried  // a failed load can be retried
   }
   return catalogP;
 }
