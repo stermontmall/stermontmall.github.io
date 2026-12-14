@@ -902,7 +902,11 @@ with sync_playwright() as p:
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
-    check('checkout submits orders through Neon without a Supabase endpoint', 'rpc/create_guest_order' in co and '.supabase.co' not in co)
+    check('checkout submits through Neon first and Supabase when Neon is unavailable',
+          "API+'rpc/create_guest_order'" in co and "supabaseFetch('rpc/create_guest_order'" in co)
+    tracking_html = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
+    check('order tracking can read both Neon orders and Supabase failover orders',
+          'async function lookupOrder(ref,phone)' in tracking_html and 'trackFromSupabase(ref,phone)' in tracking_html)
     check('no console/page errors or unexpected failed requests', not errors and not failed_requests, {'console_or_page_errors': errors[:3], 'script_404s': script_404s[:5], 'failed_requests': failed_requests[:5]})
     b.close()
 
