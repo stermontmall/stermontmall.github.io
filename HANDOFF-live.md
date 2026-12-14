@@ -993,3 +993,12 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 
 - Completed: Triggered the catalogue generator through a comment-only V8 rebuild marker in `generate-products.mjs` (commit `52985a21853cc07cc9650511fcf07b0dd1dd1674`). Build product pages run [49219906777](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49219906777) completed successfully. The run's page guard passed; all 20 new canonical product URLs are present in `sitemap-products.xml`, and the sample generated page `/p/acetakill-20-sp-insecticide-20g.html` was verified with a self-canonical URL and index/follow robots. IndexNow step also succeeded.
 - Final result: batch 1 is published in Neon and the static product pages/sitemap have been rebuilt successfully. Total new products in this batch: 20.
+
+
+## 2026-12-14 — V8 agrochemical / pest-control batch 2 photo queue
+- Campaign target: 400 new products, in batches of approximately 20. Batch 1 (STM-002797–STM-002816) remains the only completed/published batch at this checkpoint: 20/400.
+- Checked the live Neon `public.publishing_rules` row for `publish_products` (Version 8) before starting batch 2. Neon remains the source of truth.
+- Rechecked the current Neon catalogue (927 rows) for duplicate product/pack variants and reviewed `product-names.json` and `sitemap-products.xml`. Candidates already present in Neon were excluded.
+- Appended 20 candidate product-page photo sources to `data/photo-queue.txt` (append-only; below the 40-line push cap) in commit `55082017baa65e7bad35d544395489a4d22bb8dd`.
+- ImageKit upload workflow run [49222575270](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49222575270) started on push and was still `in_progress` at the last check, with the runner at checkout. No successful ImageKit results for these 20 candidates had appeared in `data/photo-results.json` yet.
+- No batch 2 product rows have been inserted or activated. Do not count these queued candidates as published. Resume by checking run 49222575270 and the matching 20 entries in `data/photo-results.json`; use only `ok=true` verified ImageKit URLs, then complete the separate Neon insert/activation/audit and static build verification.
