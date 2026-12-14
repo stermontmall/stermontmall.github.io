@@ -53,6 +53,16 @@ export const SAFE_META = Object.freeze({
     canonical: 'https://stermontarcade.co.ke/p/haier-90l-single-door-direct-cool-fridge-black-90-litres.html',
     description: 'Haier 90L single-door direct-cool fridge in black. Check listing details, current availability and delivery options in Kenya; M-Pesa checkout.'
   },
+  'uv-stabilized-garden-bird-squirrel-protection-netting-2m-x-5m.html': {
+    id: 'c11708b6-4bd4-40f5-a620-d010bae2bb1d',
+    canonical: 'https://stermontarcade.co.ke/p/uv-stabilized-garden-bird-squirrel-protection-netting-2m-x-5m.html',
+    description: 'UV-stabilized garden bird and squirrel netting, 2m x 5m. Review the listing details and M-Pesa checkout information for Kenya.'
+  },
+  'uv-stabilized-garden-bird-squirrel-protection-netting-4m-x-10m.html': {
+    id: '8c65296c-7858-4f8f-8bfa-bf2314803748',
+    canonical: 'https://stermontarcade.co.ke/p/uv-stabilized-garden-bird-squirrel-protection-netting-4m-x-10m.html',
+    description: 'UV-stabilized garden bird and squirrel netting, 4m x 10m. Review the listing details and M-Pesa checkout information for Kenya.'
+  },
   'waanzilish-mens-black-feather-casual-sneakers.html': {
     id: 'fd56ccbf-4312-4d40-84b1-63db0343408d',
     canonical: 'https://stermontarcade.co.ke/p/waanzilish-mens-black-feather-casual-sneakers.html',
