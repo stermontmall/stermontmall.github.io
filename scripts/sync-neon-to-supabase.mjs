@@ -69,6 +69,19 @@ try {
   const publishingRules = (await client.query(`
     SELECT key,version,title,content,updated_at FROM public.publishing_rules
   `)).rows;
+  // Mirror existing Neon orders and their public tracking history to the backup database.
+  // The id is intentionally omitted: Supabase keeps its own stable order UUID when an
+  // ambiguous fallback submission with the same ref already exists there.
+  const orders = (await client.query(`
+    SELECT created_at,updated_at,ref,user_id,customer_name,phone,email,method,county,address,notes,
+           items,subtotal,status,stage,handled_at,pay_code,pay_amount,pay_verified,voucher_code,
+           discount,sales_recorded,decline_reason,courier,tracking_code,eta,tracking_note
+    FROM public.orders ORDER BY created_at,ref
+  `)).rows.map(row => ({ ...row, synced_to_neon_at: new Date().toISOString(), neon_sync_error: null }));
+  const orderEvents = (await client.query(`
+    SELECT order_ref,stage,note,public_visible,actor_email,created_at
+    FROM public.order_events ORDER BY created_at,order_ref
+  `)).rows;
 
   if (products.length < 500 || categories.length < 20 || deliveryFees.length < 40) {
     throw new Error('Safety stop: Neon returned unexpectedly small source data (' +
@@ -79,8 +92,30 @@ try {
     categories: await upsert('categories', 'id', categories),
     products: await upsert('products', 'id', products),
     deliveryFees: await upsert('delivery_fees', 'county', deliveryFees),
-    publishingRules: await upsert('publishing_rules', 'key', publishingRules)
+    publishingRules: await upsert('publishing_rules', 'key', publishingRules),
+    orders: 0,
+    orderEvents: 0
   };
+  // Upsert by unique public order reference, not UUID, so a backup-created order
+  // with the same reference is reconciled to the Neon primary without changing its
+  // Supabase UUID or breaking its event foreign keys.
+  counts.orders = await upsert('orders', 'ref', orders);
+  const supabaseOrders = [];
+  for (let offset = 0; ; offset += 1000) {
+    const response = await fetch(supabaseUrl + '/rest/v1/orders?select=ref,id&order=created_at.asc', {
+      headers: { ...headers, Range: offset + '-' + (offset + 999), 'Range-Unit': 'items' }
+    });
+    if (!response.ok) throw new Error('Could not map mirrored order references HTTP ' + response.status + ': ' + (await response.text()).slice(0, 600));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned an invalid order-reference page');
+    supabaseOrders.push(...batch);
+    if (batch.length < 1000) break;
+  }
+  const supabaseOrderIds = new Map(supabaseOrders.map(row => [row.ref, row.id]));
+  const safeEvents = orderEvents
+    .filter(event => supabaseOrderIds.has(event.order_ref))
+    .map(event => ({ ...event, order_id: supabaseOrderIds.get(event.order_ref) }));
+  counts.orderEvents = await upsert('order_events', 'order_ref,stage,created_at', safeEvents);
   const verify = await fetch(supabaseUrl +
     '/rest/v1/products?select=id&active=eq.true&limit=1', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Prefer: 'count=exact' } });
   if (!verify.ok) throw new Error('Supabase verification HTTP ' + verify.status + ': ' + (await verify.text()).slice(0, 600));
@@ -89,7 +124,8 @@ try {
   if (Number.isFinite(activeCount) && activeCount < 500) throw new Error('Supabase active product count unexpectedly low: ' + activeCount);
 
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
-    neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, supabaseActiveProducts: activeCount || null });
+    neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
+    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
 } catch (error) {
