@@ -1,3 +1,15 @@
+## 2026-12-14 (Africa/Nairobi) — V8 agrochemicals & pest-control batch 1 (20 products)
+
+- Done: Read the live Neon `public.publishing_rules` Version 8 rule and repo mirror; used Neon `stermont` only (no Supabase).
+- Done: Duplicate-checked Neon `public.products`, `product-names.json`, and `sitemap-products.xml`; excluded existing products and identical pack sizes.
+- Done: Appended 9 photo-page lines to `data/photo-queue.txt` on main (append-only, below the 40-line push cap). Commit: `e0102fb27ffa9ef6d78386cc6fccd19aa57317c6`.
+- Done: ImageKit upload workflow [49219457512](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49219457512) completed successfully. All 9 new uploads returned verified JPEG URLs. The other 11 selected ImageKit assets were already recorded with `ok=true`; total photo verification 20/20.
+- Done: Inserted and activated 20 new products in Neon, codes `STM-002797`–`STM-002816`. Separate activation update set `active=true`, `low_at=50`; stock is 1000. Neon `price_4tier(cost)` calculated every selling price. Added 20 `admin_audit_log` publish entries.
+- Done: Post-publish SQL audit: 20/20 active, stock=1000, low_at=50, ImageKit URL present, and selling price matches `price_4tier(cost)`.
+- In progress: Static product pages and `sitemap-products.xml` have not yet been rebuilt after this Neon insert. The last successful Build product pages run was [49214393185](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49214393185), before this batch. Product-pages workflow runs every 30 minutes; the GitHub connector in this session exposes GET/read and file writes but no workflow-dispatch/repository-dispatch action.
+- Next: Check the next scheduled Build product pages run. Confirm generated `/p/<slug>.html` pages, `product-names.json`, and `sitemap-products.xml` include all 20 codes. Do not edit generated files or `.github/workflows/product-pages.yml`.
+- Exact verification query: `SELECT product_code,name,slug,active,stock,low_at,price,cost,images FROM public.products WHERE product_code BETWEEN 'STM-002797' AND 'STM-002816' ORDER BY product_code;`
+
 ## 2026-12-11 18:25 (Africa/Nairobi) - Google rankings review + open PR triage (read-only, nothing merged)
 - Done: Search Console data in Neon (search_performance_*, google_index_inspections) reviewed through 2026-12-08. Impressions grew to ~9.5k/week (week of 11-30) but clicks fell from 135 (week 11-23) to 94, avg position 9.6 -> 14.1 as 1,489 pages now rank at low positions. Position spiked to 21.5 on 12-01 (after URL merge PR #1273, metadata rewrite, related-link changes).
 - Indexing: 955 of ~1,125 inspected URLs indexed. Not indexed: 90 Discovered, 55 unknown to Google, 15 Crawled-not-indexed; 168 of ~170 problem URLs are products (Amaya electronics 20, Lito 7, Easygro 5, Velvex 4) plus ~12 `/guides/cheapest-*` pages. Neon `product_index_summary`: 752 indexed / 101 not / 30 awaiting recheck / 883 in sitemap.
