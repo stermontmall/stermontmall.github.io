@@ -18258,5 +18258,21 @@
     "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789059708668-649372719.webp&w=1200&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "governor-580se-5l-v8-20261214",
+    "source": "https://kuzaagrochem.com/products/governor-580se-5l",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/governor-580se-5l-v8-20261214_HclbcJRRB.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/governor-580se-5l-v8-20261214_HclbcJRRB.jpg",
+    "width": 450,
+    "height": 600,
+    "bytes": 20625,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789056456659-817764387.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
