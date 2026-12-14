@@ -21,16 +21,16 @@ assert.doesNotMatch(app, /service_role/i);
 
 const checkoutScript = [...checkout.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).find(source => source.includes('rpc/create_guest_order'));
 assert.ok(checkoutScript, 'checkout must expose the order RPC handler');
-assert.match(checkoutScript, /SUPABASE_PUBLIC_KEY='sb_publishable_/);
-assert.match(checkoutScript, /async function standbyOrder\\(payload\\)/);
-assert.match(checkoutScript, /if\\(\\[401,402,403,429\\]\\.includes\\(res\\.status\\)\\)/);
-assert.match(checkoutScript, /const ambiguous=orderRequestStarted&&err&&\\(err\\.name==='AbortError'\\|\\|err instanceof TypeError\\)/);
-assert.doesNotMatch(checkoutScript, /sb_secret_|service_role/i);
+assert.ok(checkoutScript.includes("SUPABASE_PUBLIC_KEY='sb_publishable_"), 'checkout must use the Supabase publishable key');
+assert.ok(checkoutScript.includes('async function standbyOrder(payload)'), 'checkout must queue orders in Supabase');
+assert.ok(checkoutScript.includes('if([401,402,403,429].includes(res.status))'), 'only definitive Neon rejections may trigger order failover');
+assert.ok(checkoutScript.includes("const ambiguous=orderRequestStarted&&err&&(err.name==='AbortError'||err instanceof TypeError);"), 'uncertain Neon POSTs must not be retried automatically');
+assert.ok(!/sb_secret_|service_role/i.test(checkoutScript), 'checkout must not ship privileged Supabase keys');
 
-assert.match(tracking, /SUPABASE_PUBLIC_KEY='sb_publishable_/);
-assert.match(tracking, /SUPABASE_API\\+'rpc\\/track_order'/);
-assert.match(tracking, /Neon order tracking unavailable; checking Supabase standby/);
-assert.doesNotMatch(tracking, /sb_secret_|service_role/i);
+assert.ok(tracking.includes("SUPABASE_PUBLIC_KEY='sb_publishable_"), 'tracking must use the Supabase publishable key');
+assert.ok(tracking.includes("SUPABASE_API+'rpc/track_order'"), 'tracking must query the Supabase standby');
+assert.ok(tracking.includes('Neon order tracking unavailable; checking Supabase standby'), 'tracking must fail over after a Neon miss');
+assert.ok(!/sb_secret_|service_role/i.test(tracking), 'tracking must not ship privileged Supabase keys');
 
 assert.match(index, /mobile-shell\/app\.js\?v=65/);
 assert.match(routeLoader, /mobile-shell\/app\.js\?v=65/);
