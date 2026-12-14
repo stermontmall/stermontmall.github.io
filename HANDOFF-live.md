@@ -1030,7 +1030,7 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - 20 publication audit rows were recorded. Generated product pages/sitemaps still require the product-pages build and deployment verification.
 - Excluded Verdant 80SL 1L from publication because the supplier page conflicted on formulation (80SL listing vs 80SE product detail).
 
-## 2026-12-14 — Version 8 agrochemical and pest-control batch 5
+## 2026-12-14 — Version 8 agrochemical and pest-control batch 4
 - Published 20 new product/pack records in Neon, product codes STM-002856–STM-002875.
 - Checked live `public.publishing_rules` before work and duplicate-checked the Neon catalogue, `product-names.json` and `sitemap-products.xml` for the proposed pack slugs.
 - Queued 20 exact product-photo candidates in `data/photo-queue.txt`. The first upload pass rejected six Agropests image sources under the repository's competitor-photo safeguard and returned one placeholder for Polysil; none of those seven results was used. Replaced all seven sources with allowed AgriGuard, Kuza Agrochem and AgriJibu sources. Final ImageKit results: 20/20 `ok=true`, no placeholders or blocked retailer sources.
@@ -1039,10 +1039,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Product names: Actellic Gold Dust 50g and 200g; Actellic Super Dust 200g and 2kg; Amigad 5.7 WDG 100g; Voliam Targo 063 SC 100ml; Calrate 5EC 500ml; Polysil 25ml; Foscap Top 250ME 1L; Gradometor 480 EC 50ml, 100ml and 500ml; Matco 72WP 500g, 2.5kg and 5kg; Mistress 72WP 240g and 500g; Funguran-OH 50WP 500g; Ridomil Gold MZ 68WG 50g; Isacop 50WP 500g.
 - Static product-page generation, sitemap inclusion, Pages deployment and indexing notification are pending the rebuild triggered after this handoff update. Do not call the products live on the static site until those checks pass.
 
-## 2026-12-14 — Version 8 batch 5 final static deployment verification
-- Final batch 5: 20/20 active Neon products, codes STM-002856–STM-002875. All 20 exact-pack image records have `photo_verified=true` and ImageKit URLs; all 20 rows have stock=1000, low_at=50, price=`public.price_4tier(cost)`, and one audit record.
+## 2026-12-14 — Version 8 batch 4 final static deployment verification
+- Final batch 4: 20/20 active Neon products, codes STM-002856–STM-002875. All 20 exact-pack image records have `photo_verified=true` and ImageKit URLs; all 20 rows have stock=1000, low_at=50, price=`public.price_4tier(cost)`, and one audit record.
 - Product-page build [49228767989](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49228767989) completed successfully. The live-catalog audit, SEO metadata quality guard, page generation, Version 8 static-link graph, canonical/robots checks, 3+ inbound-link checks, placeholder/broken-link guard, and active-product-built-page guard all passed.
 - All 20 generated `/p/<slug>.html` files were fetched from the repository and checked: each exists, has its self-canonical URL and is indexable. All 20 URLs are present in `sitemap-products.xml`; all 20 product IDs are present in `product-names.json`.
 - GitHub Pages deployment [49228919278](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49228919278) completed successfully. Google sitemap ping [49228930167](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49228930167) completed successfully. IndexNow completed successfully in the product-page build.
 - Separate `Publish split SEO sitemaps` run [49228887868](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49228887868) failed; this did not block the 20 product pages, primary product sitemap inclusion, Pages deployment, Google sitemap ping or IndexNow submission. Investigate that separate workflow independently if split-sitemap publishing remains required.
-- Batch 5 complete. Campaign count based on confirmed V8 batches: 20 + 19 + 20 + 20 = 79/400 (19.75%).
+- batch 4 complete. Campaign count based on confirmed V8 batches: 20 + 19 + 20 + 20 = 79/400 (19.75%).
