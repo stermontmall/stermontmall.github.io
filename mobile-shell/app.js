@@ -98,7 +98,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 async function supabaseStorefrontFetch(path) {
   // Neon exposes a filtered storefront_products view; the mirror uses public.products
   // with the same columns and an active=true filter.
-  let fallbackPath = String(path).replace(/^storefront_products(?=\\?)/, 'products');
+  let fallbackPath = String(path).replace(/^storefront_products(?=\?)/, 'products');
   if (fallbackPath.startsWith('products?') && !/[?&]active=/.test(fallbackPath)) {
     fallbackPath += '&active=eq.true';
   }
