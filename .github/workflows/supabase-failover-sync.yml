@@ -1,0 +1,33 @@
+# Hourly mirror keeps a current, independent storefront database ready if Neon reaches quota.
+# SUPABASE_SERVICE_ROLE_KEY must be stored as a GitHub Actions secret; it is never used by the browser.
+name: Sync Neon catalogue to Supabase failover
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-failover-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install PostgreSQL client
+        run: npm install --no-save pg
+      - name: Mirror Neon storefront data into Supabase
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync-neon-to-supabase.mjs
