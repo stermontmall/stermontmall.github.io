@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync('checkout.html', 'utf8');
-const inlineScripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
 const script = inlineScripts.find(source => source.includes('rpc/create_guest_order'));
 
 assert.ok(script, 'checkout must contain its order submission script');
@@ -20,11 +20,11 @@ assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'order crea
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'the active order data source must be observable when fallback is used');
 assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
 assert.ok(script.includes("const orderRef=ref(),payload="), 'the order reference must be generated once before either database is called');
-assert.equal((script.match(/fetch\\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
-assert.equal((script.match(/fetch\\(API\\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
+assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
+assert.equal((script.match(/fetch\(API\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
 
 const trackingHtml = readFileSync('track.html', 'utf8');
-const trackingScripts = [...trackingHtml.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+const trackingScripts = [...trackingHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
 const trackingScript = trackingScripts.find(source => source.includes('rpc/track_order'));
 assert.ok(trackingScript, 'order tracking must contain its RPC script');
 new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
