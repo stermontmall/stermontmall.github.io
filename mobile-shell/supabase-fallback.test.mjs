@@ -37,8 +37,8 @@ assert.ok(tracking.includes("SUPABASE_API+'rpc/track_order'"), 'tracking must qu
 assert.ok(tracking.includes('Neon order tracking unavailable; checking Supabase standby'), 'tracking must fail over after a Neon miss');
 assert.ok(!/sb_secret_|service_role/i.test(tracking), 'tracking must not ship privileged Supabase keys');
 
-assert.match(index, /mobile-shell\/app\.js\?v=65/);
-assert.match(routeLoader, /mobile-shell\/app\.js\?v=65/);
+assert.match(index, /mobile-shell\/app\.js\?v=66/);
+assert.match(routeLoader, /mobile-shell\/app\.js\?v=66/);
 assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=64/);
 assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=64/);
 
