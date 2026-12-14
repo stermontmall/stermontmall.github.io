@@ -19026,5 +19026,21 @@
     "image_source": "https://growmate.ke/wp-content/uploads/2024/02/GrowMate-Kenya-Growprid-700-WG-1.svg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "spirometer-500-sc-50ml-v8-20261214-b5-alt4",
+    "source": "https://growmate.ke/growmate-product/spirometer-500-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/spirometer-500-sc-50ml-v8-20261214-b5-alt4_3g8XhpGm9.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/spirometer-500-sc-50ml-v8-20261214-b5-alt4_3g8XhpGm9.jpg",
+    "width": 300,
+    "height": 200,
+    "bytes": 5752,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://growmate.ke/wp-content/uploads/2024/02/Spirometer-500-SC.svg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
