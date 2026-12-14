@@ -1002,3 +1002,13 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Appended 20 candidate product-page photo sources to `data/photo-queue.txt` (append-only; below the 40-line push cap) in commit `55082017baa65e7bad35d544395489a4d22bb8dd`.
 - ImageKit upload workflow run [49222575270](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49222575270) started on push and was still `in_progress` at the last check, with the runner at checkout. No successful ImageKit results for these 20 candidates had appeared in `data/photo-results.json` yet.
 - No batch 2 product rows have been inserted or activated. Do not count these queued candidates as published. Resume by checking run 49222575270 and the matching 20 entries in `data/photo-results.json`; use only `ok=true` verified ImageKit URLs, then complete the separate Neon insert/activation/audit and static build verification.
+
+
+## 2026-12-14 — V8 agrochemical and pest-control batch 2 published
+- Batch 2: 19 new product/pack records published directly in Neon, product codes STM-002817–STM-002835. Campaign total is now 39/400.
+- Checked live `public.publishing_rules` (Version 8), all 927 prior product records, `product-names.json`, and `sitemap-products.xml` for duplicates before insertion.
+- Excluded candidates that failed exact-pack photo verification, used a placeholder image, or were barred by the live Syngenta automatic-pricing rule. Only genuine ImageKit product photos were attached to published rows.
+- Inserted 19 records in one Neon transaction. Neon generated slugs, product codes and 4-tier selling prices from verified baseline costs. A separate activation statement set `active=true` and `low_at=50`; all 19 have stock 1000 and one verified ImageKit image.
+- Added 19 `admin_audit_log` publication entries (IDs 2318–2336).
+- Triggered the static catalogue rebuild by a comment-only marker in `generate-products.mjs`; no generated `/p/`, `/c/`, `/guides/`, sitemap files, or product workflow definitions were edited.
+- Rebuild and Pages deployment must be checked before calling the new product URLs live on the static site. The database records are active; sitemap inclusion and deployed product-page confirmation are pending.
