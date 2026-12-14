@@ -9,14 +9,14 @@
 # Manual rebuild request: publish newly activated Neon product pages.
 # V8 rebuild request 2026-11-25: include newly activated STM-002255 through STM-002262 and corrected Mende Mo Fire SEO metadata.
 # Stermont Arcade - rebuilds every product page, category page and the product sitemap automatically.
-# Runs: every 30 minutes, when generate-products.mjs changes, on a repository_dispatch event of type catalog-changed (instant rebuild), and whenever you tap "Run workflow" in the Actions tab.
-# Why every 30 minutes: a product only has a /p/ page after a build, so a product activated between builds had a dead link until the next one (2026-11-06, Agrimec 018EC). 404.html now opens such links in the shop meanwhile, and check-product-pages.mjs fails the run if an active product is still missing a page.
+# Runs: once a day at 07:00 UTC (10:00 Nairobi), when generate-products.mjs changes, on a repository_dispatch event of type catalog-changed (instant rebuild), and whenever you tap "Run workflow" in the Actions tab.
+# Why once a day (changed 2026-12-14): the old every-30-minutes schedule pulled the whole catalogue from Neon 48 times a day and used 80% of the 5 GB free monthly network transfer by 2026-12-14. Trade-off: a product activated or repriced in the admin app is not on its static page until the next build, unless a catalog-changed dispatch or a manual run starts one. 404.html opens such links in the shop meanwhile, and check-product-pages.mjs fails the run if an active product is still missing a page.
 # Safety: catalogue-count-guard.mjs stops the build when the live catalogue is almost empty (for example while products are hidden during a database quota pause), because the build deletes every old page before it writes the new ones.
 name: Build product pages
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       allow_small_catalogue:
