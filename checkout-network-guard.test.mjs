@@ -17,7 +17,7 @@ assert.ok(script.includes("const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supa
 assert.ok(script.includes("async function standbyOrder(payload)"), 'checkout must queue orders in Supabase when Neon is unavailable');
 assert.ok(script.includes("if([401,402,403,429].includes(res.status))"), 'only definitive Neon rejections may trigger checkout failover');
 assert.ok(script.includes("orderProvider='Supabase'"), 'checkout must identify a standby order for the customer confirmation');
-assert.ok(script.includes('let orderRequestStarted=false;'), 'checkout must distinguish token failures from uncertain order submissions');
+assert.ok(script.includes("let orderRequestStarted=false,orderProvider='Neon';"), 'checkout must distinguish token failures from uncertain order submissions');
 assert.ok(script.includes("const ambiguous=orderRequestStarted&&err&&(err.name==='AbortError'||err instanceof TypeError);"), 'network failures after starting the order POST must be treated as ambiguous');
 assert.ok(script.includes("Reference: '+orderRef+'. Check https://stermontarcade.co.ke/track.html?ref='+encodeURIComponent(orderRef)"), 'ambiguous submissions must expose the generated order reference and tracking URL');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
