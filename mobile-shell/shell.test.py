@@ -451,6 +451,34 @@ with sync_playwright() as p:
     check('retry loads the first paginated product batch', p2.locator('#grid .card[data-id]').count() >= 8 and p2.locator('#grid-empty').is_hidden())
     p2.close()
 
+    # Neon outage: the same storefront requests must load from the independent Supabase mirror.
+    ctx_supabase = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True)
+    mock_network(ctx_supabase)
+    def on_supabase(route):
+        origin = URL.rstrip('/')
+        if route.request.method == 'OPTIONS':
+            return route.fulfill(status=204, headers={
+                'access-control-allow-origin': origin,
+                'access-control-allow-credentials': 'true',
+                'access-control-allow-methods': 'GET, OPTIONS',
+                'access-control-allow-headers': 'apikey, Authorization, Content-Type',
+                'vary': 'Origin'
+            })
+        body = CATS_FIX if '/categories?' in route.request.url else ROWS
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
+            'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
+        })
+    ctx_supabase.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    FAIL[0] = True
+    p_supabase = ctx_supabase.new_page()
+    p_supabase.goto(URL)
+    p_supabase.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    check('Neon outage loads the storefront from Supabase',
+          p_supabase.locator('#grid .card[data-id]').count() >= 8
+          and p_supabase.evaluate("window.STM_DATA_SOURCE === 'supabase'"))
+    FAIL[0] = False
+    ctx_supabase.close()
+
     # A request that never settles must time out and let the same-site snapshot hydrate the shop.
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
