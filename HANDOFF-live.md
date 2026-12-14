@@ -1061,3 +1061,14 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - GitHub Pages deployment [49230990830](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49230990830) completed successfully.
 - Google sitemap submission [49230982692](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49230982692) completed successfully, and submission results were stored in Neon. Split SEO sitemap publishing [49230947090](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49230947090) and Google indexing-status workflow [49230947205](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49230947205) also completed successfully. IndexNow completed successfully in the product-page build.
 - Batch 5 is complete: 20 new active products, STM-002876–STM-002895, generated and deployed. Confirmed V8 campaign progress: 20 + 19 + 20 + 20 + 20 = 99/400 (24.75%). Batch 6 should begin at STM-002896 and must continue with fresh non-duplicate packs.
+
+## 2026-12-14 — Supabase database failover for storefront reads
+
+- Supabase project `stermont-fallback` (`wuuufrmsngawrmgxzlfm`) is `ACTIVE_HEALTHY`.
+- Confirmed mirror before failover wiring: 1,006 products (990 active), 94 active categories, and 47 delivery-fee rows. Sync log shows a successful catalog pull and a successful Supabase-to-Neon order push.
+- Fixed Supabase browser read permissions for active categories and delivery fees. Created `public.storefront_products` as a security-barrier view exposing only storefront-safe fields for active products; revoked browser SELECT on the underlying `public.products` table so cost/internal fields are not exposed.
+- Updated `mobile-shell/app.js`: storefront reads now try Neon first, then Supabase's matching `storefront_products` view, then the committed `catalog-snapshot.json` as the last-resort static fallback. Neon remains the primary database.
+- Added `scripts/sync-neon-to-supabase.mjs` and hourly workflow `.github/workflows/supabase-failover-sync.yml` to mirror products, categories, delivery fees and publishing rules from Neon to Supabase.
+- **Deployment/sync prerequisite:** GitHub Actions secret `SUPABASE_SERVICE_ROLE_KEY` must be present for the hourly mirror workflow to write to Supabase. The public anon key is used only for browser reads; no service-role key is in the repository.
+- Verified via Supabase SQL: fallback view returns 990 active products and 94 active categories; anon can SELECT the safe view and categories, but cannot SELECT the underlying products table.
+- Still required for end-to-end confirmation: successful GitHub Actions sync run, browser/network simulation with Neon blocked, and checkout/order write failover validation. Do not describe the whole-site failover as complete until these pass.
