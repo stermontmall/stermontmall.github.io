@@ -19,7 +19,7 @@ assert.match(app, /Catalogue provider returned an incomplete product\/category s
 assert.doesNotMatch(app, /sb_secret_/);
 assert.doesNotMatch(app, /service_role/i);
 
-const checkoutScript = [...checkout.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).find(source => source.includes('rpc/create_guest_order'));
+const checkoutScript = checkout.split('<script>').map(source => source.split('</script>')[0]).find(source => source.includes('rpc/create_guest_order'));
 assert.ok(checkoutScript, 'checkout must expose the order RPC handler');
 assert.ok(checkoutScript.includes("SUPABASE_PUBLIC_KEY='sb_publishable_"), 'checkout must use the Supabase publishable key');
 assert.ok(checkoutScript.includes('async function standbyOrder(payload)'), 'checkout must queue orders in Supabase');
