@@ -91,9 +91,39 @@ async function getStorefrontToken() {
   }
   return anonymousTokenPromise;
 }
+// Supabase is the independent database failover. Its public anon key is safe to ship in
+// browser code; RLS limits these requests to active storefront rows. Never use a service-role key here.
+const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXV mcm1z bmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8'.replace(/\\s/g, '');
+async function supabaseStorefrontFetch(path) {
+  // Neon exposes a filtered storefront_products view; the mirror uses the same public.products
+  // rows plus active=true. Keep all requested columns and filters unchanged.
+  let fallbackPath = String(path).replace(/^storefront_products(?=\\?)/, 'products');
+  if (fallbackPath.startsWith('products?') && !/[?&]active=/.test(fallbackPath)) {
+    fallbackPath += '&active=eq.true';
+  }
+  return fetchWithTimeout(SUPABASE_REST + fallbackPath, {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + SUPABASE_ANON_KEY
+    }
+  }, 'Supabase fallback Data API');
+}
 async function storefrontFetch(path) {
-  const token = await getStorefrontToken();
-  return fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
+  try {
+    const token = await getStorefrontToken();
+    const response = await fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
+    if (!response.ok) throw new Error('Neon HTTP ' + response.status);
+    window.STM_DATA_SOURCE = 'neon';
+    return response;
+  } catch (neonError) {
+    console.warn('Neon unavailable; trying Supabase database failover:', neonError);
+    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
+    const response = await supabaseStorefrontFetch(path);
+    if (!response.ok) throw new Error('Neon failed (' + (window.STM_NEON_ERROR || 'unavailable') + '); Supabase HTTP ' + response.status);
+    window.STM_DATA_SOURCE = 'supabase';
+    return response;
+  }
 }
 const api = path => storefrontFetch(path)
   .then(r => { if (!r.ok) throw new Error('Neon HTTP ' + r.status); return r.json(); });
