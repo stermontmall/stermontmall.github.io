@@ -451,19 +451,52 @@ with sync_playwright() as p:
     check('retry loads the first paginated product batch', p2.locator('#grid .card[data-id]').count() >= 8 and p2.locator('#grid-empty').is_hidden())
     p2.close()
 
+    # Neon outage: the same storefront requests must load from the independent Supabase mirror.
+    ctx_supabase = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True)
+    mock_network(ctx_supabase)
+    def on_supabase(route):
+        origin = URL.rstrip('/')
+        if route.request.method == 'OPTIONS':
+            return route.fulfill(status=204, headers={
+                'access-control-allow-origin': origin,
+                'access-control-allow-credentials': 'true',
+                'access-control-allow-methods': 'GET, OPTIONS',
+                'access-control-allow-headers': 'apikey, Authorization, Content-Type',
+                'vary': 'Origin'
+            })
+        body = CATS_FIX if '/categories?' in route.request.url else ROWS
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
+            'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
+        })
+    ctx_supabase.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    FAIL[0] = True
+    p_supabase = ctx_supabase.new_page()
+    p_supabase.goto(URL)
+    p_supabase.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    check('Neon outage loads the storefront from Supabase',
+          p_supabase.locator('#grid .card[data-id]').count() >= 8
+          and p_supabase.evaluate("window.STM_DATA_SOURCE === 'supabase'"))
+    FAIL[0] = False
+    ctx_supabase.close()
+
     # A request that never settles must time out and let the same-site snapshot hydrate the shop.
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
         const realFetch = window.fetch.bind(window);
-        window.fetch = (input, init) => String(input).includes('/token/anonymous')
-            ? new Promise(() => {})
-            : realFetch(input, init);
+        window.fetch = (input, init) => {
+            const url = String(input);
+            if (url.includes('/token/anonymous')) return new Promise(() => {});
+            if (url.includes('wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/')) {
+                return Promise.reject(new TypeError('Simulated Supabase outage'));
+            }
+            return realFetch(input, init);
+        };
     })();""")
     p_timeout.goto(URL)
-    p_timeout.wait_for_selector('#grid .card[data-id]', timeout=15000)
-    check('stalled Neon Auth request times out and snapshot loads products',
+    p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    check('stalled Neon Auth and unavailable Supabase fall back to the static catalogue snapshot',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
-          and p_timeout.evaluate("window.STM_LAST_ERROR && window.STM_LAST_ERROR.includes('timed out')"))
+          and p_timeout.evaluate("window.STM_NEON_ERROR && window.STM_NEON_ERROR.includes('timed out')"))
     p_timeout.close()
 
     # a cart saved by the old mock prototype (no rowId) is dropped, not shown with fake prices
@@ -869,7 +902,11 @@ with sync_playwright() as p:
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
-    check('checkout submits orders through Neon without a Supabase endpoint', 'rpc/create_guest_order' in co and '.supabase.co' not in co)
+    check('checkout submits through Neon first and Supabase when Neon is unavailable',
+          "API+'rpc/create_guest_order'" in co and "supabaseFetch('rpc/create_guest_order'" in co)
+    tracking_html = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
+    check('order tracking can read both Neon orders and Supabase failover orders',
+          'async function lookupOrder(ref,phone)' in tracking_html and 'trackFromSupabase(ref,phone)' in tracking_html)
     check('no console/page errors or unexpected failed requests', not errors and not failed_requests, {'console_or_page_errors': errors[:3], 'script_404s': script_404s[:5], 'failed_requests': failed_requests[:5]})
     b.close()
 

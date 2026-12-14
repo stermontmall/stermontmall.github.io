@@ -172,6 +172,7 @@ jobs:
             node --check product-description-html.mjs
             node --check product-description-html.test.mjs
             node --check checkout-network-guard.test.mjs
+            node --check scripts/sync-neon-to-supabase.mjs
             node --check mobile-shell/app.js
             node --check mobile-shell/description.test.mjs
             node --check seo-static-link-graph.mjs
