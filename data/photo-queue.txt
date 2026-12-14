@@ -1040,3 +1040,4 @@ spirometer-500-sc-50ml-v8-20261214-alt|https://agropests.com/products/spirometer
 dizon-60-ec-25ml-v8-20261214|https://agriguardagrovet.co.ke/product/dizon-60-ec/
 spirometer-500-sc-50ml-v8-20261214-ag|https://agriguardagrovet.co.ke/product/spirometer-500-sc/
 calrate-5ec-100ml-v8-20261214|https://agriguardagrovet.co.ke/product/calrate-5ec/
+agripest-75ec-organic-50ml-v8-20261214|https://agriguardagrovet.co.ke/product/agripest-75ec-organic-50ml/
