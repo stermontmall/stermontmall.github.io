@@ -39,6 +39,7 @@ console.log(`Supabase admin mirror guards passed for ${tables.length} additional
 
 assert.ok(sync.includes('pendingFailoverActionKeys()'), 'read pending failover outbox before mirror');
 assert.ok(sync.includes('Could not read pending Supabase failover actions'), 'fail closed if outbox cannot be read');
+assert.ok(sync.includes('Date.parse(value)'), 'normalize timestamp precision before matching pending outbox rows');
 for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
   assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
 }
