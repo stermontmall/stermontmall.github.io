@@ -69,6 +69,8 @@ jobs:
         run: node mobile-shell/supabase-fallback.test.mjs
       - name: Test shared database failover helper
         run: node scripts/query-with-failover.test.mjs
+      - name: Verify checkout and order-tracking failover paths
+        run: node checkout-network-guard.test.mjs
       - name: Test complete Supabase admin data mirror
         run: node scripts/supabase-admin-mirror.test.mjs
       - name: Check Supabase mirror sync script syntax
