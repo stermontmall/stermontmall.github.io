@@ -40,7 +40,7 @@ jobs:
           changed="$(git diff --name-only "$SOURCE_SHA"..origin/main | grep -E '^(p/|c/|guides/|blog/|services/|index.html$|catalog-snapshot.json$|product-names.json$)' || true)"
           if [ -n "$changed" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            printf '%s\\n' "$changed"
+            printf '%s\n' "$changed"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No cached public files changed; no purge needed."
@@ -83,9 +83,9 @@ jobs:
             url="$1"
             headers="$(mktemp)"
             status1="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
-            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
             status2="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
-            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
             rm -f "$headers"
             echo "$url: HTTP $status1/$status2; CF-Cache-Status $cache1/$cache2"
             test "$status1" = "200" && test "$status2" = "200" && test "$cache2" = "HIT"
