@@ -203,21 +203,20 @@ with sync_playwright() as p:
     pg.on('response', lambda r: script_404s.append(r.url) if r.status == 404 and r.request.resource_type == 'script' else None)
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and not m.text.startswith('Failed to load resource:') else None)
     pg.add_init_script("window.__sawSkeleton = false; new MutationObserver(() => { if (document.querySelector('#grid .card[aria-hidden=\"true\"]')) window.__sawSkeleton = true; }).observe(document, { childList: true, subtree: true });")
-    # Park (do not sleep on) the FIRST live catalogue request so the pre-hydration assertion is deterministic.
-    # The old handler called time.sleep() inside the synchronous route callback, which froze Playwright's event loop: goto() could not
-    # return until the response had already been served, so the shell could replace the SSR cards before they were counted.
-    # A parked request leaves the shell waiting on the network while the test thread stays free. times=1 means every later request
-    # (and every other test on this page) falls through to mock_network's normal handler; the shell fetches the catalogue only once per load.
+    # Park the snapshot request, not the Neon request: snapshot-first is now the production path.
+    # Returning a controlled 503 exercises the database fallback while preserving a deterministic
+    # pre-hydration window for the SSR-card assertion. The fixture data remains isolated from the
+    # repository's real 990-product snapshot.
     parked = []
-    pg.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/storefront_products*', lambda route: parked.append(route), times=1)
+    pg.route('**/catalog-snapshot.json*', lambda route: parked.append(route), times=1)
     pg.goto(URL, wait_until='domcontentloaded')
-    for _ in range(200):   # up to ~10 s for the shell to ask for the catalogue; it is then held, so no hydration can have happened yet
+    for _ in range(200):
         if parked: break
         pg.wait_for_timeout(50)
 
-    # Keep the server-rendered cards in place until the first live catalogue response arrives.
-    check('SSR fallback cards remain visible while the live catalogue is loading', pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
-    if parked: on_neon(parked.pop(0))   # release the held catalogue response: hydration may proceed now
+    check('SSR fallback cards remain visible while the catalogue snapshot is loading', pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
+    if parked:
+        parked.pop(0).fulfill(status=503, body='simulated snapshot outage')
     try:
         pg.wait_for_function("document.querySelector('#grid .card[data-id]') || window.STM_LAST_ERROR", timeout=15000)
     except Exception:
