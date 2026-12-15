@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#7c2d12"><title>Stermont Arcade — Emergency orders admin (Supabase)</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#211936;background:#f7f5fb}*{box-sizing:border-box}body{margin:0}header{background:#7c2d12;color:#fff;padding:16px max(16px,calc((100% - 900px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}main{max-width:900px;margin:20px auto;padding:0 14px}.card{background:#fff;border:1px solid #e7e1f1;border-radius:16px;padding:16px;margin-bottom:14px}.hl{border:2px solid #6d28d9}h1{font-size:18px;margin:0}h2{font-size:17px;margin:0 0 8px}.muted{color:#716982;font-size:13px}label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d9d2e5;border-radius:9px;font:inherit;background:#fff}textarea{min-height:64px;resize:vertical}input[type=checkbox]{width:auto}button,a.b{border:0;border-radius:9px;background:#6d28d9;color:#fff;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}button.sec,a.sec{background:#eee9f6;color:#30234a}button.red{background:#dc2626}button.green{background:#15803d}button:disabled{opacity:.55}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.msg{padding:10px 12px;border-radius:9px;background:#f0ebf8;margin:10px 0;white-space:pre-wrap}.ok{background:#e6f7ec;color:#176536}.err{background:#fff0f0;color:#a11}.warn{background:#fff3d7;color:#805300}.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;padding:3px 9px;background:#eee9f6;font-size:12px;font-weight:700}.p-pending{background:#fff3d7;color:#805300}.p-confirmed{background:#e3f8e9;color:#176536}.p-packed{background:#e0ebff;color:#1e40af}.p-dispatched{background:#ede0ff;color:#5b21b6}.p-delivered{background:#d1f5df;color:#0f5b2c}.p-declined{background:#fde8e8;color:#a11}.it{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0ecf6;padding:5px 0;font-size:14px}.code{font-family:ui-monospace,monospace;font-weight:800;letter-spacing:.04em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0}.tab{white-space:nowrap;background:#eee9f6;color:#30234a;padding:8px 12px;border-radius:999px;font-size:13px}.tab.on{background:#321064;color:#fff}.tab b{margin-left:5px;opacity:.85}
+details.trk{margin-top:12px;border-top:1px solid #f0ecf6;padding-top:10px}details.trk>summary{cursor:pointer;font-weight:700;color:#4c1d95}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.tl{margin:12px 0 0;padding:0;list-style:none}.tl li{padding:5px 0 5px 12px;border-left:3px solid #d9d2e5;font-size:13px}.tl li.last{border-color:#6d28d9}.tl .when{color:#716982}
+.reason{background:#fff0f0;color:#a11;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}
+</style>
+<link rel="apple-touch-icon" href="/icon-admin-192.png"><meta name="mobile-web-app-capable" content="yes">
+</head><body>
+<header><h1>Stermont Arcade · Emergency orders (Supabase backup)</h1><div class="row"><a class="b sec" href="/admin/">Normal admin</a><span id="who" class="muted" style="color:#eee"></span><button id="logout" class="sec hidden">Sign out</button></div></header>
+<main>
+<div class="msg warn"><b>Backup admin.</b> Use this only while the main (Neon) admin is down. Orders approved or updated here are sent back to Neon automatically within about 5 minutes of Neon returning. Sales and stock are <b>not</b> recorded here: after Neon is back, open each approved order in the normal admin and tap "Record sale &amp; update stock".</div>
+<section id="login" class="card"><h2>Admin sign in</h2><p class="muted">Use the backup (Supabase) admin account that was invited to your email. It is separate from the Neon login.</p>
+<form id="loginform"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="signin">Sign in</button></div></form><div id="loginmsg" class="msg err hidden"></div></section>
+<div id="app" class="hidden">
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="muted">Approve or reject an order, then manage its tracking. The customer is emailed at each step (if they gave an email) and sees updates on the track page.</div><button id="refresh" class="sec">Refresh</button></div>
+<input id="search" type="search" placeholder="Search order ref, name, phone or M-Pesa code" autocomplete="off">
+<div id="tabs" class="tabs"></div>
+<div id="notice" class="msg hidden"></div>
+<div id="orders"><p class="muted">Loading…</p></div></div>
+</main>
+<script src="/order-emails.js"></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+const SUPABASE_URL="https://wuuufrmsngawrmgxzlfm.supabase.co";
+const SUPABASE_KEY="sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O";
+const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"stm-failover-admin"}});
+const $=s=>document.querySelector(s), focusRef=(new URLSearchParams(location.search).get("ref")||"").toUpperCase();
+let me=null, ALL=[], EVENTS={}, FILTER="all", QUERY="";
+const OPEN=new Set();
+const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
+function say(t,ok){const n=$("#notice");n.textContent=t;n.className="msg "+(ok?"ok":"err")}
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args||{});if(error)throw new Error(error.code==="42501"?"Your account is not approved as a store administrator.":error.message);return data}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+const TABS=[["all","All"],["pending","Pending"],["confirmed","Approved"],["packed","Packed"],["dispatched","Out for delivery"],["delivered","Delivered"],["declined","Rejected"]];
+const LABEL={pending:"Pending",confirmed:"Approved",packed:"Packed",dispatched:"Out for delivery",delivered:"Delivered",declined:"Rejected"};
+function stateOf(o){if(o.status==="declined")return"declined";if(o.status!=="paid")return"pending";return["packed","dispatched","delivered"].includes(o.stage)?o.stage:"confirmed"}
+function stageOptions(o){return o.method==="pickup"
+  ?[["confirmed","Approved - preparing"],["packed","Ready for collection"],["delivered","Collected"]]
+  :[["confirmed","Approved - preparing"],["packed","Packed"],["dispatched","Out for delivery"],["delivered","Delivered"]]}
+function nextStep(o,st){const pickup=o.method==="pickup";
+  if(st==="confirmed")return["packed",pickup?"Mark ready for collection":"Mark packed"];
+  if(st==="packed")return pickup?["delivered","Mark collected"]:["dispatched","Mark out for delivery"];
+  if(st==="dispatched")return["delivered","Mark delivered"];return null}
+
+/* One path for approve, reject and every tracking step. The database function checks the admin, saves the order, writes the history and the audit entry. */
+async function apply(o,state,x,btns){
+  x=x||{};btns.forEach(b=>b.disabled=true);
+  try{
+    const res=await rpc("admin_set_order_state",{p_order_id:o.id,p_state:state,p_courier:x.courier,p_tracking_code:x.tracking_code,p_eta:x.eta,p_note:x.note});
+    if(!res||!res.ok)throw new Error((res&&res.reason)||"The order was not updated.");
+    const u=res.order;
+    let mail="No email on this order, so no email was sent.";
+    if(u.email&&x.email===false)mail="Customer email skipped.";
+    else if(u.email){
+      let ok=false;try{ok=await window.STMOrderEmails.status(u,state,x)}catch(e){ok=false}
+      mail=ok?"Customer emailed at "+u.email+".":"The email to "+u.email+" FAILED. Message the customer on WhatsApp.";
+    }
+    await load();
+    say("Order "+o.ref+" is now "+(LABEL[state]||state).toLowerCase()+". "+mail+(state==="confirmed"?"\nSale and stock will be recorded after Neon is back.":""),true);
+  }catch(e){say(e.message);btns.forEach(b=>b.disabled=false)}
+}
+function approve(o,btns){
+  if(!confirm("Approve order "+o.ref+"?\nOnly approve after you have seen the M-Pesa payment of "+money(o.subtotal)+" (code "+(o.pay_code||"none")+")."))return;
+  apply(o,"confirmed",{},btns)}
+function reject(o,btns){
+  const reason=prompt("Reject order "+o.ref+".\nReason shown to the customer:","We could not verify your M-Pesa payment.");
+  if(reason===null)return;
+  if(stateOf(o)==="delivered"&&!confirm("Order "+o.ref+" was already delivered. Reject it anyway?"))return;
+  apply(o,"declined",{note:reason.trim().slice(0,300)},btns)}
+
+function timeline(o){
+  const ev=EVENTS[o.id]||[],ul=el("ul","tl");
+  if(!ev.length){ul.append(el("li",null,"No tracking history yet."));return ul}
+  ev.forEach((e,i)=>{const li=el("li",i===ev.length-1?"last":"");
+    li.append(el("b",null,LABEL[e.stage]||e.stage),el("span","when"," · "+new Date(e.created_at).toLocaleString("en-KE")));
+    if(e.note)li.append(el("div",null,e.note));ul.append(li)});
+  return ul}
+function trackBox(o,st,btns){
+  const d=el("details","trk");d.append(el("summary",null,"Tracking & updates"));
+  d.open=OPEN.has(o.id);d.addEventListener("toggle",()=>{d.open?OPEN.add(o.id):OPEN.delete(o.id)});
+  if(st==="pending"||st==="declined"){d.append(el("p","muted","Approve the order first to start tracking it."));d.append(timeline(o));return d}
+  const f=el("form");
+  const lab=(t)=>el("label",null,t);
+  f.append(lab("Stage"));const sel=el("select");sel.name="stage";stageOptions(o).forEach(([v,t])=>{const op=el("option",null,t);op.value=v;if(v===st)op.selected=true;sel.append(op)});f.append(sel);
+  const g=el("div","grid2"),c1=el("div"),c2=el("div");
+  c1.append(lab(o.method==="pickup"?"Collection point / handler":"Courier or rider"));const courier=el("input");courier.name="courier";courier.maxLength=80;courier.value=o.courier||"";courier.placeholder="e.g. G4S, Wells Fargo, rider John";c1.append(courier);
+  c2.append(lab("Tracking no. / rider phone"));const code=el("input");code.name="tracking_code";code.maxLength=80;code.value=o.tracking_code||"";c2.append(code);g.append(c1,c2);f.append(g);
+  f.append(lab("Expected delivery / collection"));const eta=el("input");eta.name="eta";eta.maxLength=80;eta.value=o.eta||"";eta.placeholder="e.g. Today before 6 PM, or Tue 2 Dec";f.append(eta);
+  f.append(lab("Message to the customer (shown on the track page and in the email)"));const note=el("textarea");note.name="note";note.maxLength=300;note.value=o.tracking_note||"";f.append(note);
+  const lr=el("label");lr.style.fontWeight="500";const cb=el("input");cb.type="checkbox";cb.name="email";cb.checked=!!o.email;cb.disabled=!o.email;lr.append(cb," Email the customer"+(o.email?"":" (no email on this order)"));f.append(lr);
+  const save=el("button",null,"Save tracking update");save.style.marginTop="10px";f.append(save);btns.push(save);
+  f.addEventListener("submit",e=>{e.preventDefault();apply(o,sel.value,{courier:courier.value.trim(),tracking_code:code.value.trim(),eta:eta.value.trim(),note:note.value.trim(),email:cb.checked},btns)});
+  d.append(f,timeline(o));return d}
+
+function card(o){
+  const st=stateOf(o),c=el("div","card"+(o.ref&&o.ref.toUpperCase()===focusRef?" hl":""));c.id="o-"+o.ref;
+  const top=el("div","row");top.style.justifyContent="space-between";top.append(el("h2",null,o.ref));
+  const pills=el("span");pills.append(el("span","pill p-"+st,(LABEL[st]||st).toUpperCase()));
+  if(o.failover_edit_pending){const w=el("span","pill p-pending","WAITING TO SYNC TO NEON");w.style.marginLeft="6px";pills.append(w)}
+  top.append(pills);c.append(top);
+  c.append(el("div","muted",new Date(o.created_at).toLocaleString("en-KE")+" · "+(o.method==="pickup"?"Pickup":"Delivery to "+(o.address||"")+", "+(o.county||""))));
+  (o.items||[]).forEach(i=>{const r=el("div","it");r.append(el("span",null,(i.name||"Item")+" × "+(i.qty||1)),el("b",null,money(i.total)));c.append(r)});
+  const t=el("div","it");t.append(el("b",null,"Total"),el("b",null,money(o.subtotal)));c.append(t);
+  const p=el("p",null);p.append("Customer: "+o.customer_name+" · ");const a=el("a",null,o.phone);a.href="tel:"+o.phone;p.append(a);p.append(o.email?" · "+o.email:" · no email");c.append(p);
+  const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));c.append(pm);
+  if(o.notes)c.append(el("p","muted","Notes: "+o.notes));
+  if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
+  if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
+  const row=el("div","row"),btns=[];
+  if(st==="pending"||st==="declined"){const b=el("button","green",st==="declined"?"Approve after all":"Approve");b.onclick=()=>approve(o,btns);btns.push(b);row.append(b)}
+  if(st!=="declined"){const b=el("button","red","Reject");b.onclick=()=>reject(o,btns);btns.push(b);row.append(b)}
+  const nx=nextStep(o,st);if(nx){const b=el("button",null,nx[1]);b.onclick=()=>apply(o,nx[0],{},btns);btns.push(b);row.append(b)}
+  const wa=el("a","b sec","WhatsApp customer");wa.href="https://wa.me/"+String(o.phone||"").replace(/\D/g,"");wa.target="_blank";wa.rel="noopener";row.append(wa);c.append(row);
+  c.append(trackBox(o,st,btns));return c}
+
+function matches(o){if(FILTER!=="all"&&stateOf(o)!==FILTER)return false;if(!QUERY)return true;return [o.ref,o.customer_name,o.phone,o.email,o.pay_code].join(" ").toLowerCase().includes(QUERY)}
+function render(){
+  const counts={all:ALL.length};ALL.forEach(o=>{const s=stateOf(o);counts[s]=(counts[s]||0)+1});
+  const tabs=$("#tabs");tabs.textContent="";
+  TABS.forEach(([k,label])=>{const b=el("button","tab"+(FILTER===k?" on":""),label);b.append(el("b",null,String(counts[k]||0)));b.onclick=()=>{FILTER=k;render()};tabs.append(b)});
+  document.title=(counts.pending?"("+counts.pending+") ":"")+"Emergency orders - Stermont Admin";
+  const box=$("#orders");box.textContent="";
+  const list=ALL.filter(matches);
+  if(!ALL.length){box.append(el("p","muted","No orders yet."));return}
+  if(!list.length){box.append(el("p","muted","No orders match this filter."));return}
+  list.forEach(o=>box.append(card(o)))}
+async function load(){
+  const d=await rpc("admin_list_orders",{p_limit:200});
+  ALL=(d&&d.orders)||[];EVENTS={};((d&&d.events)||[]).forEach(e=>{(EVENTS[e.order_id]||(EVENTS[e.order_id]=[])).push(e)});
+  if(focusRef&&!window.__focused){const f=ALL.find(o=>String(o.ref).toUpperCase()===focusRef);if(f)OPEN.add(f.id)}
+  render();
+  if(focusRef&&!window.__focused){window.__focused=true;const f=document.getElementById("o-"+focusRef);if(f)f.scrollIntoView({block:"start"})}}
+async function start(){
+  const {data}=await sb.auth.getSession();const u=data&&data.session&&data.session.user;
+  if(!u){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");return}
+  me=u;
+  try{await load();$("#who").textContent=u.email||"Admin";$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#logout").classList.remove("hidden")}
+  catch(e){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");const m=$("#loginmsg");m.textContent=e.message;m.classList.remove("hidden")}}
+$("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);$("#signin").disabled=true;try{const r=await sb.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});if(r.error)throw new Error(r.error.message||"Sign in failed");$("#loginmsg").classList.add("hidden");await start()}catch(err){const m=$("#loginmsg");m.textContent=err.message;m.classList.remove("hidden")}finally{$("#signin").disabled=false}});
+$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("#refresh").onclick=()=>load().then(()=>say("Orders refreshed.",true)).catch(e=>say(e.message));
+$("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});
+start().catch(e=>{const m=$("#loginmsg");m.textContent=e.message;m.classList.remove("hidden")});
+</script></body></html>
