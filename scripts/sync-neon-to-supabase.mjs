@@ -101,7 +101,29 @@ try {
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.delivery_fees),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.publishing_rules),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.orders),
-      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.order_events)
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.order_events),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.advert_drafts),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.advert_publish_audit),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.chat_conversations),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.chat_messages),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.client_quotations),
+      (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.content_topics),
+      (SELECT count(*) || ':' || coalesce(max(inspected_at)::text, '') FROM public.google_index_inspections),
+      (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.google_product_sitemap_urls),
+      (SELECT count(*) || ':' || coalesce(max(submitted_at)::text, '') FROM public.google_sitemap_submissions),
+      (SELECT count(*) || ':' || coalesce(max(coalesce(replied_at,created_at))::text, '') FROM public.messages),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.mpesa_c2b_payments),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.mpesa_payments),
+      (SELECT count(*) || ':' || coalesce(max(sent_at)::text, '') FROM public.order_notifications),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY id)), '') FROM public.reviews r),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.search_logs),
+      (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_daily),
+      (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_details),
+      (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_pages),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.seo_audits),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_catalog),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_posts),
+      (SELECT count(*) || ':' || coalesce(max(coalesce(handled_at,created_at))::text, '') FROM public.service_quotes)
     ) AS fp
   `)).rows[0].fp;
 
@@ -156,6 +178,37 @@ try {
     FROM public.order_events ORDER BY created_at,order_ref
   `)).rows;
 
+  // Mirror every remaining live admin/reporting table. Parent rows are copied before
+  // their children; private/customer/payment data is written only with the Actions secret.
+  const advertDrafts = (await client.query('SELECT * FROM public.advert_drafts ORDER BY id')).rows;
+  const advertPublishAudit = (await client.query('SELECT * FROM public.advert_publish_audit ORDER BY id')).rows;
+  const chatConversations = (await client.query('SELECT * FROM public.chat_conversations ORDER BY id')).rows;
+  const chatMessages = (await client.query('SELECT * FROM public.chat_messages ORDER BY created_at,id')).rows;
+  const clientQuotations = (await client.query('SELECT * FROM public.client_quotations ORDER BY created_at,id')).rows;
+  const contentTopics = (await client.query('SELECT * FROM public.content_topics ORDER BY slug')).rows;
+  const googleIndexInspections = (await client.query('SELECT * FROM public.google_index_inspections ORDER BY url')).rows;
+  const googleProductSitemapUrls = (await client.query('SELECT * FROM public.google_product_sitemap_urls ORDER BY url')).rows;
+  const googleSitemapSubmissions = (await client.query('SELECT * FROM public.google_sitemap_submissions ORDER BY id')).rows;
+  const messages = (await client.query('SELECT * FROM public.messages ORDER BY id')).rows;
+  const mpesaC2bPayments = (await client.query('SELECT * FROM public.mpesa_c2b_payments ORDER BY id')).rows;
+  const mpesaPayments = (await client.query('SELECT * FROM public.mpesa_payments ORDER BY created_at,id')).rows;
+  const orderNotifications = (await client.query(`
+    SELECT n.ref AS order_ref, no.id, no.status, no.recipient_type, no.recipient_email,
+           no.seller_id, no.success, no.error, no.sent_at
+    FROM public.order_notifications no
+    JOIN public.orders n ON n.id=no.order_id
+    ORDER BY no.sent_at,no.id
+  `)).rows;
+  const reviews = (await client.query('SELECT * FROM public.reviews ORDER BY id')).rows;
+  const searchLogs = (await client.query('SELECT * FROM public.search_logs ORDER BY id')).rows;
+  const searchPerformanceDaily = (await client.query('SELECT * FROM public.search_performance_daily ORDER BY property,day')).rows;
+  const searchPerformanceDetails = (await client.query('SELECT * FROM public.search_performance_details ORDER BY property,day,query,page')).rows;
+  const searchPerformancePages = (await client.query('SELECT * FROM public.search_performance_pages ORDER BY property,day,page')).rows;
+  const seoAudits = (await client.query('SELECT * FROM public.seo_audits ORDER BY id')).rows;
+  const serviceCatalog = (await client.query('SELECT * FROM public.service_catalog ORDER BY slug')).rows;
+  const servicePosts = (await client.query('SELECT * FROM public.service_posts ORDER BY created_at,id')).rows;
+  const serviceQuotes = (await client.query('SELECT * FROM public.service_quotes ORDER BY created_at,id')).rows;
+
   if (products.length < 500 || categories.length < 20 || deliveryFees.length < 40) {
     throw new Error('Safety stop: Neon returned unexpectedly small source data (' +
       products.length + ' products, ' + categories.length + ' categories, ' + deliveryFees.length + ' delivery rows).');
@@ -167,6 +220,26 @@ try {
   const skippedPendingOrders = orders.length - ordersToMirror.length;
 
   const counts = {
+    advertDrafts: await upsert('advert_drafts', 'id', advertDrafts),
+    advertPublishAudit: await upsert('advert_publish_audit', 'id', advertPublishAudit),
+    chatConversations: await upsert('chat_conversations', 'id', chatConversations),
+    chatMessages: await upsert('chat_messages', 'id', chatMessages),
+    clientQuotations: await upsert('client_quotations', 'id', clientQuotations),
+    contentTopics: await upsert('content_topics', 'slug', contentTopics),
+    googleIndexInspections: await upsert('google_index_inspections', 'url', googleIndexInspections),
+    googleProductSitemapUrls: await upsert('google_product_sitemap_urls', 'url', googleProductSitemapUrls),
+    googleSitemapSubmissions: await upsert('google_sitemap_submissions', 'id', googleSitemapSubmissions),
+    messages: await upsert('messages', 'id', messages),
+    mpesaC2bPayments: await upsert('mpesa_c2b_payments', 'id', mpesaC2bPayments),
+    reviews: await upsert('reviews', 'id', reviews),
+    searchLogs: await upsert('search_logs', 'id', searchLogs),
+    searchPerformanceDaily: await upsert('search_performance_daily', 'property,day', searchPerformanceDaily),
+    searchPerformanceDetails: await upsert('search_performance_details', 'property,day,query,page', searchPerformanceDetails),
+    searchPerformancePages: await upsert('search_performance_pages', 'property,day,page', searchPerformancePages),
+    seoAudits: await upsert('seo_audits', 'id', seoAudits),
+    serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
+    servicePosts: await upsert('service_posts', 'id', servicePosts),
+    serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
@@ -180,6 +253,7 @@ try {
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
+  counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
     const response = await fetch(supabaseUrl + '/rest/v1/orders?select=ref,id&order=created_at.asc', {
@@ -192,10 +266,22 @@ try {
     if (batch.length < 1000) break;
   }
   const supabaseOrderIds = new Map(supabaseOrders.map(row => [row.ref, row.id]));
+  const notificationsWithSupabaseIds = orderNotifications
+    .filter(row => supabaseOrderIds.has(row.order_ref))
+    .map(row => ({ ...row, order_id: supabaseOrderIds.get(row.order_ref) }));
+  counts.orderNotifications = await upsert('order_notifications', 'id', notificationsWithSupabaseIds);
+  counts.skippedOrderNotifications = orderNotifications.length - notificationsWithSupabaseIds.length;
   const safeEvents = orderEvents
     .filter(event => supabaseOrderIds.has(event.order_ref))
     .map(event => ({ ...event, order_id: supabaseOrderIds.get(event.order_ref) }));
   counts.orderEvents = await upsert('order_events', 'order_ref,stage,created_at', safeEvents);
+  const sequenceAdvance = await fetch(supabaseUrl + '/rest/v1/rpc/advance_admin_mirror_sequences', {
+    method: 'POST',
+    headers,
+    body: '{}'
+  });
+  if (!sequenceAdvance.ok) throw new Error('Could not advance Supabase admin mirror sequences HTTP ' + sequenceAdvance.status + ': ' + (await sequenceAdvance.text()).slice(0, 600));
+
   const verify = await fetch(supabaseUrl +
     '/rest/v1/products?select=id&active=eq.true&limit=1', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Prefer: 'count=exact' } });
   if (!verify.ok) throw new Error('Supabase verification HTTP ' + verify.status + ': ' + (await verify.text()).slice(0, 600));
@@ -206,7 +292,20 @@ try {
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonSellers: sellers.length, neonProducts: products.length,
     neonProductVariants: productVariants.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, skippedPendingOrders, supabaseActiveProducts: activeCount || null, fingerprint });
+    neonOrderEvents: orderEvents.length, skippedPendingOrders,
+    neonAdminMirrorRows: {
+      advertDrafts: advertDrafts.length, advertPublishAudit: advertPublishAudit.length,
+      chatConversations: chatConversations.length, chatMessages: chatMessages.length,
+      clientQuotations: clientQuotations.length, contentTopics: contentTopics.length,
+      googleIndexInspections: googleIndexInspections.length, googleProductSitemapUrls: googleProductSitemapUrls.length,
+      googleSitemapSubmissions: googleSitemapSubmissions.length, messages: messages.length,
+      mpesaC2bPayments: mpesaC2bPayments.length, mpesaPayments: mpesaPayments.length,
+      orderNotifications: orderNotifications.length, reviews: reviews.length, searchLogs: searchLogs.length,
+      searchPerformanceDaily: searchPerformanceDaily.length, searchPerformanceDetails: searchPerformanceDetails.length,
+      searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
+      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length
+    },
+    skippedOrderNotifications: counts.skippedOrderNotifications, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
 } catch (error) {

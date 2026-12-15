@@ -67,6 +67,10 @@ jobs:
         run: node checkout-network-guard.test.mjs
       - name: Test Neon to Supabase catalogue fallback
         run: node mobile-shell/supabase-fallback.test.mjs
+      - name: Test complete Supabase admin data mirror
+        run: node scripts/supabase-admin-mirror.test.mjs
+      - name: Check Supabase mirror sync script syntax
+        run: node --check scripts/sync-neon-to-supabase.mjs
       - name: Test Product Studio auto-refresh after edits
         run: node neon-admin-products-sync.test.mjs
 
