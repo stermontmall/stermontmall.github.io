@@ -19,7 +19,8 @@ assert.match(app, /Catalogue provider returned an incomplete product\/category s
 assert.match(app, /catalog-snapshot\.json/);
 assert.match(app, /function shouldFailover\(error\)/);
 assert.match(app, /catalogP = live\(\)\.then/);
-assert.ok(app.indexOf('catalogP = live()') < app.indexOf('const snap = () =>'), 'live Neon/Supabase catalogue is attempted before the static snapshot');
+assert.ok(app.indexOf('const snap = () =>') < app.indexOf('catalogP = live()'), 'static snapshot fallback is defined before the live-first load is started');
+assert.ok(app.indexOf('catalogP = live()') < app.indexOf('return snap();'), 'live Neon/Supabase catalogue is attempted before the static snapshot is used');
 assert.match(app, /rows.length < 500/);
 assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
