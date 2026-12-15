@@ -147,7 +147,11 @@ def mock_network(ctx):
         ctx.route(host, lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))   # analytics.js loads these in production; the sandbox has no internet
     ctx.route('**/rest/v1/stock*', lambda r: serve(r, []))
     ctx.route('**/product-names.json*', lambda r: serve(r, NAMES_FIX))
-    ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage') if FAIL[0] else r.continue_())
+    # Snapshot-first is the production path, so the shell asks for /catalog-snapshot.json before any database.
+    # The default test network refuses the repository's real 990-product snapshot, so the shell falls back to the
+    # mocked Neon fixtures above and every fixture-based assertion keeps its deterministic data.
+    # Tests that exercise the real snapshot add their own page-level route (see the snapshot-first test below).
+    ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage'))
     # ImageKit Web Proxy wraps the original source URL; emulate successful and missing upstream photos.
     def imagekit_proxy(route):
         url = unquote(route.request.url)
@@ -203,21 +207,20 @@ with sync_playwright() as p:
     pg.on('response', lambda r: script_404s.append(r.url) if r.status == 404 and r.request.resource_type == 'script' else None)
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and not m.text.startswith('Failed to load resource:') else None)
     pg.add_init_script("window.__sawSkeleton = false; new MutationObserver(() => { if (document.querySelector('#grid .card[aria-hidden=\"true\"]')) window.__sawSkeleton = true; }).observe(document, { childList: true, subtree: true });")
-    # Park (do not sleep on) the FIRST live catalogue request so the pre-hydration assertion is deterministic.
-    # The old handler called time.sleep() inside the synchronous route callback, which froze Playwright's event loop: goto() could not
-    # return until the response had already been served, so the shell could replace the SSR cards before they were counted.
-    # A parked request leaves the shell waiting on the network while the test thread stays free. times=1 means every later request
-    # (and every other test on this page) falls through to mock_network's normal handler; the shell fetches the catalogue only once per load.
+    # Park the snapshot request, not the Neon request: snapshot-first is now the production path.
+    # Returning a controlled 503 exercises the database fallback while preserving a deterministic
+    # pre-hydration window for the SSR-card assertion. The fixture data remains isolated from the
+    # repository's real 990-product snapshot.
     parked = []
-    pg.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/storefront_products*', lambda route: parked.append(route), times=1)
+    pg.route('**/catalog-snapshot.json*', lambda route: parked.append(route), times=1)
     pg.goto(URL, wait_until='domcontentloaded')
-    for _ in range(200):   # up to ~10 s for the shell to ask for the catalogue; it is then held, so no hydration can have happened yet
+    for _ in range(200):
         if parked: break
         pg.wait_for_timeout(50)
 
-    # Keep the server-rendered cards in place until the first live catalogue response arrives.
-    check('SSR fallback cards remain visible while the live catalogue is loading', pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
-    if parked: on_neon(parked.pop(0))   # release the held catalogue response: hydration may proceed now
+    check('SSR fallback cards remain visible while the catalogue snapshot is loading', pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
+    if parked:
+        parked.pop(0).fulfill(status=503, body='simulated snapshot outage')
     try:
         pg.wait_for_function("document.querySelector('#grid .card[data-id]') || window.STM_LAST_ERROR", timeout=15000)
     except Exception:
@@ -479,7 +482,9 @@ with sync_playwright() as p:
     FAIL[0] = False
     ctx_supabase.close()
 
-    # A request that never settles must time out and let the same-site snapshot hydrate the shop.
+    # Snapshot-first: the shop hydrates from the real same-site catalogue snapshot without needing Neon or Supabase,
+    # even when Neon Auth never answers and Supabase is unavailable. This page opts back in to the real snapshot file
+    # (a page-level route wins over the context route that normally refuses it).
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
         const realFetch = window.fetch.bind(window);
@@ -492,11 +497,12 @@ with sync_playwright() as p:
             return realFetch(input, init);
         };
     })();""")
+    p_timeout.route('**/catalog-snapshot.json*', lambda r: r.continue_())
     p_timeout.goto(URL)
     p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
-    check('stalled Neon Auth and unavailable Supabase fall back to the static catalogue snapshot',
+    check('snapshot-first: the shop loads from the static catalogue snapshot while Neon Auth stalls and Supabase is unavailable',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
-          and p_timeout.evaluate("window.STM_NEON_ERROR && window.STM_NEON_ERROR.includes('timed out')"))
+          and p_timeout.evaluate("window.STM_DATA_SOURCE === 'snapshot'"))
     p_timeout.close()
 
     # a cart saved by the old mock prototype (no rowId) is dropped, not shown with fake prices
