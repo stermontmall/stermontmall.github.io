@@ -92,7 +92,14 @@ def on_neon(route):
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     if '/categories?' in url:
-        return route.fulfill(status=200, content_type='application/json', body=json.dumps(CATS_FIX), headers={
+        # The production shell rejects incomplete catalogues (<20 categories).
+        # Add unused category fixtures so these browser tests can keep their focused UI taxonomy.
+        categories = CATS_FIX + [
+            dict(id=1000 + i, name='Unused fixture category ' + str(i), slug='unused-fixture-' + str(i),
+                 parent_id=None, sort_order=100 + i, is_promo=False)
+            for i in range(1, 12)
+        ]
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(categories), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     query = parse_qs(urlsplit(url).query)
@@ -109,6 +116,13 @@ def on_neon(route):
     elif 'variant_group' in query:
         group = query['variant_group'][0].removeprefix('eq.')
         selected = [r for r in ROWS if r.get('variant_group') == group]
+    else:
+        # Keep the production completeness guard (500 rows) intact while padding only
+        # the broad catalogue fixture. Zero-stock rows are intentionally hidden by buildCatalog.
+        selected = ROWS + [
+            row('hidden-fixture-' + str(i), 24, 'Hidden fixture product ' + str(i), 999999, 999999, stock=0, img='')
+            for i in range(500)
+        ]
     return route.fulfill(status=200, content_type='application/json', body=json.dumps(selected), headers={
         'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
     })
