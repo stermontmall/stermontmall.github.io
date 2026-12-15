@@ -89,6 +89,38 @@ async function pendingFailoverRefs() {
   return refs;
 }
 
+// Unpushed Supabase emergency-admin writes must survive a Neon mirror refresh.
+// Fail closed if the outbox cannot be read; otherwise a refresh could erase failover edits.
+async function pendingFailoverActionKeys() {
+  const pending = {
+    expenses: new Set(), sales: new Set(), stockRestocks: new Set(),
+    lossLogs: new Set(), vouchers: new Set(), paymentSettings: new Set()
+  };
+  const add = (set, value) => { if (value !== null && value !== undefined && String(value) !== '') set.add(String(value)); };
+  // pg returns timestamptz as JS Date (millisecond precision); normalize outbox ISO timestamps the same way.
+  const timeKey = value => { const ms = Date.parse(value); return Number.isFinite(ms) ? String(ms) : String(value); };
+  for (let offset = 0; ; offset += 1000) {
+    const response = await fetch(supabaseUrl + '/rest/v1/failover_outbox?pushed_at=is.null&select=kind,payload&order=id.asc', {
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Range: offset + '-' + (offset + 999), 'Range-Unit': 'items' }
+    });
+    if (!response.ok) throw new Error('Could not read pending Supabase failover actions HTTP ' + response.status + ': ' + (await response.text()).slice(0, 600));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned an invalid pending failover-action page');
+    for (const item of batch) {
+      const p = item.payload || {}, row = p.row || {}, old = p.old || {};
+      if (item.kind === 'expenses') { add(pending.expenses, timeKey(row.created_at)); add(pending.expenses, timeKey(old.created_at)); }
+      else if (item.kind === 'vouchers') { add(pending.vouchers, row.code); add(pending.vouchers, old.code); }
+      else if (item.kind === 'payment_settings') { add(pending.paymentSettings, row.key); add(pending.paymentSettings, old.key); }
+      else if (item.kind === 'sale' || item.kind === 'reverse_sale') {
+        for (const line of (Array.isArray(p.lines) ? p.lines : [])) add(pending.sales, String(line.order_ref || p.ref || '') + '|' + String(line.product_id || ''));
+      } else if (item.kind === 'restock') add(pending.stockRestocks, String(p.product_id || '') + '|' + timeKey(p.created_at || ''));
+      else if (item.kind === 'loss') add(pending.lossLogs, String(p.product_id || '') + '|' + String(p.created_at || ''));
+    }
+    if (batch.length < 1000) break;
+  }
+  return pending;
+}
+
 await client.connect();
 try {
   // Tiny query (a few hundred bytes): row counts and newest change time for every mirrored table.
@@ -122,6 +154,15 @@ try {
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_pages),
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.seo_audits),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_catalog),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(b)::text, E'\\n' ORDER BY slug)), '') FROM public.blog_posts b),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY old_slug)), '') FROM public.product_slug_redirects r),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(p)::text, E'\\n' ORDER BY id)), '') FROM public.mpesa_c2b_payments p),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(e)::text, E'\\n' ORDER BY id)), '') FROM public.expenses e),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(s)::text, E'\\n' ORDER BY id)), '') FROM public.sales s),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY id)), '') FROM public.stock_restocks r),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(l)::text, E'\\n' ORDER BY id)), '') FROM public.loss_logs l),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(v)::text, E'\\n' ORDER BY id)), '') FROM public.vouchers v),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(key || ':' || value, E'\\n' ORDER BY key)), '') FROM public.payment_settings),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_posts),
       (SELECT count(*) || ':' || coalesce(max(coalesce(handled_at,created_at))::text, '') FROM public.service_quotes)
     ) AS fp
@@ -208,6 +249,15 @@ try {
   const serviceCatalog = (await client.query('SELECT * FROM public.service_catalog ORDER BY slug')).rows;
   const servicePosts = (await client.query('SELECT * FROM public.service_posts ORDER BY created_at,id')).rows;
   const serviceQuotes = (await client.query('SELECT * FROM public.service_quotes ORDER BY created_at,id')).rows;
+  // Finance, inventory movement and voucher state must be available in the standby admin too.
+  const expenses = (await client.query('SELECT * FROM public.expenses ORDER BY id')).rows;
+  const sales = (await client.query('SELECT * FROM public.sales ORDER BY id')).rows;
+  const stockRestocks = (await client.query('SELECT * FROM public.stock_restocks ORDER BY id')).rows;
+  const lossLogs = (await client.query('SELECT * FROM public.loss_logs ORDER BY id')).rows;
+  const vouchers = (await client.query('SELECT * FROM public.vouchers ORDER BY id')).rows;
+  const paymentSettings = (await client.query('SELECT key,value FROM public.payment_settings ORDER BY key')).rows;
+  const blogPosts = (await client.query('SELECT * FROM public.blog_posts ORDER BY slug')).rows;
+  const productSlugRedirects = (await client.query('SELECT * FROM public.product_slug_redirects ORDER BY old_slug')).rows;
 
   if (products.length < 500 || categories.length < 20 || deliveryFees.length < 40) {
     throw new Error('Safety stop: Neon returned unexpectedly small source data (' +
@@ -218,6 +268,18 @@ try {
   const pendingRefs = await pendingFailoverRefs();
   const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
   const skippedPendingOrders = orders.length - ordersToMirror.length;
+  const pendingActions = await pendingFailoverActionKeys();
+  const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(timeKey(row.created_at)));
+  const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id)));
+  const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + timeKey(row.created_at)));
+  const lossLogsToMirror = lossLogs.filter(row => !pendingActions.lossLogs.has(String(row.product_id) + '|' + timeKey(row.created_at)));
+  const vouchersToMirror = vouchers.filter(row => !pendingActions.vouchers.has(String(row.code)));
+  const paymentSettingsToMirror = paymentSettings.filter(row => !pendingActions.paymentSettings.has(String(row.key)));
+  const skippedPendingActions = {
+    expenses: expenses.length - expensesToMirror.length, sales: sales.length - salesToMirror.length,
+    stockRestocks: stockRestocks.length - stockRestocksToMirror.length, lossLogs: lossLogs.length - lossLogsToMirror.length,
+    vouchers: vouchers.length - vouchersToMirror.length, paymentSettings: paymentSettings.length - paymentSettingsToMirror.length
+  };
 
   const counts = {
     advertDrafts: await upsert('advert_drafts', 'id', advertDrafts),
@@ -240,6 +302,15 @@ try {
     serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
     servicePosts: await upsert('service_posts', 'id', servicePosts),
     serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
+    expenses: await upsert('expenses', 'id', expensesToMirror),
+    sales: 0,
+    stockRestocks: await upsert('stock_restocks', 'id', stockRestocksToMirror),
+    lossLogs: await upsert('loss_logs', 'id', lossLogsToMirror),
+    vouchers: await upsert('vouchers', 'id', vouchersToMirror),
+    paymentSettings: await upsert('payment_settings', 'key', paymentSettingsToMirror),
+    blogPosts: await upsert('blog_posts', 'slug', blogPosts),
+    productSlugRedirects: await upsert('product_slug_redirects', 'old_slug', productSlugRedirects),
+    mpesaC2bPayments: await upsert('mpesa_c2b_payments', 'id', mpesaC2bPayments),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
@@ -253,6 +324,8 @@ try {
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
+  // Sales reference both products and orders, so copy them after both parent sets.
+  counts.sales = await upsert('sales', 'id', salesToMirror);
   counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
@@ -292,7 +365,7 @@ try {
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonSellers: sellers.length, neonProducts: products.length,
     neonProductVariants: productVariants.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, skippedPendingOrders,
+    neonOrderEvents: orderEvents.length, skippedPendingOrders, skippedPendingActions,
     neonAdminMirrorRows: {
       advertDrafts: advertDrafts.length, advertPublishAudit: advertPublishAudit.length,
       chatConversations: chatConversations.length, chatMessages: chatMessages.length,
@@ -303,7 +376,10 @@ try {
       orderNotifications: orderNotifications.length, reviews: reviews.length, searchLogs: searchLogs.length,
       searchPerformanceDaily: searchPerformanceDaily.length, searchPerformanceDetails: searchPerformanceDetails.length,
       searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
-      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length
+      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length,
+      expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
+      lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length,
+      blogPosts: blogPosts.length, productSlugRedirects: productSlugRedirects.length, mpesaC2bPayments: mpesaC2bPayments.length
     },
     skippedOrderNotifications: counts.skippedOrderNotifications, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);

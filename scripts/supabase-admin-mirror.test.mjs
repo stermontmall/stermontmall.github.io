@@ -11,6 +11,7 @@ const tables = [
   'search_performance_details','search_performance_pages','seo_audits','service_catalog',
   'service_posts','service_quotes'
 ];
+const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings','blog_posts','product_slug_redirects','mpesa_c2b_payments'];
 
 for (const table of tables) {
   assert.ok(migration.includes(`create table if not exists public.${table}`), `migration creates ${table}`);
@@ -27,4 +28,23 @@ assert.ok(sync.indexOf("counts.orders =") < sync.indexOf("counts.mpesaPayments =
 assert.match(sync, /counts\.orderNotifications = await upsert\('order_notifications'/);
 assert.doesNotMatch(migration, /create policy/i, 'private mirrored tables do not expose client policies');
 
-console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables.`);
+for (const table of coreAdminTables) {
+  assert.ok(sync.includes(`FROM public.${table}`), `sync fingerprints/reads ${table}`);
+  assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
+}
+assert.ok(sync.includes("counts.sales = await upsert('sales', 'id', salesToMirror)"));
+assert.ok(sync.includes('paymentSettings: paymentSettings.length'));
+
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
+
+assert.ok(sync.includes('pendingFailoverActionKeys()'), 'read pending failover outbox before mirror');
+assert.ok(sync.includes('Could not read pending Supabase failover actions'), 'fail closed if outbox cannot be read');
+assert.ok(sync.includes('Date.parse(value)'), 'normalize timestamp precision before matching pending outbox rows');
+for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
+  assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
+}
+for (const name of ['pendingActions.sales.has','pendingActions.stockRestocks.has','pendingActions.lossLogs.has']) {
+  assert.ok(sync.includes(name), name + ' protects pending row keys');
+}
+
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables, including pending failover writes.`);
