@@ -115,7 +115,7 @@ try {
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.mpesa_c2b_payments),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.mpesa_payments),
       (SELECT count(*) || ':' || coalesce(max(sent_at)::text, '') FROM public.order_notifications),
-      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.reviews),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY id)), '') FROM public.reviews r),
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.search_logs),
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_daily),
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_details),
@@ -231,7 +231,6 @@ try {
     googleSitemapSubmissions: await upsert('google_sitemap_submissions', 'id', googleSitemapSubmissions),
     messages: await upsert('messages', 'id', messages),
     mpesaC2bPayments: await upsert('mpesa_c2b_payments', 'id', mpesaC2bPayments),
-    mpesaPayments: await upsert('mpesa_payments', 'id', mpesaPayments),
     reviews: await upsert('reviews', 'id', reviews),
     searchLogs: await upsert('search_logs', 'id', searchLogs),
     searchPerformanceDaily: await upsert('search_performance_daily', 'property,day', searchPerformanceDaily),
@@ -254,6 +253,7 @@ try {
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
+  counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
     const response = await fetch(supabaseUrl + '/rest/v1/orders?select=ref,id&order=created_at.asc', {
