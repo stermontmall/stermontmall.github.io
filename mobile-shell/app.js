@@ -50,7 +50,7 @@ const ls = {
 const NEON = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 // Bound external storefront requests so a stalled browser connection cannot block the local catalogue fallback.
-const STOREFRONT_REQUEST_TIMEOUT_MS = 6000;
+const STOREFRONT_REQUEST_TIMEOUT_MS = 5000;
 async function fetchWithTimeout(url, options = {}, label = 'storefront request') {
   const controller = new AbortController();
   let timeoutId;
