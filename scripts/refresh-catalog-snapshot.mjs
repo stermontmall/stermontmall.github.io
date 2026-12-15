@@ -46,12 +46,16 @@ async function readNeon() {
 }
 
 async function readSupabase() {
-  const [products, categories, redirects] = await Promise.all([
+  // Supabase intentionally keeps product_slug_redirects private to browser clients.
+  // Reuse the committed redirect snapshot while sourcing the live catalogue and
+  // categories from Supabase; an empty RLS-filtered redirect response must not
+  // demote an otherwise healthy Supabase catalogue to the older full snapshot.
+  const [products, categories, snapshot] = await Promise.all([
     supabaseRows('storefront_products?select=id,slug,name,category_id,price,old_price,stock,featured,images,unit,variant_group,variant_label,description,product_code,low_at&order=id.asc'),
     supabaseRows('categories?select=id,name,slug,parent_id,sort_order,is_promo,description,meta_title,meta_description&active=eq.true&order=sort_order.asc,name.asc'),
-    supabaseRows('product_slug_redirects?select=old_slug,product_id&order=old_slug.asc')
+    readSnapshot()
   ]);
-  return { products, categories, redirects };
+  return { products, categories, redirects: snapshot.redirects };
 }
 
 async function readSnapshot() {
