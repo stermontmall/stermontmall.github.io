@@ -54,7 +54,22 @@ const longFact = pdpDescription('Infinix Smart 20, 4GB RAM, 128GB', { catSlug: '
 assert.ok(longFact.length >= DESC_MIN && longFact.length <= DESC_MAX);
 assert.ok(!/storage…\\./i.test(longFact), `meta description contains a cut-off product fact: ${longFact}`);
 assert.ok(longFact.includes('M-Pesa') && longFact.includes('47 counties'));
-n += 3;
+assert.ok(!longFact.includes('…'), `product snippet must not end in a clipped fact: ${longFact}`);
+n += 4;
+
+// Real catalogue-style snippets must retain complete product facts rather than clipping them mid-sentence.
+for (const [name, ctx, source, expected] of [
+  ['Actraz 12.5% EC Acaricide 500ml', { catSlug: 'veterinary-drugs' }, 'Actraz 12.5% EC is an amitraz-based veterinary acaricide for tick control on cattle. Dilute and apply strictly according to the product label.', /amitraz-based veterinary acaricide/i],
+  ['Aico 4-Stroke 20L Mist Blower Sprayer', { catSlug: 'sprayers-equipment' }, 'The Aico 4-Stroke Mist Blower Sprayer is a petrol-powered mist blower. The listing identifies a four-stroke engine and a 20-litre spray-solution tank.', /four-stroke engine|20-litre spray-solution tank/i],
+  ['Atom Insecticide 50ml', { catSlug: 'crop-insecticides' }, 'Atom 50ml is a small insecticide pack listed for sucking and chewing pests including aphids, whiteflies, thrips, caterpillars and leaf miners.', /small insecticide pack|sucking and chewing pests/i]
+]) {
+  const d = pdpDescription(name, ctx, source);
+  assert.ok(d.length >= DESC_MIN && d.length <= DESC_MAX, `snippet length ${d.length}: ${d}`);
+  assert.ok(!d.includes('…'), `snippet contains clipped text: ${d}`);
+  assert.match(d, expected, `snippet lost product-specific facts: ${d}`);
+  assert.ok(d.endsWith('delivery.'), `snippet must end cleanly: ${d}`);
+  n += 4;
+}
 
 const decimalHeading = pdpDescription('Romectin 1.8 EC 250ml', { catSlug: 'crop-insecticides' },
   '## Romectin 1.8 EC 250ml Price in Kenya\n\nRomectin 1.8 EC is an abamectin-based insecticide and miticide supplied in a 250ml pack. It is used where mites and leaf miners are a concern.');
