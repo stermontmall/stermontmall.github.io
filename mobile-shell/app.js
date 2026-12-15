@@ -297,7 +297,7 @@ function loadCatalog() {
       });
     catalogP = live().then(([rows, cats]) => {
       if (!Array.isArray(rows) || rows.length < 500 || !Array.isArray(cats) || cats.length < 20) {
-        throw new Error('Live Neon/Supabase catalogue is incomplete; static snapshot required');
+        throw new Error('Catalogue provider returned an incomplete product/category set; static snapshot required');
       }
       return [rows, cats];
     }).catch(liveError => {
