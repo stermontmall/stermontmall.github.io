@@ -1,0 +1,51 @@
+name: Purge Cloudflare static shop cache
+
+on:
+  workflow_run:
+    workflows:
+      - Build product pages
+      - Refresh catalog-snapshot.json
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-static-cache-purge
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Purge generated product and category pages
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
+        run: |
+          test -n "$CF_API_TOKEN" || { echo "Missing repository secret CF_API_TOKEN"; exit 1; }
+
+          curl --silent --show-error --fail-with-body \
+            --request POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"prefixes":["https://stermontarcade.co.ke/p/","https://stermontarcade.co.ke/c/","https://www.stermontarcade.co.ke/p/","https://www.stermontarcade.co.ke/c/"]}' \
+            | jq -e '.success == true' >/dev/null
+
+      - name: Purge catalogue JSON snapshots
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --request POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"files":["https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
+            | jq -e '.success == true' >/dev/null
