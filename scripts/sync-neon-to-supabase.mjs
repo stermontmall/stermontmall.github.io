@@ -5,6 +5,9 @@
 // Data-transfer saver: the full catalogue is about 6 MB, and pulling it every hour used most of
 // Neon's free 5 GB monthly transfer. A tiny fingerprint query now runs first, and the full copy only
 // happens when the fingerprint changed or the last good sync is older than MAX_AGE_HOURS.
+//
+// Failover admin: orders edited in the emergency Supabase admin are flagged failover_edit_pending until
+// the push_order_edits_to_neon() job has sent them back to Neon. This mirror never overwrites those orders.
 import pg from 'pg';
 
 const { Client } = pg;
@@ -129,6 +132,15 @@ try {
       products.length + ' products, ' + categories.length + ' categories, ' + deliveryFees.length + ' delivery rows).');
   }
 
+  // Orders edited in the emergency Supabase admin that have not yet been sent back to Neon.
+  // If this lookup fails, stop rather than risk overwriting someone's failover edits.
+  const pendingResponse = await fetch(supabaseUrl + '/rest/v1/orders?select=ref&failover_edit_pending=eq.true', { headers });
+  if (!pendingResponse.ok) {
+    throw new Error('Could not check pending failover edits HTTP ' + pendingResponse.status + ': ' + (await pendingResponse.text()).slice(0, 600));
+  }
+  const pendingRefs = new Set((await pendingResponse.json()).map(row => row.ref));
+  const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
+
   const counts = {
     categories: await upsert('categories', 'id', categories),
     products: await upsert('products', 'id', products),
@@ -140,7 +152,7 @@ try {
   // Upsert by unique public order reference, not UUID, so a backup-created order
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
-  counts.orders = await upsert('orders', 'ref', orders);
+  counts.orders = await upsert('orders', 'ref', ordersToMirror);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
     const response = await fetch(supabaseUrl + '/rest/v1/orders?select=ref,id&order=created_at.asc', {
@@ -154,7 +166,7 @@ try {
   }
   const supabaseOrderIds = new Map(supabaseOrders.map(row => [row.ref, row.id]));
   const safeEvents = orderEvents
-    .filter(event => supabaseOrderIds.has(event.order_ref))
+    .filter(event => supabaseOrderIds.has(event.order_ref) && !pendingRefs.has(event.order_ref))
     .map(event => ({ ...event, order_id: supabaseOrderIds.get(event.order_ref) }));
   counts.orderEvents = await upsert('order_events', 'order_ref,stage,created_at', safeEvents);
   const verify = await fetch(supabaseUrl +
@@ -166,7 +178,7 @@ try {
 
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null, fingerprint });
+    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null, pendingFailoverEdits: pendingRefs.size, fingerprint });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
 } catch (error) {
