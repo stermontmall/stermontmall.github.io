@@ -8,7 +8,7 @@ SITE = "https://stermontarcade.co.ke/"
 NEON_API = "ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech"
 NEON_AUTH = "ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech"
 
-blocked = {"snapshot": 0, "neon_api": 0, "neon_auth": 0}
+blocked = {"snapshot": 0, "neon_api_402": 0, "neon_auth_tokens": 0}
 supabase_responses = []
 page_errors = []
 
@@ -24,11 +24,11 @@ with sync_playwright() as p:
             blocked["snapshot"] += 1
             return route.fulfill(status=503, content_type="text/plain", body="simulated snapshot outage")
         if NEON_AUTH in url:
-            blocked["neon_auth"] += 1
-            return route.fulfill(status=503, content_type="application/json", body='{"error":"simulated Neon Auth outage"}')
+            blocked["neon_auth_tokens"] += 1
+            return route.fulfill(status=200, content_type="application/json", body='{"token":"simulated-neon-anonymous-token","expires_at":1893456000}')
         if NEON_API in url:
-            blocked["neon_api"] += 1
-            return route.fulfill(status=503, content_type="application/json", body='{"error":"simulated Neon Data API outage"}')
+            blocked["neon_api_402"] += 1
+            return route.fulfill(status=402, content_type="application/json", body='{"message":"simulated Neon Free-plan egress quota exhausted"}')
         return route.continue_()
 
     page.route("**/*", force_neon_outage)
@@ -79,12 +79,13 @@ with sync_playwright() as p:
     assert rpc_result["body"].get("ok") is False and "valid Kenyan phone" in rpc_result["body"].get("reason", ""), f"Unexpected checkout validation result: {rpc_result}"
 
     assert blocked["snapshot"] >= 1, f"Snapshot was not intercepted: {blocked}"
-    assert blocked["neon_auth"] >= 1, f"Neon Auth was not intercepted: {blocked}"
+    assert blocked["neon_auth_tokens"] >= 1, f"Neon Auth token step was not exercised: {blocked}"
+    assert blocked["neon_api_402"] >= 1, f"Neon Data API 402 was not simulated: {blocked}"
     assert source == "supabase", f"Expected Supabase data source, got {source!r}"
     assert len(successful_supabase) >= 2, f"Expected successful live Supabase product + category reads: {supabase_responses}"
     assert cards >= 6, f"Expected at least six visible product cards after failover; got {cards}"
 
-    print("PASS: snapshot and Neon endpoints were forced unavailable")
+    print("PASS: snapshot was forced to 503 and Neon Data API was forced to return the quota-exhausted HTTP 402")
     print("PASS: the live site fetched product/category data from the real Supabase Data API")
     print(f"PASS: storefront source={source}; visible product cards={cards}; Supabase 200 responses={len(successful_supabase)}")
     print("PASS: live Supabase checkout RPC returned the expected validation error without creating an order")
