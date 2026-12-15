@@ -28,11 +28,11 @@ assert.ok(sync.indexOf("counts.orders =") < sync.indexOf("counts.mpesaPayments =
 assert.match(sync, /counts\.orderNotifications = await upsert\('order_notifications'/);
 assert.doesNotMatch(migration, /create policy/i, 'private mirrored tables do not expose client policies');
 
-console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
-
 for (const table of coreAdminTables) {
   assert.ok(sync.includes(`FROM public.${table}`), `sync fingerprints/reads ${table}`);
   assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
 }
 assert.match(sync, /counts\\.sales = await upsert\\('sales', 'id', sales\\)/);
 assert.match(sync, /paymentSettings: paymentSettings\\.length/);
+
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
