@@ -40,7 +40,7 @@ if (existsSync('p')) for (const f of readdirSync('p').filter(f => f.endsWith('.h
     const local = `<div class="box how"><h2 style="margin-top:0">Buy ${nm} in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa</h2>` +
       `<p>Stermont Arcade delivers to Nairobi, Kiambu, Nakuru, Kisumu, Eldoret, Mombasa and every other county in Kenya. Nairobi orders usually arrive the same day or the next day, and other counties usually within 1 to 3 days.</p>` +
       `<h3 style="font-size:1.05rem;margin:.6rem 0 .2rem;color:#5b21b6">How to order</h3><ol><li>Add the product to your cart, or message us on WhatsApp.</li><li>Pay by M-Pesa and enter the M-Pesa code from your SMS.</li><li>We confirm the delivery fee for your town before you pay, then dispatch your order.</li></ol>` +
-      `<p>Call <a href="tel:+${WA}">${PHONE}</a> or <a href="${esc(ask)}" rel="noopener">order on WhatsApp</a>.</p></div>`;
+      `<p><a href="${esc(ask)}" rel="noopener">WhatsApp – Safaricom</a> · <a href="${esc(ask)}" rel="noopener">WhatsApp &amp; Call – Airtel</a> · <a href="tel:+${WA}">Call – Airtel (${PHONE})</a>.</p></div>`;
     // 3) PCPB link out (regulated categories only)
     const bc = (h.match(/<nav class="bc">[\s\S]*?<\/nav>/) || [''])[0];
     const slugs = [...bc.matchAll(/href="\/c\/([^"]+)\.html"/g)].map(x => decodeURIComponent(x[1]));

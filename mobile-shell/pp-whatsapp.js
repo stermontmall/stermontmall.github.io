@@ -18,7 +18,7 @@
     var st = document.createElement('style');
     st.textContent =
       '.pp-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;height:44px;margin:0 0 12px;border-radius:9999px;background:#0f7a37;color:#fff!important;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-      '.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+      '.pp-wa-airtel{margin-bottom:8px}.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
       '.pp-wa-sm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 12px;padding:6px 12px;border-radius:9999px;background:#0f7a37;color:#fff!important;font:600 12px system-ui,sans-serif;text-decoration:none}' +
       '.pp-wa:focus-visible,.pp-wa-round:focus-visible,.pp-wa-sm:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
     document.head.appendChild(st);
@@ -34,11 +34,15 @@
     }
 
     var page = $('#page-product'), desc = $('#pp-desc');
-    var bodyBtn = null, roundBtn = null, qbBtn = null;
+    var bodyBtn = null, bodyBtnAirtel = null, callBtnAirtel = null, roundBtn = null, qbBtn = null, qbBtnAirtel = null, qbCallAirtel = null;
     if (page && desc && desc.parentNode) {
-      bodyBtn = mk('pp-wa', ICON(20) + '<span>Ask about this item on WhatsApp</span>', 'Ask about this item on WhatsApp');
+      bodyBtn = mk('pp-wa', ICON(20) + '<span>WhatsApp – Safaricom</span>', 'WhatsApp – Safaricom');
+      bodyBtnAirtel = mk('pp-wa pp-wa-airtel', ICON(20) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel');
+      callBtnAirtel = document.createElement('a'); callBtnAirtel.className = 'pp-wa-sm'; callBtnAirtel.href = 'tel:+254789514060'; callBtnAirtel.textContent = 'Call – Airtel';
       var head = desc.previousElementSibling;                       // the "Product details" heading
       desc.parentNode.insertBefore(bodyBtn, head && head.nextSibling === desc ? desc : desc);
+      desc.parentNode.insertBefore(bodyBtnAirtel, bodyBtn.nextSibling);
+      desc.parentNode.insertBefore(callBtnAirtel, bodyBtnAirtel.nextSibling);
     }
     var add = $('#pp-add');
     if (page && add && add.parentNode) {
@@ -47,8 +51,12 @@
     }
     var qbDesc = $('#qb-desc');
     if (qbDesc && qbDesc.parentNode) {
-      qbBtn = mk('pp-wa-sm', ICON(16) + '<span>Ask on WhatsApp</span>', 'Ask about this item on WhatsApp');
+      qbBtn = mk('pp-wa-sm', ICON(16) + '<span>WhatsApp – Safaricom</span>', 'WhatsApp – Safaricom');
+      qbBtnAirtel = mk('pp-wa-sm', ICON(16) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel');
+      qbCallAirtel = document.createElement('a'); qbCallAirtel.className = 'pp-wa-sm'; qbCallAirtel.href = 'tel:+254789514060'; qbCallAirtel.textContent = 'Call – Airtel';
       qbDesc.parentNode.insertBefore(qbBtn, qbDesc.nextSibling);
+      qbDesc.parentNode.insertBefore(qbBtnAirtel, qbBtn.nextSibling);
+      qbDesc.parentNode.insertBefore(qbCallAirtel, qbBtnAirtel.nextSibling);
     }
 
     function slugFromPath(p) { var m = /\/p\/([^\/?#]+)\.html/.exec(p || ''); return m ? m[1] : ''; }
@@ -56,17 +64,18 @@
 
     function update() {
       try {
-        if (bodyBtn || roundBtn) {
+        if (bodyBtn || bodyBtnAirtel || roundBtn) {
           var sel = $('#pp-sizes [aria-selected="true"]'), size = sel ? (sel.getAttribute('data-pp-size') || txt(sel)) : '';
           var slug = slugFromPath(location.pathname) || new URLSearchParams(location.search).get('product') || '';
           if (location.hash.length > 1 && OK.test(location.hash.slice(1))) slug = location.hash.slice(1);   // a pack size slug is as good as the product slug
           var h = wa(msg(txt($('#pp-name')), size, txt($('#pp-price')), shellUrl(slug)));
-          if (bodyBtn) bodyBtn.href = h; if (roundBtn) roundBtn.href = h;
+          if (bodyBtn) bodyBtn.href = h; if (bodyBtnAirtel) bodyBtnAirtel.href = h; if (roundBtn) roundBtn.href = h;
         }
         if (qbBtn) {
           var qsel = $('#qb-sizes [aria-selected="true"]'), qsize = qsel ? (qsel.getAttribute('data-qb-size') || qsel.getAttribute('data-pp-size') || txt(qsel)) : '';
           var pg = $('#qb-page'), qslug = pg ? slugFromPath(pg.getAttribute('href')) : '';
-          qbBtn.href = wa(msg(txt($('#qb-name')), qsize, txt($('#qb-price')), shellUrl(qslug)));
+          var qh = wa(msg(txt($('#qb-name')), qsize, txt($('#qb-price')), shellUrl(qslug)));
+          qbBtn.href = qh; if (qbBtnAirtel) qbBtnAirtel.href = qh;
         }
       } catch (e) {}
     }

@@ -1,3 +1,10 @@
+## 2026-12-15 16:25 (Africa/Nairobi) — Dual-carrier WhatsApp contact labels
+
+- In progress on `fix/dual-carrier-whatsapp-labels`.
+- Corrected the two global WhatsApp buttons so they are labelled Safaricom and Airtel; both use the one verified customer-care number `+254 789 514 060`. No retired or unconfirmed number was reintroduced.
+- Updated the mobile-shell product view and quick-buy sheet to show separate Safaricom WhatsApp and Airtel WhatsApp actions, plus an explicit Airtel call link. Updated the product-page rich-content generator to emit both WhatsApp links and the Airtel call link on generated product pages.
+- Source syntax checked. Next: run PR CI and verify the published product page after merge/rebuild. No generated `/p/` files were edited directly; `.github/workflows/product-pages.yml` was not changed.
+
 ## 2026-12-15 15:30 (Africa/Nairobi) — DONE: V8 publishing now auto-syncs Supabase failover + catalog snapshot
 - Done: PR #1762 merged (adc4690). `supabase-failover-sync.yml` and `catalog-snapshot.yml` now also run on `repository_dispatch: catalog-changed`, the event V8 step 13 already sends after every publish.
 - Done: section 17 added to the live Neon rule (`public.publishing_rules`, key `publish_products`, version 8; 23,259 -> 24,440 chars) and to `PUBLISHING_RULES.md`. Backup of the old rule: `archive.publishing_rules_v8_backup_20261215`. Rule row `updated_at` was bumped so the Supabase sync notices the change.
