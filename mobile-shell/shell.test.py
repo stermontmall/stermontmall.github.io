@@ -147,7 +147,11 @@ def mock_network(ctx):
         ctx.route(host, lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))   # analytics.js loads these in production; the sandbox has no internet
     ctx.route('**/rest/v1/stock*', lambda r: serve(r, []))
     ctx.route('**/product-names.json*', lambda r: serve(r, NAMES_FIX))
-    ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage') if FAIL[0] else r.continue_())
+    # Snapshot-first is the production path, so the shell asks for /catalog-snapshot.json before any database.
+    # The default test network refuses the repository's real 990-product snapshot, so the shell falls back to the
+    # mocked Neon fixtures above and every fixture-based assertion keeps its deterministic data.
+    # Tests that exercise the real snapshot add their own page-level route (see the snapshot-first test below).
+    ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage'))
     # ImageKit Web Proxy wraps the original source URL; emulate successful and missing upstream photos.
     def imagekit_proxy(route):
         url = unquote(route.request.url)
@@ -478,7 +482,9 @@ with sync_playwright() as p:
     FAIL[0] = False
     ctx_supabase.close()
 
-    # A request that never settles must time out and let the same-site snapshot hydrate the shop.
+    # Snapshot-first: the shop hydrates from the real same-site catalogue snapshot without needing Neon or Supabase,
+    # even when Neon Auth never answers and Supabase is unavailable. This page opts back in to the real snapshot file
+    # (a page-level route wins over the context route that normally refuses it).
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
         const realFetch = window.fetch.bind(window);
@@ -491,11 +497,12 @@ with sync_playwright() as p:
             return realFetch(input, init);
         };
     })();""")
+    p_timeout.route('**/catalog-snapshot.json*', lambda r: r.continue_())
     p_timeout.goto(URL)
     p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
-    check('stalled Neon Auth and unavailable Supabase fall back to the static catalogue snapshot',
+    check('snapshot-first: the shop loads from the static catalogue snapshot while Neon Auth stalls and Supabase is unavailable',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
-          and p_timeout.evaluate("window.STM_NEON_ERROR && window.STM_NEON_ERROR.includes('timed out')"))
+          and p_timeout.evaluate("window.STM_DATA_SOURCE === 'snapshot'"))
     p_timeout.close()
 
     # a cart saved by the old mock prototype (no rowId) is dropped, not shown with fake prices
