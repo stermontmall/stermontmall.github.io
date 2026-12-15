@@ -105,6 +105,9 @@ jobs:
           FORCE_NEON_FAIL: 'true'
         run: node generate-products.mjs
 
+      - name: Verify GSC legacy URL recovery and canonical sitemap rules
+        run: node seo-indexing-recovery.test.mjs
+
       - name: Confirm historical product URLs were generated
         run: |
           expected=$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.env.SLUG_REDIRECTS_JSON,'utf8')).length)")
