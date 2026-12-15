@@ -32,7 +32,7 @@ for (const table of coreAdminTables) {
   assert.ok(sync.includes(`FROM public.${table}`), `sync fingerprints/reads ${table}`);
   assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
 }
-assert.match(sync, /counts\\.sales = await upsert\\('sales', 'id', sales\\)/);
-assert.match(sync, /paymentSettings: paymentSettings\\.length/);
+assert.ok(sync.includes("counts.sales = await upsert('sales', 'id', sales)"));
+assert.ok(sync.includes('paymentSettings: paymentSettings.length'));
 
 console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
