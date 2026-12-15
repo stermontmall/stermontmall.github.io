@@ -1,0 +1,142 @@
+name: Configure Prisma read-only storefront access
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type CONFIGURE_PRISMA_STOREFRONT_READ_ONLY to apply the least-privilege storefront grants and RLS policies"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-storefront-access
+  cancel-in-progress: false
+
+jobs:
+  configure:
+    if: ${{ inputs.confirm == 'CONFIGURE_PRISMA_STOREFRONT_READ_ONLY' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply least-privilege read-only storefront access
+        env:
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PRISMA_STANDBY_DIRECT_URL"
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
+          DO $preflight$
+          BEGIN
+            IF to_regclass('public.products') IS NULL
+              OR to_regclass('public.categories') IS NULL
+              OR to_regclass('public.delivery_fees') IS NULL
+              OR to_regclass('public.product_slug_redirects') IS NULL
+              OR to_regclass('public.reviews') IS NULL
+              OR to_regclass('public.service_catalog') IS NULL
+              OR to_regclass('public.service_posts') IS NULL
+              OR to_regclass('public.blog_posts') IS NULL THEN
+              RAISE EXCEPTION 'Required storefront tables are missing; refusing configuration';
+            END IF;
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'prisma_application') THEN
+              RAISE EXCEPTION 'prisma_application role is missing; refusing configuration';
+            END IF;
+          END
+          $preflight$;
+
+          GRANT USAGE ON SCHEMA public TO prisma_application;
+          GRANT SELECT (id, slug, name, category_id, description, price, old_price, stock, low_at, featured, active, images, unit, variant_group, variant_label, product_code, meta_title, meta_description, alt_text, keywords, attributes, seo_name, seo_title, stock_status, gtin, mpn, content_updated_at, priority_score) ON TABLE public.products TO prisma_application;
+          GRANT SELECT (id, name, slug, parent_id, description, meta_title, meta_description, keywords, sort_order, is_promo, active, created_at, updated_at, legacy_id, top_label, top_sort, image_url) ON TABLE public.categories TO prisma_application;
+          GRANT SELECT (county, region, fee, eta, active, sort, updated_at) ON TABLE public.delivery_fees TO prisma_application;
+          GRANT SELECT (old_slug, product_id, created_at) ON TABLE public.product_slug_redirects TO prisma_application;
+          GRANT SELECT (id, product_name, rating, body, reviewer, status, created_at) ON TABLE public.reviews TO prisma_application;
+          GRANT SELECT (slug, active, price_min, price_max, price_open, price_note, headline, notice, cover_url, updated_at) ON TABLE public.service_catalog TO prisma_application;
+          GRANT SELECT (id, service_slug, kind, title, town, body, media, published, pinned, created_at, updated_at) ON TABLE public.service_posts TO prisma_application;
+          GRANT SELECT (slug, title, url, status, meta_title, meta_description, canonical_url, published_at, synced_at) ON TABLE public.blog_posts TO prisma_application;
+
+          ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.delivery_fees ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.product_slug_redirects ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.service_catalog ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.service_posts ENABLE ROW LEVEL SECURITY;
+          ALTER TABLE public.blog_posts ENABLE ROW LEVEL SECURITY;
+
+          CREATE POLICY prisma_storefront_products_read ON public.products FOR SELECT TO prisma_application USING (active = true);
+          CREATE POLICY prisma_storefront_categories_read ON public.categories FOR SELECT TO prisma_application USING (active = true);
+          CREATE POLICY prisma_storefront_delivery_fees_read ON public.delivery_fees FOR SELECT TO prisma_application USING (active = true);
+          CREATE POLICY prisma_storefront_slug_redirects_read ON public.product_slug_redirects FOR SELECT TO prisma_application USING (true);
+          CREATE POLICY prisma_storefront_reviews_read ON public.reviews FOR SELECT TO prisma_application USING (status = 'approved');
+          CREATE POLICY prisma_storefront_service_catalog_read ON public.service_catalog FOR SELECT TO prisma_application USING (active = true);
+          CREATE POLICY prisma_storefront_service_posts_read ON public.service_posts FOR SELECT TO prisma_application USING (published = true);
+          CREATE POLICY prisma_storefront_blog_posts_read ON public.blog_posts FOR SELECT TO prisma_application USING (status = 'published');
+
+          REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE public.products, public.categories, public.delivery_fees, public.product_slug_redirects, public.reviews, public.service_catalog, public.service_posts, public.blog_posts FROM prisma_application;
+          SQL
+
+      - name: Verify grants, row policies and read-only boundary
+        env:
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $verify$
+          DECLARE
+            policy_count integer;
+            write_grant_count integer;
+            select_grant_count integer;
+            rls_disabled_count integer;
+          BEGIN
+            SELECT count(*) INTO policy_count
+            FROM pg_policies
+            WHERE schemaname='public'
+              AND policyname LIKE 'prisma_storefront_%'
+              AND roles @> ARRAY['prisma_application']::name[];
+            IF policy_count <> 8 THEN
+              RAISE EXCEPTION 'Expected 8 storefront policies, found %', policy_count;
+            END IF;
+
+            SELECT count(*) INTO write_grant_count
+            FROM information_schema.role_table_grants
+            WHERE grantee='prisma_application'
+              AND table_schema='public'
+              AND table_name IN ('products','categories','delivery_fees','product_slug_redirects','reviews','service_catalog','service_posts','blog_posts')
+              AND privilege_type IN ('INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER');
+            IF write_grant_count <> 0 THEN
+              RAISE EXCEPTION 'Unexpected write privileges remain: %', write_grant_count;
+            END IF;
+
+            SELECT count(*) INTO select_grant_count
+            FROM information_schema.column_privileges
+            WHERE grantee='prisma_application'
+              AND table_schema='public'
+              AND table_name IN ('products','categories','delivery_fees','product_slug_redirects','reviews','service_catalog','service_posts','blog_posts')
+              AND privilege_type='SELECT';
+            IF select_grant_count < 40 THEN
+              RAISE EXCEPTION 'Expected scoped column SELECT grants; found %', select_grant_count;
+            END IF;
+
+            SELECT count(*) INTO rls_disabled_count
+            FROM pg_class c
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public'
+              AND c.relname IN ('products','categories','delivery_fees','product_slug_redirects','reviews','service_catalog','service_posts','blog_posts')
+              AND NOT c.relrowsecurity;
+            IF rls_disabled_count <> 0 THEN
+              RAISE EXCEPTION 'RLS is disabled on % storefront tables', rls_disabled_count;
+            END IF;
+          END
+          $verify$;
+          SELECT 'Prisma storefront read-only access configured and verified' AS result;
+          SQL
+          echo "No production routing was changed. Neon and Supabase remain untouched."
