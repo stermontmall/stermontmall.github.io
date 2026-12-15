@@ -67,7 +67,7 @@ jobs:
           skipping = False
           removed = 0
           for line in lines:
-              if not skipping and re.match(r"^CREATE POLICY\\s", line.lstrip(), re.I):
+              if not skipping and re.match(r"^CREATE POLICY\s", line.lstrip(), re.I):
                   skipping = True
                   removed += 1
               if skipping:
@@ -78,8 +78,8 @@ jobs:
           if skipping:
               raise SystemExit("Incomplete CREATE POLICY statement in schema dump")
           text = "".join(out)
-          text = re.sub(r"^CREATE SCHEMA public;\\s*$", "", text, flags=re.M)
-          if re.search(r"^CREATE POLICY\\s", text, re.M | re.I):
+          text = re.sub(r"^CREATE SCHEMA public;\s*$", "", text, flags=re.M)
+          if re.search(r"^CREATE POLICY\s", text, re.M | re.I):
               raise SystemExit("Supabase-specific policy statement remains")
           path.write_text(text)
           print(f"Removed {removed} Supabase-role policy statements; table RLS flags and schema objects remain.")
