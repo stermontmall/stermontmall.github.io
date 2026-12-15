@@ -19,10 +19,32 @@ CRITICAL EXECUTION MANDATE (NO STOPPING / NO QUESTIONS):
 - Check Neon public.products, GitHub sitemap-products.xml, and GitHub product-names.json.
 - Skip exact duplicates or identical pack sizes; never delete existing records.
 
-4. VERIFIED PRICING & NEON 4-TIER MARKUP
-- Find the lowest verified, current, in-stock Kenyan retail/distributor price for the exact brand and pack size. If one site is out of stock or hides prices, immediately check the next Kenyan retailer.
-- Save baseline_cost, source_url, source_website, and date_researched.
-- Insert baseline_cost only so Neon's price_4tier(cost) trigger calculates the selling price (<20k: +30%, 20k-39,999: +25%, 40k-60k: +20%, >60k: +17.5%, min 15% margin, rounded to nearest KSh 50, min price KSh 200).
+4. VERIFIED COST, COMPETITIVE CHECK & OWNER PRICING STRATEGY
+- Find the lowest verified, current, in-stock Kenyan supplier/distributor acquisition cost for the exact brand and pack size. Record baseline_cost (COGS), source_url, source_website and date_researched. Do not confuse competitor retail selling price with our COGS.
+- Also compare the exact same brand/model/pack size against current Kenyan retail prices before publication. Do not blindly undercut a competitor or set a price below COGS. If exact-match market evidence is unavailable, retain the owner pricing rule and flag the comparison as unverified.
+- OWNER PRICING RULES — these override the legacy price_4tier(cost) trigger for every new product. After INSERT, apply the matching rule in a separate UPDATE of public.products.price for the exact inserted IDs, then re-read and verify the saved price. Do not change cost/COGS or stock while pricing.
+  * COGS below KSh 100: selling price KSh 450.
+  * COGS KSh 100–200 inclusive: selling price KSh 499.
+  * COGS above KSh 200 up to KSh 300: selling price KSh 999.
+  * COGS KSh 301–399: use the legacy price_4tier fallback; do not invent a new fixed price.
+  * COGS KSh 400–600 inclusive: selling price KSh 1,300.
+  * COGS above KSh 600 up to KSh 800: selling price KSh 1,500.
+  * COGS KSh 801–999: use the legacy price_4tier fallback.
+  * COGS KSh 1,000–1,200 inclusive: selling price KSh 2,200.
+  * COGS above KSh 1,200 up to KSh 1,500: selling price KSh 2,500.
+  * COGS above KSh 1,500 and below KSh 2,000: selling price KSh 2,999. For exactly KSh 2,000, use the next rule.
+  * COGS KSh 2,000–5,000 inclusive: target gross profit KSh 1,350; selling price = COGS + KSh 1,350.
+  * COGS above KSh 5,000 up to KSh 8,000: target gross profit KSh 2,250; selling price = COGS + KSh 2,250.
+  * COGS above KSh 8,000 up to KSh 12,000: target gross profit KSh 3,500; selling price = COGS + KSh 3,500.
+  * COGS above KSh 12,000 up to KSh 20,000: target gross profit KSh 4,500; selling price = COGS + KSh 4,500.
+  * COGS above KSh 20,000 up to KSh 30,000: target gross profit KSh 6,000; selling price = COGS + KSh 6,000.
+  * COGS above KSh 30,000 up to KSh 50,000: target gross profit KSh 8,500; selling price = COGS + KSh 8,500.
+  * COGS above KSh 50,000 up to KSh 80,000: target gross profit KSh 12,500; selling price = COGS + KSh 12,500.
+  * COGS above KSh 80,000 up to KSh 100,000: target gross profit KSh 16,500; selling price = COGS + KSh 16,500.
+  * COGS KSh 301–399, KSh 801–999, and above KSh 100,000 have no owner-defined override yet; use legacy price_4tier(cost) as fallback.
+- For cost-plus bands, calculate the exact midpoint gross-profit target in KSh and round the final selling price upward to a valid storefront price ending (0, 50, or 99) if required; never round below the target gross profit.
+- Important: these are target GROSS profits before VAT, delivery, payment fees, packaging, advertising, discounts and overheads; never describe them as guaranteed net profit.
+- The legacy price_4tier(cost) trigger remains the default/fallback only where no owner rule is defined. The V8 publishing assistant MUST apply the owner override after INSERT because the Neon insert trigger initially applies the legacy formula.
 
 5. VERSION 8 IMAGEKIT PHOTO PIPELINE
 - All web image formats (JPG, JPEG, PNG, WebP, AVIF) are accepted and auto-converted to .jpg by our GitHub sharp uploader; however, any source URL blocked by anti-bot protection (returning HTML instead of an image) is rejected and must immediately be replaced with an alternate working product image URL.
