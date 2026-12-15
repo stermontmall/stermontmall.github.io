@@ -1213,3 +1213,13 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Updated bootstrap workflow on branch `wip-prisma-clean-standby-bootstrap` to target only `PRISMA_STANDBY_DIRECT_URL`, require the target to have zero public base tables before import, and remove Supabase-specific `CREATE POLICY` statements that refer to unavailable Supabase roles. Table RLS flags and schema objects are retained; Prisma access must remain server-side only and application authorization must be implemented in the gateway.
 - Bootstrap remains schema-only: no data replication, no routing change, no production failover. Do not activate Prisma until data sync, gateway, checkout/admin tests and failover/failback checks pass.
 - Next: validate YAML and inspect the diff, open PR, wait for checks and merge; then manually dispatch `.github/workflows/prisma-schema-bootstrap.yml` with `BOOTSTRAP_PRISMA_SCHEMA`. If policies are needed for app semantics, recreate an appropriate Prisma-compatible authorization model rather than adding fake Supabase roles.
+
+
+## 2026-12-16 — Prisma clean standby bootstrap workflow merged
+
+- PR #1790 merged to `main` as `48c29899e20fca8c793aae619af369696013bd59`.
+- GitHub workflow validation check passed (run `49653702056`): every workflow file parsed and defined a trigger and jobs.
+- Bootstrap now targets `PRISMA_STANDBY_DIRECT_URL`; the old `PRISMA_DIRECT_URL` and partial Prisma database remain untouched. It refuses to import unless the clean target has zero public base tables.
+- Schema export remains schema-only and excludes the three named repair backups. Supabase-role `CREATE POLICY` statements are filtered because those roles do not exist on Prisma; RLS-enabled flags remain. This assumes all Prisma access is private/server-side and a future gateway enforces application authorization.
+- No data rows have been copied, no app routing changed, and no production failover is active.
+- Next exact action: manually run GitHub Actions workflow `Bootstrap Prisma standby schema` on `main` with input `confirm=BOOTSTRAP_PRISMA_SCHEMA`; inspect every job step and table verification. Then implement and test full Prisma-native replication and the Cloudflare server-side gateway before routing traffic.
