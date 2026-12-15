@@ -1,3 +1,10 @@
+## 2026-12-15 22:32 (Africa/Nairobi) — Merged hermetic mobile-shell browser test
+
+- Merged `wip-hermetic-shell-test` to `main` as PR #1787 (merge commit 9473bdc, change commit 3a3ac66). Done.
+- `mobile-shell/shell.test.py` serves `https://stermontarcade.co.ke/assets/**` from the checkout, so the browser test no longer needs the production site. Verified 195/195 on two runs before merge.
+- Still open: the owner's live catalogue hydration failure was on unpushed local code and passes on `main`. Needs the `CATALOGUE DIAGNOSTIC` line or the local branch pushed. Occasional flaky checkout `#submit` click (shell.test.py ~line 611) seen once.
+- Next: `python3 -I mobile-shell/shell.test.py` after pulling `main`.
+
 ## 2026-12-15 22:27 (Africa/Nairobi) — Hermetic mobile-shell browser test
 
 - Branch `wip-hermetic-shell-test`. `mobile-shell/shell.test.py` now serves `https://stermontarcade.co.ke/assets/**` from this checkout (404 if the file is absent), so the run no longer depends on the production site being reachable.
