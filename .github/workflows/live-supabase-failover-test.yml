@@ -1,6 +1,11 @@
 name: Live Supabase storefront failover test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/test-live-supabase-failover.py'
+      - '.github/workflows/live-supabase-failover-test.yml'
   workflow_dispatch:
 
 permissions:
