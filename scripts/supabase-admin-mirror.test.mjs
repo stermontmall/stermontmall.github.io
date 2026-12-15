@@ -9,7 +9,7 @@ const tables = [
   'google_sitemap_submissions','messages','mpesa_c2b_payments','mpesa_payments',
   'order_notifications','reviews','search_logs','search_performance_daily',
   'search_performance_details','search_performance_pages','seo_audits','service_catalog',
-  'service_posts','service_quotes'
+  'service_posts','service_quotes','admin_audit_log'
 ];
 const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings','blog_posts','product_slug_redirects','mpesa_c2b_payments'];
 
