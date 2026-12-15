@@ -1,3 +1,11 @@
+## 2026-12-15 16:40 (Africa/Nairobi) — Product Studio auto-refresh
+
+- In progress on `fix/product-studio-auto-refresh`.
+- Added a memory-only GitHub token connection to Product Studio. After successful product, cost, stock or photo edits, it debounces changes for 30 seconds and sends the existing `catalog-changed` repository event.
+- That event already starts the Supabase mirror sync, static catalogue snapshot refresh and product-page rebuild. Added a manual Refresh now control for immediate dispatch.
+- Token is never stored in localStorage or sessionStorage; the page requires the existing least-privilege GitHub fine-grained token (Metadata read, Contents read/write).
+- No change to Neon as source of truth, no generated pages edited, and `.github/workflows/product-pages.yml` remains untouched.
+
 ## 2026-12-15 16:29 (Africa/Nairobi) — Harden storefront catalogue failover
 
 - Hardened the existing main-branch Neon → Supabase fallback so empty responses and partial paginated Neon reads trigger a complete retry from Supabase, rather than accepting empty data or mixing provider pages. The validated static snapshot remains the normal first-load source and final safety layer if it is missing/invalid.
