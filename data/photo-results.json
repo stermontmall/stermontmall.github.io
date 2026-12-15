@@ -19042,5 +19042,37 @@
     "image_source": "https://growmate.ke/wp-content/uploads/2024/02/Spirometer-500-SC.svg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "baraki-rodenticide-pellets-500g-v8-20261215",
+    "source": "https://lachlankenya.com/product/baraki/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/baraki-rodenticide-pellets-500g-v8-20261215_AMkQ7HVWZ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/baraki-rodenticide-pellets-500g-v8-20261215_AMkQ7HVWZ.jpg",
+    "width": 2560,
+    "height": 2560,
+    "bytes": 323841,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://lachlankenya.com/wp-content/uploads/2025/11/Baraki-scaled.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "rodilon-wax-blocks-10kg-v8-20261215",
+    "source": "https://lachlankenya.com/product/rodilon-wax-blocks/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/rodilon-wax-blocks-10kg-v8-20261215_qbjKC1vDm.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/rodilon-wax-blocks-10kg-v8-20261215_qbjKC1vDm.jpg",
+    "width": 1181,
+    "height": 1181,
+    "bytes": 135670,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://lachlankenya.com/wp-content/uploads/2024/11/Rodilon.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
