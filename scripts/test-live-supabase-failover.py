@@ -52,7 +52,7 @@ with sync_playwright() as p:
     # Exercise the live Supabase checkout RPC as the public anon role using an invalid phone.
     # The function must return its validation error before inserting an order, so this is write-free.
     app_source = Path("mobile-shell/app.js").read_text(encoding="utf-8")
-    key_match = re.search(r"const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'", app_source)
+    key_match = re.search(r"const SUPABASE_ANON_KEY\s*=\s*'([^']+)'", app_source)
     assert key_match, "Could not read the public Supabase anon key from mobile-shell/app.js"
     rpc_result = page.evaluate("""async (anonKey) => {
       const response = await fetch('https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', {
