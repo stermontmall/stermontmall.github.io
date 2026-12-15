@@ -1,3 +1,13 @@
+## 2026-12-15 — Finance and inventory mirror coverage
+
+- In progress on `fix/mirror-finance-inventory-admin-data`.
+- Extended the Neon-to-Supabase mirror to include expenses, sales, stock-restock records, stock-loss records, vouchers, and payment settings.
+- Added row-content fingerprints for these tables so edits to existing voucher/payment-setting rows are detected, not just inserts.
+- Sales are copied only after products and orders, preserving their foreign-key dependencies.
+- Admin profiles and audit logs are deliberately not blindly mirrored: the Supabase profile schema uses Supabase Auth UUIDs and different role defaults, while the audit schema carries failover-specific pending state. These need dedicated identity/audit reconciliation.
+- No live Supabase schema or data was modified by this change. It changes the GitHub Actions sync source only.
+- Next: branch verification, inspect sequence handling and test emergency writes for these tables before treating all admin duties as failover-ready.
+
 ## 2026-12-15 — Supabase admin data mirror expansion
 
 - Added Supabase migration `2026-12-15-admin-data-mirror.sql` for the 22 remaining live Neon public admin/reporting tables. Excluded three explicitly named repair backups.
