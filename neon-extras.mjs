@@ -12,7 +12,7 @@ const outDir = process.argv[2] || '.';
 const PAGE_SIZE = 1000;
 
 const appSource = readFileSync('mobile-shell/app.js', 'utf8');
-const anonMatch = appSource.match(/const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'/);
+const anonMatch = appSource.match(/const SUPABASE_ANON_KEY\s*=\s*'([^']+)'/);
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || anonMatch?.[1];
 if (!SUPABASE_ANON_KEY) throw new Error('Public Supabase anon key is not available');
 
@@ -22,7 +22,7 @@ async function getJson(url, headers = {}) {
     signal: AbortSignal.timeout(5000)
   });
   if (!response.ok) {
-    const error = new Error('HTTP ' + response.status + ': ' + (await response.text()).replace(/\\s+/g, ' ').slice(0, 250));
+    const error = new Error('HTTP ' + response.status + ': ' + (await response.text()).replace(/\s+/g, ' ').slice(0, 250));
     error.status = response.status;
     throw error;
   }
@@ -97,5 +97,5 @@ try {
 writeFileSync(join(outDir, 'reviews.json'), JSON.stringify(reviews));
 
 if (process.env.GITHUB_ENV) {
-  appendFileSync(process.env.GITHUB_ENV, 'SLUG_REDIRECTS_JSON=' + join(outDir, 'slug-redirects.json') + '\\nREVIEWS_JSON=' + join(outDir, 'reviews.json') + '\\n');
+  appendFileSync(process.env.GITHUB_ENV, 'SLUG_REDIRECTS_JSON=' + join(outDir, 'slug-redirects.json') + '\nREVIEWS_JSON=' + join(outDir, 'reviews.json') + '\n');
 }
