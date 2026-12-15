@@ -1,3 +1,12 @@
+## 2026-12-15 22:27 (Africa/Nairobi) — Hermetic mobile-shell browser test
+
+- Branch `wip-hermetic-shell-test`. `mobile-shell/shell.test.py` now serves `https://stermontarcade.co.ke/assets/**` from this checkout (404 if the file is absent), so the run no longer depends on the production site being reachable.
+- Cause: `index.html` loads the Christmas hero SVG by absolute production URL; the test did not mock it, so any run without access to that host failed "no console/page errors or unexpected failed requests" (194/195).
+- Result: 195/195 on two consecutive runs. One earlier run crashed once on the checkout `#submit` click ("element not stable"), line ~611; not reproduced, treat as existing flakiness.
+- Live catalogue hydration passed on `main` (251bc5a) in this sandbox; the owner's failing hydration run was on unpushed local code. Needs the `CATALOGUE DIAGNOSTIC` line or the branch pushed.
+- No product records, generated pages, workflows or production data were changed.
+- Next: `python3 -I mobile-shell/shell.test.py`, then merge to `main` when the owner approves.
+
 ## 2026-12-15 — Finance and inventory mirror coverage
 
 - In progress on `fix/mirror-finance-inventory-admin-data`.

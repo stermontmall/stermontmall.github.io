@@ -187,6 +187,17 @@ def mock_network(ctx):
             return route.fulfill(status=200, content_type='image/png', body=PNG)
         return route.abort()
     ctx.route('https://ik.imagekit.io/**', imagekit_proxy)
+    # Generated and SSR pages reference same-site assets by absolute production URL (for example the
+    # Christmas hero SVG in index.html). Serve them from this checkout so the run is hermetic: it must
+    # not depend on the production site being reachable (offline sandboxes, CI egress limits) or on
+    # whether a new asset has been deployed yet. A missing file is a plain 404, not a failed request.
+    def local_site_asset(route):
+        rel = unquote(urlsplit(route.request.url).path).lstrip('/')
+        target = os.path.realpath(os.path.join(ROOT, rel))
+        if target.startswith(os.path.realpath(ROOT) + os.sep) and os.path.isfile(target):
+            return route.fulfill(status=200, path=target)
+        return route.fulfill(status=404, content_type='text/plain', body='not found')
+    ctx.route('https://stermontarcade.co.ke/assets/**', local_site_asset)
     ctx.route('https://oewvtbnmyombbtggamor.supabase.co/storage/v1/object/public/**',
               lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
     ctx.route('https://img.test/ok.png', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
