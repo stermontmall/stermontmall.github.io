@@ -1,3 +1,11 @@
+## 2026-12-15 16:29 (Africa/Nairobi) — Harden storefront catalogue failover
+
+- Hardened the existing main-branch Neon → Supabase fallback so empty responses and partial paginated Neon reads trigger a complete retry from Supabase, rather than accepting empty data or mixing provider pages. The validated static snapshot remains the normal first-load source and final safety layer if it is missing/invalid.
+- Added a catalogue fallback regression test to branch verification and bumped the mobile-shell cache reference to `v=67`.
+- Confirmed the current main `PUBLISHING_RULES.md` is already byte-for-byte identical to Neon Version 8 (24,440 characters); the earlier handoff note about drift is stale. No rule content change is needed.
+- The first browser regression exposed an over-strict minimum row count against a deliberately small test fixture. Removed that threshold; empty results are still rejected and paginated failures restart from Supabase.
+- No generated product pages or `.github/workflows/product-pages.yml` were changed.
+
 ## 2026-12-15 16:25 (Africa/Nairobi) — Dual-carrier WhatsApp contact labels
 
 - In progress on `fix/dual-carrier-whatsapp-labels`.

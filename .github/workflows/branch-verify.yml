@@ -65,6 +65,8 @@ jobs:
         run: node not-found-fallback.test.mjs
       - name: Test bounded checkout requests and ambiguous order responses
         run: node checkout-network-guard.test.mjs
+      - name: Test Neon to Supabase catalogue fallback
+        run: node mobile-shell/supabase-fallback.test.mjs
 
       - name: Test product description section rendering
         run: node product-description-html.test.mjs
