@@ -37,13 +37,13 @@ assert.ok(sync.includes('paymentSettings: paymentSettings.length'));
 
 console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
 
-test('mirror protects unpushed Supabase admin actions from Neon overwrites', () => {
-  assert.ok(sync.includes('pendingFailoverActionKeys()'));
-  assert.ok(sync.includes('Could not read pending Supabase failover actions'));
-  for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
-    assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
-  }
-  for (const name of ['pendingActions.sales.has','pendingActions.stockRestocks.has','pendingActions.lossLogs.has']) {
-    assert.ok(sync.includes(name), name + ' protects pending row keys');
-  }
-});
+assert.ok(sync.includes('pendingFailoverActionKeys()'), 'read pending failover outbox before mirror');
+assert.ok(sync.includes('Could not read pending Supabase failover actions'), 'fail closed if outbox cannot be read');
+for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
+  assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
+}
+for (const name of ['pendingActions.sales.has','pendingActions.stockRestocks.has','pendingActions.lossLogs.has']) {
+  assert.ok(sync.includes(name), name + ' protects pending row keys');
+}
+
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables, including pending failover writes.`);
