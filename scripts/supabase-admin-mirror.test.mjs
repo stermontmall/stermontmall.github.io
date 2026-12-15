@@ -23,9 +23,9 @@ for (const table of tables) {
 }
 
 assert.ok(auditMigration.includes('alter table public.admin_audit_log') && auditMigration.includes('source_event_id'), 'migration adds stable source IDs to the existing admin audit log');
-assert.match(auditIndexFix, /drop index if exists public\\.admin_audit_log_source_event_id_uidx/i, 'replace the old partial index');
-assert.match(auditIndexFix, /create unique index admin_audit_log_source_event_id_uidx\\s+on public\\.admin_audit_log\\s*\\(source_event_id\\)\\s*;/i, 'create a non-partial unique index inferable by PostgREST on_conflict');
-assert.doesNotMatch(auditIndexFix, /where\\s+source_event_id\\s+is\\s+not\\s+null/i, 'do not use a partial index for PostgREST upsert conflict inference');
+assert.match(auditIndexFix, /drop index if exists public\.admin_audit_log_source_event_id_uidx/i, 'replace the old partial index');
+assert.match(auditIndexFix, /create unique index admin_audit_log_source_event_id_uidx\s+on public\.admin_audit_log\s*\\(source_event_id\\)\s*;/i, 'create a non-partial unique index inferable by PostgREST on_conflict');
+assert.doesNotMatch(auditIndexFix, /where\s+source_event_id\s+is\s+not\s+null/i, 'do not use a partial index for PostgREST upsert conflict inference');
 assert.ok(sync.includes("upsert('admin_audit_log', 'source_event_id'"), 'sync mirrors Neon admin audit history by stable source ID');
 assert.match(sync, /advance_admin_mirror_sequences/);
 assert.match(migration, /revoke all on function public\.advance_admin_mirror_sequences\(\) from public, anon, authenticated/);
