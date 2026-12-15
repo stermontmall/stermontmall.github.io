@@ -1,3 +1,10 @@
+## 2026-12-15 13:55 (Africa/Nairobi) — main fixed: PR #1755 merged, pages rebuilt, snapshot refreshed
+- Done: PR #1755 squash-merged (9dfed5f). Push-triggered "Build product pages" (run 49522306003) succeeded and committed pages (8600bc5). Bolt page now shows 1,300 / 1,500 / 1,999.
+- Done: ran "Refresh catalog snapshot" manually (run 49522573125, commit 2224af7). Snapshot has 990 products = 990 active in Neon, so the new products are included.
+- Note: the Dec 15 nightly snapshot made no commit because the post-#1753 build was failing; the failure is now fixed. Only workflow_dispatch runs of the snapshot workflow exist in its history (Dec 14, Dec 15); no schedule trigger seen. Confirm tomorrow whether a scheduled run happens.
+- Next: watch Neon data transfer for a few days (target: well below 4.4 GB), then add the Cloudflare cache. Cloudflare connector is attached but only the deprecated Workers Bindings one; use the Cloudflare API MCP for Workers and cache rules.
+- Blocked: nothing.
+
 ## 2026-12-15 13:50 (Africa/Nairobi) — post-merge build failure on main after PR #1753: stale Bolt price in a test
 - Finding: PR #1753 was merged by the owner at 13:37. The push run "Build product pages" (run 49520602249) then FAILED at step "Check escaped HTML and unrendered Markdown in generated product pages". Cause: `seo-generated-rendering.test.mjs` hardcoded `KSh 1,950` for the Bolt Odourless 280ml pack, but the owner changed Bolt prices this morning in Neon (280ml 1,300; 400ml 1,500; 600ml 1,999). Test data issue, not a code fault. Committed `p/bolt-odourless-insecticide-spray-280ml.html` still shows the old prices, so pages were NOT rebuilt.
 - Done: branch `wip-bolt-price-test-20261215`: the assertion now checks every pack price is formatted `KSh <amount>` instead of a fixed number. `node seo-generated-rendering.test.mjs` passes locally (976 pages).
