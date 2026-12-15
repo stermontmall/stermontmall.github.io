@@ -290,7 +290,7 @@ function loadCatalog() {
       window.STM_SNAPSHOT_ERROR = String(snapshotError && snapshotError.message || snapshotError);
       return live();
     }).then(async ([rows, cats]) => {
-      if (!Array.isArray(rows) || rows.length < 500 || !Array.isArray(cats) || cats.length < 20) {
+      if (!Array.isArray(rows) || !rows.length || !Array.isArray(cats) || !cats.length) {
         throw new Error('Catalogue provider returned an incomplete product/category set');
       }
       buildCatalog(rows, cats, await names);
