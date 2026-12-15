@@ -63,7 +63,7 @@ export default {
     cacheHeaders.delete('Vary');
     cacheHeaders.set('Cache-Control', 'public, max-age=' + TTL_SECONDS);
     const cacheable = new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: cacheHeaders });
-    ctx.waitUntil(cache.put(cacheKey, cacheable.clone()));
+    await cache.put(cacheKey, cacheable.clone());
 
     const responseHeaders = new Headers(cacheable.headers);
     for (const [key, value] of cors) responseHeaders.set(key, value);
