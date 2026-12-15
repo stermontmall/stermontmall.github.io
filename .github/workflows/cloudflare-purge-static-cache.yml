@@ -1,0 +1,98 @@
+name: Purge Cloudflare static shop cache
+
+on:
+  workflow_run:
+    workflows:
+      - Build product pages
+      - Refresh catalog-snapshot.json
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-static-cache-purge
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check whether this publishing run changed cached files
+        id: changes
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin main
+          changed="$(git diff --name-only "$SOURCE_SHA"..origin/main | grep -E '^(p/|c/|guides/|blog/|services/|index.html$|catalog-snapshot.json$|product-names.json$)' || true)"
+          if [ -n "$changed" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "$changed"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No cached public files changed; no purge needed."
+          fi
+
+      - name: Purge generated product and category pages
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
+        run: |
+          test -n "$CF_API_TOKEN" || { echo "Missing repository secret CF_API_TOKEN"; exit 1; }
+
+          curl --silent --show-error --fail-with-body \
+            --request POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"prefixes":["stermontarcade.co.ke/p/","stermontarcade.co.ke/c/","stermontarcade.co.ke/guides/","stermontarcade.co.ke/blog/","stermontarcade.co.ke/services/","www.stermontarcade.co.ke/p/","www.stermontarcade.co.ke/c/","www.stermontarcade.co.ke/guides/","www.stermontarcade.co.ke/blog/","www.stermontarcade.co.ke/services/"]}' \
+            | jq -e '.success == true' >/dev/null
+
+      - name: Purge catalogue JSON snapshots
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --request POST \
+            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            --header "Authorization: Bearer $CF_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data '{"files":["https://stermontarcade.co.ke/","https://stermontarcade.co.ke/index.html","https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/","https://www.stermontarcade.co.ke/index.html","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
+            | jq -e '.success == true' >/dev/null
+
+      - name: Warm and verify public edge cache
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          check_cache() {
+            url="$1"
+            headers="$(mktemp)"
+            status1="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            status2="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            rm -f "$headers"
+            echo "$url: HTTP $status1/$status2; CF-Cache-Status $cache1/$cache2"
+            test "$status1" = "200" && test "$status2" = "200" && test "$cache2" = "HIT"
+          }
+
+          check_cache "https://stermontarcade.co.ke/"
+          check_cache "https://stermontarcade.co.ke/catalog-snapshot.json"
+          check_cache "https://stermontarcade.co.ke/product-names.json"
+          check_cache "https://stermontarcade.co.ke/p/bolt-odourless-insecticide-spray-280ml.html"
+          check_cache "https://stermontarcade.co.ke/c/pest-control-fumigation.html"
