@@ -1,3 +1,12 @@
+## 2026-12-15 — Prisma standby: guarded schema bootstrap added
+
+- Branch: `infra/prisma-standby`; commit: `2af44cb9c9c68d135b5ba6bb74992c8fefd22b13`.
+- Added `.github/workflows/prisma-schema-bootstrap.yml`, manual-only and protected by the exact confirmation input `BOOTSTRAP_PRISMA_SCHEMA`.
+- Workflow verifies Neon and Prisma direct PostgreSQL connectivity without logging credentials, exports Neon public schema excluding the three repair-only backup tables, applies it to Prisma, then checks core tables and a minimum table count.
+- This step does NOT copy production rows, change app routing, or activate failover. Do not run until schema export compatibility is reviewed; PostgreSQL schema objects may require extension/role adjustments on Prisma.
+- Next: inspect the workflow's first run and fix any unsupported schema objects; then implement data replication with conflict/pending-write protection and server-side Cloudflare gateway routing.
+- Test status: workflow created; not run; Prisma remains unactivated.
+
 ## 2026-12-15 22:32 (Africa/Nairobi) — Merged hermetic mobile-shell browser test
 
 - Merged `wip-hermetic-shell-test` to `main` as PR #1787 (merge commit 9473bdc, change commit 3a3ac66). Done.
