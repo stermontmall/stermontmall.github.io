@@ -99,15 +99,65 @@ jobs:
           test -s /tmp/stermont-public-data.sql
           echo "Created private standby data snapshot; repair-only backup tables were excluded."
 
-      - name: Restore data in one transaction
+      - name: Restore historical rows without firing new-record business rules
         env:
           PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        shell: bash
         run: |
           set -euo pipefail
+          # One-time historical snapshot restore, not live application inserts.
+          # Disable only user-defined triggers. Internal FK/constraint triggers stay enabled.
+          # The direct role was verified as owner of every destination table above.
+          cat > /tmp/prisma-restore.sql <<'SQL'
+          DO $disable_user_triggers$
+          DECLARE
+            item record;
+          BEGIN
+            FOR item IN
+              SELECT schemaname, tablename
+              FROM pg_tables
+              WHERE schemaname = 'public'
+                AND tablename NOT IN (
+                  'product_phone_repair_backup',
+                  'product_variant_repair_backup_20261211',
+                  'publishing_rules_phone_repair_backup_20261211'
+                )
+              ORDER BY tablename
+            LOOP
+              EXECUTE format('ALTER TABLE %I.%I DISABLE TRIGGER USER', item.schemaname, item.tablename);
+            END LOOP;
+          END
+          $disable_user_triggers$;
+          SQL
+
+          cat /tmp/stermont-public-data.sql >> /tmp/prisma-restore.sql
+
+          cat >> /tmp/prisma-restore.sql <<'SQL'
+          DO $enable_user_triggers$
+          DECLARE
+            item record;
+          BEGIN
+            FOR item IN
+              SELECT schemaname, tablename
+              FROM pg_tables
+              WHERE schemaname = 'public'
+                AND tablename NOT IN (
+                  'product_phone_repair_backup',
+                  'product_variant_repair_backup_20261211',
+                  'publishing_rules_phone_repair_backup_20261211'
+                )
+              ORDER BY tablename
+            LOOP
+              EXECUTE format('ALTER TABLE %I.%I ENABLE TRIGGER USER', item.schemaname, item.tablename);
+            END LOOP;
+          END
+          $enable_user_triggers$;
+          SQL
+
           psql "$PRISMA_STANDBY_DIRECT_URL" \
             --set ON_ERROR_STOP=1 --single-transaction \
-            --file=/tmp/stermont-public-data.sql
-          echo "Initial data restore committed."
+            --file=/tmp/prisma-restore.sql
+          echo "Initial historical snapshot committed; user triggers are enabled again."
 
       - name: Verify exact row counts for every public table
         env:
@@ -137,6 +187,18 @@ jobs:
             checked=$((checked + 1))
           done <<< "$tables"
 
+          disabled_user_triggers="$(psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*)
+            FROM pg_trigger t
+            JOIN pg_class c ON c.oid=t.tgrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND NOT t.tgisinternal
+              AND t.tgenabled='D'")"
+          if [[ "$disabled_user_triggers" != "0" ]]; then
+            echo "Refusing success: $disabled_user_triggers public user triggers remain disabled." >&2
+            exit 1
+          fi
+
           psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "
             SELECT to_regclass('public.products'),
                    to_regclass('public.categories'),
@@ -144,5 +206,5 @@ jobs:
                    to_regclass('public.order_events'),
                    to_regclass('public.product_variants'),
                    to_regclass('public.payment_settings')" >/dev/null
-          echo "Verified exact row counts across $checked public tables and checked core tables."
+          echo "Verified exact row counts across $checked public tables, core tables, and trigger restoration."
           echo "Prisma remains a private standby. This workflow does not grant app access or change production routing."
