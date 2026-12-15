@@ -11,7 +11,7 @@ const tables = [
   'search_performance_details','search_performance_pages','seo_audits','service_catalog',
   'service_posts','service_quotes'
 ];
-const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings'];
+const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings','blog_posts','product_slug_redirects','mpesa_c2b_payments'];
 
 for (const table of tables) {
   assert.ok(migration.includes(`create table if not exists public.${table}`), `migration creates ${table}`);
