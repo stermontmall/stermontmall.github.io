@@ -39,6 +39,11 @@ import { queryWithFailover, isNeonFailoverError } from './query-with-failover.mj
   const unauthorized = new Error('Neon HTTP 401');
   unauthorized.status = 401;
   assert.equal(isNeonFailoverError(unauthorized), false);
+  for (const status of [402, 408, 425, 429, 500, 502, 503, 504]) {
+    const transient = new Error('Neon HTTP ' + status);
+    transient.status = status;
+    assert.equal(isNeonFailoverError(transient), true, 'HTTP ' + status + ' must activate standby failover');
+  }
   await assert.rejects(() => queryWithFailover({
     neon: async () => { throw unauthorized; },
     supabase: async () => { supabaseCalls++; return ['should not run']; }
