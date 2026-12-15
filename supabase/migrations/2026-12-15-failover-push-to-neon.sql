@@ -1,0 +1,14 @@
+-- Applied to Supabase on 2026-12-15 (phase1_push_failover_actions_to_neon + admin_search_products + cron).
+-- Replays queued admin actions on Neon. Idempotent: sales dedupe on (order_ref, product_id);
+-- restocks/losses dedupe on (product_id, created_at); table edits are keyed on a natural key.
+-- Sales/reversals wait until the order itself has reached Neon (orders.synced_to_neon_at).
+--
+-- Functions: failover_outbox_sql(kind, payload) builds the Neon statements;
+--            push_failover_actions_to_neon(p_dry) runs them over dblink using vault secret neon_sync_conn.
+--            admin_search_products(q) lets the signed-in admin find products (max 20 rows).
+--
+-- Cron (pg_cron):
+--   failover-actions-push  */5 * * * *  select public.push_failover_actions_to_neon()
+--   failover-catalog-pull  15 0 * * *   select public.push_orders_to_neon(); select public.push_failover_actions_to_neon(); select public.sync_catalog_from_neon()
+--
+-- Neon side (run once on Neon as owner): see supabase/neon-grants-2026-12-15.sql
