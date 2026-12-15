@@ -94,7 +94,7 @@ with sync_playwright() as p:
     assert checkout_response is not None and checkout_response.status == 200, "Live checkout page did not load"
     checkout_page.locator("#name").fill("Failover Test")
     checkout_page.locator("#phone").fill("0712345678")
-    checkout_page.locator('input[name="method"][value="pickup"]').check()
+    checkout_page.locator('input[name="method"][value="pickup"]').evaluate("(el) => { el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); }")
     checkout_page.locator("#paycode").fill("FAILOVER12")
     checkout_page.locator("#payamount").fill("1000")
     checkout_page.locator("#submit").click(force=True)
