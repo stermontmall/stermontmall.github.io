@@ -1,12 +1,17 @@
 // Keep Supabase's read-only storefront mirror current from Neon.
 // Required env: NEON_DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 // The service-role key is used only in GitHub Actions; never expose it to browser code.
+//
+// Data-transfer saver: the full catalogue is about 6 MB, and pulling it every hour used most of
+// Neon's free 5 GB monthly transfer. A tiny fingerprint query now runs first, and the full copy only
+// happens when the fingerprint changed or the last good sync is older than MAX_AGE_HOURS.
 import pg from 'pg';
 
 const { Client } = pg;
 const neonUrl = process.env.NEON_DATABASE_URL;
 const supabaseUrl = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const MAX_AGE_HOURS = Number(process.env.SYNC_MAX_AGE_HOURS || 24);
 if (!neonUrl || !serviceKey) {
   console.error('Missing NEON_DATABASE_URL or SUPABASE_SERVICE_ROLE_KEY.');
   process.exit(1);
@@ -47,8 +52,44 @@ async function logSync(ok, detail) {
   }
 }
 
+// Last successful run of this job: when it ran and which fingerprint it copied.
+async function lastGoodSync() {
+  try {
+    const response = await fetch(supabaseUrl +
+      '/rest/v1/sync_log?job=eq.neon-to-supabase-catalog-sync&ok=eq.true&order=at.desc&limit=1&select=at,detail',
+      { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey } });
+    if (!response.ok) return null;
+    const rows = await response.json();
+    if (!Array.isArray(rows) || !rows.length) return null;
+    let fingerprint = null;
+    try { fingerprint = JSON.parse(rows[0].detail).fingerprint || null; } catch (error) { /* older log rows have none */ }
+    return { at: Date.parse(rows[0].at), fingerprint };
+  } catch (error) {
+    return null;
+  }
+}
+
 await client.connect();
 try {
+  // Tiny query (a few hundred bytes): row counts and newest change time for every mirrored table.
+  const fingerprint = (await client.query(`
+    SELECT concat_ws('|',
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.products),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.categories),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.delivery_fees),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.publishing_rules),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.orders),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.order_events)
+    ) AS fp
+  `)).rows[0].fp;
+
+  const last = await lastGoodSync();
+  const ageHours = last ? (Date.now() - last.at) / 3600000 : Infinity;
+  if (last && last.fingerprint === fingerprint && ageHours < MAX_AGE_HOURS) {
+    console.log('Neon data unchanged since the last good sync (' + ageHours.toFixed(1) + ' h ago); skipping the full copy.');
+    process.exit(0);
+  }
+
   const categories = (await client.query(`
     SELECT id,name,slug,parent_id,description,meta_title,meta_description,keywords,
            sort_order,is_promo,active,created_at,updated_at,legacy_id,top_label,top_sort,image_url
@@ -125,7 +166,7 @@ try {
 
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null });
+    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
 } catch (error) {
