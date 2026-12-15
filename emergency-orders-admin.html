@@ -214,4 +214,4 @@ $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#refresh").onclick=()=>load().then(()=>say("Orders refreshed.",true)).catch(e=>say(e.message));
 $("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});
 start().catch(e=>showLogin(e.message));
-</script></body></html>
+</script><script src="/analytics.js" defer></script></body></html>
