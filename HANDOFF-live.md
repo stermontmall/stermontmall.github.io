@@ -1,3 +1,11 @@
+## 2026-12-15 11:05 (Africa/Nairobi) — PR #1749 SEO snippet fix merged
+- Done: validate failed on `seo-meta.test.mjs` (single-letter name gave a 115-char fallback below DESC_MIN 120). Fixed on branch `wip-all-product-snippets-20261215`: added a fuller truthful fallback for very short names.
+- Done: found doubled backslashes in the new fact-selection regexes in `seo-meta.mjs` (so product facts were never matched) and rewrote the selection to keep whole clauses (no mid-phrase cuts). Updated stale `47 counties` test assertions to the new `nationwide delivery` suffix and fixed the `…\.` regex in `seo-meta.test.mjs`.
+- Verified locally: `node seo-meta.test.mjs` plus all other `seo-*.test.mjs`, `checkout-network-guard`, `product-content`, `no-classic-hop` pass. `seo-fit-title.test.mjs` and `seo-titles.test.mjs` also fail on the base commit and are not run by CI.
+- Done: CI validate green on `bb50b3e`; PR #1749 squash-merged to main (merge commit `9c578fe6c37ed547b54478e264c0bcccbb8e8aef`).
+- Next: the scheduled Build product pages run (every 30 min) will regenerate `/p/` pages with the new snippets; verify a few live meta descriptions afterwards.
+- Next: `gh api repos/stermontmall/stermontmall.github.io/pulls/1749 --jq .mergeable_state`; after merge, dispatch Build product pages: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main` and spot-check product snippets.
+
 ## 2026-12-15 (Africa/Nairobi) — Buyer-focused pest category search snippets
 
 - Done: reviewed the completed 50-page OpenSEO crawl. The only crawler finding was the 50-page cap (1,081 URLs not crawled); all 50 fetched pages returned HTTP 200 and were indexable with one H1 and no missing image alt text. Lighthouse could not run because the connected OpenSEO account had only 1 credit remaining.
