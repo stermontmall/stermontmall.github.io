@@ -1233,3 +1233,12 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - It creates a data-only snapshot using INSERT statements (not COPY), restores in one transaction, and compares exact row counts table-by-table. It does not grant app permissions, create policies, schedule replication, or change production routing.
 - Important: this workflow has not been run. The earlier schema bootstrap status conflicts with this handoff's previous “schema not found” note; the data workflow's preflight will establish whether schema and credentials are actually ready.
 - Next: review/merge the PR; run the manual workflow only after schema preflight is confirmed; then implement secure role/policy design and recurring replication with failover-write reconciliation. Never edit `.github/workflows/product-pages.yml`.
+
+
+## 2026-12-16 — Prisma initial data restore trigger fix (in progress)
+
+- Failure analysis: the first data bootstrap rolled back when the live products_posting_rules BEFORE INSERT trigger rejected legacy products with missing/non-positive baseline costs. Neon currently has 1,008 products; 134 have no positive cost. No source data was modified.
+- Correct fix: change only the one-time snapshot restore to temporarily disable user-defined triggers on the empty Prisma target tables inside the same transaction, load the historical snapshot unchanged, then re-enable those triggers before commit. PostgreSQL internal constraint triggers (including foreign-key enforcement) remain enabled; CHECK/UNIQUE constraints and exact row-count checks remain active. If restore fails, the transaction rolls back and trigger states revert automatically.
+- Added a post-restore guard that fails if any public user trigger remains disabled. No product costs are fabricated or changed; no live publishing trigger is altered in Neon.
+- Branch: fix/prisma-data-bootstrap-trigger-safe. Next: inspect workflow diff, run workflow validation/CI, merge, verify the previous failed transaction left Prisma empty, then dispatch the corrected one-time data bootstrap.
+- Production routing remains Neon → Supabase; Prisma is not active as a fallback. product-pages.yml and generated pages remain untouched.
