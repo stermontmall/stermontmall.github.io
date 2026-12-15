@@ -10,9 +10,12 @@ assert.ok(script, 'checkout must contain its order submission script');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
-assert.ok(script.includes("timedFetch(AUTH+'/token/anonymous',{credentials:'include'},12000)"), 'anonymous Neon Auth requests must time out after 12 seconds');
-assert.ok(script.includes("},8000);"), 'primary live delivery-fee lookup must have an 8-second timeout');
-assert.ok(script.includes("},20000);"), 'primary and backup order submission must have a 20-second timeout');
+assert.ok(script.includes('function isNeonFailoverError(error)'), 'checkout must classify quota and connection failures before switching databases');
+assert.ok(script.includes('if(!isNeonFailoverError(err))throw err;'), 'business/auth errors must not be retried against the mirror as if they were outages');
+assert.ok(script.includes('if(!isNeonFailoverError(neonError))throw neonError;'), 'delivery-fee failover must be limited to quota and connection failures');
+assert.ok(script.includes("timedFetch(AUTH+'/token/anonymous',{credentials:'include'},5000)"), 'anonymous Neon Auth requests must time out after 12 seconds');
+assert.ok(script.includes("},5000);"), 'primary Neon delivery-fee and order requests must have a 5-second timeout');
+assert.ok(script.includes("},20000);"), 'Supabase order submission must retain its bounded 20-second timeout');
 assert.ok(script.includes("const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/'"), 'checkout must use the configured Supabase project as its independent fallback');
 assert.ok(script.includes('function supabaseFetch(path,options={},timeoutMs=12000)'), 'Supabase requests must use the bounded fetch helper and the public anon key');
 assert.ok(script.includes("supabaseFetch(path,{headers:{Accept:'application/json'}},10000)"), 'delivery fees must fall back to the Supabase mirror');
