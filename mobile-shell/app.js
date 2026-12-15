@@ -234,13 +234,31 @@ let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the pr
 function loadCatalog() {
   if (!catalogP) {
     const names = fetchWithTimeout('/product-names.json', { cache: 'no-cache' }, 'product names').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-    // Live read from Neon; if the browser cannot reach Neon (CORS, network, outage) use the same-site snapshot so the shop is never empty.
-    const live = Promise.all([apiAll('storefront_products?select=' + PRODUCT_COLS + '&order=id.asc').then(r => r.map(withCover)), api(CAT_Q)]);
-    const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot').then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
-      .then(d => [d.products.map(withCover), d.categories]);
-    catalogP = live.catch(e => { console.warn('Neon unavailable, using catalog-snapshot.json:', e); window.STM_LAST_ERROR = String(e && e.message || e); return snap().catch(() => { throw e; }); })
-      .then(async ([rows, cats]) => { buildCatalog(rows, cats, await names); fullCatalog = true; })
-      .catch(e => { catalogP = null; throw e; });  // a failed load can be retried
+    // The published same-origin snapshot is the normal public catalogue source. This avoids making
+    // every shop visit download all product rows from Neon (or Supabase during failover).
+    // Neon remains the recovery source only when the static snapshot is missing or invalid.
+    const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot')
+      .then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
+      .then(d => {
+        if (!d || !Array.isArray(d.products) || d.products.length < 500 ||
+            !Array.isArray(d.categories) || d.categories.length < 20) {
+          throw new Error('catalogue snapshot is incomplete; refusing to use it');
+        }
+        window.STM_DATA_SOURCE = 'snapshot';
+        return [d.products.map(withCover), d.categories];
+      });
+    const live = () => Promise.all([
+      apiAll('storefront_products?select=' + PRODUCT_COLS + '&order=id.asc').then(r => r.map(withCover)),
+      api(CAT_Q)
+    ]);
+    catalogP = snap().catch(snapshotError => {
+      console.warn('Static catalogue snapshot unavailable; falling back to live database:', snapshotError);
+      window.STM_SNAPSHOT_ERROR = String(snapshotError && snapshotError.message || snapshotError);
+      return live();
+    }).then(async ([rows, cats]) => {
+      buildCatalog(rows, cats, await names);
+      fullCatalog = true;
+    }).catch(e => { catalogP = null; throw e; });  // a failed load can be retried
   }
   return catalogP;
 }
