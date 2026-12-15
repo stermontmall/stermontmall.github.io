@@ -50,6 +50,7 @@
 // Stermont Arcade - builds a real web page for every product + category, and a sitemap for Google.
 // Runs automatically on GitHub (see .github/workflows/product-pages.yml). No installs needed (Node 18+).
 import { writeFileSync, mkdirSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { queryWithFailover } from './scripts/query-with-failover.mjs';
 import { createRequire } from 'node:module';
 import { isIndexablePage } from './sitemap-indexable.mjs';
 import { auditProducts } from './seo-catalog-guard.mjs';
@@ -139,13 +140,33 @@ const fixProducts = list => list.map(p => ({ ...p, images: (Array.isArray(p.imag
 const NEON_REST = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 let neonToken = '';
+const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || (() => {
+  const source = readFileSync('mobile-shell/app.js', 'utf8');
+  const match = source.match(/const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'/);
+  if (!match) throw new Error('Could not read the public Supabase anon key from mobile-shell/app.js');
+  return match[1];
+})();
+async function getSupabaseRows(path) {
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    const url = SUPABASE_REST + path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + offset;
+    const response = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ': ' + (await response.text()).slice(0, 300));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned a non-array payload for ' + path);
+    rows.push(...batch);
+    if (batch.length < 1000) break;
+  }
+  return rows;
+}
 async function getSlugHistory() {
   const r = await fetch(`${NEON_REST}product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000`, { headers: { Authorization: 'Bearer ' + neonToken, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${(await r.text()).slice(0, 150)}`);
   return r.json();
 }
 
-async function getProducts() {
+async function getProductsFromNeon() {
   if (process.env.PRODUCTS_JSON) return fixProducts(JSON.parse(readFileSync(process.env.PRODUCTS_JSON, 'utf8')));   // for local testing only
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
@@ -227,6 +248,48 @@ async function getProducts() {
     }
   }
   throw new Error(`Could not read products from Neon after trying all compatible select shapes. Last API error: ${lastError}`);
+}
+
+async function getProductsFromSupabase() {
+  const [products, categories] = await Promise.all([
+    getSupabaseRows('storefront_products?select=id,slug,name,category_id,description,price,old_price,stock,featured,images,unit,variant_group,variant_label,product_code&order=id.asc'),
+    getSupabaseRows('categories?select=id,name,slug,parent_id,description,meta_title,meta_description,active&active=eq.true&order=name.asc')
+  ]);
+  const byId = new Map(categories.map(category => [category.id, category]));
+  return products.map(product => ({
+    ...product,
+    categories: byId.get(product.category_id) || null,
+    attributes: product.attributes || {}
+  }));
+}
+
+async function getProductsFromSnapshot() {
+  const snapshot = JSON.parse(readFileSync('catalog-snapshot.json', 'utf8'));
+  if (!Array.isArray(snapshot.products) || snapshot.products.length < 500 ||
+      !Array.isArray(snapshot.categories) || snapshot.categories.length < 20) {
+    throw new Error('Committed catalog-snapshot.json is incomplete');
+  }
+  const byId = new Map(snapshot.categories.map(category => [category.id, category]));
+  return snapshot.products.map(product => ({
+    ...product,
+    categories: byId.get(product.category_id) || null,
+    attributes: product.attributes || {}
+  }));
+}
+
+async function getProducts() {
+  if (process.env.PRODUCTS_JSON) return getProductsFromNeon();
+  const result = await queryWithFailover({
+    neon: getProductsFromNeon,
+    supabase: getProductsFromSupabase,
+    snapshot: getProductsFromSnapshot,
+    timeoutMs: 5000,
+    supabaseTimeoutMs: 12000,
+    validate: rows => Array.isArray(rows) && rows.length >= 500,
+    label: 'active product catalogue for static build'
+  });
+  console.log('[catalogue-source] ' + result.source + ': ' + result.data.length + ' active products.');
+  return fixProducts(result.data);
 }
 
 function productContentHtml(p) {
