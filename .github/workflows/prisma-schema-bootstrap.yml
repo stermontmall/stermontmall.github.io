@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: "Type BOOTSTRAP_PRISMA_SCHEMA to apply the Neon public schema to the empty Prisma standby database"
+        description: "Type BOOTSTRAP_PRISMA_SCHEMA to apply the Neon public schema to the empty clean Prisma standby database"
         required: true
         type: string
 
@@ -19,26 +19,29 @@ jobs:
   bootstrap:
     if: ${{ inputs.confirm == 'BOOTSTRAP_PRISMA_SCHEMA' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
 
-      - name: Verify source and standby credentials without printing them
+      - name: Verify source and clean standby credentials
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-          PRISMA_DIRECT_URL: ${{ secrets.PRISMA_DIRECT_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
         run: |
           set -euo pipefail
           test -n "$NEON_DATABASE_URL"
-          test -n "$PRISMA_DIRECT_URL"
+          test -n "$PRISMA_STANDBY_DIRECT_URL"
           psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "select current_database()" >/dev/null
-          psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select current_database()" >/dev/null
-          echo "Both PostgreSQL endpoints accepted authenticated connections."
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select current_database()" >/dev/null
+          count="$(psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
+          echo "Clean standby public base tables before import: $count"
+          test "$count" -eq 0
+          echo "Both PostgreSQL endpoints authenticated; clean standby is empty."
 
-      - name: Export production schema (exclude repair-only backups)
+      - name: Export production public schema
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
@@ -50,23 +53,52 @@ jobs:
             --exclude-table=public.publishing_rules_phone_repair_backup_20261211 \
             --file=/tmp/stermont-public-schema.sql
           test -s /tmp/stermont-public-schema.sql
-          echo "Exported public schema from Neon."
+          echo "Exported Neon public schema."
 
-      - name: Apply schema to Prisma standby
-        env:
-          PRISMA_DIRECT_URL: ${{ secrets.PRISMA_DIRECT_URL }}
+      - name: Adapt Supabase-specific RLS policies for private Prisma standby
         run: |
           set -euo pipefail
-          # Prisma Postgres already provisions public; remove pg_dump's duplicate CREATE SCHEMA statement.
-          sed -i '/^CREATE SCHEMA public;$/d' /tmp/stermont-public-schema.sql
-          psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -f /tmp/stermont-public-schema.sql
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("/tmp/stermont-public-schema.sql")
+          lines = path.read_text().splitlines(keepends=True)
+          out = []
+          skipping = False
+          removed = 0
+          for line in lines:
+              if not skipping and re.match(r"^CREATE POLICY\s", line.lstrip(), re.I):
+                  skipping = True
+                  removed += 1
+              if skipping:
+                  if ";" in line:
+                      skipping = False
+                  continue
+              out.append(line)
+          if skipping:
+              raise SystemExit("Incomplete CREATE POLICY statement in schema dump")
+          text = "".join(out)
+          text = re.sub(r"^CREATE SCHEMA public;\s*$", "", text, flags=re.M)
+          if re.search(r"^CREATE POLICY\s", text, re.M | re.I):
+              raise SystemExit("Supabase-specific policy statement remains")
+          path.write_text(text)
+          print(f"Removed {removed} Supabase-role policy statements; table RLS flags and schema objects remain.")
+          PY
 
-      - name: Verify production tables on Prisma
+      - name: Apply schema to clean Prisma standby
         env:
-          PRISMA_DIRECT_URL: ${{ secrets.PRISMA_DIRECT_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
         run: |
           set -euo pipefail
-          count="$(psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
-          echo "Prisma public base tables: $count"
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -f /tmp/stermont-public-schema.sql
+
+      - name: Verify imported production schema
+        env:
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        run: |
+          set -euo pipefail
+          count="$(psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select count(*) from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")"
+          echo "Prisma standby public base tables: $count"
           test "$count" -ge 40
-          psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select to_regclass('public.products'), to_regclass('public.orders'), to_regclass('public.product_variants'), to_regclass('public.payment_settings')" 
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "select to_regclass('public.products'), to_regclass('public.orders'), to_regclass('public.product_variants'), to_regclass('public.payment_settings')"
+          echo "Schema bootstrap verified. No production rows were copied and no application routing was changed."
