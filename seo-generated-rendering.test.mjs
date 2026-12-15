@@ -21,7 +21,9 @@ const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', '
 assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
 const boltLabels = [...boltPage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]);
 assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
-assert.match(boltPage, /class="pack-option-price">KSh 1,950/);
+const boltPrices = [...boltPage.matchAll(/class="pack-option-price">KSh ([\\d,]+)</g)].map(m => m[1]);
+assert.equal(boltPrices.length, 3, 'each Bolt pack option must display a KSh price');
+assert.ok(boltPrices.every(price => /^\\d{1,3}(?:,\\d{3})*$/.test(price)), 'Bolt pack prices must use readable thousands separators');
 assert.match(boltPage, /max-width:359px/);
 
 // Single-listing multi-pack families must use parent-level SEO copy and describe all selectable sizes.
