@@ -1,3 +1,8 @@
+## 2026-12-15 12:00 (Africa/Nairobi) — Supabase failover sync changed to daily
+- Done: owner does not want hourly runs (saves Neon space). `.github/workflows/supabase-failover-sync.yml` cron changed from `17 * * * *` to `0 0 * * *` (03:00 Nairobi) on branch `wip-failover-sync-daily-20261215`. Only the schedule and header comment changed; no script, secret or Neon/Supabase data changed.
+- Note: after large price edits run it manually: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/supabase-failover-sync.yml/dispatches -f ref=main`.
+- Earlier today: Supabase was behind Neon (stale prices); a manual run at 08:53 UTC fixed it, run 49501884641.
+
 ## 2026-12-15 11:20 (Africa/Nairobi) — PR #1748 CI green; GMLuminos + indexing check
 - Done: PR #1748 (pest category snippets) had merge conflicts after #1749; merged main into `wip-conversion-snippets-20261215` (only HANDOFF-live.md conflicted, kept both entries). CI validate green on `a2c26b1`. Not merged: waiting for owner approval.
 - Finding: GMLuminos (`STM-002268`, slug `gmluminos-pro-glue-board-fly-catcher`) is active in Neon (stock 1000, price KSh 28,099, image set); `p/` page exists with `index, follow` and matching canonical; it is in `sitemap-products.xml` and `sitemap-state.json`. No repo-side fault found.
