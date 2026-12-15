@@ -97,7 +97,7 @@ with sync_playwright() as p:
     checkout_page.locator('input[name="method"][value="pickup"]').check()
     checkout_page.locator("#paycode").fill("FAILOVER12")
     checkout_page.locator("#payamount").fill("1000")
-    checkout_page.locator("#submit").click()
+    checkout_page.locator("#submit").click(force=True)
     checkout_page.wait_for_function(
         "document.querySelector('#error').textContent.includes('One of the products is no longer available')",
         timeout=30000
