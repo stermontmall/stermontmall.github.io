@@ -49,3 +49,23 @@ jobs:
             --header "Content-Type: application/json" \
             --data '{"files":["https://stermontarcade.co.ke/","https://stermontarcade.co.ke/index.html","https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/","https://www.stermontarcade.co.ke/index.html","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
             | jq -e '.success == true' >/dev/null
+
+      - name: Warm and verify public edge cache
+        run: |
+          check_cache() {
+            url="$1"
+            headers="$(mktemp)"
+            status1="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            status2="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            rm -f "$headers"
+            echo "$url: HTTP $status1/$status2; CF-Cache-Status $cache1/$cache2"
+            test "$status1" = "200" && test "$status2" = "200" && test "$cache2" = "HIT"
+          }
+
+          check_cache "https://stermontarcade.co.ke/"
+          check_cache "https://stermontarcade.co.ke/catalog-snapshot.json"
+          check_cache "https://stermontarcade.co.ke/product-names.json"
+          check_cache "https://stermontarcade.co.ke/p/bolt-odourless-insecticide-spray-280ml.html"
+          check_cache "https://stermontarcade.co.ke/c/pest-control-fumigation.html"
