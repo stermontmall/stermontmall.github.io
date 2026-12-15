@@ -1,7 +1,7 @@
 ## 2026-12-15 13:55 (Africa/Nairobi) — main fixed: PR #1755 merged, pages rebuilt, snapshot refreshed
 - Done: PR #1755 squash-merged (9dfed5f). Push-triggered "Build product pages" (run 49522306003) succeeded and committed pages (8600bc5). Bolt page now shows 1,300 / 1,500 / 1,999.
 - Done: ran "Refresh catalog snapshot" manually (run 49522573125, commit 2224af7). Snapshot has 990 products = 990 active in Neon, so the new products are included.
-- Note: the Dec 15 nightly snapshot made no commit because the post-#1753 build was failing; the failure is now fixed. Only workflow_dispatch runs of the snapshot workflow exist in its history (Dec 14, Dec 15); no schedule trigger seen. Confirm tomorrow whether a scheduled run happens.
+- Finding: `catalog-snapshot.yml` has a nightly cron (`40 0 * * *`, 03:40 Nairobi), added Dec 14 07:30 UTC (commit 0ad350a), but GitHub shows ZERO scheduled runs of it ever (only manual runs Dec 14 and Dec 15). The Dec 15 00:40 UTC run never started, so this was not caused by the failing build. Next check: after 00:40 UTC on Dec 16, `gh api "repos/stermontmall/stermontmall.github.io/actions/workflows/453138781/runs?event=schedule" --jq .total_count`. If still 0, GitHub is not firing the schedule: re-save the workflow via a PR or use another trigger. Neon usage API is not available on this plan (403): check transfer in the Neon console.
 - Next: watch Neon data transfer for a few days (target: well below 4.4 GB), then add the Cloudflare cache. Cloudflare connector is attached but only the deprecated Workers Bindings one; use the Cloudflare API MCP for Workers and cache rules.
 - Blocked: nothing.
 
