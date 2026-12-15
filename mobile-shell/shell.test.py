@@ -150,10 +150,10 @@ def mock_network(ctx):
         page = run_node('inject', page, slug)
         rt.fulfill(status=200, content_type='text/html', body=page)
     ctx.route('**/p/*.html*', serve_product_page)
-    ctx.route('**/ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth/token/anonymous', lambda r: r.fulfill(
+    ctx.route('https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth/token/anonymous', lambda r: r.fulfill(
         status=200, content_type='application/json', body=json.dumps({'token': 'test-anonymous-token', 'expires_at': int(time.time()) + 3600}),
         headers={'access-control-allow-origin': URL.rstrip('/'), 'access-control-allow-credentials': 'true', 'vary': 'Origin'}))
-    ctx.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/**', on_neon)
+    ctx.route('https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/**', on_neon)
     ctx.route('**/rest/v1/rpc/get_store_catalog*', on_rest)  # legacy fixture compatibility
     ctx.route('**/rest/v1/products*', on_rest)
     ctx.route('**/rest/v1/categories*', on_rest)
@@ -495,7 +495,7 @@ with sync_playwright() as p:
         return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
-    ctx_supabase.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    ctx_supabase.route('https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
     FAIL[0] = True
     p_supabase = ctx_supabase.new_page()
     p_supabase.goto(URL)
