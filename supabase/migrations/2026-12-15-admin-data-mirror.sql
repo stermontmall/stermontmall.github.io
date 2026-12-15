@@ -342,7 +342,52 @@ begin
   select coalesce(max(id),0) into v from public.seo_audits;
   if v>0 then perform setval('public.seo_audits_id_seq',v,true);
   else perform setval('public.seo_audits_id_seq',1,false); end if;
-  select coalesce(max((substring(ref from '([0-9]{4})$'))::bigint),0) into v from public.client_quotations;
+  select coalesce(max((substring(ref from '-([0-9]+))::bigint),0) into v from public.client_quotations;
+  if v>0 then perform setval('public.client_quotation_seq',v,true);
+  else perform setval('public.client_quotation_seq',1,false); end if;
+end;
+$$;
+revoke all on function public.advance_admin_mirror_sequences() from public, anon, authenticated;
+grant execute on function public.advance_admin_mirror_sequences() to service_role;
+
+alter table public.advert_drafts enable row level security;
+alter table public.advert_publish_audit enable row level security;
+alter table public.chat_conversations enable row level security;
+alter table public.chat_messages enable row level security;
+alter table public.client_quotations enable row level security;
+alter table public.content_topics enable row level security;
+alter table public.google_index_inspections enable row level security;
+alter table public.google_product_sitemap_urls enable row level security;
+alter table public.google_sitemap_submissions enable row level security;
+alter table public.messages enable row level security;
+alter table public.mpesa_c2b_payments enable row level security;
+alter table public.mpesa_payments enable row level security;
+alter table public.order_notifications enable row level security;
+alter table public.reviews enable row level security;
+alter table public.search_logs enable row level security;
+alter table public.search_performance_daily enable row level security;
+alter table public.search_performance_details enable row level security;
+alter table public.search_performance_pages enable row level security;
+alter table public.seo_audits enable row level security;
+alter table public.service_catalog enable row level security;
+alter table public.service_posts enable row level security;
+alter table public.service_quotes enable row level security;
+
+revoke all on table public.advert_drafts,public.advert_publish_audit,public.chat_conversations,public.chat_messages,
+  public.client_quotations,public.content_topics,public.google_index_inspections,public.google_product_sitemap_urls,
+  public.google_sitemap_submissions,public.messages,public.mpesa_c2b_payments,public.mpesa_payments,
+  public.order_notifications,public.reviews,public.search_logs,public.search_performance_daily,
+  public.search_performance_details,public.search_performance_pages,public.seo_audits,public.service_catalog,
+  public.service_posts,public.service_quotes from anon,authenticated;
+grant all on table public.advert_drafts,public.advert_publish_audit,public.chat_conversations,public.chat_messages,
+  public.client_quotations,public.content_topics,public.google_index_inspections,public.google_product_sitemap_urls,
+  public.google_sitemap_submissions,public.messages,public.mpesa_c2b_payments,public.mpesa_payments,
+  public.order_notifications,public.reviews,public.search_logs,public.search_performance_daily,
+  public.search_performance_details,public.search_performance_pages,public.seo_audits,public.service_catalog,
+  public.service_posts,public.service_quotes to service_role;
+grant usage,select on sequence public.advert_publish_audit_id_seq,public.google_sitemap_submissions_id_seq,
+  public.seo_audits_id_seq,public.client_quotation_seq to service_role;
+))::bigint),0) into v from public.client_quotations;
   if v>0 then perform setval('public.client_quotation_seq',v,true);
   else perform setval('public.client_quotation_seq',1,false); end if;
 end;
