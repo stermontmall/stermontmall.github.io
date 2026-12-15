@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: cloudflare-static-cache-purge
@@ -45,6 +46,31 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No cached public files changed; no purge needed."
           fi
+
+      - name: Wait for the matching GitHub Pages deployment
+        if: steps.changes.outputs.changed == 'true' && github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main
+          target_sha="$(git rev-parse origin/main)"
+          echo "Waiting for GitHub Pages to deploy main commit $target_sha"
+          for attempt in $(seq 1 60); do
+            runs="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs?per_page=100")"
+            run="$(jq -c --arg sha "$target_sha" '[.workflow_runs[] | select(.name == "pages build and deployment" and .head_sha == $sha)] | sort_by(.created_at) | last // empty' <<< "$runs")"
+            if [ -n "$run" ] && [ "$run" != "null" ]; then
+              status="$(jq -r '.status' <<< "$run")"
+              conclusion="$(jq -r '.conclusion // ""' <<< "$run")"
+              echo "Pages deployment status=$status conclusion=$conclusion"
+              if [ "$status" = "completed" ]; then
+                [ "$conclusion" = "success" ] || { echo "::error::GitHub Pages deployment failed"; exit 1; }
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::Timed out waiting for GitHub Pages deployment"
+          exit 1
 
       - name: Purge generated product and category pages
         if: steps.changes.outputs.changed == 'true'
