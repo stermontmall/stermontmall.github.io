@@ -1,3 +1,9 @@
+## 2026-12-15 16:35 (Africa/Nairobi) — Preserve Supabase guest-payment guard migration
+
+- Added the idempotent Supabase migration source for the guest-order payment amount trigger to the current main history. The live Supabase migration was already applied and rollback-safe underpayment rejection was verified.
+- This migration is Supabase-only; it does not alter Neon, product publishing, prices, or existing orders.
+- Next: run branch verification and merge only after checks pass.
+
 ## 2026-12-15 16:25 (Africa/Nairobi) — Dual-carrier WhatsApp contact labels
 
 - In progress on `fix/dual-carrier-whatsapp-labels`.
