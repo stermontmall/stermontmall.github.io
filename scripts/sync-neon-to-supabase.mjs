@@ -154,6 +154,11 @@ try {
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_pages),
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.seo_audits),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_catalog),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.expenses),
+      (SELECT count(*) || ':' || coalesce(max(sold_at)::text, '') FROM public.sales),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.stock_restocks),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.loss_logs),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.vouchers),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(b)::text, E'\\n' ORDER BY slug)), '') FROM public.blog_posts b),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY old_slug)), '') FROM public.product_slug_redirects r),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(p)::text, E'\\n' ORDER BY id)), '') FROM public.mpesa_c2b_payments p),
@@ -249,6 +254,12 @@ try {
   const serviceCatalog = (await client.query('SELECT * FROM public.service_catalog ORDER BY slug')).rows;
   const servicePosts = (await client.query('SELECT * FROM public.service_posts ORDER BY created_at,id')).rows;
   const serviceQuotes = (await client.query('SELECT * FROM public.service_quotes ORDER BY created_at,id')).rows;
+  // Mirror core stock, sales, expense and voucher ledgers used by the admin.
+  const expenses = (await client.query('SELECT * FROM public.expenses ORDER BY created_at,id')).rows;
+  const sales = (await client.query('SELECT * FROM public.sales ORDER BY sold_at,id')).rows;
+  const stockRestocks = (await client.query('SELECT * FROM public.stock_restocks ORDER BY created_at,id')).rows;
+  const lossLogs = (await client.query('SELECT * FROM public.loss_logs ORDER BY created_at,id')).rows;
+  const vouchers = (await client.query('SELECT * FROM public.vouchers ORDER BY created_at,id')).rows;
   // Finance, inventory movement and voucher state must be available in the standby admin too.
   const expenses = (await client.query('SELECT * FROM public.expenses ORDER BY id')).rows;
   const sales = (await client.query('SELECT * FROM public.sales ORDER BY id')).rows;
@@ -302,6 +313,11 @@ try {
     serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
     servicePosts: await upsert('service_posts', 'id', servicePosts),
     serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
+    expenses: await upsert('expenses', 'id', expenses),
+    sales: await upsert('sales', 'id', sales),
+    stockRestocks: await upsert('stock_restocks', 'id', stockRestocks),
+    lossLogs: await upsert('loss_logs', 'id', lossLogs),
+    vouchers: await upsert('vouchers', 'id', vouchers),
     expenses: await upsert('expenses', 'id', expensesToMirror),
     sales: 0,
     stockRestocks: await upsert('stock_restocks', 'id', stockRestocksToMirror),
@@ -377,6 +393,8 @@ try {
       searchPerformanceDaily: searchPerformanceDaily.length, searchPerformanceDetails: searchPerformanceDetails.length,
       searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
       serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length,
+      expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
+      lossLogs: lossLogs.length, vouchers: vouchers.length,
       expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
       lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length,
       blogPosts: blogPosts.length, productSlugRedirects: productSlugRedirects.length, mpesaC2bPayments: mpesaC2bPayments.length
