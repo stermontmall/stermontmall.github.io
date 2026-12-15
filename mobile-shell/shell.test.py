@@ -53,6 +53,15 @@ FAIL = [False]
 # 4 garden hose sprays (outdoor-3 has no old price), the powder, 8 phones, Garden Gloves, 3 kitchen items; the sold-out item and Watering Can do not count.
 DEALS_EXPECTED = 19
 
+def fixture_categories():
+    """CATS_FIX plus unused categories. The production shell rejects an incomplete live catalogue (<20 categories),
+    so every mocked categories endpoint (Neon, legacy REST, Supabase failover) must return this same padded set.
+    The extra rows have no products, so they never become chips."""
+    return CATS_FIX + [
+        dict(id=1000 + i, name='Unused fixture category ' + str(i), slug='unused-fixture-' + str(i),
+             parent_id=None, sort_order=100 + i, is_promo=False)
+        for i in range(1, 12)
+    ]
 def serve(route, body, ctype='application/json'):
     time.sleep(0.4)   # a real network round trip, so the skeleton state is observable
     route.fulfill(status=200, content_type=ctype, body=body if isinstance(body, (bytes, str)) else json.dumps(body), headers={'access-control-allow-origin': '*'})
@@ -64,7 +73,7 @@ def on_rest(route):
         r = next((x for x in ROWS if x['id'] == rid), None)
         return serve(route, [] if not r else [dict(description=f"ABOUT {r['name']}\n- line one\n- line two", unit='Each', stock=r['stock'], low_at=5, slug=r['slug'], images=[OK, OK], product_code=r['product_code'])])
     if '/rest/v1/rpc/get_store_catalog' in url: return serve(route, [dict(id=r['id'], slug=r['slug'], name=r['name'], category_id=r['category_id'], price=r['price'], old_price=r['old_price'], stock=r['stock'], featured=r['featured'], images=r['images'], cover_image=(r['images'][0] if r['images'] else ''), unit=r['unit'], variant_group=r['variant_group'], variant_label=r['variant_label']) for r in ROWS])
-    serve(route, ROWS if '/rest/v1/products' in url else CATS_FIX)
+    serve(route, ROWS if '/rest/v1/products' in url else fixture_categories())
 # The fixture slugs have no /p/ file; every /p/*.html address is answered with a REAL generated product page (the redirect script was removed 2026-11-03, so visitors stay on it).
 REAL = '''<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><title>Product fixture</title><link rel="canonical" href="https://stermontarcade.co.ke/p/abasi-5-ec.html"><script>var p="abasi-5-ec";</script></head><body><main><h1>Abasi 5 EC</h1><section class="product-description"><p>Generated-page fixture for direct product route regression tests.</p></section></main></body></html>'''
 
@@ -92,14 +101,7 @@ def on_neon(route):
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     if '/categories?' in url:
-        # The production shell rejects incomplete catalogues (<20 categories).
-        # Add unused category fixtures so these browser tests can keep their focused UI taxonomy.
-        categories = CATS_FIX + [
-            dict(id=1000 + i, name='Unused fixture category ' + str(i), slug='unused-fixture-' + str(i),
-                 parent_id=None, sort_order=100 + i, is_promo=False)
-            for i in range(1, 12)
-        ]
-        return route.fulfill(status=200, content_type='application/json', body=json.dumps(categories), headers={
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(fixture_categories()), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     query = parse_qs(urlsplit(url).query)
@@ -485,11 +487,7 @@ with sync_playwright() as p:
                 'vary': 'Origin'
             })
         if '/categories?' in route.request.url:
-            body = CATS_FIX + [
-                dict(id=2000 + i, name='Unused standby category ' + str(i), slug='unused-standby-' + str(i),
-                     parent_id=None, sort_order=100 + i, is_promo=False)
-                for i in range(1, 12)
-            ]
+            body = fixture_categories()
         else:
             body = ROWS + [
                 row('hidden-standby-' + str(i), 24, 'Hidden standby product ' + str(i), 999999, 999999, stock=0, img='')
