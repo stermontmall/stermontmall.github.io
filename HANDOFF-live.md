@@ -1,3 +1,11 @@
+## 2026-12-15 16:40 (Africa/Nairobi) — Product Studio auto-refresh
+
+- Rebased the implementation on current main after PR #1774 merged.
+- Product Studio now supports a session-only GitHub token connection and sends the existing `catalog-changed` repository event after successful product, cost, stock or photo edits, grouped with a 30-second debounce. A manual Refresh now control is included.
+- The event triggers the existing Supabase mirror sync, static catalogue snapshot refresh and product-page rebuild.
+- Token is held in page memory only; it is not written to localStorage or sessionStorage. Required fine-grained token permissions are repository Metadata read and Contents read/write.
+- Neon remains the source of truth. No generated pages or `.github/workflows/product-pages.yml` were edited.
+
 ## 2026-12-15 16:35 (Africa/Nairobi) — Preserve Supabase guest-payment guard migration
 
 - Added the idempotent Supabase migration source for the guest-order payment amount trigger to the current main history. The live Supabase migration was already applied and rollback-safe underpayment rejection was verified.
