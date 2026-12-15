@@ -74,11 +74,11 @@ CRITICAL EXECUTION MANDATE (NO STOPPING / NO QUESTIONS):
 
 9. DIRECT LIVE PUBLICATION IN NEON
 - Insert all verified products in one transaction with stock = 1000. Because the Neon INSERT trigger forces active = false, after the insert transaction commits, ALWAYS run a separate UPDATE public.products SET active = true, low_at = 50 WHERE id IN (the IDs inserted in that transaction). Do not treat INSERT success as publication.
-- Let Neon triggers populate selling price, slug, and permanent product code.
+- Let Neon triggers populate the initial fallback selling price, slug, and permanent product code. Immediately after INSERT, apply the owner-defined Version 8 pricing override from section 4 in a separate UPDATE for the exact inserted IDs, before the separate active=true publication step. Re-read and verify each final selling price.
 - Publish Live Immediately: Set active = true for every product with a verified ImageKit URL, baseline cost, SEO fields, and description.
 
 10. POST-PUBLISH AUDIT & SUMMARY REPORT
-- Verify every live product has active = true, images >= 1 (valid HTTP 200 ImageKit link), stock = 1000, low_at = 50, and selling price matching price_4tier(cost).
+- Verify every live product has active = true, images >= 1 (valid HTTP 200 ImageKit link), stock = 1000, low_at = 50, and selling price matching the owner-defined Version 8 pricing band in section 4 (or price_4tier(cost) only for an explicitly unconfigured fallback band). Recalculate gross profit from saved price minus saved cost; never change COGS.
 - Write one admin_audit_log entry per published product.
 - Output the final report table (Product | Product code | Baseline cost | Selling price | Live ImageKit URL | Status) plus summary counts.
 
