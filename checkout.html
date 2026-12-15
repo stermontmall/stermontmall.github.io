@@ -421,7 +421,7 @@ paint();
   try{
    const jwt=await token();
    r=await timedFetch(API+path,{headers:{Authorization:'Bearer '+jwt,Accept:'application/json'}},5000);
-   if(!r.ok)throw new Error('Neon delivery-fees HTTP '+r.status);
+   if(!r.ok){const error=new Error('Neon delivery-fees HTTP '+r.status);error.status=r.status;throw error;}
   }catch(neonError){
    if(!isNeonFailoverError(neonError))throw neonError;
    console.warn('Neon quota/connection failure; using Supabase mirror.',neonError);
