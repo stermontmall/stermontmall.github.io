@@ -23,5 +23,7 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check playwright
           python -m playwright install --with-deps chromium
+      - name: Check test script syntax
+        run: python -m py_compile scripts/test-live-supabase-failover.py
       - name: Simulate Neon outage and verify live Supabase fallback
         run: python scripts/test-live-supabase-failover.py
