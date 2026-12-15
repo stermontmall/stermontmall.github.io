@@ -17,14 +17,14 @@ assert.match(app, /Neon quota\/connection failure; trying Supabase standby/);
 assert.match(app, /Neon catalogue quota\/connection failure; retrying the full catalogue from Supabase/);
 assert.match(app, /Catalogue provider returned an incomplete product\/category set/);
 assert.match(app, /catalog-snapshot\.json/);
-assert.match(app, /function shouldFailover\\(error\\)/);
-assert.match(app, /catalogP = live\\(\\)\\.then/);
+assert.match(app, /function shouldFailover\(error\)/);
+assert.match(app, /catalogP = live\(\)\.then/);
 assert.ok(app.indexOf('catalogP = live()') < app.indexOf('const snap = () =>'), 'live Neon/Supabase catalogue is attempted before the static snapshot');
 assert.match(app, /rows.length < 500/);
 assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
-assert.match(index, /mobile-shell\/app\.js\?v=67/);
-assert.match(routeLoader, /mobile-shell\/app\.js\?v=67/);
+assert.match(index, /mobile-shell\/app\.js\?v=68/);
+assert.match(routeLoader, /mobile-shell\/app\.js\?v=68/);
 assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=64/);
 assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=64/);
 
