@@ -186,20 +186,35 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     fact = fact.replace(/^(?:(?:the|this)\s+[^.!?]{3,90}?\s+(?:is|are|has|have|contains|includes)\s+)/i, '');
     return fact.replace(/^(?:a|an)\s+/i, '');
   }).filter(sentence => sentence.length >= 20 && !/^buy\b/i.test(sentence));
-  const fact = compactSpecs.length ? compactSpecs.join('; ') : factualSentences.join(' ');
+  const units = compactSpecs.length ? compactSpecs : factualSentences;
   const prefix = clip(n, 48) + ' in Kenya. ';
   const suffix = ' M-Pesa; Nairobi pickup; nationwide delivery.';
   const room = DESC_MAX - prefix.length - suffix.length;
   // Select complete product facts that fit. Never cut a sentence in the middle and leave an ellipsis in Google's snippet.
-  const factParts = String(fact || '').split(/\\s*(?:[;,.!?]|\\b(?:and|or|with|including)\\b)\\s*/i)
-    .map(part => part.replace(/^[A-Z][A-Za-z0-9%.,'’()\\s-]{2,60}?\\s+(?:is|are)\\s+(?:a|an|the)\\s+/i, '')
-      .replace(/^(?:(?:the|this)\\s+)?(?:listing|product details|manufacturer)\\s+(?:identifies|state|specify|says)\\s+/i, '')
-      .replace(/^(?:a|an|the)\\s+/i, '').replace(/[.!?;,:]+$/, '').trim())
-    .filter(part => part.length >= 8 && !/^buy\\b/i.test(part));
+  const cleanUnit = part => part
+    .replace(/^[A-Z][A-Za-z0-9%.,'’()\s-]{2,60}?\s+(?:is|are)\s+(?:a|an|the)\s+/i, '')
+    .replace(/^(?:(?:the|this)\s+)?(?:listing|product details|manufacturer)\s+(?:identifies|state|specify|says)\s+/i, '')
+    .replace(/^(?:a|an|the)\s+/i, '').replace(/[.!?;,:]+$/, '').trim();
+  // When a whole fact is too long, keep the longest leading clause that ends at a natural boundary.
+  const fitUnit = (part, limit) => {
+    if (part.length <= limit) return part;
+    let best = '';
+    const boundary = /,\s|\s(?:including|with|and|or)\s/g;
+    let m;
+    while ((m = boundary.exec(part))) {
+      const head = part.slice(0, m.index).replace(/[.!?;,:]+$/, '').trim();
+      if (head.length <= limit && head.length > best.length) best = head;
+    }
+    return best.length >= 12 ? best : '';
+  };
   const picked = [];
-  for (const part of factParts) {
-    const joined = picked.length ? picked.join('; ') + '; ' + part : part;
-    if (joined.length <= room && !picked.some(x => x.toLowerCase() === part.toLowerCase())) picked.push(part);
+  for (const unit of units) {
+    const part = cleanUnit(unit);
+    if (part.length < 8 || /^buy\b/i.test(part)) continue;
+    const used = picked.join('; ').length;
+    const limit = room - (picked.length ? used + 2 : 0);
+    const fit = fitUnit(part, limit);
+    if (fit.length >= 8 && !picked.some(x => x.toLowerCase() === fit.toLowerCase())) picked.push(fit);
     if (picked.join('; ').length >= room - 8) break;
   }
   let detail = picked.join('; ');
@@ -208,8 +223,13 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   const candidate = prefix + detail + '.' + suffix;
   if (candidate.length >= DESC_MIN && candidate.length <= DESC_MAX) return candidate;
   // Short, truthful fallback for products whose catalogue copy has no concise fact that fits.
-  const fallback = prefix + 'Check product details, pack size and current price online.' + suffix;
-  return fallback.length >= DESC_MIN && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
+  // Very short product names need a slightly fuller (still truthful) fallback to reach the minimum length.
+  const fallbacks = [
+    prefix + 'Check product details, pack size and current price online.' + suffix,
+    prefix + 'Check product details, pack size, current price and stock availability online.' + suffix
+  ];
+  const fitting = fallbacks.find(f => f.length >= DESC_MIN && f.length <= DESC_MAX);
+  return fitting || clip(fallbacks[0], DESC_MAX);
 }
 
 // Category meta title.

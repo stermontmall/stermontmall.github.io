@@ -43,7 +43,7 @@ for (const name of names) for (const ctx of ctxs) {
 }
 const specific = pdpDescription('Sample Product', { catSlug: 'smartphones' }, 'Designed for use on suitable surfaces. Check the label and follow the supplied instructions.');
 assert.ok(specific.length >= DESC_MIN && specific.length <= DESC_MAX && specific.includes('Designed for use'), `catalogue detail missing: ${specific}`);
-assert.ok(specific.includes('M-Pesa') && specific.includes('47 counties'), `Kenya purchase context missing: ${specific}`);
+assert.ok(specific.includes('M-Pesa') && specific.includes('nationwide delivery'), `Kenya purchase context missing: ${specific}`);
 assert.ok(!specific.includes('..'), `meta description contains duplicate punctuation: ${specific}`);
 assert.notEqual(specific, pdpDescription('Sample Product', { catSlug: 'smartphones' }), 'product-specific copy should differ from generic fallback');
 n += 4;
@@ -52,8 +52,8 @@ n += 4;
 const longFact = pdpDescription('Infinix Smart 20, 4GB RAM, 128GB', { catSlug: 'smartphones' },
   'This Infinix Smart 20 listing is the 4GB RAM and 128GB storage configuration. It shares the model display and battery specification.');
 assert.ok(longFact.length >= DESC_MIN && longFact.length <= DESC_MAX);
-assert.ok(!/storage…\\./i.test(longFact), `meta description contains a cut-off product fact: ${longFact}`);
-assert.ok(longFact.includes('M-Pesa') && longFact.includes('47 counties'));
+assert.ok(!/storage…\./i.test(longFact), `meta description contains a cut-off product fact: ${longFact}`);
+assert.ok(longFact.includes('M-Pesa') && longFact.includes('nationwide delivery'));
 assert.ok(!longFact.includes('…'), `product snippet must not end in a clipped fact: ${longFact}`);
 n += 4;
 
