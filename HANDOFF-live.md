@@ -1,3 +1,13 @@
+## 2026-12-15 — Supabase admin data mirror expansion
+
+- Added Supabase migration `2026-12-15-admin-data-mirror.sql` for the 22 remaining live Neon public admin/reporting tables. Excluded three explicitly named repair backups.
+- Applied the schema to live Supabase. Verified all 22 tables have RLS enabled, no SELECT privileges for anon/authenticated, and SELECT for service_role.
+- Extended `scripts/sync-neon-to-supabase.mjs` to fingerprint, read and upsert all 22 tables. M-Pesa payments are mirrored only after parent orders; order notification IDs are remapped to the Supabase order UUID by stable order ref.
+- Added a restricted service-role-only RPC to advance mirrored sequence counters after sync.
+- Added branch verification tests for all table names, RLS posture, parent ordering, sequence sync and sync-script syntax.
+- Data mirror only; customer-facing/admin write routing is still a separate rollout. Neon remains primary until those write paths are implemented and tested.
+- Live mirror migration is already applied; next code merge will trigger the updated scheduled/on-publish sync workflow.
+
 ## 2026-12-15 16:40 (Africa/Nairobi) — Product Studio auto-refresh
 
 - Rebased the implementation on current main after PR #1774 merged.
