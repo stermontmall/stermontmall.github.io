@@ -94,7 +94,7 @@ async function pendingFailoverRefs() {
 async function pendingFailoverActionKeys() {
   const pending = {
     expenses: new Set(), sales: new Set(), stockRestocks: new Set(),
-    lossLogs: new Set(), vouchers: new Set(), paymentSettings: new Set()
+    lossLogs: new Set(), vouchers: new Set(), paymentSettings: new Set(), productStock: new Set()
   };
   const add = (set, value) => { if (value !== null && value !== undefined && String(value) !== '') set.add(String(value)); };
   // pg returns timestamptz as JS Date (millisecond precision); normalize outbox ISO timestamps the same way.
@@ -112,8 +112,11 @@ async function pendingFailoverActionKeys() {
       else if (item.kind === 'vouchers') { add(pending.vouchers, row.code); add(pending.vouchers, old.code); }
       else if (item.kind === 'payment_settings') { add(pending.paymentSettings, row.key); add(pending.paymentSettings, old.key); }
       else if (item.kind === 'sale' || item.kind === 'reverse_sale') {
-        for (const line of (Array.isArray(p.lines) ? p.lines : [])) add(pending.sales, String(line.order_ref || p.ref || '') + '|' + String(line.product_id || ''));
-      } else if (item.kind === 'restock') add(pending.stockRestocks, String(p.product_id || '') + '|' + timeKey(p.created_at || ''));
+        for (const line of (Array.isArray(p.lines) ? p.lines : [])) {
+          add(pending.sales, String(line.order_ref || p.ref || '') + '|' + String(line.product_id || ''));
+          add(pending.productStock, line.product_id);
+        }
+      } else if (item.kind === 'restock') { add(pending.stockRestocks, String(p.product_id || '') + '|' + timeKey(p.created_at || '')); add(pending.productStock, p.product_id); }
       else if (item.kind === 'loss') add(pending.lossLogs, String(p.product_id || '') + '|' + String(p.created_at || ''));
     }
     if (batch.length < 1000) break;
@@ -269,6 +272,7 @@ try {
   const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
   const skippedPendingOrders = orders.length - ordersToMirror.length;
   const pendingActions = await pendingFailoverActionKeys();
+  const productsToMirror = products.filter(row => !pendingActions.productStock.has(String(row.id)));
   const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(timeKey(row.created_at)));
   const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id))).map(({ id, ...row }) => row);
   const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + timeKey(row.created_at)));
@@ -278,7 +282,8 @@ try {
   const skippedPendingActions = {
     expenses: expenses.length - expensesToMirror.length, sales: sales.length - salesToMirror.length,
     stockRestocks: stockRestocks.length - stockRestocksToMirror.length, lossLogs: lossLogs.length - lossLogsToMirror.length,
-    vouchers: vouchers.length - vouchersToMirror.length, paymentSettings: paymentSettings.length - paymentSettingsToMirror.length
+    vouchers: vouchers.length - vouchersToMirror.length, paymentSettings: paymentSettings.length - paymentSettingsToMirror.length,
+    products: products.length - productsToMirror.length
   };
 
   const counts = {
@@ -313,7 +318,7 @@ try {
     mpesaC2bPayments: await upsert('mpesa_c2b_payments', 'id', mpesaC2bPayments),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
-    products: await upsert('products', 'id', products),
+    products: await upsert('products', 'id', productsToMirror),
     productVariants: await upsert('product_variants', 'product_id,sku', productVariants),
     deliveryFees: await upsert('delivery_fees', 'county', deliveryFees),
     publishingRules: await upsert('publishing_rules', 'key', publishingRules),
