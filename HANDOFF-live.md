@@ -1,3 +1,9 @@
+## 2026-12-15 16:35 (Africa/Nairobi) — Preserve Supabase guest-payment guard migration
+
+- Added the idempotent Supabase migration source for the guest-order payment amount trigger to the current main history. The live Supabase migration was already applied and rollback-safe underpayment rejection was verified.
+- This migration is Supabase-only; it does not alter Neon, product publishing, prices, or existing orders.
+- Branch verification must pass before merge.
+
 ## 2026-12-15 16:29 (Africa/Nairobi) — Harden storefront catalogue failover
 
 - Hardened the existing main-branch Neon → Supabase fallback so empty responses and partial paginated Neon reads trigger a complete retry from Supabase, rather than accepting empty data or mixing provider pages. The validated static snapshot remains the normal first-load source and final safety layer if it is missing/invalid.
