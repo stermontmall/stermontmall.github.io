@@ -708,7 +708,7 @@ with sync_playwright() as p:
     bajaj_slug = 'bajaj-boxer-bm150-cylinder-block-and-piston-assembly'
     bajaj_file = os.path.join(ROOT, 'p', bajaj_slug + '.html')
     bajaj_html = open(bajaj_file, encoding='utf-8').read()
-    bajaj_price_match = re.search(r'<div class="pr" data-pack-price>(KSh [\\d,]+)', bajaj_html)
+    bajaj_price_match = re.search(r'<div class="pr" data-pack-price>(KSh [\d,]+)', bajaj_html)
     bajaj_price = bajaj_price_match.group(1) if bajaj_price_match else None
     cb = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(cb)
     cb.route('**/p/' + bajaj_slug + '.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=run_node('inject', bajaj_html, bajaj_slug)))
