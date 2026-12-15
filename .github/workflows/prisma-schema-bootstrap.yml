@@ -57,6 +57,8 @@ jobs:
           PRISMA_DIRECT_URL: ${{ secrets.PRISMA_DIRECT_URL }}
         run: |
           set -euo pipefail
+          # Prisma Postgres already provisions public; remove pg_dump's duplicate CREATE SCHEMA statement.
+          sed -i '/^CREATE SCHEMA public;$/d' /tmp/stermont-public-schema.sql
           psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -f /tmp/stermont-public-schema.sql
 
       - name: Verify production tables on Prisma
