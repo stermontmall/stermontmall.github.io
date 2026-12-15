@@ -5,7 +5,7 @@ name: Verify branch build (no deploy)
 
 on:
   push:
-    branches: ['fix/**']
+    branches: ['fix/**', 'feat/**']
   workflow_dispatch:
 
 permissions:
@@ -67,6 +67,8 @@ jobs:
         run: node checkout-network-guard.test.mjs
       - name: Test Neon to Supabase catalogue fallback
         run: node mobile-shell/supabase-fallback.test.mjs
+      - name: Test shared database failover helper
+        run: node scripts/query-with-failover.test.mjs
       - name: Test complete Supabase admin data mirror
         run: node scripts/supabase-admin-mirror.test.mjs
       - name: Check Supabase mirror sync script syntax
@@ -86,10 +88,19 @@ jobs:
       - name: Test homepage server-rendered product cards
         run: node home-grid-ssr.test.mjs
 
-      - name: Fetch historical slugs and reviews from Neon
+      - name: Fetch historical slugs with forced Neon outage (Supabase failover proof)
+        env:
+          FORCE_NEON_FAIL: 'true'
         run: node neon-extras.mjs "$RUNNER_TEMP"
 
-      - name: Build pages and sitemap from the live catalog (nothing is pushed)
+      - name: Refresh static catalogue snapshot with forced Neon outage
+        env:
+          FORCE_NEON_FAIL: 'true'
+        run: node scripts/refresh-catalog-snapshot.mjs
+
+      - name: Build pages and sitemap with forced Neon outage (Supabase failover proof)
+        env:
+          FORCE_NEON_FAIL: 'true'
         run: node generate-products.mjs
 
       - name: Confirm historical product URLs were generated
