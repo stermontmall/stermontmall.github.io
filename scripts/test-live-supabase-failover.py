@@ -95,7 +95,7 @@ with sync_playwright() as p:
     checkout_page.locator("#name").fill("Failover Test")
     checkout_page.locator("#phone").fill("0712345678")
     checkout_page.locator('input[name="method"][value="pickup"]').check()
-    checkout_page.locator("#paycode").fill("FAILOVER123")
+    checkout_page.locator("#paycode").fill("FAILOVER12")
     checkout_page.locator("#payamount").fill("1000")
     checkout_page.locator("#submit").click()
     checkout_page.wait_for_function(
