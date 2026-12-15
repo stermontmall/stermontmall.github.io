@@ -22,7 +22,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check whether this publishing run changed cached files
+        id: changes
+        env:
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin main
+          changed="$(git diff --name-only "$SOURCE_SHA"..origin/main | grep -E '^(p/|c/|guides/|blog/|services/|index.html$|catalog-snapshot.json$|product-names.json$)' || true)"
+          if [ -n "$changed" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            printf '%s\\n' "$changed"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No cached public files changed; no purge needed."
+          fi
+
       - name: Purge generated product and category pages
+        if: steps.changes.outputs.changed == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
@@ -38,6 +63,7 @@ jobs:
             | jq -e '.success == true' >/dev/null
 
       - name: Purge catalogue JSON snapshots
+        if: steps.changes.outputs.changed == 'true'
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
@@ -51,6 +77,7 @@ jobs:
             | jq -e '.success == true' >/dev/null
 
       - name: Warm and verify public edge cache
+        if: steps.changes.outputs.changed == 'true'
         run: |
           check_cache() {
             url="$1"
