@@ -1,3 +1,10 @@
+## 2026-12-15 11:20 (Africa/Nairobi) — PR #1748 CI green; GMLuminos + indexing check
+- Done: PR #1748 (pest category snippets) had merge conflicts after #1749; merged main into `wip-conversion-snippets-20261215` (only HANDOFF-live.md conflicted, kept both entries). CI validate green on `a2c26b1`. Not merged: waiting for owner approval.
+- Finding: GMLuminos (`STM-002268`, slug `gmluminos-pro-glue-board-fly-catcher`) is active in Neon (stock 1000, price KSh 28,099, image set); `p/` page exists with `index, follow` and matching canonical; it is in `sitemap-products.xml` and `sitemap-state.json`. No repo-side fault found.
+- Finding: Google's only remaining 404 among product URLs is this one (last crawl 2026-11-09, inspected 2026-12-09). Grinbelt is now Submitted and indexed. Latest product inspections: 828 indexed, 88 unknown to Google, 86 discovered-not-indexed, 9 crawled-not-indexed, 5 redirects, 1 duplicate-canonical, 1 404.
+- Blocked: live HTTP check of stermontarcade.co.ke is refused by this session's network allowlist (HTTP 403 from proxy). Not verified live.
+- Next: from a network-enabled shell run `curl -sSIL --max-redirs 5 -o /dev/null -w "%{http_code} %{url_effective}\n" https://stermontarcade.co.ke/p/gmluminos-pro-glue-board-fly-catcher.html`; if 200, request indexing in Search Console.
+
 ## 2026-12-15 11:05 (Africa/Nairobi) — PR #1749 SEO snippet fix merged
 - Done: validate failed on `seo-meta.test.mjs` (single-letter name gave a 115-char fallback below DESC_MIN 120). Fixed on branch `wip-all-product-snippets-20261215`: added a fuller truthful fallback for very short names.
 - Done: found doubled backslashes in the new fact-selection regexes in `seo-meta.mjs` (so product facts were never matched) and rewrote the selection to keep whole clauses (no mid-phrase cuts). Updated stale `47 counties` test assertions to the new `nationwide delivery` suffix and fixed the `…\.` regex in `seo-meta.test.mjs`.
