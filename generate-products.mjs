@@ -50,6 +50,7 @@
 // Stermont Arcade - builds a real web page for every product + category, and a sitemap for Google.
 // Runs automatically on GitHub (see .github/workflows/product-pages.yml). No installs needed (Node 18+).
 import { writeFileSync, mkdirSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { queryWithFailover } from './scripts/query-with-failover.mjs';
 import { createRequire } from 'node:module';
 import { isIndexablePage } from './sitemap-indexable.mjs';
 import { auditProducts } from './seo-catalog-guard.mjs';
@@ -62,7 +63,7 @@ import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
-import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
+import { HUBS, NOINDEX_CATEGORY_SLUGS, INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
 import { renderHomeGridFallback, normalizeHomepageCwvMarkup, rankHomepageProducts } from './home-grid-ssr.mjs';
@@ -139,13 +140,33 @@ const fixProducts = list => list.map(p => ({ ...p, images: (Array.isArray(p.imag
 const NEON_REST = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 let neonToken = '';
+const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || (() => {
+  const source = readFileSync('mobile-shell/app.js', 'utf8');
+  const match = source.match(/const SUPABASE_ANON_KEY\s*=\s*'([^']+)'/);
+  if (!match) throw new Error('Could not read the public Supabase anon key from mobile-shell/app.js');
+  return match[1];
+})();
+async function getSupabaseRows(path) {
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    const url = SUPABASE_REST + path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + offset;
+    const response = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ': ' + (await response.text()).slice(0, 300));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned a non-array payload for ' + path);
+    rows.push(...batch);
+    if (batch.length < 1000) break;
+  }
+  return rows;
+}
 async function getSlugHistory() {
   const r = await fetch(`${NEON_REST}product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000`, { headers: { Authorization: 'Bearer ' + neonToken, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${(await r.text()).slice(0, 150)}`);
   return r.json();
 }
 
-async function getProducts() {
+async function getProductsFromNeon() {
   if (process.env.PRODUCTS_JSON) return fixProducts(JSON.parse(readFileSync(process.env.PRODUCTS_JSON, 'utf8')));   // for local testing only
   // The storefront now reads the live Neon catalogue. Keep this build on the same
   // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
@@ -196,7 +217,7 @@ async function getProducts() {
             signal: AbortSignal.timeout(30000)
           });
           if (!r.ok) {
-            const detail = (await r.text()).replace(/\\s+/g, ' ').slice(0, 350);
+            const detail = (await r.text()).replace(/\s+/g, ' ').slice(0, 350);
             lastError = `HTTP ${r.status} at offset ${offset}: ${detail || r.statusText}`;
             if (r.status === 401 || r.status === 403) throw new Error(lastError);
             if (![408, 425, 429, 500, 502, 503, 504].includes(r.status)) break;
@@ -227,6 +248,48 @@ async function getProducts() {
     }
   }
   throw new Error(`Could not read products from Neon after trying all compatible select shapes. Last API error: ${lastError}`);
+}
+
+async function getProductsFromSupabase() {
+  const [products, categories] = await Promise.all([
+    getSupabaseRows('storefront_products?select=id,slug,name,category_id,description,price,old_price,stock,featured,images,unit,variant_group,variant_label,product_code&order=id.asc'),
+    getSupabaseRows('categories?select=id,name,slug,parent_id,description,meta_title,meta_description,active&active=eq.true&order=name.asc')
+  ]);
+  const byId = new Map(categories.map(category => [category.id, category]));
+  return products.map(product => ({
+    ...product,
+    categories: byId.get(product.category_id) || null,
+    attributes: product.attributes || {}
+  }));
+}
+
+async function getProductsFromSnapshot() {
+  const snapshot = JSON.parse(readFileSync('catalog-snapshot.json', 'utf8'));
+  if (!Array.isArray(snapshot.products) || snapshot.products.length < 500 ||
+      !Array.isArray(snapshot.categories) || snapshot.categories.length < 20) {
+    throw new Error('Committed catalog-snapshot.json is incomplete');
+  }
+  const byId = new Map(snapshot.categories.map(category => [category.id, category]));
+  return snapshot.products.map(product => ({
+    ...product,
+    categories: byId.get(product.category_id) || null,
+    attributes: product.attributes || {}
+  }));
+}
+
+async function getProducts() {
+  if (process.env.PRODUCTS_JSON) return getProductsFromNeon();
+  const result = await queryWithFailover({
+    neon: getProductsFromNeon,
+    supabase: getProductsFromSupabase,
+    snapshot: getProductsFromSnapshot,
+    timeoutMs: 5000,
+    supabaseTimeoutMs: 12000,
+    validate: rows => Array.isArray(rows) && rows.length >= 500,
+    label: 'active product catalogue for static build'
+  });
+  console.log('[catalogue-source] ' + result.source + ': ' + result.data.length + ' active products.');
+  return fixProducts(result.data);
 }
 
 function productContentHtml(p) {
@@ -397,7 +460,7 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
 ]);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
-const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
+const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
 for (const p of rows) {
   const label = packLabelOf(p);
   const group = String(p.variant_group || '').trim().toLowerCase();
@@ -465,23 +528,41 @@ products.forEach(p => { if (sl(p.id) !== p.id) aliases.push({ id: p.id, to: p.id
 async function getHistoricalSlugs() {
   if (process.env.SLUG_REDIRECTS_JSON) {
     const parsed = JSON.parse(readFileSync(process.env.SLUG_REDIRECTS_JSON, 'utf8'));
-    if (!Array.isArray(parsed)) throw new Error('SLUG_REDIRECTS_JSON must contain an array');
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error('SLUG_REDIRECTS_JSON must contain historical slug mappings');
     return parsed;
   }
-  const auth = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
-  const rest = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
-  const tokenResponse = await fetch(auth + '/token/anonymous', { signal: AbortSignal.timeout(30000) });
-  if (!tokenResponse.ok) throw new Error(`Could not authenticate for historical product slugs: HTTP ${tokenResponse.status}`);
-  const tokenPayload = await tokenResponse.json();
-  if (typeof tokenPayload?.token !== 'string' || !tokenPayload.token) throw new Error('Neon Auth returned no token for historical product slugs');
-  const response = await fetch(rest + 'product_slug_redirects?select=old_slug,product_id&order=old_slug.asc', {
-    headers: { Authorization: 'Bearer ' + tokenPayload.token, accept: 'application/json' },
-    signal: AbortSignal.timeout(30000)
+  const result = await queryWithFailover({
+    neon: async () => {
+      const auth = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
+      const rest = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
+      const tokenResponse = await fetch(auth + '/token/anonymous', { signal: AbortSignal.timeout(5000) });
+      if (!tokenResponse.ok) { const error = new Error('Neon Auth HTTP ' + tokenResponse.status); error.status = tokenResponse.status; throw error; }
+      const tokenPayload = await tokenResponse.json();
+      if (typeof tokenPayload?.token !== 'string' || !tokenPayload.token) throw new Error('Neon Auth returned no token for historical product slugs');
+      const response = await fetch(rest + 'product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000', {
+        headers: { Authorization: 'Bearer ' + tokenPayload.token, accept: 'application/json' },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) { const error = new Error('Neon historical slugs HTTP ' + response.status + ': ' + (await response.text()).slice(0, 250)); error.status = response.status; throw error; }
+      return response.json();
+    },
+    supabase: () => getSupabaseRows('product_slug_redirects?select=old_slug,product_id&order=old_slug.asc'),
+    snapshot: async () => {
+      const snapshot = JSON.parse(readFileSync('catalog-snapshot.json', 'utf8'));
+      if (Array.isArray(snapshot.redirects) && snapshot.redirects.length) return snapshot.redirects;
+      if (existsSync('slug-redirects-snapshot.json')) {
+        const rows = JSON.parse(readFileSync('slug-redirects-snapshot.json', 'utf8'));
+        if (Array.isArray(rows) && rows.length) return rows;
+      }
+      throw new Error('No committed historical slug snapshot is available');
+    },
+    timeoutMs: 5000,
+    supabaseTimeoutMs: 12000,
+    validate: rows => Array.isArray(rows) && rows.length > 0,
+    label: 'historical product slug map'
   });
-  if (!response.ok) throw new Error(`Could not load historical product slugs from Neon: HTTP ${response.status} ${(await response.text()).slice(0, 250)}`);
-  const parsed = await response.json();
-  if (!Array.isArray(parsed)) throw new Error('Neon historical product slug response was not an array');
-  return parsed;
+  console.log('[slug-history-source] ' + result.source + ': ' + result.data.length + ' mappings.');
+  return result.data;
 }
 {
   const hist = await getHistoricalSlugs();
@@ -723,7 +804,7 @@ const INFO = {
 <h2>General sanitation at home or work</h2>
 <p>For toilets, washable floors, drains and other household or workplace surfaces, use only products whose labels list those settings. Confirm whether the surface must be rinsed after treatment, especially where people prepare food or touch the surface frequently. Do not assume that a farm disinfectant is suitable for every household use. Keep the original container and label available so the product can be identified and handled correctly.</p>
 <h2>How to compare Kerol and Zagro Ultraxide</h2>
-<p>Compare the exact formulation and labelled application, not just the brand name or price. <a data-crawl-link href="${crawlProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is a different product; its current listing is not present in the active catalogue, so confirm its availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
+<p>Compare the exact formulation and labelled application, not just the brand name or price. <a data-crawl-link href="${crawlProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is also listed in this category; review its <a data-crawl-link href="${crawlProductLink('zagro-ultraxide-liquid-disinfectant-1l')}">product page</a> for the current pack details and confirm availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
 <h2>Safety checks before use</h2>
 <ul><li>Wear the gloves, eye protection, protective clothing and other PPE specified on the label.</li><li>Never mix disinfectants with other cleaners or chemicals unless the label expressly permits it.</li><li>Keep children, pets, livestock, feed and drinking water away during treatment as directed.</li><li>Provide the ventilation required by the label and avoid breathing spray or mist.</li><li>Store the closed original container in the conditions stated on the label and dispose of leftover product safely.</li></ul>
 <p>For application equipment, compare the <a data-crawl-link href="${crawlProductLink('2-litre-hand-pressure-sprayer-2-litres')}">2-litre hand pressure sprayer</a> and <a href="/c/sprayers-equipment.html">sprayers and application equipment</a>. Confirm that the sprayer materials and use are compatible with the disinfectant label.</p>`,
@@ -891,7 +972,7 @@ for (const p of pageProducts) {
     : Math.round(Number(p.price) || 0);
   const socialTitle = `${socialProductName} – ${p.variants?.length ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
   const socialPackText = p.variants?.length ? ` Available packs: ${p.variants.map(v => v.variant_label).filter(Boolean).join(', ')}.` : '';
-  const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
+  const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\s+/g, ' ').trim(), 160);
   const socialOgImage = socialImageUrl(img[0]);
   const h1 = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx), tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
@@ -1015,7 +1096,7 @@ ${categoryFaqHtml}
     const destination = `${SITE}${legacyDestination}`;
     writeFileSync(`.${oldPath}`, `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Category moved | ${BRAND}</title><link rel="canonical" href="${destination}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${legacyDestination}"></head><body><p>This category has moved. <a href="${legacyDestination}">Continue to Stermont Arcade</a>.</p><script>window.location.replace(${JSON.stringify(legacyDestination)})</script></body></html>`);
   }
-  const robots = c.items.length < 5 || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const robots = (c.items.length < 5 && !INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS.has(slug)) || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, body, robots, ld: ld + faqLd + crumbLd([['Home', SITE + '/'], [c.name, SITE + path]]) }));
   urls.push(path);
 }

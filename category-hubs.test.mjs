@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
+import { HUBS, NOINDEX_CATEGORY_SLUGS, INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 
 const a = { id: 'a' }, b = { id: 'b' }, c = { id: 'c' };
 const input = {
@@ -23,4 +23,5 @@ assert.equal(output['home-kitchen'], undefined);
 assert.equal(input.fashion, undefined, 'input map must not be mutated');
 assert.ok(HUBS['tv-audio-video'].kids.includes('tvs-audio'));
 assert.ok(NOINDEX_CATEGORY_SLUGS.has('tvs-audio'), 'the duplicate TVs & Audio child hub must not compete with TV, Audio & Video');
+assert.ok(INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS.has('disinfectants-hygiene'), 'the substantive farm-disinfectants hub is indexable with its two active products and visible buyer guide');
 console.log('Category hub aggregation tests passed.');

@@ -305,7 +305,7 @@ function supabaseFetch(path,options={},timeoutMs=12000){
 }
 async function rpcData(response,label){
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.message||data.reason||(label+' HTTP '+response.status));
+ if(!response.ok){const error=new Error(data.message||data.reason||(label+' HTTP '+response.status));error.status=response.status;throw error;}
  return data;
 }
 function timedFetch(url,options,timeoutMs){
@@ -313,10 +313,19 @@ function timedFetch(url,options,timeoutMs){
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
  return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer));
 }
+function isNeonFailoverError(error){
+ const status=Number(error&&(error.status||error.statusCode)||0);
+ const code=String(error&&error.code||'');
+ const message=String(error&&error.message||error||'');
+ return (error&&(['AbortError','TimeoutError'].includes(error.name)))||
+  [402,408,425,429,500,502,503,504].includes(status)||
+  ['53300','57P01','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ESOCKETTIMEDOUT'].includes(code)||
+  /quota|exceeded|too many connections|connection refused|connection reset|timed out|timeout|temporarily unavailable/i.test(message);
+}
 async function token(){
  if(tok&&Date.now()<tokExp-30000)return tok;
- const r=await timedFetch(AUTH+'/token/anonymous',{credentials:'include'},12000);
- if(!r.ok)throw new Error('Could not start a secure session ('+r.status+'). Please try again.');
+ const r=await timedFetch(AUTH+'/token/anonymous',{credentials:'include'},5000);
+ if(!r.ok){const error=new Error('Could not start a secure session ('+r.status+'). Please try again.');error.status=r.status;throw error;}
  const j=await r.json().catch(()=>null);
  if(!j||typeof j.token!=='string'||!j.token)throw new Error('Could not start a secure session. Please try again.');
  tok=j.token;const e=Number(j.expires_at);tokExp=e?(e<1e12?e*1000:e):Date.now()+300000;return tok;
@@ -411,10 +420,11 @@ paint();
   let r;
   try{
    const jwt=await token();
-   r=await timedFetch(API+path,{headers:{Authorization:'Bearer '+jwt,Accept:'application/json'}},8000);
-   if(!r.ok)throw new Error('Neon delivery-fees HTTP '+r.status);
+   r=await timedFetch(API+path,{headers:{Authorization:'Bearer '+jwt,Accept:'application/json'}},5000);
+   if(!r.ok){const error=new Error('Neon delivery-fees HTTP '+r.status);error.status=r.status;throw error;}
   }catch(neonError){
-   console.warn('Neon delivery-fees unavailable; using Supabase mirror.',neonError);
+   if(!isNeonFailoverError(neonError))throw neonError;
+   console.warn('Neon quota/connection failure; using Supabase mirror.',neonError);
    r=await supabaseFetch(path,{headers:{Accept:'application/json'}},10000);
    if(!r.ok)throw new Error('Supabase delivery-fees HTTP '+r.status);
   }
@@ -452,13 +462,14 @@ $('form').addEventListener('submit',async e=>{
  try{
   try{
    const jwt=await token();
-   const res=await timedFetch(API+'rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(payload)},20000);
+   const res=await timedFetch(API+'rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(payload)},5000);
    const data=await rpcData(res,'Neon checkout');
    if(!data.ok)throw Object.assign(new Error(data.reason||'We could not create your order.'),{checkoutBusinessError:true});
    resultData=data;
    window.STM_ORDER_DATA_SOURCE='neon';
   }catch(err){
    if(err&&err.checkoutBusinessError)throw err;
+   if(!isNeonFailoverError(err))throw err;
    primaryError=err;
    console.warn('Neon checkout unavailable; submitting the same order reference to Supabase failover.',err);
    const res=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);

@@ -50,7 +50,7 @@ const ls = {
 const NEON = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 // Bound external storefront requests so a stalled browser connection cannot block the local catalogue fallback.
-const STOREFRONT_REQUEST_TIMEOUT_MS = 6000;
+const STOREFRONT_REQUEST_TIMEOUT_MS = 5000;
 async function fetchWithTimeout(url, options = {}, label = 'storefront request') {
   const controller = new AbortController();
   let timeoutId;
@@ -79,7 +79,7 @@ async function getStorefrontToken() {
   if (!anonymousTokenPromise) {
     anonymousTokenPromise = fetchWithTimeout(NEON_AUTH + '/token/anonymous', { credentials: 'include' }, 'Neon Auth')
       .then(async response => {
-        if (!response.ok) throw new Error('Neon Auth HTTP ' + response.status + ' while requesting storefront access');
+        if (!response.ok) { const error = new Error('Neon Auth HTTP ' + response.status + ' while requesting storefront access'); error.status = response.status; throw error; }
         const payload = await response.json();
         if (!payload || typeof payload.token !== 'string' || !payload.token) throw new Error('Neon Auth returned no anonymous token');
         anonymousToken = payload.token;
@@ -109,15 +109,24 @@ async function supabaseStorefrontFetch(path) {
 async function neonStorefrontFetch(path) {
   const token = await getStorefrontToken();
   const response = await fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
-  if (!response.ok) throw new Error('Neon HTTP ' + response.status);
+  if (!response.ok) { const error = new Error('Neon HTTP ' + response.status); error.status = response.status; throw error; }
   window.STM_DATA_SOURCE = 'neon';
   return response;
+}
+function shouldFailover(error) {
+  const status = Number(error && (error.status || error.statusCode) || 0);
+  const code = String(error && error.code || '');
+  const message = String(error && error.message || error || '');
+  return [402, 408, 425, 429, 500, 502, 503, 504].includes(status) ||
+    ['53300', '57P01', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'ESOCKETTIMEDOUT'].includes(code) ||
+    /quota|exceeded|too many connections|connection refused|connection reset|timed out|timeout|temporarily unavailable/i.test(message);
 }
 async function storefrontFetch(path) {
   try {
     return await neonStorefrontFetch(path);
   } catch (neonError) {
-    console.warn('Neon unavailable; trying Supabase database failover:', neonError);
+    if (!shouldFailover(neonError)) throw neonError;
+    console.warn('Neon quota/connection failure; trying Supabase database failover:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
     const response = await supabaseStorefrontFetch(path);
     if (!response.ok) throw new Error('Neon failed (' + (window.STM_NEON_ERROR || 'unavailable') + '); Supabase HTTP ' + response.status);
@@ -138,7 +147,8 @@ const api = async path => {
     window.STM_DATA_SOURCE = 'neon';
     return data;
   } catch (neonError) {
-    console.warn('Neon returned an error or empty result; trying Supabase standby:', neonError);
+    if (!shouldFailover(neonError)) throw neonError;
+    console.warn('Neon quota/connection failure; trying Supabase standby:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
     const data = await requestJson(supabaseStorefrontFetch, path, 'Supabase standby');
     window.STM_DATA_SOURCE = 'supabase';
@@ -163,7 +173,7 @@ async function apiAllFrom(fetcher, path, pageSize, source) {
     all.push(...batch);
     if (batch.length < pageSize) break;
   }
-  if (!all.length) throw new Error(source + ' returned an empty catalogue');
+  if (all.length < 500) { const error = new Error(source + ' returned an incomplete catalogue (' + all.length + ' rows)'); error.code = '53300'; throw error; }
   return all;
 }
 async function apiAll(path, pageSize = 1000) {
@@ -172,7 +182,8 @@ async function apiAll(path, pageSize = 1000) {
     window.STM_DATA_SOURCE = 'neon';
     return rows;
   } catch (neonError) {
-    console.warn('Neon catalogue unavailable or incomplete; retrying the full catalogue from Supabase:', neonError);
+    if (!shouldFailover(neonError)) throw neonError;
+    console.warn('Neon catalogue quota/connection failure; retrying the full catalogue from Supabase:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
     const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
     window.STM_DATA_SOURCE = 'supabase';
@@ -268,9 +279,12 @@ let fullCatalog = false;   // true once the WHOLE catalog is in PRODUCTS (the pr
 function loadCatalog() {
   if (!catalogP) {
     const names = fetchWithTimeout('/product-names.json', { cache: 'no-cache' }, 'product names').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-    // The published same-origin snapshot is the normal public catalogue source. This avoids making
-    // every shop visit download all product rows from Neon (or Supabase during failover).
-    // Neon remains the recovery source only when the static snapshot is missing or invalid.
+    // Primary: Neon. On quota/connection failures apiAll/api retry the complete query from Supabase.
+    // Last resort: the committed, complete static snapshot. It is deliberately not the normal source.
+    const live = () => Promise.all([
+      apiAll('storefront_products?select=' + PRODUCT_COLS + '&order=id.asc').then(r => r.map(withCover)),
+      api(CAT_Q)
+    ]);
     const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot')
       .then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
       .then(d => {
@@ -281,18 +295,16 @@ function loadCatalog() {
         window.STM_DATA_SOURCE = 'snapshot';
         return [d.products.map(withCover), d.categories];
       });
-    const live = () => Promise.all([
-      apiAll('storefront_products?select=' + PRODUCT_COLS + '&order=id.asc').then(r => r.map(withCover)),
-      api(CAT_Q)
-    ]);
-    catalogP = snap().catch(snapshotError => {
-      console.warn('Static catalogue snapshot unavailable; falling back to live database:', snapshotError);
-      window.STM_SNAPSHOT_ERROR = String(snapshotError && snapshotError.message || snapshotError);
-      return live();
-    }).then(async ([rows, cats]) => {
-      if (!Array.isArray(rows) || !rows.length || !Array.isArray(cats) || !cats.length) {
-        throw new Error('Catalogue provider returned an incomplete product/category set');
+    catalogP = live().then(([rows, cats]) => {
+      if (!Array.isArray(rows) || rows.length < 500 || !Array.isArray(cats) || cats.length < 20) {
+        throw new Error('Catalogue provider returned an incomplete product/category set; static snapshot required');
       }
+      return [rows, cats];
+    }).catch(liveError => {
+      console.warn('Neon and Supabase unavailable or incomplete; using the committed static snapshot:', liveError);
+      window.STM_LIVE_CATALOG_ERROR = String(liveError && liveError.message || liveError);
+      return snap();
+    }).then(async ([rows, cats]) => {
       buildCatalog(rows, cats, await names);
       if (!PRODUCTS.length) throw new Error('Catalogue provider returned no usable products');
       fullCatalog = true;

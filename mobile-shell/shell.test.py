@@ -92,7 +92,14 @@ def on_neon(route):
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     if '/categories?' in url:
-        return route.fulfill(status=200, content_type='application/json', body=json.dumps(CATS_FIX), headers={
+        # The production shell rejects incomplete catalogues (<20 categories).
+        # Add unused category fixtures so these browser tests can keep their focused UI taxonomy.
+        categories = CATS_FIX + [
+            dict(id=1000 + i, name='Unused fixture category ' + str(i), slug='unused-fixture-' + str(i),
+                 parent_id=None, sort_order=100 + i, is_promo=False)
+            for i in range(1, 12)
+        ]
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps(categories), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     query = parse_qs(urlsplit(url).query)
@@ -109,6 +116,13 @@ def on_neon(route):
     elif 'variant_group' in query:
         group = query['variant_group'][0].removeprefix('eq.')
         selected = [r for r in ROWS if r.get('variant_group') == group]
+    else:
+        # Keep the production completeness guard (500 rows) intact while padding only
+        # the broad catalogue fixture. Zero-stock rows are intentionally hidden by buildCatalog.
+        selected = ROWS + [
+            row('hidden-fixture-' + str(i), 24, 'Hidden fixture product ' + str(i), 999999, 999999, stock=0, img='')
+            for i in range(500)
+        ]
     return route.fulfill(status=200, content_type='application/json', body=json.dumps(selected), headers={
         'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
     })
@@ -136,10 +150,10 @@ def mock_network(ctx):
         page = run_node('inject', page, slug)
         rt.fulfill(status=200, content_type='text/html', body=page)
     ctx.route('**/p/*.html*', serve_product_page)
-    ctx.route('**/ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth/token/anonymous', lambda r: r.fulfill(
+    ctx.route('https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth/token/anonymous', lambda r: r.fulfill(
         status=200, content_type='application/json', body=json.dumps({'token': 'test-anonymous-token', 'expires_at': int(time.time()) + 3600}),
         headers={'access-control-allow-origin': URL.rstrip('/'), 'access-control-allow-credentials': 'true', 'vary': 'Origin'}))
-    ctx.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/**', on_neon)
+    ctx.route('https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/**', on_neon)
     ctx.route('**/rest/v1/rpc/get_store_catalog*', on_rest)  # legacy fixture compatibility
     ctx.route('**/rest/v1/products*', on_rest)
     ctx.route('**/rest/v1/categories*', on_rest)
@@ -232,6 +246,9 @@ with sync_playwright() as p:
             'failed_requests': failed_requests,
             'empty_text': pg.locator('#grid-empty').inner_text() if pg.locator('#grid-empty').count() else None,
             'neon_requests': [u for u in failed_requests if 'neon' in u.lower()],
+            'live_catalog_error': pg.evaluate('window.STM_LIVE_CATALOG_ERROR || null'),
+            'neon_error': pg.evaluate('window.STM_NEON_ERROR || null'),
+            'data_source': pg.evaluate('window.STM_DATA_SOURCE || null'),
         }, default=str), flush=True)
         raise AssertionError('Neon catalogue fixture did not hydrate live product cards')
     check('live catalogue replaces SSR fallback cards after hydration', pg.locator('#grid .ssr-product-card').count() == 0)
@@ -467,11 +484,21 @@ with sync_playwright() as p:
                 'access-control-allow-headers': 'apikey, Authorization, Content-Type',
                 'vary': 'Origin'
             })
-        body = CATS_FIX if '/categories?' in route.request.url else ROWS
+        if '/categories?' in route.request.url:
+            body = CATS_FIX + [
+                dict(id=2000 + i, name='Unused standby category ' + str(i), slug='unused-standby-' + str(i),
+                     parent_id=None, sort_order=100 + i, is_promo=False)
+                for i in range(1, 12)
+            ]
+        else:
+            body = ROWS + [
+                row('hidden-standby-' + str(i), 24, 'Hidden standby product ' + str(i), 999999, 999999, stock=0, img='')
+                for i in range(500)
+            ]
         return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
-    ctx_supabase.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    ctx_supabase.route('https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
     FAIL[0] = True
     p_supabase = ctx_supabase.new_page()
     p_supabase.goto(URL)
