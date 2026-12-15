@@ -173,7 +173,7 @@ async function apiAllFrom(fetcher, path, pageSize, source) {
     all.push(...batch);
     if (batch.length < pageSize) break;
   }
-  if (!all.length) { const error = new Error(source + ' returned an empty catalogue'); error.code = '53300'; throw error; }
+  if (all.length < 500) { const error = new Error(source + ' returned an incomplete catalogue (' + all.length + ' rows)'); error.code = '53300'; throw error; }
   return all;
 }
 async function apiAll(path, pageSize = 1000) {
