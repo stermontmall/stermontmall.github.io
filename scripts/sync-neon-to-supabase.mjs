@@ -5,6 +5,9 @@
 // Data-transfer saver: the full catalogue is about 6 MB, and pulling it every hour used most of
 // Neon's free 5 GB monthly transfer. A tiny fingerprint query now runs first, and the full copy only
 // happens when the fingerprint changed or the last good sync is older than MAX_AGE_HOURS.
+//
+// Order-edit safety: orders edited in the Supabase emergency admin (failover_edit_pending = true) are
+// skipped here until the Supabase job push_order_edits_to_neon() has copied them back to Neon.
 import pg from 'pg';
 
 const { Client } = pg;
@@ -69,6 +72,23 @@ async function lastGoodSync() {
   }
 }
 
+// Refs of orders edited in the Supabase emergency admin that Neon has not received yet.
+// If this cannot be read, the sync stops rather than risk overwriting those edits.
+async function pendingFailoverRefs() {
+  const refs = new Set();
+  for (let offset = 0; ; offset += 1000) {
+    const response = await fetch(supabaseUrl + '/rest/v1/orders?failover_edit_pending=eq.true&select=ref&order=ref.asc', {
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Range: offset + '-' + (offset + 999), 'Range-Unit': 'items' }
+    });
+    if (!response.ok) throw new Error('Could not read orders with pending failover edits HTTP ' + response.status + ': ' + (await response.text()).slice(0, 600));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned an invalid pending-edits page');
+    batch.forEach(row => refs.add(row.ref));
+    if (batch.length < 1000) break;
+  }
+  return refs;
+}
+
 await client.connect();
 try {
   // Tiny query (a few hundred bytes): row counts and newest change time for every mirrored table.
@@ -129,6 +149,11 @@ try {
       products.length + ' products, ' + categories.length + ' categories, ' + deliveryFees.length + ' delivery rows).');
   }
 
+  // Orders edited in the Supabase emergency admin and not yet copied back to Neon keep their Supabase values.
+  const pendingRefs = await pendingFailoverRefs();
+  const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
+  const skippedPendingOrders = orders.length - ordersToMirror.length;
+
   const counts = {
     categories: await upsert('categories', 'id', categories),
     products: await upsert('products', 'id', products),
@@ -140,7 +165,7 @@ try {
   // Upsert by unique public order reference, not UUID, so a backup-created order
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
-  counts.orders = await upsert('orders', 'ref', orders);
+  counts.orders = await upsert('orders', 'ref', ordersToMirror);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
     const response = await fetch(supabaseUrl + '/rest/v1/orders?select=ref,id&order=created_at.asc', {
@@ -166,7 +191,7 @@ try {
 
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, supabaseActiveProducts: activeCount || null, fingerprint });
+    neonOrderEvents: orderEvents.length, skippedPendingOrders, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
 } catch (error) {
