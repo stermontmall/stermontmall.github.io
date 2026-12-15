@@ -1,3 +1,4 @@
+// V8 rebuild requested after activating STM-002896 Baraki 500g and STM-002897 Rodilon Wax Blocks 10kg on 2026-12-15.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002856–STM-002875 on 2026-12-14.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002836–STM-002855 on 2026-12-14.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002817–STM-002835 on 2026-12-14.
