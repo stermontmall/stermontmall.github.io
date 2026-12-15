@@ -234,20 +234,20 @@ with sync_playwright() as p:
     pg.on('response', lambda r: script_404s.append(r.url) if r.status == 404 and r.request.resource_type == 'script' else None)
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and not m.text.startswith('Failed to load resource:') else None)
     pg.add_init_script("window.__sawSkeleton = false; new MutationObserver(() => { if (document.querySelector('#grid .card[aria-hidden=\"true\"]')) window.__sawSkeleton = true; }).observe(document, { childList: true, subtree: true });")
-    # Park the snapshot request, not the Neon request: snapshot-first is now the production path.
-    # Returning a controlled 503 exercises the database fallback while preserving a deterministic
-    # pre-hydration window for the SSR-card assertion. The fixture data remains isolated from the
-    # repository's real 990-product snapshot.
+    # Live-first is the production path now (Neon, then Supabase; the static snapshot is only the last resort),
+    # so park the Neon catalogue request to get a deterministic pre-hydration window for the SSR-card assertion.
+    # Releasing it answers the same request with the Neon fixture (on_neon), so the fixture data
+    # stays isolated from the repository's real 990-product snapshot.
     parked = []
-    pg.route('**/catalog-snapshot.json*', lambda route: parked.append(route), times=1)
+    pg.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/storefront_products*', lambda route: parked.append(route), times=1)
     pg.goto(URL, wait_until='domcontentloaded')
     for _ in range(200):
         if parked: break
         pg.wait_for_timeout(50)
 
-    check('SSR fallback cards remain visible while the catalogue snapshot is loading', pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
+    check('SSR fallback cards remain visible while the live catalogue is loading', bool(parked) and pg.locator('#grid .ssr-product-card').count() >= 6, pg.locator('#grid .ssr-product-card').count())
     if parked:
-        parked.pop(0).fulfill(status=503, body='simulated snapshot outage')
+        on_neon(parked.pop(0))
     try:
         pg.wait_for_function("document.querySelector('#grid .card[data-id]') || window.STM_LAST_ERROR", timeout=15000)
     except Exception:
@@ -633,7 +633,10 @@ with sync_playwright() as p:
     p4b.route('**/rpc/create_guest_order', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'ref': 'STM-TEST1234', 'subtotal': 1800})))
     co4b = p4b.frame_locator('#checkout-frame'); co4b.locator('#items .item').first.wait_for(timeout=15000)
     co4b.locator('#name').fill('Test Customer'); co4b.locator('#phone').fill('0712345678')
-    co4b.locator('.seg label', has_text='Pickup').click(); co4b.locator('#paycode').fill('ABCD1234'); co4b.locator('#payamount').fill('1800')
+    pickup4b = co4b.locator('.seg label', has_text='Pickup')
+    # Playwright's minimal auto-scroll can leave the label under the sticky checkout header, which then
+    # intercepts the pointer events ("element is not stable" / "header.top intercepts"). Centre it first.
+    pickup4b.evaluate("el => el.scrollIntoView({ block: 'center' })"); pickup4b.click(); co4b.locator('#paycode').fill('ABCD1234'); co4b.locator('#payamount').fill('1800')
     co4b.locator('#submit').click(); co4b.locator('#success:not(.hidden)').wait_for(timeout=10000)
     check('successful checkout clears the handoff only after order creation', p4b.evaluate("localStorage.getItem('stm_handoff')") is None)
     co4b.locator('#done').click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)

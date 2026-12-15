@@ -1,3 +1,11 @@
+## 2026-12-15 22:43 (Africa/Nairobi) — Fixed live catalogue hydration in the browser test (PR #1786)
+
+- Branch `feat/full-seo-and-failover-release`, `mobile-shell/shell.test.py` only. No app, product, generated-page or workflow changes.
+- Cause: the release shell is live-first and rejects a live catalogue under 500 products or 20 categories. The legacy `**/rest/v1/categories*` route is registered after the Neon route, and Playwright runs the latest matching route first, so it answered Neon's categories request with the unpadded 10-category fixture. The guard rejected it and fell back to the snapshot (error `incomplete product/category set; static snapshot required`).
+- Fix: one shared `fixture_categories()` helper (21 categories) now backs the Neon, legacy REST and Supabase mocks. The SSR-card check now parks the Neon `storefront_products` request (the snapshot is no longer fetched first). The checkout Pickup click centres the label first so the sticky header cannot intercept it (the intermittent "element is not stable" crash).
+- Result: 195/195 on two consecutive runs. Not run here: live Neon/Supabase and the production site (blocked in this sandbox).
+- Next: `python3 -I mobile-shell/shell.test.py`, then the full regression suite, then merge PR #1786 when the owner approves.
+
 ## 2026-12-15 22:27 (Africa/Nairobi) — Hermetic mobile-shell browser test
 
 - Branch `wip-hermetic-shell-test`. `mobile-shell/shell.test.py` now serves `https://stermontarcade.co.ke/assets/**` from this checkout (404 if the file is absent), so the run no longer depends on the production site being reachable.
