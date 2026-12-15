@@ -154,6 +154,9 @@ try {
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_pages),
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.seo_audits),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_catalog),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(b)::text, E'\\n' ORDER BY slug)), '') FROM public.blog_posts b),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY old_slug)), '') FROM public.product_slug_redirects r),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(p)::text, E'\\n' ORDER BY id)), '') FROM public.mpesa_c2b_payments p),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(e)::text, E'\\n' ORDER BY id)), '') FROM public.expenses e),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(s)::text, E'\\n' ORDER BY id)), '') FROM public.sales s),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY id)), '') FROM public.stock_restocks r),
@@ -253,6 +256,8 @@ try {
   const lossLogs = (await client.query('SELECT * FROM public.loss_logs ORDER BY id')).rows;
   const vouchers = (await client.query('SELECT * FROM public.vouchers ORDER BY id')).rows;
   const paymentSettings = (await client.query('SELECT key,value FROM public.payment_settings ORDER BY key')).rows;
+  const blogPosts = (await client.query('SELECT * FROM public.blog_posts ORDER BY slug')).rows;
+  const productSlugRedirects = (await client.query('SELECT * FROM public.product_slug_redirects ORDER BY old_slug')).rows;
 
   if (products.length < 500 || categories.length < 20 || deliveryFees.length < 40) {
     throw new Error('Safety stop: Neon returned unexpectedly small source data (' +
@@ -303,6 +308,9 @@ try {
     lossLogs: await upsert('loss_logs', 'id', lossLogsToMirror),
     vouchers: await upsert('vouchers', 'id', vouchersToMirror),
     paymentSettings: await upsert('payment_settings', 'key', paymentSettingsToMirror),
+    blogPosts: await upsert('blog_posts', 'slug', blogPosts),
+    productSlugRedirects: await upsert('product_slug_redirects', 'old_slug', productSlugRedirects),
+    mpesaC2bPayments: await upsert('mpesa_c2b_payments', 'id', mpesaC2bPayments),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
@@ -370,7 +378,8 @@ try {
       searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
       serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length,
       expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
-      lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length
+      lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length,
+      blogPosts: blogPosts.length, productSlugRedirects: productSlugRedirects.length, mpesaC2bPayments: mpesaC2bPayments.length
     },
     skippedOrderNotifications: counts.skippedOrderNotifications, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
