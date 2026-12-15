@@ -1,5 +1,6 @@
 # Daily mirror (03:00 Nairobi) keeps an independent storefront database ready if Neon reaches quota.
-# Daily, not hourly, to save Neon compute (owner decision 2026-12-15). Run it manually after large price edits.
+# Daily, not hourly, to save Neon compute (owner decision 2026-12-15). It also runs right after every product publish: the Version 8 publishing
+# workflow sends a repository_dispatch event of type catalog-changed (step 13), which starts this sync. Run it manually after large price edits.
 # SUPABASE_SERVICE_ROLE_KEY must be stored as a GitHub Actions secret; it is never used by the browser.
 name: Sync Neon catalogue to Supabase failover
 
@@ -7,6 +8,8 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+  repository_dispatch:
+    types: [catalog-changed]
   push:
     branches: [main]
     paths:

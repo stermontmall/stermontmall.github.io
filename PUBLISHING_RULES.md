@@ -129,3 +129,9 @@ This is a non-blocking presentation and indexing layer. It MUST NOT restrict dis
 - Product `lastmod` comes from Neon `products.content_updated_at`. A database trigger advances this timestamp only when rendered product content, price, images, SEO metadata, variant identity or other visible product facts change; stock-only updates do not change it.
 - After a successful sitemap-changing deploy, submit changed product URLs to IndexNow and submit the updated sitemaps to Google Search Console. Neon Google URL Inspection prioritisation continues to put URLs whose sitemap `lastmod` is newer than their latest `inspected_at` first, within the existing quota cap. Do not use the Google Indexing API.
 - Search-engine submission is a notification, not a guarantee of indexing.
+
+17. AUTOMATIC FAILOVER AND SNAPSHOT SYNC AFTER PUBLISHING (2026-12-15)
+- The catalog-changed event sent in step 13 now also starts two more GitHub workflows, so no extra command is needed: "Sync Neon catalogue to Supabase failover" copies the catalogue to the Supabase fallback database (stermont-fallback), so the shop keeps working if Neon is down or over quota; "Refresh catalog snapshot" rebuilds catalog-snapshot.json, which the shop loads first.
+- The copy is one way, from Neon to Supabase. Section 1 still applies: never use Supabase to publish products.
+- After sending the event, wait for both runs, confirm they succeeded, and add one line for each to the final report with the run link. If a run fails or does not start, do not stop the batch or hold activation: say so in the report and start it by hand with gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/supabase-failover-sync.yml/dispatches -f ref=main (or catalog-snapshot.yml in place of supabase-failover-sync.yml).
+- Price or stock edits made outside this workflow, for example in the admin app, do not send catalog-changed. After large edits, start the same two workflows by hand.
