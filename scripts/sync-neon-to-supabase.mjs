@@ -270,7 +270,7 @@ try {
   const skippedPendingOrders = orders.length - ordersToMirror.length;
   const pendingActions = await pendingFailoverActionKeys();
   const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(timeKey(row.created_at)));
-  const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id)));
+  const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id))).map(({ id, ...row }) => row);
   const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + timeKey(row.created_at)));
   const lossLogsToMirror = lossLogs.filter(row => !pendingActions.lossLogs.has(String(row.product_id) + '|' + timeKey(row.created_at)));
   const vouchersToMirror = vouchers.filter(row => !pendingActions.vouchers.has(String(row.code)));
@@ -325,7 +325,7 @@ try {
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
   // Sales reference both products and orders, so copy them after both parent sets.
-  counts.sales = await upsert('sales', 'id', salesToMirror);
+  counts.sales = await upsert('sales', 'order_ref,product_id', salesToMirror);
   counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
