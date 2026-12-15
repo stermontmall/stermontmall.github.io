@@ -1,0 +1,27 @@
+name: Live Supabase storefront failover test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-supabase-failover-test
+  cancel-in-progress: false
+
+jobs:
+  live-failover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Simulate Neon outage and verify live Supabase fallback
+        run: python scripts/test-live-supabase-failover.py
