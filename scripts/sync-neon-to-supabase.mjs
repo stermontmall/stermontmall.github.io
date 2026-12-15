@@ -95,6 +95,8 @@ try {
   const fingerprint = (await client.query(`
     SELECT concat_ws('|',
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.products),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.sellers),
+      (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.product_variants),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.categories),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.delivery_fees),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.publishing_rules),
@@ -116,12 +118,22 @@ try {
     FROM public.categories
     ORDER BY (parent_id IS NOT NULL), sort_order, name
   `)).rows;
+  // Mirror seller parents before products because products.seller_id has a foreign key.
+  const sellers = (await client.query(`
+    SELECT id,name,email,phone,active,created_at,updated_at
+    FROM public.sellers ORDER BY id
+  `)).rows;
   const products = (await client.query(`
-    SELECT id,slug,name,category_id,description,price,old_price,stock,low_at,featured,active,
+    SELECT id,slug,name,category_id,description,price,cost,old_price,stock,low_at,featured,active,
            images,unit,variant_group,variant_label,product_code,meta_title,meta_description,
-           alt_text,keywords,attributes,created_at,updated_at
+           alt_text,keywords,description_backup,attributes,created_at,updated_at,seo_name,seo_title,
+           stock_status,gtin,mpn,seller_id,content_updated_at,priority_score
     FROM public.products
     ORDER BY id
+  `)).rows;
+  const productVariants = (await client.query(`
+    SELECT id,product_id,sku,pack_size,price,cost,stock_qty,image_url,sort_order,is_default,created_at,updated_at
+    FROM public.product_variants ORDER BY product_id,sort_order,id
   `)).rows;
   const deliveryFees = (await client.query(`
     SELECT county,region,fee,eta,active,sort,updated_at
@@ -156,7 +168,9 @@ try {
 
   const counts = {
     categories: await upsert('categories', 'id', categories),
+    sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
+    productVariants: await upsert('product_variants', 'product_id,sku', productVariants),
     deliveryFees: await upsert('delivery_fees', 'county', deliveryFees),
     publishingRules: await upsert('publishing_rules', 'key', publishingRules),
     orders: 0,
@@ -190,7 +204,8 @@ try {
   if (Number.isFinite(activeCount) && activeCount < 500) throw new Error('Supabase active product count unexpectedly low: ' + activeCount);
 
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
-    neonCategories: categories.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
+    neonCategories: categories.length, neonSellers: sellers.length, neonProducts: products.length,
+    neonProductVariants: productVariants.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
     neonOrderEvents: orderEvents.length, skippedPendingOrders, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
   console.log('Supabase catalogue mirror updated:', detail);
