@@ -21,7 +21,10 @@ const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', '
 assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
 const boltLabels = [...boltPage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]);
 assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
-assert.match(boltPage, /class="pack-option-price">KSh 1,950/);
+// Prices are live catalogue data and change whenever the owner edits them, so assert the format, not a fixed amount.
+const boltPrices = [...boltPage.matchAll(/class="pack-option-price">([^<]+)</g)].map(m => m[1]);
+assert.equal(boltPrices.length, boltLabels.length, 'every Bolt pack option must show a price');
+for (const p of boltPrices) assert.match(p, /^KSh [\d,]+$/, 'Bolt pack price must be formatted as KSh amount, got: ' + p);
 assert.match(boltPage, /max-width:359px/);
 
 // Single-listing multi-pack families must use parent-level SEO copy and describe all selectable sizes.
