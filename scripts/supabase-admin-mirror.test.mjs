@@ -9,7 +9,7 @@ const tables = [
   'google_sitemap_submissions','messages','mpesa_c2b_payments','mpesa_payments',
   'order_notifications','reviews','search_logs','search_performance_daily',
   'search_performance_details','search_performance_pages','seo_audits','service_catalog',
-  'service_posts','service_quotes','admin_audit_log'
+  'service_posts','service_quotes'
 ];
 const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings','blog_posts','product_slug_redirects','mpesa_c2b_payments'];
 
@@ -20,6 +20,8 @@ for (const table of tables) {
   assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
 }
 
+assert.ok(migration.includes('alter table public.admin_audit_log') && migration.includes('source_event_id'), 'migration adds stable source IDs to the existing admin audit log');
+assert.ok(sync.includes("upsert('admin_audit_log', 'source_event_id'"), 'sync mirrors Neon admin audit history by stable source ID');
 assert.match(sync, /advance_admin_mirror_sequences/);
 assert.match(migration, /revoke all on function public\.advance_admin_mirror_sequences\(\) from public, anon, authenticated/);
 assert.match(migration, /grant execute on function public\.advance_admin_mirror_sequences\(\) to service_role/);
