@@ -63,7 +63,7 @@ import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
-import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
+import { HUBS, NOINDEX_CATEGORY_SLUGS, INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
 import { buildPestServiceCrosslink } from './pest-service-crosslinks.mjs';
 import { renderHomeGridFallback, normalizeHomepageCwvMarkup, rankHomepageProducts } from './home-grid-ssr.mjs';
@@ -804,7 +804,7 @@ const INFO = {
 <h2>General sanitation at home or work</h2>
 <p>For toilets, washable floors, drains and other household or workplace surfaces, use only products whose labels list those settings. Confirm whether the surface must be rinsed after treatment, especially where people prepare food or touch the surface frequently. Do not assume that a farm disinfectant is suitable for every household use. Keep the original container and label available so the product can be identified and handled correctly.</p>
 <h2>How to compare Kerol and Zagro Ultraxide</h2>
-<p>Compare the exact formulation and labelled application, not just the brand name or price. <a data-crawl-link href="${crawlProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is a different product; its current listing is not present in the active catalogue, so confirm its availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
+<p>Compare the exact formulation and labelled application, not just the brand name or price. <a data-crawl-link href="${crawlProductLink('kerol-disinfectant-fluid-1-litre')}">Kerol Disinfectant Fluid 1 Litre</a> is listed in this category. Zagro Ultraxide 1 Litre is also listed in this category; review its <a data-crawl-link href="${crawlProductLink('zagro-ultraxide-liquid-disinfectant-1l')}">product page</a> for the current pack details and confirm availability before ordering. Their ingredients, concentrations, approved uses and dilution rates may differ. Never transfer a dilution rate, contact time or application method from one product to another. Check the current container label and product page before ordering.</p>
 <h2>Safety checks before use</h2>
 <ul><li>Wear the gloves, eye protection, protective clothing and other PPE specified on the label.</li><li>Never mix disinfectants with other cleaners or chemicals unless the label expressly permits it.</li><li>Keep children, pets, livestock, feed and drinking water away during treatment as directed.</li><li>Provide the ventilation required by the label and avoid breathing spray or mist.</li><li>Store the closed original container in the conditions stated on the label and dispose of leftover product safely.</li></ul>
 <p>For application equipment, compare the <a data-crawl-link href="${crawlProductLink('2-litre-hand-pressure-sprayer-2-litres')}">2-litre hand pressure sprayer</a> and <a href="/c/sprayers-equipment.html">sprayers and application equipment</a>. Confirm that the sprayer materials and use are compatible with the disinfectant label.</p>`,
@@ -1096,7 +1096,7 @@ ${categoryFaqHtml}
     const destination = `${SITE}${legacyDestination}`;
     writeFileSync(`.${oldPath}`, `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Category moved | ${BRAND}</title><link rel="canonical" href="${destination}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${legacyDestination}"></head><body><p>This category has moved. <a href="${legacyDestination}">Continue to Stermont Arcade</a>.</p><script>window.location.replace(${JSON.stringify(legacyDestination)})</script></body></html>`);
   }
-  const robots = c.items.length < 5 || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+  const robots = (c.items.length < 5 && !INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS.has(slug)) || NOINDEX_CATEGORY_SLUGS.has(slug) ? 'noindex, follow' : 'index, follow, max-image-preview:large';
   writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, body, robots, ld: ld + faqLd + crumbLd([['Home', SITE + '/'], [c.name, SITE + path]]) }));
   urls.push(path);
 }
