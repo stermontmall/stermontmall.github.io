@@ -34,7 +34,7 @@ jobs:
             "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             --header "Authorization: Bearer $CF_API_TOKEN" \
             --header "Content-Type: application/json" \
-            --data '{"prefixes":["https://stermontarcade.co.ke/p/","https://stermontarcade.co.ke/c/","https://www.stermontarcade.co.ke/p/","https://www.stermontarcade.co.ke/c/"]}' \
+            --data '{"prefixes":["stermontarcade.co.ke/p/","stermontarcade.co.ke/c/","www.stermontarcade.co.ke/p/","www.stermontarcade.co.ke/c/"]}' \
             | jq -e '.success == true' >/dev/null
 
       - name: Purge catalogue JSON snapshots
