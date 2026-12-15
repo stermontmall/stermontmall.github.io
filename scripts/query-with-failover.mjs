@@ -2,7 +2,7 @@
 // Providers are callbacks so Node build scripts and tests can supply their own adapters.
 // Only connection/quota/timeout failures trigger a provider switch; auth/schema errors stay visible.
 const FAILOVER_CODES = new Set([
-  '402', '429', '53300', '57P01', 'ECONNREFUSED', 'ECONNRESET',
+  '402', '408', '425', '429', '500', '502', '503', '504', '53300', '57P01', 'ECONNREFUSED', 'ECONNRESET',
   'ETIMEDOUT', 'ESOCKETTIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT'
 ]);
 const FAILOVER_TEXT = /quota|exceeded|too many connections|remaining connection slots|connection refused|connection reset|server closed the connection|terminating connection|timeout|timed out|temporarily unavailable/i;
