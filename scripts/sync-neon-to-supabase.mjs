@@ -97,6 +97,8 @@ async function pendingFailoverActionKeys() {
     lossLogs: new Set(), vouchers: new Set(), paymentSettings: new Set()
   };
   const add = (set, value) => { if (value !== null && value !== undefined && String(value) !== '') set.add(String(value)); };
+  // pg returns timestamptz as JS Date (millisecond precision); normalize outbox ISO timestamps the same way.
+  const timeKey = value => { const ms = Date.parse(value); return Number.isFinite(ms) ? String(ms) : String(value); };
   for (let offset = 0; ; offset += 1000) {
     const response = await fetch(supabaseUrl + '/rest/v1/failover_outbox?pushed_at=is.null&select=kind,payload&order=id.asc', {
       headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Range: offset + '-' + (offset + 999), 'Range-Unit': 'items' }
@@ -106,12 +108,12 @@ async function pendingFailoverActionKeys() {
     if (!Array.isArray(batch)) throw new Error('Supabase returned an invalid pending failover-action page');
     for (const item of batch) {
       const p = item.payload || {}, row = p.row || {}, old = p.old || {};
-      if (item.kind === 'expenses') { add(pending.expenses, row.created_at); add(pending.expenses, old.created_at); }
+      if (item.kind === 'expenses') { add(pending.expenses, timeKey(row.created_at)); add(pending.expenses, timeKey(old.created_at)); }
       else if (item.kind === 'vouchers') { add(pending.vouchers, row.code); add(pending.vouchers, old.code); }
       else if (item.kind === 'payment_settings') { add(pending.paymentSettings, row.key); add(pending.paymentSettings, old.key); }
       else if (item.kind === 'sale' || item.kind === 'reverse_sale') {
         for (const line of (Array.isArray(p.lines) ? p.lines : [])) add(pending.sales, String(line.order_ref || p.ref || '') + '|' + String(line.product_id || ''));
-      } else if (item.kind === 'restock') add(pending.stockRestocks, String(p.product_id || '') + '|' + String(p.created_at || ''));
+      } else if (item.kind === 'restock') add(pending.stockRestocks, String(p.product_id || '') + '|' + timeKey(p.created_at || ''));
       else if (item.kind === 'loss') add(pending.lossLogs, String(p.product_id || '') + '|' + String(p.created_at || ''));
     }
     if (batch.length < 1000) break;
@@ -262,10 +264,10 @@ try {
   const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
   const skippedPendingOrders = orders.length - ordersToMirror.length;
   const pendingActions = await pendingFailoverActionKeys();
-  const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(String(row.created_at)));
+  const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(timeKey(row.created_at)));
   const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id)));
-  const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + String(row.created_at)));
-  const lossLogsToMirror = lossLogs.filter(row => !pendingActions.lossLogs.has(String(row.product_id) + '|' + String(row.created_at)));
+  const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + timeKey(row.created_at)));
+  const lossLogsToMirror = lossLogs.filter(row => !pendingActions.lossLogs.has(String(row.product_id) + '|' + timeKey(row.created_at)));
   const vouchersToMirror = vouchers.filter(row => !pendingActions.vouchers.has(String(row.code)));
   const paymentSettingsToMirror = paymentSettings.filter(row => !pendingActions.paymentSettings.has(String(row.key)));
   const skippedPendingActions = {
