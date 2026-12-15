@@ -32,7 +32,7 @@ for (const table of coreAdminTables) {
   assert.ok(sync.includes(`FROM public.${table}`), `sync fingerprints/reads ${table}`);
   assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
 }
-assert.ok(sync.includes("counts.sales = await upsert('sales', 'id', salesToMirror)"));
+assert.ok(sync.includes("counts.sales = await upsert('sales', 'order_ref,product_id', salesToMirror)"), 'sales uses the shared composite natural key and lets Supabase generate identity ids');
 assert.ok(sync.includes('paymentSettings: paymentSettings.length'));
 
 console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
@@ -40,6 +40,7 @@ console.log(`Supabase admin mirror guards passed for ${tables.length} additional
 assert.ok(sync.includes('pendingFailoverActionKeys()'), 'read pending failover outbox before mirror');
 assert.ok(sync.includes('Could not read pending Supabase failover actions'), 'fail closed if outbox cannot be read');
 assert.ok(sync.includes('Date.parse(value)'), 'normalize timestamp precision before matching pending outbox rows');
+assert.ok(sync.includes('.map(({ id, ...row }) => row)'), 'omit Neon sales ids because Supabase sales.id is GENERATED ALWAYS');
 for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
   assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
 }
