@@ -1,3 +1,11 @@
+## 2026-12-15 16:29 (Africa/Nairobi) — Harden storefront catalogue failover
+
+- In progress on `fix/robust-supabase-storefront-fallback`.
+- Hardened the existing main-branch Neon → Supabase fallback so empty responses and partial paginated Neon reads trigger a complete retry from Supabase, rather than accepting empty data or mixing provider pages. The validated static snapshot remains the normal first-load source and final safety layer if it is missing/invalid.
+- Added a catalogue fallback regression test to branch verification and bumped the mobile-shell cache reference to `v=67`.
+- Confirmed the current main `PUBLISHING_RULES.md` is already byte-for-byte identical to Neon Version 8 (24,440 characters); the earlier handoff note about drift is stale. No rule content change is needed.
+- Next: run branch CI and merge only when all required checks pass. No generated product pages or `.github/workflows/product-pages.yml` were changed.
+
 ## 2026-12-15 15:30 (Africa/Nairobi) — DONE: V8 publishing now auto-syncs Supabase failover + catalog snapshot
 - Done: PR #1762 merged (adc4690). `supabase-failover-sync.yml` and `catalog-snapshot.yml` now also run on `repository_dispatch: catalog-changed`, the event V8 step 13 already sends after every publish.
 - Done: section 17 added to the live Neon rule (`public.publishing_rules`, key `publish_products`, version 8; 23,259 -> 24,440 chars) and to `PUBLISHING_RULES.md`. Backup of the old rule: `archive.publishing_rules_v8_backup_20261215`. Rule row `updated_at` was bumped so the Supabase sync notices the change.
