@@ -78,6 +78,39 @@ with sync_playwright() as p:
     assert rpc_result["status"] == 200, f"Supabase checkout RPC HTTP {rpc_result['status']}: {rpc_result['body']}"
     assert rpc_result["body"].get("ok") is False and "valid Kenyan phone" in rpc_result["body"].get("reason", ""), f"Unexpected checkout validation result: {rpc_result}"
 
+
+    # Exercise the real checkout form. Neon receives a simulated quota HTTP 402;
+    # Supabase receives a real RPC with a deliberately nonexistent product ID.
+    # The RPC must reject before inserting, proving the fallback path without a test order.
+    checkout_page = context.new_page()
+    checkout_page.route("**/*", force_neon_outage)
+    checkout_rpc_calls = []
+    checkout_page.on("request", lambda request: checkout_rpc_calls.append(request.post_data)
+                     if "wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order" in request.url else None)
+    checkout_page.add_init_script("""localStorage.setItem('stm_handoff', JSON.stringify([
+      {rowId:'00000000-0000-0000-0000-000000000000',name:'Failover test item',price:1000,qty:1,size:''}
+    ]));""")
+    checkout_response = checkout_page.goto("https://stermontarcade.co.ke/checkout.html", wait_until="domcontentloaded", timeout=60000)
+    assert checkout_response is not None and checkout_response.status == 200, "Live checkout page did not load"
+    checkout_page.locator("#name").fill("Failover Test")
+    checkout_page.locator("#phone").fill("0712345678")
+    checkout_page.locator('input[name="method"][value="pickup"]').check()
+    checkout_page.locator("#paycode").fill("FAILOVER123")
+    checkout_page.locator("#payamount").fill("1000")
+    checkout_page.locator("#submit").click()
+    checkout_page.wait_for_function(
+        "document.querySelector('#error').textContent.includes('One of the products is no longer available')",
+        timeout=30000
+    )
+    assert len(checkout_rpc_calls) == 1, f"Expected exactly one Supabase checkout fallback RPC, got {checkout_rpc_calls}"
+    checkout_payload = __import__("json").loads(checkout_rpc_calls[0])
+    assert checkout_payload.get("p_ref", "").startswith("STM-"), f"Missing generated order reference: {checkout_payload}"
+    assert checkout_payload.get("p_items", [{}])[0].get("product_id") == "00000000-0000-0000-0000-000000000000", "Checkout did not send the deliberately invalid product to Supabase"
+    assert blocked["neon_api_402"] >= 2, f"Expected Neon 402 during catalogue and checkout flows: {blocked}"
+    print("PASS: real checkout form fell back from Neon HTTP 402 to the live Supabase order RPC")
+    print("PASS: Supabase safely rejected the nonexistent product; no order was created")
+    checkout_page.close()
+
     assert blocked["snapshot"] >= 1, f"Snapshot was not intercepted: {blocked}"
     assert blocked["neon_auth_tokens"] >= 1, f"Neon Auth token step was not exercised: {blocked}"
     assert blocked["neon_api_402"] >= 1, f"Neon Data API 402 was not simulated: {blocked}"
