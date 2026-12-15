@@ -14,7 +14,7 @@
 
 export const STORE = 'Stermont Arcade';
 export const TITLE_MAX = 60;   // product titles
-export const DESC_MIN = 145;   // minimum product meta description length
+export const DESC_MIN = 120;   // minimum useful product meta description length; never pad or cut off a product fact
 export const DESC_MAX = 155;   // maximum product meta description length
 
 // Categories regulated by the Pest Control Products Board (PCPB). Only these may be described as PCPB approved/registered.
@@ -187,22 +187,27 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
     return fact.replace(/^(?:a|an)\s+/i, '');
   }).filter(sentence => sentence.length >= 20 && !/^buy\b/i.test(sentence));
   const fact = compactSpecs.length ? compactSpecs.join('; ') : factualSentences.join(' ');
-  const prefix = clip(n, 50) + ' in Kenya. ';
-  const suffix = ' M-Pesa, Nairobi pickup, delivery to 47 counties.';
+  const prefix = clip(n, 48) + ' in Kenya. ';
+  const suffix = ' M-Pesa; Nairobi pickup; nationwide delivery.';
   const room = DESC_MAX - prefix.length - suffix.length;
-  const minFact = Math.max(20, DESC_MIN - prefix.length - suffix.length);
-  let detail = fact || 'Check pack size and current KSh pricing before ordering.';
-  if (detail.length < minFact) {
-    detail = detail.replace(/[.!?…\s]+$/, '') + '. Check pack size and current KSh pricing before ordering.';
+  // Select complete product facts that fit. Never cut a sentence in the middle and leave an ellipsis in Google's snippet.
+  const factParts = String(fact || '').split(/\\s*(?:[;,.!?]|\\b(?:and|or|for|with|including|that|which|where|to|in|on)\\b)\\s*/i)
+    .map(part => part.replace(/^(?:(?:the|this)\\s+)?(?:listing|product details|manufacturer)\\s+(?:identifies|state|specify|says)\\s+/i, '')
+      .replace(/^(?:a|an|the)\\s+/i, '').replace(/[.!?;,:]+$/, '').trim())
+    .filter(part => part.length >= 8 && !/^buy\\b/i.test(part));
+  const picked = [];
+  for (const part of factParts) {
+    const joined = picked.length ? picked.join('; ') + '; ' + part : part;
+    if (joined.length <= room && !picked.some(x => x.toLowerCase() === part.toLowerCase())) picked.push(part);
+    if (picked.join('; ').length >= room - 8) break;
   }
-  detail = clip(detail, room);
-  if (detail.length < minFact) {
-    detail = clip(detail.replace(/[.!?…\s]+$/, '') + '. Confirm current stock before ordering.', room);
-  }
-  const candidate = prefix + detail + suffix;
+  let detail = picked.join('; ');
+  if (detail.length < 18) detail = 'Check product details, pack size and current price';
+  if (detail.length > room) detail = 'Check pack size and current price';
+  const candidate = prefix + detail + '.' + suffix;
   if (candidate.length >= DESC_MIN && candidate.length <= DESC_MAX) return candidate;
-  // Defensive fallback for unusually short names or empty catalogue copy; still keep the Kenya purchase details.
-  const fallback = prefix + clip('Check product details, pack size and current KSh pricing before ordering. Confirm current stock.', room) + suffix;
+  // Short, truthful fallback for products whose catalogue copy has no concise fact that fits.
+  const fallback = prefix + 'Check product details and pack size before ordering.' + suffix;
   return fallback.length >= DESC_MIN && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
 }
 
