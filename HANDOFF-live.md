@@ -1204,3 +1204,12 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Verified via Supabase SQL: fallback view returns 990 active products and 94 active categories; anon can SELECT the safe view and categories, but cannot SELECT the underlying products table.
 - Still required for end-to-end confirmation: successful GitHub Actions sync run, browser/network simulation with Neon blocked, and checkout/order write failover validation. Do not describe the whole-site failover as complete until these pass.
 - Latest verification after wiring: Supabase anonymous-role privileges are correct (`storefront_products` view + categories readable; base products table denied). The first GitHub sync attempt exposed two setup blockers: the script URL-trim regex was corrected in commit `081b15b`, and the repo currently has no `SUPABASE_SERVICE_ROLE_KEY` secret (Actions log showed it empty). Add that secret before the hourly data-mirroring job can pass. The browser fallback does not need that secret.
+
+
+## 2026-12-16 — Clean Prisma standby bootstrap retargeted
+
+- User added GitHub Actions secret `PRISMA_STANDBY_DIRECT_URL` for the dedicated connection `Stermont GitHub Actions standby direct` on database `db_e8ggytrcv5uj1nr6g4cx6jp9` (project `Stermont standby clean bootstrap`, Frankfurt). Secret presence/value cannot be inspected through the GitHub integration.
+- Existing partial database `excited-cobalt-auroch` and secret `PRISMA_DIRECT_URL` are deliberately left untouched.
+- Updated bootstrap workflow on branch `wip-prisma-clean-standby-bootstrap` to target only `PRISMA_STANDBY_DIRECT_URL`, require the target to have zero public base tables before import, and remove Supabase-specific `CREATE POLICY` statements that refer to unavailable Supabase roles. Table RLS flags and schema objects are retained; Prisma access must remain server-side only and application authorization must be implemented in the gateway.
+- Bootstrap remains schema-only: no data replication, no routing change, no production failover. Do not activate Prisma until data sync, gateway, checkout/admin tests and failover/failback checks pass.
+- Next: validate YAML and inspect the diff, open PR, wait for checks and merge; then manually dispatch `.github/workflows/prisma-schema-bootstrap.yml` with `BOOTSTRAP_PRISMA_SCHEMA`. If policies are needed for app semantics, recreate an appropriate Prisma-compatible authorization model rather than adding fake Supabase roles.
