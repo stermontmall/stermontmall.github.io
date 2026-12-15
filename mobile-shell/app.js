@@ -106,13 +106,16 @@ async function supabaseStorefrontFetch(path) {
     }
   }, 'Supabase fallback Data API');
 }
+async function neonStorefrontFetch(path) {
+  const token = await getStorefrontToken();
+  const response = await fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
+  if (!response.ok) throw new Error('Neon HTTP ' + response.status);
+  window.STM_DATA_SOURCE = 'neon';
+  return response;
+}
 async function storefrontFetch(path) {
   try {
-    const token = await getStorefrontToken();
-    const response = await fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
-    if (!response.ok) throw new Error('Neon HTTP ' + response.status);
-    window.STM_DATA_SOURCE = 'neon';
-    return response;
+    return await neonStorefrontFetch(path);
   } catch (neonError) {
     console.warn('Neon unavailable; trying Supabase database failover:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
@@ -122,8 +125,26 @@ async function storefrontFetch(path) {
     return response;
   }
 }
-const api = path => storefrontFetch(path)
-  .then(r => { if (!r.ok) throw new Error('Neon HTTP ' + r.status); return r.json(); });
+async function requestJson(fetcher, path, source) {
+  const response = await fetcher(path);
+  if (!response.ok) throw new Error(source + ' HTTP ' + response.status + ' for ' + path);
+  const data = await response.json();
+  if (Array.isArray(data) && data.length === 0) throw new Error(source + ' returned no rows for ' + path);
+  return data;
+}
+const api = async path => {
+  try {
+    const data = await requestJson(neonStorefrontFetch, path, 'Neon');
+    window.STM_DATA_SOURCE = 'neon';
+    return data;
+  } catch (neonError) {
+    console.warn('Neon returned an error or empty result; trying Supabase standby:', neonError);
+    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
+    const data = await requestJson(supabaseStorefrontFetch, path, 'Supabase standby');
+    window.STM_DATA_SOURCE = 'supabase';
+    return data;
+  }
+};
 const CAT_Q = 'categories?select=id,name,slug,parent_id,sort_order,is_promo&active=eq.true&order=sort_order.asc,name.asc';
 const byOrder = (a, b) => (a.sort_order - b.sort_order) || String(a.name).localeCompare(String(b.name));
 // Columns the product-link fast path (quickDeepLink, section 9b) reads from public.products. They match what buildCatalog needs; `cost` is never read.
@@ -132,18 +153,31 @@ const PRODUCT_COLS = 'id,slug,name,category_id,price,old_price,stock,featured,im
 const withCover = r => ({ ...r, cover_image: Array.isArray(r.images) && r.images.length ? r.images[0] : r.cover_image });
 // PostgREST caps a response at 1,000 rows. Page the public catalogue RPC so new listings
 // remain visible after the shop grows beyond that cap.
-async function apiAll(path, pageSize = 1000) {
+async function apiAllFrom(fetcher, path, pageSize, source) {
   const all = [];
   for (let offset = 0; ; offset += pageSize) {
-    // All catalogue pages use the same short-lived anonymous JWT as single-row lookups.
-    const r = await storefrontFetch(path + (path.includes('?') ? '&' : '?') + 'limit=' + pageSize + '&offset=' + offset);
-    if (!r.ok) throw new Error('Neon HTTP ' + r.status + ' while loading catalogue page ' + (offset / pageSize + 1));
-    const batch = await r.json();
-    if (!Array.isArray(batch)) throw new Error('Neon returned an invalid catalogue page');
+    const response = await fetcher(path + (path.includes('?') ? '&' : '?') + 'limit=' + pageSize + '&offset=' + offset);
+    if (!response.ok) throw new Error(source + ' HTTP ' + response.status + ' while loading catalogue page ' + (offset / pageSize + 1));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error(source + ' returned an invalid catalogue page');
     all.push(...batch);
     if (batch.length < pageSize) break;
   }
+  if (!all.length) throw new Error(source + ' returned an empty catalogue');
   return all;
+}
+async function apiAll(path, pageSize = 1000) {
+  try {
+    const rows = await apiAllFrom(neonStorefrontFetch, path, pageSize, 'Neon');
+    window.STM_DATA_SOURCE = 'neon';
+    return rows;
+  } catch (neonError) {
+    console.warn('Neon catalogue unavailable or incomplete; retrying the full catalogue from Supabase:', neonError);
+    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
+    const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
+    window.STM_DATA_SOURCE = 'supabase';
+    return rows;
+  }
 }
 const ICONS = { 'pest-control-fumigation': '🪳', agrovet: '🌱', 'phones-accessories': '📱', 'tv-audio-video': '📺', appliances: '🍳', 'home-kitchen': '🏠',
   fashion: '👗', shoes: '👟', bags: '👜', 'watches-jewellery': '⌚', 'computers-accessories': '💻', 'health-beauty': '💄', automotive: '🚗', 'stermont-cars-for-sale': '🚗', 'baby-products': '🧸', others: '🛍️' };
@@ -256,7 +290,11 @@ function loadCatalog() {
       window.STM_SNAPSHOT_ERROR = String(snapshotError && snapshotError.message || snapshotError);
       return live();
     }).then(async ([rows, cats]) => {
+      if (!Array.isArray(rows) || !rows.length || !Array.isArray(cats) || !cats.length) {
+        throw new Error('Catalogue provider returned an incomplete product/category set');
+      }
       buildCatalog(rows, cats, await names);
+      if (!PRODUCTS.length) throw new Error('Catalogue provider returned no usable products');
       fullCatalog = true;
     }).catch(e => { catalogP = null; throw e; });  // a failed load can be retried
   }
