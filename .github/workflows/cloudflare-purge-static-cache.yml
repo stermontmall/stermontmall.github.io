@@ -34,7 +34,7 @@ jobs:
             "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             --header "Authorization: Bearer $CF_API_TOKEN" \
             --header "Content-Type: application/json" \
-            --data '{"prefixes":["stermontarcade.co.ke/p/","stermontarcade.co.ke/c/","www.stermontarcade.co.ke/p/","www.stermontarcade.co.ke/c/"]}' \
+            --data '{"prefixes":["stermontarcade.co.ke/p/","stermontarcade.co.ke/c/","stermontarcade.co.ke/guides/","stermontarcade.co.ke/blog/","stermontarcade.co.ke/services/","www.stermontarcade.co.ke/p/","www.stermontarcade.co.ke/c/","www.stermontarcade.co.ke/guides/","www.stermontarcade.co.ke/blog/","www.stermontarcade.co.ke/services/"]}' \
             | jq -e '.success == true' >/dev/null
 
       - name: Purge catalogue JSON snapshots
@@ -47,5 +47,5 @@ jobs:
             "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             --header "Authorization: Bearer $CF_API_TOKEN" \
             --header "Content-Type: application/json" \
-            --data '{"files":["https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
+            --data '{"files":["https://stermontarcade.co.ke/","https://stermontarcade.co.ke/index.html","https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/","https://www.stermontarcade.co.ke/index.html","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
             | jq -e '.success == true' >/dev/null
