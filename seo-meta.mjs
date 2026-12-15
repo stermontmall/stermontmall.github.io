@@ -208,7 +208,7 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   const candidate = prefix + detail + '.' + suffix;
   if (candidate.length >= DESC_MIN && candidate.length <= DESC_MAX) return candidate;
   // Short, truthful fallback for products whose catalogue copy has no concise fact that fits.
-  const fallback = prefix + 'Check product details and pack size before ordering.' + suffix;
+  const fallback = prefix + 'Check product details and pack size before buying.' + suffix;
   return fallback.length >= DESC_MIN && fallback.length <= DESC_MAX ? fallback : clip(fallback, DESC_MAX);
 }
 
