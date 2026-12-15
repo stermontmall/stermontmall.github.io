@@ -1,3 +1,9 @@
+## 2026-12-15 16:27 (Africa/Nairobi) — Re-sync Version 8 publishing rules mirror
+
+- Replaced the drifted repository `PUBLISHING_RULES.md` with the exact current content of Neon `public.publishing_rules` where key = `publish_products` (Version 8, updated 2026-12-15T12:17:51.516Z, 24440 characters).
+- Neon remains the sole source of truth; no database rows or publishing settings were changed.
+- Next: CI validates the mirror; after merge, confirm exact byte-for-byte equality with Neon. No generated pages or product publishing workflow changed.
+
 ## 2026-12-15 15:30 (Africa/Nairobi) — DONE: V8 publishing now auto-syncs Supabase failover + catalog snapshot
 - Done: PR #1762 merged (adc4690). `supabase-failover-sync.yml` and `catalog-snapshot.yml` now also run on `repository_dispatch: catalog-changed`, the event V8 step 13 already sends after every publish.
 - Done: section 17 added to the live Neon rule (`public.publishing_rules`, key `publish_products`, version 8; 23,259 -> 24,440 chars) and to `PUBLISHING_RULES.md`. Backup of the old rule: `archive.publishing_rules_v8_backup_20261215`. Rule row `updated_at` was bumped so the Supabase sync notices the change.
