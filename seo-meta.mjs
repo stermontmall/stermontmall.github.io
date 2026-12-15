@@ -191,7 +191,7 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   const suffix = ' M-Pesa; Nairobi pickup; nationwide delivery.';
   const room = DESC_MAX - prefix.length - suffix.length;
   // Select complete product facts that fit. Never cut a sentence in the middle and leave an ellipsis in Google's snippet.
-  const factParts = String(fact || '').split(/\\s*(?:[;,.!?]|\\b(?:and|or|for|with|including|that|which|where|to|in|on)\\b)\\s*/i)
+  const factParts = String(fact || '').split(/\\s*(?:[;,.!?]|\\b(?:and|or|with|including)\\b)\\s*/i)
     .map(part => part.replace(/^(?:(?:the|this)\\s+)?(?:listing|product details|manufacturer)\\s+(?:identifies|state|specify|says)\\s+/i, '')
       .replace(/^(?:a|an|the)\\s+/i, '').replace(/[.!?;,:]+$/, '').trim())
     .filter(part => part.length >= 8 && !/^buy\\b/i.test(part));
