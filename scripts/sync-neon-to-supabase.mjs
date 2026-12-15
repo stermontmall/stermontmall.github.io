@@ -122,6 +122,12 @@ try {
       (SELECT count(*) || ':' || coalesce(max(synced_at)::text, '') FROM public.search_performance_pages),
       (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.seo_audits),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_catalog),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(e)::text, E'\\n' ORDER BY id)), '') FROM public.expenses e),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(s)::text, E'\\n' ORDER BY id)), '') FROM public.sales s),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(r)::text, E'\\n' ORDER BY id)), '') FROM public.stock_restocks r),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(l)::text, E'\\n' ORDER BY id)), '') FROM public.loss_logs l),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(v)::text, E'\\n' ORDER BY id)), '') FROM public.vouchers v),
+      (SELECT count(*) || ':' || coalesce(md5(string_agg(key || ':' || value, E'\\n' ORDER BY key)), '') FROM public.payment_settings),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_posts),
       (SELECT count(*) || ':' || coalesce(max(coalesce(handled_at,created_at))::text, '') FROM public.service_quotes)
     ) AS fp
@@ -208,6 +214,13 @@ try {
   const serviceCatalog = (await client.query('SELECT * FROM public.service_catalog ORDER BY slug')).rows;
   const servicePosts = (await client.query('SELECT * FROM public.service_posts ORDER BY created_at,id')).rows;
   const serviceQuotes = (await client.query('SELECT * FROM public.service_quotes ORDER BY created_at,id')).rows;
+  // Finance, inventory movement and voucher state must be available in the standby admin too.
+  const expenses = (await client.query('SELECT * FROM public.expenses ORDER BY id')).rows;
+  const sales = (await client.query('SELECT * FROM public.sales ORDER BY id')).rows;
+  const stockRestocks = (await client.query('SELECT * FROM public.stock_restocks ORDER BY id')).rows;
+  const lossLogs = (await client.query('SELECT * FROM public.loss_logs ORDER BY id')).rows;
+  const vouchers = (await client.query('SELECT * FROM public.vouchers ORDER BY id')).rows;
+  const paymentSettings = (await client.query('SELECT key,value FROM public.payment_settings ORDER BY key')).rows;
 
   if (products.length < 500 || categories.length < 20 || deliveryFees.length < 40) {
     throw new Error('Safety stop: Neon returned unexpectedly small source data (' +
@@ -240,6 +253,12 @@ try {
     serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
     servicePosts: await upsert('service_posts', 'id', servicePosts),
     serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
+    expenses: await upsert('expenses', 'id', expenses),
+    sales: 0,
+    stockRestocks: await upsert('stock_restocks', 'id', stockRestocks),
+    lossLogs: await upsert('loss_logs', 'id', lossLogs),
+    vouchers: await upsert('vouchers', 'id', vouchers),
+    paymentSettings: await upsert('payment_settings', 'key', paymentSettings),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
@@ -253,6 +272,8 @@ try {
   // with the same reference is reconciled to the Neon primary without changing its
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
+  // Sales reference both products and orders, so copy them after both parent sets.
+  counts.sales = await upsert('sales', 'id', sales);
   counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
@@ -303,7 +324,9 @@ try {
       orderNotifications: orderNotifications.length, reviews: reviews.length, searchLogs: searchLogs.length,
       searchPerformanceDaily: searchPerformanceDaily.length, searchPerformanceDetails: searchPerformanceDetails.length,
       searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
-      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length
+      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length,
+      expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
+      lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length
     },
     skippedOrderNotifications: counts.skippedOrderNotifications, supabaseActiveProducts: activeCount || null, fingerprint });
   await logSync(true, detail);
