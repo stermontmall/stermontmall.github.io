@@ -528,23 +528,41 @@ products.forEach(p => { if (sl(p.id) !== p.id) aliases.push({ id: p.id, to: p.id
 async function getHistoricalSlugs() {
   if (process.env.SLUG_REDIRECTS_JSON) {
     const parsed = JSON.parse(readFileSync(process.env.SLUG_REDIRECTS_JSON, 'utf8'));
-    if (!Array.isArray(parsed)) throw new Error('SLUG_REDIRECTS_JSON must contain an array');
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error('SLUG_REDIRECTS_JSON must contain historical slug mappings');
     return parsed;
   }
-  const auth = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
-  const rest = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
-  const tokenResponse = await fetch(auth + '/token/anonymous', { signal: AbortSignal.timeout(30000) });
-  if (!tokenResponse.ok) throw new Error(`Could not authenticate for historical product slugs: HTTP ${tokenResponse.status}`);
-  const tokenPayload = await tokenResponse.json();
-  if (typeof tokenPayload?.token !== 'string' || !tokenPayload.token) throw new Error('Neon Auth returned no token for historical product slugs');
-  const response = await fetch(rest + 'product_slug_redirects?select=old_slug,product_id&order=old_slug.asc', {
-    headers: { Authorization: 'Bearer ' + tokenPayload.token, accept: 'application/json' },
-    signal: AbortSignal.timeout(30000)
+  const result = await queryWithFailover({
+    neon: async () => {
+      const auth = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
+      const rest = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
+      const tokenResponse = await fetch(auth + '/token/anonymous', { signal: AbortSignal.timeout(5000) });
+      if (!tokenResponse.ok) { const error = new Error('Neon Auth HTTP ' + tokenResponse.status); error.status = tokenResponse.status; throw error; }
+      const tokenPayload = await tokenResponse.json();
+      if (typeof tokenPayload?.token !== 'string' || !tokenPayload.token) throw new Error('Neon Auth returned no token for historical product slugs');
+      const response = await fetch(rest + 'product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000', {
+        headers: { Authorization: 'Bearer ' + tokenPayload.token, accept: 'application/json' },
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) { const error = new Error('Neon historical slugs HTTP ' + response.status + ': ' + (await response.text()).slice(0, 250)); error.status = response.status; throw error; }
+      return response.json();
+    },
+    supabase: () => getSupabaseRows('product_slug_redirects?select=old_slug,product_id&order=old_slug.asc'),
+    snapshot: async () => {
+      const snapshot = JSON.parse(readFileSync('catalog-snapshot.json', 'utf8'));
+      if (Array.isArray(snapshot.redirects) && snapshot.redirects.length) return snapshot.redirects;
+      if (existsSync('slug-redirects-snapshot.json')) {
+        const rows = JSON.parse(readFileSync('slug-redirects-snapshot.json', 'utf8'));
+        if (Array.isArray(rows) && rows.length) return rows;
+      }
+      throw new Error('No committed historical slug snapshot is available');
+    },
+    timeoutMs: 5000,
+    supabaseTimeoutMs: 12000,
+    validate: rows => Array.isArray(rows) && rows.length > 0,
+    label: 'historical product slug map'
   });
-  if (!response.ok) throw new Error(`Could not load historical product slugs from Neon: HTTP ${response.status} ${(await response.text()).slice(0, 250)}`);
-  const parsed = await response.json();
-  if (!Array.isArray(parsed)) throw new Error('Neon historical product slug response was not an array');
-  return parsed;
+  console.log('[slug-history-source] ' + result.source + ': ' + result.data.length + ' mappings.');
+  return result.data;
 }
 {
   const hist = await getHistoricalSlugs();
