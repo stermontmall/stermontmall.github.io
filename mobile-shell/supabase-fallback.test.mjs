@@ -13,10 +13,14 @@ assert.match(app, /async function supabaseStorefrontFetch\(path\)/);
 assert.match(app, /async function requestJson\(fetcher, path, source\)/);
 assert.match(app, /async function apiAllFrom\(fetcher, path, pageSize, source\)/);
 assert.match(app, /apiAllFrom\(supabaseStorefrontFetch, path, pageSize, 'Supabase standby'\)/);
-assert.match(app, /Neon returned an error or empty result; trying Supabase standby/);
-assert.match(app, /Neon catalogue unavailable or incomplete; retrying the full catalogue from Supabase/);
+assert.match(app, /Neon quota\/connection failure; trying Supabase standby/);
+assert.match(app, /Neon catalogue quota\/connection failure; retrying the full catalogue from Supabase/);
 assert.match(app, /Catalogue provider returned an incomplete product\/category set/);
 assert.match(app, /catalog-snapshot\.json/);
+assert.match(app, /function shouldFailover\\(error\\)/);
+assert.match(app, /catalogP = live\\(\\)\\.then/);
+assert.ok(app.indexOf('catalogP = live()') < app.indexOf('const snap = () =>'), 'live Neon/Supabase catalogue is attempted before the static snapshot');
+assert.match(app, /rows.length < 500/);
 assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
 assert.match(index, /mobile-shell\/app\.js\?v=67/);
