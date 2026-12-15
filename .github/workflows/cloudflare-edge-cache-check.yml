@@ -1,0 +1,41 @@
+name: Verify Cloudflare edge cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cloudflare-edge-cache-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  edge-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check public pages are served from Cloudflare edge
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          check_cache() {
+            local url="$1" headers status1 status2 cache1 cache2
+            headers="$(mktemp)"
+            status1="$(curl --silent --show-error -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            status2="$(curl --silent --show-error -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
+            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            rm -f "$headers"
+            echo "$url => HTTP $status1/$status2; CF-Cache-Status $cache1/$cache2"
+            test "$status1" = "200"
+            test "$status2" = "200"
+            test "$cache2" = "HIT"
+          }
+
+          check_cache "https://stermontarcade.co.ke/"
+          check_cache "https://stermontarcade.co.ke/catalog-snapshot.json"
+          check_cache "https://stermontarcade.co.ke/product-names.json"
+          check_cache "https://stermontarcade.co.ke/p/bolt-odourless-insecticide-spray-280ml.html"
+          check_cache "https://stermontarcade.co.ke/c/pest-control-fumigation.html"
