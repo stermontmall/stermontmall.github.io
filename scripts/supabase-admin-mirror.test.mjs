@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const sync = readFileSync('scripts/sync-neon-to-supabase.mjs', 'utf8');
 const migration = readFileSync('supabase/migrations/2026-12-15-admin-data-mirror.sql', 'utf8');
+const auditMigration = readFileSync('supabase/migrations/2026-12-15-admin-audit-history-mirror.sql', 'utf8');
 const tables = [
   'advert_drafts','advert_publish_audit','chat_conversations','chat_messages',
   'client_quotations','content_topics','google_index_inspections','google_product_sitemap_urls',
@@ -20,6 +21,8 @@ for (const table of tables) {
   assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
 }
 
+assert.ok(auditMigration.includes('alter table public.admin_audit_log') && auditMigration.includes('source_event_id'), 'migration adds stable source IDs to the existing admin audit log');
+assert.ok(sync.includes("upsert('admin_audit_log', 'source_event_id'"), 'sync mirrors Neon admin audit history by stable source ID');
 assert.match(sync, /advance_admin_mirror_sequences/);
 assert.match(migration, /revoke all on function public\.advance_admin_mirror_sequences\(\) from public, anon, authenticated/);
 assert.match(migration, /grant execute on function public\.advance_admin_mirror_sequences\(\) to service_role/);
