@@ -89,6 +89,36 @@ async function pendingFailoverRefs() {
   return refs;
 }
 
+// Unpushed Supabase emergency-admin writes must survive a Neon mirror refresh.
+// Fail closed if the outbox cannot be read; otherwise a refresh could erase failover edits.
+async function pendingFailoverActionKeys() {
+  const pending = {
+    expenses: new Set(), sales: new Set(), stockRestocks: new Set(),
+    lossLogs: new Set(), vouchers: new Set(), paymentSettings: new Set()
+  };
+  const add = (set, value) => { if (value !== null && value !== undefined && String(value) !== '') set.add(String(value)); };
+  for (let offset = 0; ; offset += 1000) {
+    const response = await fetch(supabaseUrl + '/rest/v1/failover_outbox?pushed_at=is.null&select=kind,payload&order=id.asc', {
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, Range: offset + '-' + (offset + 999), 'Range-Unit': 'items' }
+    });
+    if (!response.ok) throw new Error('Could not read pending Supabase failover actions HTTP ' + response.status + ': ' + (await response.text()).slice(0, 600));
+    const batch = await response.json();
+    if (!Array.isArray(batch)) throw new Error('Supabase returned an invalid pending failover-action page');
+    for (const item of batch) {
+      const p = item.payload || {}, row = p.row || {}, old = p.old || {};
+      if (item.kind === 'expenses') { add(pending.expenses, row.created_at); add(pending.expenses, old.created_at); }
+      else if (item.kind === 'vouchers') { add(pending.vouchers, row.code); add(pending.vouchers, old.code); }
+      else if (item.kind === 'payment_settings') { add(pending.paymentSettings, row.key); add(pending.paymentSettings, old.key); }
+      else if (item.kind === 'sale' || item.kind === 'reverse_sale') {
+        for (const line of (Array.isArray(p.lines) ? p.lines : [])) add(pending.sales, String(line.order_ref || p.ref || '') + '|' + String(line.product_id || ''));
+      } else if (item.kind === 'restock') add(pending.stockRestocks, String(p.product_id || '') + '|' + String(p.created_at || ''));
+      else if (item.kind === 'loss') add(pending.lossLogs, String(p.product_id || '') + '|' + String(p.created_at || ''));
+    }
+    if (batch.length < 1000) break;
+  }
+  return pending;
+}
+
 await client.connect();
 try {
   // Tiny query (a few hundred bytes): row counts and newest change time for every mirrored table.
@@ -231,6 +261,18 @@ try {
   const pendingRefs = await pendingFailoverRefs();
   const ordersToMirror = orders.filter(row => !pendingRefs.has(row.ref));
   const skippedPendingOrders = orders.length - ordersToMirror.length;
+  const pendingActions = await pendingFailoverActionKeys();
+  const expensesToMirror = expenses.filter(row => !pendingActions.expenses.has(String(row.created_at)));
+  const salesToMirror = sales.filter(row => !pendingActions.sales.has(String(row.order_ref) + '|' + String(row.product_id)));
+  const stockRestocksToMirror = stockRestocks.filter(row => !pendingActions.stockRestocks.has(String(row.product_id) + '|' + String(row.created_at)));
+  const lossLogsToMirror = lossLogs.filter(row => !pendingActions.lossLogs.has(String(row.product_id) + '|' + String(row.created_at)));
+  const vouchersToMirror = vouchers.filter(row => !pendingActions.vouchers.has(String(row.code)));
+  const paymentSettingsToMirror = paymentSettings.filter(row => !pendingActions.paymentSettings.has(String(row.key)));
+  const skippedPendingActions = {
+    expenses: expenses.length - expensesToMirror.length, sales: sales.length - salesToMirror.length,
+    stockRestocks: stockRestocks.length - stockRestocksToMirror.length, lossLogs: lossLogs.length - lossLogsToMirror.length,
+    vouchers: vouchers.length - vouchersToMirror.length, paymentSettings: paymentSettings.length - paymentSettingsToMirror.length
+  };
 
   const counts = {
     advertDrafts: await upsert('advert_drafts', 'id', advertDrafts),
@@ -253,12 +295,12 @@ try {
     serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
     servicePosts: await upsert('service_posts', 'id', servicePosts),
     serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
-    expenses: await upsert('expenses', 'id', expenses),
+    expenses: await upsert('expenses', 'id', expensesToMirror),
     sales: 0,
-    stockRestocks: await upsert('stock_restocks', 'id', stockRestocks),
-    lossLogs: await upsert('loss_logs', 'id', lossLogs),
-    vouchers: await upsert('vouchers', 'id', vouchers),
-    paymentSettings: await upsert('payment_settings', 'key', paymentSettings),
+    stockRestocks: await upsert('stock_restocks', 'id', stockRestocksToMirror),
+    lossLogs: await upsert('loss_logs', 'id', lossLogsToMirror),
+    vouchers: await upsert('vouchers', 'id', vouchersToMirror),
+    paymentSettings: await upsert('payment_settings', 'key', paymentSettingsToMirror),
     categories: await upsert('categories', 'id', categories),
     sellers: await upsert('sellers', 'id', sellers),
     products: await upsert('products', 'id', products),
@@ -273,7 +315,7 @@ try {
   // Supabase UUID or breaking its event foreign keys.
   counts.orders = await upsert('orders', 'ref', ordersToMirror);
   // Sales reference both products and orders, so copy them after both parent sets.
-  counts.sales = await upsert('sales', 'id', sales);
+  counts.sales = await upsert('sales', 'id', salesToMirror);
   counts.mpesaPayments = await upsert('mpesa_payments', 'id', mpesaPayments);
   const supabaseOrders = [];
   for (let offset = 0; ; offset += 1000) {
@@ -313,7 +355,7 @@ try {
   const detail = JSON.stringify({ counts, neonProducts: products.length, neonActiveProducts: products.filter(x => x.active).length,
     neonCategories: categories.length, neonSellers: sellers.length, neonProducts: products.length,
     neonProductVariants: productVariants.length, neonDeliveryFees: deliveryFees.length, neonOrders: orders.length,
-    neonOrderEvents: orderEvents.length, skippedPendingOrders,
+    neonOrderEvents: orderEvents.length, skippedPendingOrders, skippedPendingActions,
     neonAdminMirrorRows: {
       advertDrafts: advertDrafts.length, advertPublishAudit: advertPublishAudit.length,
       chatConversations: chatConversations.length, chatMessages: chatMessages.length,
