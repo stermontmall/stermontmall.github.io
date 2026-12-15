@@ -44,6 +44,8 @@ assert.ok(sync.includes('.map(({ id, ...row }) => row)'), 'omit Neon sales ids b
 for (const name of ['expensesToMirror','salesToMirror','stockRestocksToMirror','lossLogsToMirror','vouchersToMirror','paymentSettingsToMirror']) {
   assert.ok(sync.includes(name), name + ' protects unpushed Supabase edits');
 }
+assert.ok(sync.includes('pendingActions.productStock.has(String(row.id))'), 'do not overwrite stock for products with pending failover actions');
+assert.ok(sync.includes('productsToMirror'), 'filter product stock rows with pending failover actions');
 for (const name of ['pendingActions.sales.has','pendingActions.stockRestocks.has','pendingActions.lossLogs.has']) {
   assert.ok(sync.includes(name), name + ' protects pending row keys');
 }
