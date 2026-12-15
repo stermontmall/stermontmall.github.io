@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const sync = readFileSync('scripts/sync-neon-to-supabase.mjs', 'utf8');
+const migration = readFileSync('supabase/migrations/2026-12-15-admin-data-mirror.sql', 'utf8');
+const tables = [
+  'advert_drafts','advert_publish_audit','chat_conversations','chat_messages',
+  'client_quotations','content_topics','google_index_inspections','google_product_sitemap_urls',
+  'google_sitemap_submissions','messages','mpesa_c2b_payments','mpesa_payments',
+  'order_notifications','reviews','search_logs','search_performance_daily',
+  'search_performance_details','search_performance_pages','seo_audits','service_catalog',
+  'service_posts','service_quotes'
+];
+
+for (const table of tables) {
+  assert.ok(migration.includes(`create table if not exists public.${table}`), `migration creates ${table}`);
+  assert.ok(migration.includes(`alter table public.${table} enable row level security`), `RLS enabled for ${table}`);
+  assert.ok(sync.includes(`public.${table}`), `sync fingerprints/reads ${table}`);
+  assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
+}
+
+assert.match(sync, /advance_admin_mirror_sequences/);
+assert.match(migration, /revoke all on function public\.advance_admin_mirror_sequences\(\) from public, anon, authenticated/);
+assert.match(migration, /grant execute on function public\.advance_admin_mirror_sequences\(\) to service_role/);
+assert.match(sync, /notificationsWithSupabaseIds[\s\S]*?order_id: supabaseOrderIds\.get\(row\.order_ref\)/);
+assert.ok(sync.indexOf("counts.orders =") < sync.indexOf("counts.mpesaPayments ="), 'M-Pesa records sync after their parent orders');
+assert.match(sync, /counts\.orderNotifications = await upsert\('order_notifications'/);
+assert.doesNotMatch(migration, /create policy/i, 'private mirrored tables do not expose client policies');
+
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables.`);
