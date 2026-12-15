@@ -246,6 +246,9 @@ with sync_playwright() as p:
             'failed_requests': failed_requests,
             'empty_text': pg.locator('#grid-empty').inner_text() if pg.locator('#grid-empty').count() else None,
             'neon_requests': [u for u in failed_requests if 'neon' in u.lower()],
+            'live_catalog_error': pg.evaluate('window.STM_LIVE_CATALOG_ERROR || null'),
+            'neon_error': pg.evaluate('window.STM_NEON_ERROR || null'),
+            'data_source': pg.evaluate('window.STM_DATA_SOURCE || null'),
         }, default=str), flush=True)
         raise AssertionError('Neon catalogue fixture did not hydrate live product cards')
     check('live catalogue replaces SSR fallback cards after hydration', pg.locator('#grid .ssr-product-card').count() == 0)
