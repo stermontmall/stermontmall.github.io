@@ -1,3 +1,9 @@
+## 2026-12-15 15:25 (Africa/Nairobi) — task: make Supabase failover sync + catalog snapshot run automatically after V8 publishing
+- Plan: (1) add `repository_dispatch: types: [catalog-changed]` to `supabase-failover-sync.yml` and `catalog-snapshot.yml`, so the dispatch already sent by V8 step 13 also starts them; (2) add section 17 to the V8 rule (Neon `public.publishing_rules` key `publish_products` AND `PUBLISHING_RULES.md`) telling the publisher to wait for and report both runs. Branch `wip-v8-auto-failover-sync-20261215`.
+- Finding: `PUBLISHING_RULES.md` (18,579 chars, md5 6e7792fa...) does NOT match live Neon rule (23,259 chars, md5 74af3393...). The mirror has drifted; section 17 will be appended to both but the file is still not an exact mirror. Needs a separate sync.
+- Order: merge the workflow PR FIRST, then update the Neon rule (otherwise the rule would promise runs that cannot start). Back up the rule to `archive.publishing_rules_v8_backup_20261215` before the UPDATE.
+- Next: edit workflows, validate YAML, open PR, wait for CI, owner approves merge, then Neon UPDATE.
+
 ## 2026-12-15 13:55 (Africa/Nairobi) — main fixed: PR #1755 merged, pages rebuilt, snapshot refreshed
 - Done: PR #1755 squash-merged (9dfed5f). Push-triggered "Build product pages" (run 49522306003) succeeded and committed pages (8600bc5). Bolt page now shows 1,300 / 1,500 / 1,999.
 - Done: ran "Refresh catalog snapshot" manually (run 49522573125, commit 2224af7). Snapshot has 990 products = 990 active in Neon, so the new products are included.
