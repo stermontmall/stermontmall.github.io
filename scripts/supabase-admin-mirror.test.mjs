@@ -11,6 +11,7 @@ const tables = [
   'search_performance_details','search_performance_pages','seo_audits','service_catalog',
   'service_posts','service_quotes'
 ];
+const coreAdminTables = ['expenses','sales','stock_restocks','loss_logs','vouchers','payment_settings'];
 
 for (const table of tables) {
   assert.ok(migration.includes(`create table if not exists public.${table}`), `migration creates ${table}`);
@@ -27,4 +28,11 @@ assert.ok(sync.indexOf("counts.orders =") < sync.indexOf("counts.mpesaPayments =
 assert.match(sync, /counts\.orderNotifications = await upsert\('order_notifications'/);
 assert.doesNotMatch(migration, /create policy/i, 'private mirrored tables do not expose client policies');
 
-console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables.`);
+console.log(`Supabase admin mirror guards passed for ${tables.length} additional tables and ${coreAdminTables.length} finance/inventory tables.`);
+
+for (const table of coreAdminTables) {
+  assert.ok(sync.includes(`FROM public.${table}`), `sync fingerprints/reads ${table}`);
+  assert.ok(sync.includes(`upsert('${table}'`), `sync upserts ${table}`);
+}
+assert.match(sync, /counts\\.sales = await upsert\\('sales', 'id', sales\\)/);
+assert.match(sync, /paymentSettings: paymentSettings\\.length/);
