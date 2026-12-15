@@ -708,12 +708,14 @@ with sync_playwright() as p:
     bajaj_slug = 'bajaj-boxer-bm150-cylinder-block-and-piston-assembly'
     bajaj_file = os.path.join(ROOT, 'p', bajaj_slug + '.html')
     bajaj_html = open(bajaj_file, encoding='utf-8').read()
+    bajaj_price_match = re.search(r'<div class="pr" data-pack-price>(KSh [\\d,]+)', bajaj_html)
+    bajaj_price = bajaj_price_match.group(1) if bajaj_price_match else None
     cb = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(cb)
     cb.route('**/p/' + bajaj_slug + '.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=run_node('inject', bajaj_html, bajaj_slug)))
     pb = cb.new_page(); eb = []; pb.on('pageerror', lambda e: eb.append(str(e)))
     pb.goto(f'{BASE}/p/{bajaj_slug}.html', wait_until='domcontentloaded')
     pb.wait_for_selector('#page-product.open', timeout=20000)
-    check('real Bajaj Boxer generated URL opens the matching product, price and buy controls', pb.evaluate('location.pathname') == '/p/' + bajaj_slug + '.html' and 'Bajaj Boxer BM150 Cylinder Block' in pb.locator('#pp-name').inner_text() and pb.locator('#pp-price').inner_text() == 'KSh 5,950' and pb.locator('#qb-buy').count() == 1, pb.url)
+    check('real Bajaj Boxer generated URL opens the matching product, price and buy controls', pb.evaluate('location.pathname') == '/p/' + bajaj_slug + '.html' and 'Bajaj Boxer BM150 Cylinder Block' in pb.locator('#pp-name').inner_text() and bajaj_price is not None and pb.locator('#pp-price').inner_text().strip() == bajaj_price and pb.locator('#qb-buy').count() == 1, pb.url)
     check('real Bajaj Boxer deep link has no browser errors', not eb, eb[:3])
     cb.close()
     for label, kw in [('Googlebot', dict(user_agent='Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', viewport={'width': 390, 'height': 780})),
