@@ -307,7 +307,7 @@ create table if not exists public.service_quotes (
   service_id text not null check (char_length(service_id) between 2 and 60),
   service_name text not null check (char_length(service_name) between 2 and 160),
   customer_name text not null check (char_length(customer_name) between 2 and 120),
-  phone text not null check (phone ~ '^\\+254[17][0-9]{8}$'),
+  phone text not null check (phone ~ '^\+254[17][0-9]{8}$'),
   email text check (email is null or char_length(email)<=150),
   county text check (county is null or char_length(county)<=60),
   location text not null check (char_length(location) between 2 and 200),
@@ -342,7 +342,7 @@ begin
   select coalesce(max(id),0) into v from public.seo_audits;
   if v>0 then perform setval('public.seo_audits_id_seq',v,true);
   else perform setval('public.seo_audits_id_seq',1,false); end if;
-  select coalesce(max((substring(ref from '-([0-9]+))::bigint),0) into v from public.client_quotations;
+  select coalesce(max((substring(ref from '-([0-9]+)$'))::bigint),0) into v from public.client_quotations;
   if v>0 then perform setval('public.client_quotation_seq',v,true);
   else perform setval('public.client_quotation_seq',1,false); end if;
 end;
