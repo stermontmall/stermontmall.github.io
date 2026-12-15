@@ -143,7 +143,7 @@ let neonToken = '';
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || (() => {
   const source = readFileSync('mobile-shell/app.js', 'utf8');
-  const match = source.match(/const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'/);
+  const match = source.match(/const SUPABASE_ANON_KEY\s*=\s*'([^']+)'/);
   if (!match) throw new Error('Could not read the public Supabase anon key from mobile-shell/app.js');
   return match[1];
 })();
@@ -217,7 +217,7 @@ async function getProductsFromNeon() {
             signal: AbortSignal.timeout(30000)
           });
           if (!r.ok) {
-            const detail = (await r.text()).replace(/\\s+/g, ' ').slice(0, 350);
+            const detail = (await r.text()).replace(/\s+/g, ' ').slice(0, 350);
             lastError = `HTTP ${r.status} at offset ${offset}: ${detail || r.statusText}`;
             if (r.status === 401 || r.status === 403) throw new Error(lastError);
             if (![408, 425, 429, 500, 502, 503, 504].includes(r.status)) break;
@@ -460,7 +460,7 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
 ]);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
-const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
+const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
 for (const p of rows) {
   const label = packLabelOf(p);
   const group = String(p.variant_group || '').trim().toLowerCase();
@@ -972,7 +972,7 @@ for (const p of pageProducts) {
     : Math.round(Number(p.price) || 0);
   const socialTitle = `${socialProductName} – ${p.variants?.length ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
   const socialPackText = p.variants?.length ? ` Available packs: ${p.variants.map(v => v.variant_label).filter(Boolean).join(', ')}.` : '';
-  const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
+  const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\s+/g, ' ').trim(), 160);
   const socialOgImage = socialImageUrl(img[0]);
   const h1 = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx), tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
