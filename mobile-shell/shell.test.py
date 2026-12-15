@@ -481,7 +481,17 @@ with sync_playwright() as p:
                 'access-control-allow-headers': 'apikey, Authorization, Content-Type',
                 'vary': 'Origin'
             })
-        body = CATS_FIX if '/categories?' in route.request.url else ROWS
+        if '/categories?' in route.request.url:
+            body = CATS_FIX + [
+                dict(id=2000 + i, name='Unused standby category ' + str(i), slug='unused-standby-' + str(i),
+                     parent_id=None, sort_order=100 + i, is_promo=False)
+                for i in range(1, 12)
+            ]
+        else:
+            body = ROWS + [
+                row('hidden-standby-' + str(i), 24, 'Hidden standby product ' + str(i), 999999, 999999, stock=0, img='')
+                for i in range(500)
+            ]
         return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
