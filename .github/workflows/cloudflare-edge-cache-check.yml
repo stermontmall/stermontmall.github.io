@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  # Read-only verification; no Cloudflare API token is required.
   contents: read
 
 jobs:
