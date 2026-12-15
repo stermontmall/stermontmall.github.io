@@ -9,7 +9,7 @@ const MIN_CATEGORIES = Number(process.env.MIN_CATEGORIES) || 20;
 const FILE = 'catalog-snapshot.json';
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const appSource = readFileSync('mobile-shell/app.js', 'utf8');
-const anonMatch = appSource.match(/const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'/);
+const anonMatch = appSource.match(/const SUPABASE_ANON_KEY\s*=\s*'([^']+)'/);
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || anonMatch?.[1];
 if (!SUPABASE_ANON_KEY) throw new Error('Public Supabase anon key is not available');
 
@@ -105,6 +105,6 @@ if (prev.trim() === next.trim()) {
   console.log(FILE + ' is already current from ' + result.source + ' (' + out.products.length + ' products, ' + out.categories.length + ' categories, ' + out.redirects.length + ' redirects).');
   process.exit(0);
 }
-writeFileSync(FILE, next + '\\n');
+writeFileSync(FILE, next + '\n');
 console.log('Wrote ' + FILE + ' from ' + result.source + ': ' + out.products.length + ' products, ' +
   out.categories.length + ' categories, ' + out.redirects.length + ' redirects, ' + (next.length / 1024).toFixed(0) + ' KB.');
