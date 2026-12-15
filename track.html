@@ -28,18 +28,19 @@ const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1d3Vmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 let tok='',tokExp=0;
 function timedFetch(url,options={},timeoutMs=10000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer))}
-async function token(){if(tok&&Date.now()<tokExp-30000)return tok;const r=await timedFetch(AUTH+'/token/anonymous',{credentials:'include'},10000);if(!r.ok)throw new Error('Neon Auth HTTP '+r.status);const j=await r.json().catch(()=>null);if(!j||typeof j.token!=='string'||!j.token)throw new Error('Neon Auth returned no anonymous token');tok=j.token;const e=Number(j.expires_at);tokExp=e?(e<1e12?e*1000:e):Date.now()+300000;return tok}
+function isNeonFailoverError(error){const status=Number(error&&(error.status||error.statusCode)||0),code=String(error&&error.code||''),message=String(error&&error.message||error||'');return (error&&(['AbortError','TimeoutError'].includes(error.name)))||[402,408,425,429,500,502,503,504].includes(status)||['53300','57P01','ECONNREFUSED','ECONNRESET','ETIMEDOUT','ESOCKETTIMEDOUT'].includes(code)||/quota|exceeded|too many connections|connection refused|connection reset|timed out|timeout|temporarily unavailable/i.test(message)}
+async function token(){if(tok&&Date.now()<tokExp-30000)return tok;const r=await timedFetch(AUTH+'/token/anonymous',{credentials:'include'},5000);if(!r.ok){const error=new Error('Neon Auth HTTP '+r.status);error.status=r.status;throw error;}const j=await r.json().catch(()=>null);if(!j||typeof j.token!=='string'||!j.token)throw new Error('Neon Auth returned no anonymous token');tok=j.token;const e=Number(j.expires_at);tokExp=e?(e<1e12?e*1000:e):Date.now()+300000;return tok}
 const $=id=>document.getElementById(id);
 async function trackFromSupabase(ref,phone){const r=await timedFetch(SUPABASE_API+'rpc/track_order',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ref:ref,p_phone:phone})},12000);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'Supabase tracking HTTP '+r.status);return d}
 async function lookupOrder(ref,phone){
  let neonError=null;
  try{
   const jwt=await token();
-  const r=await timedFetch(API+'rpc/track_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify({p_ref:ref,p_phone:phone})},12000);
+  const r=await timedFetch(API+'rpc/track_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify({p_ref:ref,p_phone:phone})},5000);
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.message||'Neon tracking HTTP '+r.status);
+  if(!r.ok){const error=new Error(d.message||'Neon tracking HTTP '+r.status);error.status=r.status;throw error;}
   if(d&&d.ok&&d.found)return d;
- }catch(error){neonError=error;console.warn('Neon order tracking unavailable; trying Supabase.',error)}
+ }catch(error){if(!isNeonFailoverError(error))throw error;neonError=error;console.warn('Neon quota/connection failure; trying Supabase order tracking.',error)}
  const backup=await trackFromSupabase(ref,phone);
  if(backup&&backup.ok&&backup.found)return backup;
  if(neonError&&(!backup||!backup.ok))throw new Error('Order tracking is temporarily unavailable from both databases. Please try again shortly.');
