@@ -3452,11 +3452,11 @@
   "lastmod": "2026-12-15T08:39:47.770Z"
  },
  "/p/mos-kill-aerosol-insecticide-120g.html": {
-  "hash": "0b7223a8df14531134ebcf9532a009bd9ac134e0",
+  "hash": "d1edad2016c8d6fd07171d9d91fc56de1a9f5cc9",
   "lastmod": "2026-12-10T20:59:19.889Z"
  },
  "/p/metro-200sc-termiticide-50ml.html": {
-  "hash": "260f0d87724f8009beeb3326291731ba99677adc",
+  "hash": "dccf51665cc60e892d53dd14ae4801fff0b330bd",
   "lastmod": "2026-12-15T08:06:10.828Z"
  },
  "/p/shenke-electric-mosquito-mats.html": {
@@ -3564,7 +3564,7 @@
   "lastmod": "2026-12-15T08:06:10.828Z"
  },
  "/p/faya-dudu-dust-insecticide-100g.html": {
-  "hash": "94592251f51bd331f54117faf8ccc047080979a4",
+  "hash": "16ef96194e661f3248f7c0a5fb4f8dd326691b03",
   "lastmod": "2026-12-15T08:02:04.231Z"
  },
  "/p/rodazim-50-sc-fungicide-100ml.html": {
@@ -3800,7 +3800,7 @@
   "lastmod": "2026-12-15T08:04:05.390Z"
  },
  "/p/gradometor-480-ec-termiticide-50ml.html": {
-  "hash": "3314d705ea4e705089f415580fb18a054aea38ce",
+  "hash": "431d8d004d1b31d4782fa3a924212690e0fdea65",
   "lastmod": "2026-12-15T08:02:04.231Z"
  },
  "/p/isacop-50wp-fungicide-500g.html": {
@@ -3812,7 +3812,7 @@
   "lastmod": "2026-12-14T06:38:50.304Z"
  },
  "/p/gradometor-480-ec-termiticide-500ml.html": {
-  "hash": "38a49ec5838a80524096498034413f289d877409",
+  "hash": "d8ccd1e21d9b5add714b3a808b6a1d5e524fde95",
   "lastmod": "2026-12-15T08:06:10.828Z"
  },
  "/p/polysil-non-ionic-spreader-25ml.html": {
@@ -3820,7 +3820,7 @@
   "lastmod": "2026-12-15T08:02:04.231Z"
  },
  "/p/gradometor-480-ec-termiticide-100ml.html": {
-  "hash": "6b3ff46858a48b482c7947d22fb576ed670d5498",
+  "hash": "447e75182f0f90d72029d1702d65901a110d9a76",
   "lastmod": "2026-12-15T08:03:08.276Z"
  },
  "/p/actellic-super-dust-insecticide-50g.html": {
@@ -3903,6 +3903,14 @@
   "hash": "8d97630dc64c19d3e13b5dea8b3c7802d587c4a4",
   "lastmod": "2026-12-15T08:39:47.770Z"
  },
+ "/p/baraki-rodenticide-pellets-500g.html": {
+  "hash": "b65d0d67b118cd68aa1cf8a69aa94cd21b10b70b",
+  "lastmod": "2026-12-15T12:05:14.563Z"
+ },
+ "/p/rodilon-wax-blocks-10kg.html": {
+  "hash": "70a204ddd2b588d8cb40b0f6af438255a5d31dd1",
+  "lastmod": "2026-12-15T12:09:39.161Z"
+ },
  "/c/televisions.html": {
   "hash": "8b1b210ec096b7d70f776653cc97aa39070225df",
   "lastmod": "2026-12-11"
@@ -3952,7 +3960,7 @@
   "lastmod": "2026-12-15"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "51693c7f053f9c553dd5fd02c8a16f729610ab6a",
+  "hash": "d244c26d5e324061d2b8888c12722c26e0d6d978",
   "lastmod": "2026-12-15"
  },
  "/c/herbicides.html": {
@@ -4040,11 +4048,11 @@
   "lastmod": "2026-12-11"
  },
  "/c/": {
-  "hash": "91336bed5a9a47d63ac909fa68df19695b362c03",
-  "lastmod": "2026-12-14"
+  "hash": "1bccf370e0f0f1761d365c9d82e01273820e5ffd",
+  "lastmod": "2026-12-15"
  },
  "/products.html": {
-  "hash": "3528e7e9ba49197497df6b1d994dce0c13aa3d2f",
+  "hash": "714193620653f5a3b20eec4ec2b15851321e8c47",
   "lastmod": "2026-12-15"
  }
 }
