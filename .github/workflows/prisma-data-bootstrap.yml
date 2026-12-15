@@ -1,0 +1,148 @@
+name: Bootstrap Prisma standby data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type COPY_STERMONT_DATA_TO_PRISMA to load the private, empty Prisma standby"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-standby-data-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: ${{ inputs.confirm == 'COPY_STERMONT_DATA_TO_PRISMA' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Verify credentials, schema parity, empty target and safe RLS restore
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$PRISMA_STANDBY_DIRECT_URL"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT current_database()" >/dev/null
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "SELECT current_database()" >/dev/null
+
+          source_tables="$(mktemp)"
+          target_tables="$(mktemp)"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN (
+                'product_phone_repair_backup',
+                'product_variant_repair_backup_20261211',
+                'publishing_rules_phone_repair_backup_20261211'
+              )
+            ORDER BY tablename" > "$source_tables"
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN (
+                'product_phone_repair_backup',
+                'product_variant_repair_backup_20261211',
+                'publishing_rules_phone_repair_backup_20261211'
+              )
+            ORDER BY tablename" > "$target_tables"
+          diff -u "$source_tables" "$target_tables"
+
+          # The direct connection must own every destination table. Ordinary RLS is retained;
+          # FORCE ROW LEVEL SECURITY is rejected because a dump restore must not bypass it.
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_class c
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND c.relkind='r'
+              AND c.relname NOT IN (
+                'product_phone_repair_backup',
+                'product_variant_repair_backup_20261211',
+                'publishing_rules_phone_repair_backup_20261211'
+              )
+              AND (pg_get_userbyid(c.relowner) <> current_user OR c.relforcerowsecurity)" |
+            grep -qx '0'
+
+          while IFS= read -r table; do
+            rows="$(psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            if [[ "$rows" != "0" ]]; then
+              echo "Refusing to import: Prisma table $table is not empty ($rows rows)." >&2
+              exit 1
+            fi
+          done < "$target_tables"
+
+          echo "Source and target schemas match; target tables are empty and owned by the direct migration role."
+
+      - name: Export a consistent data-only snapshot
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          pg_dump "$NEON_DATABASE_URL" \
+            --data-only --schema=public --no-owner --no-privileges \
+            --inserts --rows-per-insert=100 \
+            --exclude-table=public.product_phone_repair_backup \
+            --exclude-table=public.product_variant_repair_backup_20261211 \
+            --exclude-table=public.publishing_rules_phone_repair_backup_20261211 \
+            --file=/tmp/stermont-public-data.sql
+          test -s /tmp/stermont-public-data.sql
+          echo "Created private standby data snapshot; repair-only backup tables were excluded."
+
+      - name: Restore data in one transaction
+        env:
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        run: |
+          set -euo pipefail
+          psql "$PRISMA_STANDBY_DIRECT_URL" \
+            --set ON_ERROR_STOP=1 --single-transaction \
+            --file=/tmp/stermont-public-data.sql
+          echo "Initial data restore committed."
+
+      - name: Verify exact row counts for every public table
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tables="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN (
+                'product_phone_repair_backup',
+                'product_variant_repair_backup_20261211',
+                'publishing_rules_phone_repair_backup_20261211'
+              )
+            ORDER BY tablename")"
+          checked=0
+          while IFS= read -r table; do
+            [[ -z "$table" ]] && continue
+            source_rows="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            target_rows="$(psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            if [[ "$source_rows" != "$target_rows" ]]; then
+              echo "Row-count mismatch for $table: Neon=$source_rows Prisma=$target_rows" >&2
+              exit 1
+            fi
+            checked=$((checked + 1))
+          done <<< "$tables"
+
+          psql "$PRISMA_STANDBY_DIRECT_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT to_regclass('public.products'),
+                   to_regclass('public.categories'),
+                   to_regclass('public.orders'),
+                   to_regclass('public.order_events'),
+                   to_regclass('public.product_variants'),
+                   to_regclass('public.payment_settings')" >/dev/null
+          echo "Verified exact row counts across $checked public tables and checked core tables."
+          echo "Prisma remains a private standby. This workflow does not grant app access or change production routing."

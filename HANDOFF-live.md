@@ -1223,3 +1223,13 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Schema export remains schema-only and excludes the three named repair backups. Supabase-role `CREATE POLICY` statements are filtered because those roles do not exist on Prisma; RLS-enabled flags remain. This assumes all Prisma access is private/server-side and a future gateway enforces application authorization.
 - No data rows have been copied, no app routing changed, and no production failover is active.
 - Next exact action: manually run GitHub Actions workflow `Bootstrap Prisma standby schema` on `main` with input `confirm=BOOTSTRAP_PRISMA_SCHEMA`; inspect every job step and table verification. Then implement and test full Prisma-native replication and the Cloudflare server-side gateway before routing traffic.
+
+
+## 2026-12-16 — Prisma initial data bootstrap workflow (in progress)
+
+- Branch: `wip/prisma-initial-data-bootstrap`; workflow commit: `d196829dafb5c3ad4287698610bc51533f49b6a8`.
+- Added `.github/workflows/prisma-data-bootstrap.yml`, manual-only with exact confirmation `COPY_STERMONT_DATA_TO_PRISMA`. It uses `NEON_DATABASE_URL` and the private `PRISMA_STANDBY_DIRECT_URL` GitHub Actions secret; it never prints credentials.
+- Before export it compares source/target public base-table names, requires every target table to be empty, requires the direct role to own all target tables, and refuses FORCE ROW LEVEL SECURITY tables. It excludes the three repair-only backup tables.
+- It creates a data-only snapshot using INSERT statements (not COPY), restores in one transaction, and compares exact row counts table-by-table. It does not grant app permissions, create policies, schedule replication, or change production routing.
+- Important: this workflow has not been run. The earlier schema bootstrap status conflicts with this handoff's previous “schema not found” note; the data workflow's preflight will establish whether schema and credentials are actually ready.
+- Next: review/merge the PR; run the manual workflow only after schema preflight is confirmed; then implement secure role/policy design and recurring replication with failover-write reconciliation. Never edit `.github/workflows/product-pages.yml`.
