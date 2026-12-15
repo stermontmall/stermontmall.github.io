@@ -164,7 +164,8 @@ try {
       (SELECT count(*) || ':' || coalesce(md5(string_agg(to_jsonb(v)::text, E'\\n' ORDER BY id)), '') FROM public.vouchers v),
       (SELECT count(*) || ':' || coalesce(md5(string_agg(key || ':' || value, E'\\n' ORDER BY key)), '') FROM public.payment_settings),
       (SELECT count(*) || ':' || coalesce(max(updated_at)::text, '') FROM public.service_posts),
-      (SELECT count(*) || ':' || coalesce(max(coalesce(handled_at,created_at))::text, '') FROM public.service_quotes)
+      (SELECT count(*) || ':' || coalesce(max(coalesce(handled_at,created_at))::text, '') FROM public.service_quotes),
+      (SELECT count(*) || ':' || coalesce(max(created_at)::text, '') FROM public.admin_audit_log)
     ) AS fp
   `)).rows[0].fp;
 
@@ -249,6 +250,13 @@ try {
   const serviceCatalog = (await client.query('SELECT * FROM public.service_catalog ORDER BY slug')).rows;
   const servicePosts = (await client.query('SELECT * FROM public.service_posts ORDER BY created_at,id')).rows;
   const serviceQuotes = (await client.query('SELECT * FROM public.service_quotes ORDER BY created_at,id')).rows;
+  // Preserve the primary database's append-only admin history in the standby.
+  // Supabase assigns its own identity id; source_event_id is the stable Neon id.
+  const adminAuditLog = (await client.query(`
+    SELECT id AS source_event_id,actor_email,action,entity_type,entity_id,details,created_at,
+           false AS failover_pending
+    FROM public.admin_audit_log ORDER BY id
+  `)).rows;
   // Finance, inventory movement and voucher state must be available in the standby admin too.
   const expenses = (await client.query('SELECT * FROM public.expenses ORDER BY id')).rows;
   const sales = (await client.query('SELECT * FROM public.sales ORDER BY id')).rows;
@@ -302,6 +310,7 @@ try {
     serviceCatalog: await upsert('service_catalog', 'slug', serviceCatalog),
     servicePosts: await upsert('service_posts', 'id', servicePosts),
     serviceQuotes: await upsert('service_quotes', 'id', serviceQuotes),
+    adminAuditLog: await upsert('admin_audit_log', 'source_event_id', adminAuditLog),
     expenses: await upsert('expenses', 'id', expensesToMirror),
     sales: 0,
     stockRestocks: await upsert('stock_restocks', 'id', stockRestocksToMirror),
@@ -376,7 +385,7 @@ try {
       orderNotifications: orderNotifications.length, reviews: reviews.length, searchLogs: searchLogs.length,
       searchPerformanceDaily: searchPerformanceDaily.length, searchPerformanceDetails: searchPerformanceDetails.length,
       searchPerformancePages: searchPerformancePages.length, seoAudits: seoAudits.length,
-      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length,
+      serviceCatalog: serviceCatalog.length, servicePosts: servicePosts.length, serviceQuotes: serviceQuotes.length, adminAuditLog: adminAuditLog.length,
       expenses: expenses.length, sales: sales.length, stockRestocks: stockRestocks.length,
       lossLogs: lossLogs.length, vouchers: vouchers.length, paymentSettings: paymentSettings.length,
       blogPosts: blogPosts.length, productSlugRedirects: productSlugRedirects.length, mpesaC2bPayments: mpesaC2bPayments.length
