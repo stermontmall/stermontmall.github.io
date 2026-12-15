@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Live storefront failover test: simulate Neon outage, use the real Supabase fallback."""
+from pathlib import Path
+import re
 from playwright.sync_api import sync_playwright
 
 SITE = "https://stermontarcade.co.ke/"
@@ -47,6 +49,35 @@ with sync_playwright() as p:
     cards = page.locator("#grid .card[data-id]").count()
     successful_supabase = [r for r in supabase_responses if r["status"] == 200]
 
+    # Exercise the live Supabase checkout RPC as the public anon role using an invalid phone.
+    # The function must return its validation error before inserting an order, so this is write-free.
+    app_source = Path("mobile-shell/app.js").read_text(encoding="utf-8")
+    key_match = re.search(r"const SUPABASE_ANON_KEY\\s*=\\s*'([^']+)'", app_source)
+    assert key_match, "Could not read the public Supabase anon key from mobile-shell/app.js"
+    rpc_result = page.evaluate("""async (anonKey) => {
+      const response = await fetch('https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', {
+        method: 'POST',
+        headers: { apikey: anonKey, Authorization: 'Bearer ' + anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          p_ref: 'STM-FAILOVER-VALIDATION-TEST',
+          p_customer_name: 'Failover Test',
+          p_phone: '+254000000000',
+          p_email: null,
+          p_method: 'pickup',
+          p_county: null,
+          p_address: null,
+          p_notes: 'Invalid phone; must be rejected before insert',
+          p_items: [],
+          p_pay_code: 'FAILOVER-VALIDATION-TEST',
+          p_pay_amount: 1,
+          p_voucher_code: null
+        })
+      });
+      return { status: response.status, body: await response.json() };
+    }""", key_match.group(1))
+    assert rpc_result["status"] == 200, f"Supabase checkout RPC HTTP {rpc_result['status']}: {rpc_result['body']}"
+    assert rpc_result["body"].get("ok") is False and "valid Kenyan phone" in rpc_result["body"].get("reason", ""), f"Unexpected checkout validation result: {rpc_result}"
+
     assert blocked["snapshot"] >= 1, f"Snapshot was not intercepted: {blocked}"
     assert blocked["neon_auth"] >= 1, f"Neon Auth was not intercepted: {blocked}"
     assert source == "supabase", f"Expected Supabase data source, got {source!r}"
@@ -56,6 +87,7 @@ with sync_playwright() as p:
     print("PASS: snapshot and Neon endpoints were forced unavailable")
     print("PASS: the live site fetched product/category data from the real Supabase Data API")
     print(f"PASS: storefront source={source}; visible product cards={cards}; Supabase 200 responses={len(successful_supabase)}")
+    print("PASS: live Supabase checkout RPC returned the expected validation error without creating an order")
     print(f"Intercepted requests: {blocked}")
     if page_errors:
         print("Browser page errors (diagnostic): " + " | ".join(page_errors[:5]))
