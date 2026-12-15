@@ -1,3 +1,9 @@
+## 2026-12-15 13:50 (Africa/Nairobi) — post-merge build failure on main after PR #1753: stale Bolt price in a test
+- Finding: PR #1753 was merged by the owner at 13:37. The push run "Build product pages" (run 49520602249) then FAILED at step "Check escaped HTML and unrendered Markdown in generated product pages". Cause: `seo-generated-rendering.test.mjs` hardcoded `KSh 1,950` for the Bolt Odourless 280ml pack, but the owner changed Bolt prices this morning in Neon (280ml 1,300; 400ml 1,500; 600ml 1,999). Test data issue, not a code fault. Committed `p/bolt-odourless-insecticide-spray-280ml.html` still shows the old prices, so pages were NOT rebuilt.
+- Done: branch `wip-bolt-price-test-20261215`: the assertion now checks every pack price is formatted `KSh <amount>` instead of a fixed number. `node seo-generated-rendering.test.mjs` passes locally (976 pages).
+- Next: open PR, wait for CI, owner merges, then rebuild pages: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`. Then run "Refresh catalog snapshot" (workflow 453138781) so the static snapshot includes the 20 new products (last snapshot Dec 14 07:34 UTC).
+- Blocked: nothing. Not checked: whether the Dec 15 nightly snapshot made no commit because of this same failure.
+
 ## 2026-12-15 12:00 (Africa/Nairobi) — Supabase failover sync changed to daily
 - Done: owner does not want hourly runs (saves Neon space). `.github/workflows/supabase-failover-sync.yml` cron changed from `17 * * * *` to `0 0 * * *` (03:00 Nairobi) on branch `wip-failover-sync-daily-20261215`. Only the schedule and header comment changed; no script, secret or Neon/Supabase data changed.
 - Note: after large price edits run it manually: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/supabase-failover-sync.yml/dispatches -f ref=main`.
