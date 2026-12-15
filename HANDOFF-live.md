@@ -1,10 +1,17 @@
 ## 2026-12-15 16:29 (Africa/Nairobi) — Harden storefront catalogue failover
 
-- In progress on `fix/robust-supabase-storefront-fallback`.
 - Hardened the existing main-branch Neon → Supabase fallback so empty responses and partial paginated Neon reads trigger a complete retry from Supabase, rather than accepting empty data or mixing provider pages. The validated static snapshot remains the normal first-load source and final safety layer if it is missing/invalid.
 - Added a catalogue fallback regression test to branch verification and bumped the mobile-shell cache reference to `v=67`.
 - Confirmed the current main `PUBLISHING_RULES.md` is already byte-for-byte identical to Neon Version 8 (24,440 characters); the earlier handoff note about drift is stale. No rule content change is needed.
-- Next: run branch CI and merge only when all required checks pass. No generated product pages or `.github/workflows/product-pages.yml` were changed.
+- The first browser regression exposed an over-strict minimum row count against a deliberately small test fixture. Removed that threshold; empty results are still rejected and paginated failures restart from Supabase.
+- No generated product pages or `.github/workflows/product-pages.yml` were changed.
+
+## 2026-12-15 16:25 (Africa/Nairobi) — Dual-carrier WhatsApp contact labels
+
+- In progress on `fix/dual-carrier-whatsapp-labels`.
+- Corrected the two global WhatsApp buttons so they are labelled Safaricom and Airtel; both use the one verified customer-care number `+254 789 514 060`. No retired or unconfirmed number was reintroduced.
+- Updated the mobile-shell product view and quick-buy sheet to show separate Safaricom WhatsApp and Airtel WhatsApp actions, plus an explicit Airtel call link. Updated the product-page rich-content generator to emit both WhatsApp links and the Airtel call link on generated product pages.
+- Source syntax checked. Next: run PR CI and verify the published product page after merge/rebuild. No generated `/p/` files were edited directly; `.github/workflows/product-pages.yml` was not changed.
 
 ## 2026-12-15 15:30 (Africa/Nairobi) — DONE: V8 publishing now auto-syncs Supabase failover + catalog snapshot
 - Done: PR #1762 merged (adc4690). `supabase-failover-sync.yml` and `catalog-snapshot.yml` now also run on `repository_dispatch: catalog-changed`, the event V8 step 13 already sends after every publish.
@@ -1127,5 +1134,3 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Verified via Supabase SQL: fallback view returns 990 active products and 94 active categories; anon can SELECT the safe view and categories, but cannot SELECT the underlying products table.
 - Still required for end-to-end confirmation: successful GitHub Actions sync run, browser/network simulation with Neon blocked, and checkout/order write failover validation. Do not describe the whole-site failover as complete until these pass.
 - Latest verification after wiring: Supabase anonymous-role privileges are correct (`storefront_products` view + categories readable; base products table denied). The first GitHub sync attempt exposed two setup blockers: the script URL-trim regex was corrected in commit `081b15b`, and the repo currently has no `SUPABASE_SERVICE_ROLE_KEY` secret (Actions log showed it empty). Add that secret before the hourly data-mirroring job can pass. The browser fallback does not need that secret.
-
-- CI follow-up: the first route-browser run used an earlier commit with an overly strict minimum-row threshold. Removed that threshold so valid small fixtures remain supported; empty-data and full-retry guards remain. Fresh PR run required before merge.
