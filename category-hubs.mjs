@@ -1,6 +1,7 @@
 // Shared category hubs for the generated shop taxonomy.
 // Parent pages aggregate products from active child categories; empty hubs are not generated.
 export const NOINDEX_CATEGORY_SLUGS = new Set(['tvs-audio']); // Exact duplicate of tv-audio-video's product set; keep the child URL reachable but out of the index.
+export const INDEXABLE_LOW_VOLUME_CATEGORY_SLUGS = new Set(['disinfectants-hygiene']); // Two active products plus a substantive, visible buying guide and FAQs.
 
 export const HUBS = {
   'pest-control-fumigation': { name: 'Pest Control & Fumigation', label: 'Pest control by type', kids: ['bed-bug-killers', 'cockroach-ant-killers', 'mosquito-fly-control', 'rodent-control', 'termite-control', 'fumigation-chemicals', 'sprayers-equipment'] },
