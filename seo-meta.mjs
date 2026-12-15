@@ -192,7 +192,8 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   const room = DESC_MAX - prefix.length - suffix.length;
   // Select complete product facts that fit. Never cut a sentence in the middle and leave an ellipsis in Google's snippet.
   const factParts = String(fact || '').split(/\\s*(?:[;,.!?]|\\b(?:and|or|with|including)\\b)\\s*/i)
-    .map(part => part.replace(/^(?:(?:the|this)\\s+)?(?:listing|product details|manufacturer)\\s+(?:identifies|state|specify|says)\\s+/i, '')
+    .map(part => part.replace(/^[A-Z][A-Za-z0-9%.,'’()\\s-]{2,60}?\\s+(?:is|are)\\s+(?:a|an|the)\\s+/i, '')
+      .replace(/^(?:(?:the|this)\\s+)?(?:listing|product details|manufacturer)\\s+(?:identifies|state|specify|says)\\s+/i, '')
       .replace(/^(?:a|an|the)\\s+/i, '').replace(/[.!?;,:]+$/, '').trim())
     .filter(part => part.length >= 8 && !/^buy\\b/i.test(part));
   const picked = [];
