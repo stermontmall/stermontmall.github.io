@@ -477,6 +477,8 @@ function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
 let pendingOrder=null;
+let orderCreationAttempted=false;
+const reference=checkoutRef;
 let pollBusy=false;
 const STK_API='https://mpesa-till.stermontarcade.workers.dev';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -541,6 +543,7 @@ $('form').addEventListener('submit',async e=>{
   if(!pendingOrder){
    const orderRef=checkoutRef;
    const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:payMode==='till'?tillCode:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
+   orderCreationAttempted=true;
    const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
    const order=await rpcData(response,'Supabase checkout');
    if(!order.ok)throw new Error(order.reason||'We could not create your order.');
@@ -558,7 +561,8 @@ $('form').addEventListener('submit',async e=>{
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
   await pollStk(pendingOrder.ref,checkoutId);
  }catch(err){
-  fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');
+  if(!pendingOrder&&orderCreationAttempted){fail('We could not confirm whether order '+reference+' was created. Do not submit a second order yet. Contact Stermont with this order number.');}
+  else{fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');}
   setBtn(pendingOrder?'Try M-PESA again':'Place order & pay',false);
  }finally{btn.disabled=false}
 });
