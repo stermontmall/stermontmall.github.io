@@ -283,7 +283,7 @@ export default {
         return json({ ...result.data, source: result.source }, 200, origin);
       }
 
-      if (url.pathname === "/stk-push" && request.method === "POST") {
+      if (url.pathname === '/stk-push' && request.method === 'POST') {
         if (paymentConfigMissing(env)) return json({ error: "Payment service is not fully configured" }, 503, origin);
         const body = await request.json();
         const orderRef = String(body.orderRef || "").trim();
