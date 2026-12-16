@@ -247,7 +247,7 @@ textarea{min-height:88px;resize:vertical}
 <h2 class="h"><i><svg class="ic"><use href="#i-user"/></svg></i>Customer details</h2>
 <div class="grid">
 <div class="field full"><label for="name">Full name</label><input id="name" maxlength="120" autocomplete="name" placeholder="e.g. John Muriuri" required></div>
-<div class="field"><label for="phone">Phone number</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" required></div>
+<div class="field"><label for="phone">M-Pesa phone number</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" required><span class="hint">The STK payment prompt will be sent to this number.</span></div>
 <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com"></div>
 </div>
 </section>
@@ -296,7 +296,7 @@ textarea{min-height:88px;resize:vertical}
 </div>
 </section>
 
-<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Secure M-PESA prompt:</b> we only mark your order paid after Safaricom confirms payment and Supabase verifies the receipt and amount. Do not approve a prompt for an amount you do not recognize.</div></div>
+<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Payment verification:</b> Till payments remain pending until Stermont verifies the transaction code. STK payments are marked paid only after Safaricom confirms the payment and Supabase verifies the receipt and amount. Do not approve a prompt for an amount you do not recognize.</div></div>
 <p id="error" class="err" role="alert"></p>
 
 <div class="bar">
