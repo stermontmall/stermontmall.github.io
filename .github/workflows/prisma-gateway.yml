@@ -51,6 +51,7 @@ jobs:
           node --check scripts/sync-catalog.mjs
           node --check scripts/sync-operational.mjs
           node --check scripts/reconcile-orders-to-neon.mjs
+          node --check scripts/smoke-checkout-transaction.mjs
           node --check scripts/deploy-worker.mjs
       - name: Test website Neon → Supabase → Prisma fallback chains
         working-directory: ${{ github.workspace }}
