@@ -95,9 +95,9 @@ async function getStorefrontToken() {
 // browser code; RLS limits these requests to active storefront rows. Never use a service-role key here.
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
-const PRISMA_GATEWAY = 'https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/';
-async function prismaStorefrontFetch(path) {
-  return fetchWithTimeout(PRISMA_GATEWAY + String(path), {}, 'Prisma tertiary fallback');
+const AIVEN_READ_GATEWAY = 'https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/';
+async function aivenStorefrontFetch(path) {
+  return fetchWithTimeout(AIVEN_READ_GATEWAY + String(path), {}, 'Aiven read-only replica');
 }
 async function supabaseStorefrontFetch(path) {
   // Neon and Supabase expose the same safe, active-only storefront_products view.
@@ -129,11 +129,11 @@ async function storefrontFetch(path) {
       window.STM_DATA_SOURCE = 'supabase';
       return response;
     } catch (supabaseError) {
-      console.warn('Supabase unavailable; trying Prisma tertiary fallback:', supabaseError);
+      console.warn('Supabase unavailable; trying read-only Aiven replica:', supabaseError);
       window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const response = await prismaStorefrontFetch(path);
-      if (!response.ok) throw new Error('Prisma HTTP ' + response.status);
-      window.STM_DATA_SOURCE = 'prisma';
+      const response = await aivenStorefrontFetch(path);
+      if (!response.ok) throw new Error('Aiven HTTP ' + response.status);
+      window.STM_DATA_SOURCE = 'aiven';
       return response;
     }
   }
@@ -158,10 +158,10 @@ const api = async path => {
       window.STM_DATA_SOURCE = 'supabase';
       return data;
     } catch (supabaseError) {
-      console.warn('Supabase unavailable; trying Prisma tertiary standby:', supabaseError);
+      console.warn('Supabase unavailable; trying read-only Aiven replica:', supabaseError);
       window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const data = await requestJson(prismaStorefrontFetch, path, 'Prisma tertiary standby');
-      window.STM_DATA_SOURCE = 'prisma';
+      const data = await requestJson(aivenStorefrontFetch, path, 'Aiven read-only replica');
+      window.STM_DATA_SOURCE = 'aiven';
       return data;
     }
   }
@@ -200,10 +200,10 @@ async function apiAll(path, pageSize = 1000) {
       window.STM_DATA_SOURCE = 'supabase';
       return rows;
     } catch (supabaseError) {
-      console.warn('Supabase catalogue unavailable or incomplete; trying Prisma tertiary standby:', supabaseError);
+      console.warn('Supabase catalogue unavailable or incomplete; trying read-only Aiven replica:', supabaseError);
       window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const rows = await apiAllFrom(prismaStorefrontFetch, path, pageSize, 'Prisma tertiary standby');
-      window.STM_DATA_SOURCE = 'prisma';
+      const rows = await apiAllFrom(aivenStorefrontFetch, path, pageSize, 'Aiven read-only replica');
+      window.STM_DATA_SOURCE = 'aiven';
       return rows;
     }
   }

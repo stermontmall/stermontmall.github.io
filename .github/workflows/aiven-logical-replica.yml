@@ -57,6 +57,15 @@ jobs:
           test -n "$NEON_DATABASE_URL"
           test -n "$AIVEN_REPLICA_DATABASE_URL"
           test "$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT current_database()')" = "stermont_replica"
+          # Refuse Neon PgBouncer endpoints; logical replication must use the direct endpoint.
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+          host = (urlsplit(os.environ["NEON_DATABASE_URL"]).hostname or "").lower()
+          if not host or "-pooler." in host or host.endswith("-pooler"):
+              raise SystemExit("Refusing: NEON_DATABASE_URL must use the direct Neon endpoint, not PgBouncer.")
+          print("PASS: Neon connection hostname is not a PgBouncer pooler endpoint.")
+          PY
           wal_level="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SHOW wal_level')"
           test "$wal_level" = "logical"
           existing_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public'")"
@@ -84,6 +93,9 @@ jobs:
             -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto'
           pg_dump "$NEON_DATABASE_URL" \
             --schema-only --schema=public --no-owner --no-privileges \
+            --exclude-table=public.product_phone_repair_backup \
+            --exclude-table=public.product_variant_repair_backup_20261211 \
+            --exclude-table=public.publishing_rules_phone_repair_backup_20261211 \
             --file="$RUNNER_TEMP/neon-public-schema.sql"
           test -s "$RUNNER_TEMP/neon-public-schema.sql"
           # Supabase RLS policies in public reference these PostgreSQL roles.

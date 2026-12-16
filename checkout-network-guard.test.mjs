@@ -18,11 +18,10 @@ assert.ok(script.includes('function supabaseFetch(path,options={},timeoutMs=1200
 assert.ok(script.includes("supabaseFetch(path,{headers:{Accept:'application/json'}},10000)"), 'delivery fees must fall back to the Supabase mirror');
 assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'order creation must fall back to the Supabase RPC');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'the active order data source must be observable when first fallback is used');
-assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='prisma'"), 'the active order data source must be observable when tertiary fallback is used');
-assert.ok(script.includes("prismaFetch('rpc/create_guest_order'"), 'checkout must fall back to Prisma after Supabase is unavailable');
-assert.ok(script.includes("prismaFetch('rest/v1/'+path"), 'delivery-fee reads must fall back to Prisma after Supabase is unavailable');
-assert.ok(script.includes('function providerUnavailable(error)'), 'Prisma checkout must only be attempted for provider/network availability failures');
-assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger Prisma tertiary fallback');
+assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads must use read-only Aiven after Supabase is unavailable');
+assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
+assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
+assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger read-only Aiven fee fallback');
 assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
 assert.ok(script.includes("const orderRef=ref(),payload="), 'the order reference must be generated once before either database is called');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
@@ -34,11 +33,11 @@ const trackingScript = trackingScripts.find(source => source.includes('rpc/track
 assert.ok(trackingScript, 'order tracking must contain its RPC script');
 new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
 assert.ok(trackingScript.includes('async function trackFromSupabase(ref,phone)'), 'tracking must query Supabase when Neon is unavailable or has no matching order');
-assert.ok(trackingScript.includes('async function trackFromPrisma(ref,phone)'), 'tracking must query Prisma when both Neon and Supabase are unavailable or have no matching order');
+assert.doesNotMatch(trackingScript, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tracking must have one ordered Neon-then-Supabase lookup path');
 assert.ok(trackingScript.includes("if(d&&d.ok&&d.found){window.STM_ORDER_DATA_SOURCE='neon';return d}"), 'tracking must prefer an existing Neon order');
 assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'tracking must identify Supabase when it serves an order');
-assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='prisma'"), 'tracking must identify Prisma when it serves an order');
+assert.ok(trackingScript.includes('if(successes<2)'), 'tracking must stop after Neon and Supabase');
 assert.ok(trackingScript.includes('timedFetch(SUPABASE_API'), 'Supabase tracking requests must be bounded');
 
 const syncScript = readFileSync('scripts/sync-neon-to-supabase.mjs', 'utf8');
@@ -50,4 +49,4 @@ assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must 
 const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
-console.log('OK: checkout fees/orders and order tracking have bounded Neon-first, Supabase-fallback paths.');
+console.log('OK: checkout writes and tracking use Neon then Supabase; delivery fees may use read-only Aiven.');

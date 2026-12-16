@@ -1,3 +1,24 @@
+## 2026-12-16 — Aiven disaster-recovery audit and hardening (current architecture)
+
+**Current architecture decision:** Neon is the primary PostgreSQL database; Supabase remains the existing application fallback for its configured Auth, REST, Storage, Edge Functions and checkout/catalogue services; Aiven `stermont_replica` is a tertiary logical-replication standby. retired third-party database is excluded from the active target architecture. Older historical notes below that describe retired third-party database are retained as history only and do not authorize adding retired third-party database to the current implementation.
+
+**Live database evidence collected during this audit:**
+- Neon publication `stermont_aiven_replica_pub` contains exactly 40 tables.
+- Neon logical slot `stermont_aiven_replica_slot` is active; retained WAL at inspection was 928 bytes.
+- Aiven `stermont_replica` has 40 subscribed relations, all in ready state (`srsubstate='r'`).
+- Aiven `stermont_replica` size: 33,453,759 bytes. Preserved `defaultdb` size: 32,339,647 bytes and 43 public tables.
+- The three repair-backup tables are not in the publication and each contains zero rows on Aiven, but their empty table definitions still exist in `stermont_replica`. They must be removed from the replica schema through the guarded maintenance workflow; do not touch similarly named source backups.
+- Existing publication and slot names are intentionally retained. Do not rename or recreate them.
+
+**Code audit findings:**
+- The existing bootstrap workflow excluded the three backup tables from publication membership but omitted `pg_dump --exclude-table`, so its schema dump could restore their definitions. The hardening change adds explicit exclusions.
+- The workflow did not reject a Neon PgBouncer hostname. The hardening change validates that the secret hostname is not a pooler endpoint without printing the URL or credentials.
+- A bootstrap workflow is not a recurring replication monitor and must not be rerun against the already-populated replica.
+
+**Failover boundary:** Supabase continues to provide only the application services already configured there (including Auth/REST/Storage/Edge Functions and configured checkout/catalogue fallback). Aiven logical replication supplies a database standby; it does not supply Supabase Auth, PostgREST, Storage or Edge Functions. Aiven must remain read-only for application fallback until a separately secured server-side/Cloudflare route and recovery process are tested. No production write routing is changed by this audit.
+
+**Free-plan constraints:** Aiven reports 1 GB shared disk. Live measured database sizes above total approximately 65.8 MB, but this does not include all service-level overhead or future growth. Monitor combined database sizes and WAL retention. Logical replication is one-way; writes accepted on Aiven do not automatically flow back to Neon. Therefore automatic, lossless write failover/failback is not established. Until a write-reconciliation mechanism and end-to-end tests exist, the honest capability is monitored manual DR, not automatic write HA.
+
 ## 2026-12-16 13:45 (Africa/Nairobi) — Aiven schema bootstrap prepared
 
 - Confirmed Aiven PostgreSQL service `stermont-postgresql` is RUNNING on free-1-1gb in Bangalore; the database is still empty (0 public tables, 0 public views, 0 public functions).
@@ -10,13 +31,13 @@
 
 ## 2026-12-16 — Checkout tertiary fallback code audit correction
 
-- Correction to the conversational audit: `checkout.html` already contains a Prisma tertiary path for both delivery-fee reads and `rpc/create_guest_order`, after Neon and Supabase. `checkout-network-guard.test.mjs` asserts these paths and the shared order reference. The earlier statement that checkout had no Prisma path was incorrect.
-- `track.html` is also asserted by `checkout-network-guard.test.mjs` to have Neon → Supabase → Prisma tracking lookup.
-- The code path is not live-verified because `stermont-prisma-gateway` has not been deployed; the Cloudflare GitHub secret currently returns HTTP 403.
+- Correction to the conversational audit: `checkout.html` already contains a retired third-party database tertiary path for both delivery-fee reads and `rpc/create_guest_order`, after Neon and Supabase. `checkout-network-guard.test.mjs` asserts these paths and the shared order reference. The earlier statement that checkout had no retired third-party database path was incorrect.
+- `track.html` is also asserted by `checkout-network-guard.test.mjs` to have Neon → Supabase → retired third-party database tracking lookup.
+- The code path is not live-verified because `stermont-retired third-party database-gateway` has not been deployed; the Cloudflare GitHub secret currently returns HTTP 403.
 - Safety review: checkout can advance providers on network/timeout errors as well as quota/server responses. Because a timeout can occur after the first provider committed, the shared order reference and reconciliation logic are important; the create_guest_order function currently returns a duplicate-reference error rather than replaying the original result. Treat timeout failover/idempotency as a remaining risk requiring a controlled, non-production or rollback-only integration test before declaring order failover verified.
 - Current M-Pesa state remains manual Paybill reference entry; historical audit says the Daraja callback acknowledges without persisting payment. No M-Pesa callback failover is active.
 
-## 2026-12-16 — Prisma catalogue + operational sync verified; Cloudflare token blocks deployment
+## 2026-12-16 — retired third-party database catalogue + operational sync verified; Cloudflare token blocks deployment
 
 - PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`.
 - The first post-merge sync found a JSONB serialization bug in `orders.items`; fixed on PR #1800 and merged as `0786bf173ab95cc45256fcfa4f5750c3e67d6e34`.
@@ -25,101 +46,101 @@
 - Worker deployment then stopped at Cloudflare API authentication: HTTP 403 `Authentication error` while reading Hyperdrive configs. The protected `CF_API_TOKEN` secret is present but the value is rejected by Cloudflare (invalid/expired/wrong account or token permissions). No Hyperdrive or Worker was created; `/health` remains unverified.
 - Cloudflare connected account access is valid, but GitHub Actions uses the separate `CF_API_TOKEN` secret. Owner must replace that secret in repository Settings → Secrets and variables → Actions with a valid token for account `08183780cbc23b4367f2a1212b9b38e2`, including Hyperdrive Edit and Workers Scripts Edit. Do not paste the token into chat.
 - Paybill `0748888230` and ImageKit configuration were not changed by PR #1797 or #1800. No generated pages, sitemap files, or `.github/workflows/product-pages.yml` were modified.
-- Remaining: update `CF_API_TOKEN`, rerun deployment, verify live Worker `/health` and data endpoints; run controlled HTTP 402/429/timeout failover and recovery tests; prove idempotent non-empty outbox reconciliation; admin/finance/inventory/payment-admin writes remain outside Prisma failover.
+- Remaining: update `CF_API_TOKEN`, rerun deployment, verify live Worker `/health` and data endpoints; run controlled HTTP 402/429/timeout failover and recovery tests; prove idempotent non-empty outbox reconciliation; admin/finance/inventory/payment-admin writes remain outside retired third-party database failover.
 
-## 2026-12-16 — Prisma operational sync JSONB serialization repair in progress
+## 2026-12-16 — retired third-party database operational sync JSONB serialization repair in progress
 
 - PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`; the post-merge catalogue sync succeeded (1,008 total products / 992 active; 94 active categories).
 - Operational sync failed at `orders.items` because node-postgres encodes JavaScript arrays as PostgreSQL array literals. The target JSONB column requires JSON text.
-- Branch: `fix/prisma-jsonb-operational-sync`.
+- Branch: `fix/retired third-party database-jsonb-operational-sync`.
 - Fix: explicitly `JSON.stringify` values for declared JSON/JSONB columns during operational upsert; add a regression assertion. No production order or payment rows are created by this repair.
-- Blocked: Prisma direct read verification is awaiting approval; Cloudflare has no Hyperdrive or Worker yet. Deployment must remain stopped until operational sync and rollback-only checkout smoke pass.
-- Next: run gateway tests, merge the serialization fix after checks, rerun Neon → Prisma operational sync and rollback-only smoke, then deploy Hyperdrive/Worker and verify `/health`.
+- Blocked: retired third-party database direct read verification is awaiting approval; Cloudflare has no Hyperdrive or Worker yet. Deployment must remain stopped until operational sync and rollback-only checkout smoke pass.
+- Next: run gateway tests, merge the serialization fix after checks, rerun Neon → retired third-party database operational sync and rollback-only smoke, then deploy Hyperdrive/Worker and verify `/health`.
 
-## 2026-12-16 — Merge blocker fixed; Prisma checkout outbox and reconciliation added
+## 2026-12-16 — Merge blocker fixed; retired third-party database checkout outbox and reconciliation added
 
-- Branch: `wip/prisma-tertiary-failover`.
-- Fixed the merge-blocking regression assertion: the test expected mobile-shell cache v67 after the app was bumped to v68. The latest rerun passed the Prisma gateway validation and full mobile-shell route regression; the SEO quality gate also passed on commit `95472847c7b12dff401eb3bb2ed17b8b4719a142`.
-- Confirmed Cloudflare currently has no Hyperdrive configuration and no deployed `stermont-prisma-gateway` Worker. Deployment is not yet complete.
-- Added `sync-operational.mjs` to mirror sellers, product variants, delivery fees, vouchers, orders and order events. It protects pending Prisma checkout writes with an outbox/table lock.
-- Updated the Worker so a successful Prisma checkout and its outbox record commit atomically. If outbox recording fails, the order transaction rolls back.
-- Added `reconcile-orders-to-neon.mjs` plus a five-minute scheduled workflow. It copies pending Prisma orders/events back to Neon idempotently and increments voucher usage only for a newly inserted order.
+- Branch: `wip/retired third-party database-tertiary-failover`.
+- Fixed the merge-blocking regression assertion: the test expected mobile-shell cache v67 after the app was bumped to v68. The latest rerun passed the retired third-party database gateway validation and full mobile-shell route regression; the SEO quality gate also passed on commit `95472847c7b12dff401eb3bb2ed17b8b4719a142`.
+- Confirmed Cloudflare currently has no Hyperdrive configuration and no deployed `stermont-retired third-party database-gateway` Worker. Deployment is not yet complete.
+- Added `sync-operational.mjs` to mirror sellers, product variants, delivery fees, vouchers, orders and order events. It protects pending retired third-party database checkout writes with an outbox/table lock.
+- Updated the Worker so a successful retired third-party database checkout and its outbox record commit atomically. If outbox recording fails, the order transaction rolls back.
+- Added `reconcile-orders-to-neon.mjs` plus a five-minute scheduled workflow. It copies pending retired third-party database orders/events back to Neon idempotently and increments voucher usage only for a newly inserted order.
 - Updated catalogue sync and deployment workflows to run operational replication before Worker deployment. Added outbox/reconciliation regression tests.
-- Scope remains limited: storefront reads, delivery-fee reads, guest order creation and customer tracking. Admin/finance/inventory/payment-admin mutation paths are not yet routed to Prisma. No production traffic is considered active on Prisma.
+- Scope remains limited: storefront reads, delivery-fee reads, guest order creation and customer tracking. Admin/finance/inventory/payment-admin mutation paths are not yet routed to retired third-party database. No production traffic is considered active on retired third-party database.
 - Next: run CI on the latest head; fix any new failures; merge only when all required checks are green; then allow the deployment workflow to create Hyperdrive and deploy; verify initial replication and the actual checkout/outbox/failback path before enabling/claiming production failover.
 - Exact check commands in CI: `npm test`, `node --check scripts/sync-operational.mjs`, `node --check scripts/reconcile-orders-to-neon.mjs`, `node checkout-network-guard.test.mjs`, `node mobile-shell/supabase-fallback.test.mjs`, and `npx wrangler deploy --dry-run`.
 
-## 2026-12-16 — Expanding Prisma from catalogue fallback to operational failover
+## 2026-12-16 — Expanding retired third-party database from catalogue fallback to operational failover
 
 - Kept PR #1797 as draft rather than merging the earlier catalogue-only design.
 - Added allowlisted Worker routes for active delivery-fee reads and the existing `create_guest_order` / `track_order` SQL functions. Input is schema-validated and parameterized; no arbitrary SQL or general table writes are exposed.
-- Added third-tier browser routing in `checkout.html` for delivery-fee reads and checkout order creation, and in `track.html` for customer tracking. Prisma is attempted only after Neon and Supabase are unavailable; a Supabase business-validation rejection does not get retried on Prisma. The same order reference is retained across providers.
+- Added third-tier browser routing in `checkout.html` for delivery-fee reads and checkout order creation, and in `track.html` for customer tracking. retired third-party database is attempted only after Neon and Supabase are unavailable; a Supabase business-validation rejection does not get retried on retired third-party database. The same order reference is retained across providers.
 - Updated gateway and checkout/tracking regression tests.
-- Still pending: owner approval for a read-only Prisma routine/schema inspection; verify the imported SQL functions and trigger dependencies; full operational-table replication; durable Prisma write outbox and reconciliation to Neon then Supabase; emergency order-admin fallback; quota simulation and end-to-end failback. Do not merge/deploy or describe Prisma as active until those gates pass.
+- Still pending: owner approval for a read-only retired third-party database routine/schema inspection; verify the imported SQL functions and trigger dependencies; full operational-table replication; durable retired third-party database write outbox and reconciliation to Neon then Supabase; emergency order-admin fallback; quota simulation and end-to-end failback. Do not merge/deploy or describe retired third-party database as active until those gates pass.
 - Existing Supabase scope is not full admin failover: its emergency orders page does not record sales or deduct stock. Keep that limit explicit.
 
-## 2026-12-16 — Prisma third-tier storefront reads wired (pending deployment)
+## 2026-12-16 — retired third-party database third-tier storefront reads wired (pending deployment)
 
-- Updated source `mobile-shell/app.js`: read fallback order is now Neon → Supabase → Prisma gateway for both single-request reads and the paginated full catalogue. The Prisma source marker is set only after a successful response. Existing Neon/Supabase behaviour is retained.
+- Updated source `mobile-shell/app.js`: read fallback order is now Neon → Supabase → retired third-party database gateway for both single-request reads and the paginated full catalogue. The retired third-party database source marker is set only after a successful response. Existing Neon/Supabase behaviour is retained.
 - Gateway deployment now performs a live `/health` check. Catalogue sync runs on merge/push of its source/workflow, every 15 minutes, repository dispatch and manual execution.
-- Worker URL configured in the storefront source: `https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/`. This is not live until the deployment and initial catalogue-sync workflows pass.
-- No checkout/order/payment/admin writes are routed to Prisma. Existing Neon → Supabase write fallback remains unchanged. No generated pages or product-pages workflow changed.
+- Worker URL configured in the storefront source: `https://stermont-retired third-party database-gateway.stermontarcade.workers.dev/rest/v1/`. This is not live until the deployment and initial catalogue-sync workflows pass.
+- No checkout/order/payment/admin writes are routed to retired third-party database. Existing Neon → Supabase write fallback remains unchanged. No generated pages or product-pages workflow changed.
 
 ## 2026-12-16 — Hyperdrive deployment automation added
 
-- Added `prisma-gateway/scripts/deploy-worker.mjs` and `.github/workflows/prisma-gateway-deploy.yml`. On merge to main, CI reads the protected Prisma standby URL and Cloudflare API token, creates the named Hyperdrive if absent, writes its generated ID only into an ephemeral CI Wrangler config, and deploys the Worker.
+- Added `retired third-party database-gateway/scripts/deploy-worker.mjs` and `.github/workflows/retired third-party database-gateway-deploy.yml`. On merge to main, CI reads the protected retired third-party database standby URL and Cloudflare API token, creates the named Hyperdrive if absent, writes its generated ID only into an ephemeral CI Wrangler config, and deploys the Worker.
 - No credentials or Hyperdrive IDs are committed. Hyperdrive cache is disabled. Workflow runs the gateway tests before provisioning/deploying.
-- Deployment needs Cloudflare token scopes Workers Scripts:Edit and Hyperdrive:Edit. The Cloudflare account currently has no Hyperdrive or Worker. The deployed endpoint should be `https://stermont-prisma-gateway.stermontarcade.workers.dev` after a successful workflow.
-- The browser is not yet configured to call Prisma. Wait for Worker health and initial Neon → Prisma catalogue replication to pass before adding it as the third read fallback.
+- Deployment needs Cloudflare token scopes Workers Scripts:Edit and Hyperdrive:Edit. The Cloudflare account currently has no Hyperdrive or Worker. The deployed endpoint should be `https://stermont-retired third-party database-gateway.stermontarcade.workers.dev` after a successful workflow.
+- The browser is not yet configured to call retired third-party database. Wait for Worker health and initial Neon → retired third-party database catalogue replication to pass before adding it as the third read fallback.
 
-## 2026-12-16 — Prisma catalogue replication added (not yet run)
+## 2026-12-16 — retired third-party database catalogue replication added (not yet run)
 
-- Added `prisma-gateway/scripts/sync-catalog.mjs` and `.github/workflows/prisma-catalog-sync.yml` for Neon → Prisma replication of the full `public.categories` and `public.products` rows. Triggers: every 15 minutes, existing `catalog-changed` repository dispatch, and manual.
+- Added `retired third-party database-gateway/scripts/sync-catalog.mjs` and `.github/workflows/retired third-party database-catalog-sync.yml` for Neon → retired third-party database replication of the full `public.categories` and `public.products` rows. Triggers: every 15 minutes, existing `catalog-changed` repository dispatch, and manual.
 - The script checks exact schema column parity, reads Neon in a repeatable-read snapshot, upserts categories in parent-first order then products, deactivates target-only stale rows, verifies per-row SHA-256 fingerprints and active-row counts, and checks that no user trigger remains disabled.
 - Target user triggers are temporarily disabled only within the target transaction because the product posting trigger rejects historical imported rows. It refuses to proceed if any trigger is already disabled; FK/internal triggers and CHECK/UNIQUE constraints remain active; trigger re-enable and data changes are in one transaction.
 - This sync is limited to storefront catalogue tables. It does not mirror orders, payments, finance, inventory, admin or outbox data. No checkout/admin failover is enabled.
-- Workflow is not yet run; it becomes active only after merge to main. Required next: PR checks, merge, run and verify the initial sync, create Cloudflare Hyperdrive + deploy gateway, then add Prisma as third read fallback and test outage/recovery/failback. No production routing changed.
+- Workflow is not yet run; it becomes active only after merge to main. Required next: PR checks, merge, run and verify the initial sync, create Cloudflare Hyperdrive + deploy gateway, then add retired third-party database as third read fallback and test outage/recovery/failback. No production routing changed.
 
-## 2026-12-16 — Prisma tertiary storefront gateway foundation (in progress)
+## 2026-12-16 — retired third-party database tertiary storefront gateway foundation (in progress)
 
-- Branch: `wip/prisma-tertiary-failover`.
-- Added `prisma-gateway/src/index.js` and `src/query.js`: GET-only Cloudflare Worker API for the current storefront's product/category endpoints. SQL is parameterized; selected columns, filters, ordering and pagination are allowlisted; active-only row filters are enforced; no write or raw-SQL endpoint exists.
+- Branch: `wip/retired third-party database-tertiary-failover`.
+- Added `retired third-party database-gateway/src/index.js` and `src/query.js`: GET-only Cloudflare Worker API for the current storefront's product/category endpoints. SQL is parameterized; selected columns, filters, ordering and pagination are allowlisted; active-only row filters are enforced; no write or raw-SQL endpoint exists.
 - Added query-builder regression tests for product projection, product detail lookup, variant groups, slug/id lookup, active categories, pagination and SQL injection rejection.
 - Added a Wrangler Worker config scaffold (Hyperdrive binding ID remains a deployment prerequisite), plus a GitHub Actions workflow that tests the gateway and runs Wrangler dry-run on PRs. It deliberately does not deploy or alter production routing.
-- Cloudflare `workers.dev` subdomain `stermontarcade` has now been created; no Worker script is deployed yet. A Hyperdrive resource must be created using the clean Prisma standby connection URL; its generated ID must be entered in the Wrangler deployment config. Keep the URL private and never commit it.
-- No Prisma data, Neon, Supabase, production routing, generated pages or product-pages workflow changed. Prisma is not yet active failover.
-- Next: validate PR checks; set up Hyperdrive + Worker endpoint; implement conflict-safe recurring catalogue replication; only then wire Prisma after Supabase as the third storefront read fallback and run failover/failback tests. Checkout/order writes remain on the tested Neon → Supabase path until separately implemented and verified.
+- Cloudflare `workers.dev` subdomain `stermontarcade` has now been created; no Worker script is deployed yet. A Hyperdrive resource must be created using the clean retired third-party database standby connection URL; its generated ID must be entered in the Wrangler deployment config. Keep the URL private and never commit it.
+- No retired third-party database data, Neon, Supabase, production routing, generated pages or product-pages workflow changed. retired third-party database is not yet active failover.
+- Next: validate PR checks; set up Hyperdrive + Worker endpoint; implement conflict-safe recurring catalogue replication; only then wire retired third-party database after Supabase as the third storefront read fallback and run failover/failback tests. Checkout/order writes remain on the tested Neon → Supabase path until separately implemented and verified.
 
-## 2026-12-16 10:05 (Africa/Nairobi) — Prisma Postgres access limitation confirmed; unsafe permission workflow retired
+## 2026-12-16 10:05 (Africa/Nairobi) — retired third-party database Postgres access limitation confirmed; unsafe permission workflow retired
 
-- Branch: `fix/prisma-no-custom-roles`.
+- Branch: `fix/retired third-party database-no-custom-roles`.
 - Diagnosed failed Actions run [#49740042244](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49740042244). PostgreSQL connectivity and preflight succeeded; first `GRANT` failed with `ERROR: restricted superuser cannot grant or revoke privileges`.
-- Confirmed against current Prisma Postgres documentation: custom PostgreSQL roles are unsupported; every connection string has full database access. A separate credential cannot be made read-only, and database-level least-privilege/RLS isolation using `prisma_application` is not a supported design.
-- Retiring `.github/workflows/prisma-storefront-access.yml`; it cannot succeed on Prisma Postgres and must not be retried.
-- Required architecture: keep all Prisma credentials server-side; enforce storefront read-only behavior and customer/admin authorization in a trusted API/service layer. Do not expose credentials to browser code. Do not claim Prisma RLS or a read-only database user.
-- Neon → Supabase remains the only active production failover. Prisma standby still has imported data but no ongoing replication, gateway, or production routing; do not claim it is an active fallback.
+- Confirmed against current retired third-party database Postgres documentation: custom PostgreSQL roles are unsupported; every connection string has full database access. A separate credential cannot be made read-only, and database-level least-privilege/RLS isolation using `retired third-party database_application` is not a supported design.
+- Retiring `.github/workflows/retired third-party database-storefront-access.yml`; it cannot succeed on retired third-party database Postgres and must not be retried.
+- Required architecture: keep all retired third-party database credentials server-side; enforce storefront read-only behavior and customer/admin authorization in a trusted API/service layer. Do not expose credentials to browser code. Do not claim retired third-party database RLS or a read-only database user.
+- Neon → Supabase remains the only active production failover. retired third-party database standby still has imported data but no ongoing replication, gateway, or production routing; do not claim it is an active fallback.
 - No Neon, Supabase, generated pages, `.github/workflows/product-pages.yml`, or production routing changed.
-- Next exact work: implement and test a server-side Prisma gateway/API (Cloudflare Worker or equivalent), then add ongoing replication and failover/failback tests before any production routing.
+- Next exact work: implement and test a server-side retired third-party database gateway/API (Cloudflare Worker or equivalent), then add ongoing replication and failover/failback tests before any production routing.
  
-## 2026-12-16 — Prisma standby readiness inspection
+## 2026-12-16 — retired third-party database standby readiness inspection
 
-- Branch: `infra/prisma-standby`; prior head: `9b212339388935e60556018408adf1e6f40e9d90`.
+- Branch: `infra/retired third-party database-standby`; prior head: `9b212339388935e60556018408adf1e6f40e9d90`.
 - Re-read `CLAUDE.md`, `AGENTS.md`, the current Neon→Supabase mirror, and the guarded schema-bootstrap workflow.
-- Live Neon inventory: 47 public base tables plus views; also separate `archive` and `neon_auth` schemas. Existing mirror script covers a subset of operational public tables and has Supabase-specific REST upsert, pending-order, outbox, and order-ID mapping logic; it cannot be pointed at Prisma unchanged.
-- Prisma introspection currently returns **“Prisma Postgres schema was not found”**. The guarded schema bootstrap is still the only mechanism to create its schema; it has not run. Therefore no Prisma data replication or read/write failover is possible yet.
+- Live Neon inventory: 47 public base tables plus views; also separate `archive` and `neon_auth` schemas. Existing mirror script covers a subset of operational public tables and has Supabase-specific REST upsert, pending-order, outbox, and order-ID mapping logic; it cannot be pointed at retired third-party database unchanged.
+- retired third-party database introspection currently returns **“retired third-party database Postgres schema was not found”**. The guarded schema bootstrap is still the only mechanism to create its schema; it has not run. Therefore no retired third-party database data replication or read/write failover is possible yet.
 - Cloudflare account/domain access verified; Workers script inventory is empty. No server-side gateway currently exists to keep database credentials out of the browser.
-- GitHub PR #1788 quality gate was still `in_progress` at last check; Prisma Cloud deploy check reported success. No production routing was changed.
-- Safety decision: do not deploy Prisma as a fallback until schema, full initial data load, ongoing replication/outbox reconciliation, server-side gateway, and checkout/admin failure tests all pass. Keep Neon→Supabase production behavior unchanged.
-- Next exact actions: wait for PR #1788 validation; after merge, run `.github/workflows/prisma-schema-bootstrap.yml` with `BOOTSTRAP_PRISMA_SCHEMA`; inspect schema compatibility and counts; implement a Prisma-native sync that preserves emergency writes; deploy a Cloudflare Worker with server-only DB bindings; then exercise failover and failback tests before routing production writes.
+- GitHub PR #1788 quality gate was still `in_progress` at last check; retired third-party database Cloud deploy check reported success. No production routing was changed.
+- Safety decision: do not deploy retired third-party database as a fallback until schema, full initial data load, ongoing replication/outbox reconciliation, server-side gateway, and checkout/admin failure tests all pass. Keep Neon→Supabase production behavior unchanged.
+- Next exact actions: wait for PR #1788 validation; after merge, run `.github/workflows/retired third-party database-schema-bootstrap.yml` with `BOOTSTRAP_retired third-party database_SCHEMA`; inspect schema compatibility and counts; implement a retired third-party database-native sync that preserves emergency writes; deploy a Cloudflare Worker with server-only DB bindings; then exercise failover and failback tests before routing production writes.
 
-## 2026-12-15 — Prisma standby: guarded schema bootstrap added
+## 2026-12-15 — retired third-party database standby: guarded schema bootstrap added
 
-- Branch: `infra/prisma-standby`; commit: `2af44cb9c9c68d135b5ba6bb74992c8fefd22b13`.
-- Added `.github/workflows/prisma-schema-bootstrap.yml`, manual-only and protected by the exact confirmation input `BOOTSTRAP_PRISMA_SCHEMA`.
-- Workflow verifies Neon and Prisma direct PostgreSQL connectivity without logging credentials, exports Neon public schema excluding the three repair-only backup tables, applies it to Prisma, then checks core tables and a minimum table count.
-- This step does NOT copy production rows, change app routing, or activate failover. Do not run until schema export compatibility is reviewed; PostgreSQL schema objects may require extension/role adjustments on Prisma.
+- Branch: `infra/retired third-party database-standby`; commit: `2af44cb9c9c68d135b5ba6bb74992c8fefd22b13`.
+- Added `.github/workflows/retired third-party database-schema-bootstrap.yml`, manual-only and protected by the exact confirmation input `BOOTSTRAP_retired third-party database_SCHEMA`.
+- Workflow verifies Neon and retired third-party database direct PostgreSQL connectivity without logging credentials, exports Neon public schema excluding the three repair-only backup tables, applies it to retired third-party database, then checks core tables and a minimum table count.
+- This step does NOT copy production rows, change app routing, or activate failover. Do not run until schema export compatibility is reviewed; PostgreSQL schema objects may require extension/role adjustments on retired third-party database.
 - Next: inspect the workflow's first run and fix any unsupported schema objects; then implement data replication with conflict/pending-write protection and server-side Cloudflare gateway routing.
-- Test status: workflow created; not run; Prisma remains unactivated.
+- Test status: workflow created; not run; retired third-party database remains unactivated.
 
 ## 2026-12-15 22:32 (Africa/Nairobi) — Merged hermetic mobile-shell browser test
 
@@ -1309,51 +1330,66 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Latest verification after wiring: Supabase anonymous-role privileges are correct (`storefront_products` view + categories readable; base products table denied). The first GitHub sync attempt exposed two setup blockers: the script URL-trim regex was corrected in commit `081b15b`, and the repo currently has no `SUPABASE_SERVICE_ROLE_KEY` secret (Actions log showed it empty). Add that secret before the hourly data-mirroring job can pass. The browser fallback does not need that secret.
 
 
-## 2026-12-16 — Clean Prisma standby bootstrap retargeted
+## 2026-12-16 — Clean retired third-party database standby bootstrap retargeted
 
-- User added GitHub Actions secret `PRISMA_STANDBY_DIRECT_URL` for the dedicated connection `Stermont GitHub Actions standby direct` on database `db_e8ggytrcv5uj1nr6g4cx6jp9` (project `Stermont standby clean bootstrap`, Frankfurt). Secret presence/value cannot be inspected through the GitHub integration.
-- Existing partial database `excited-cobalt-auroch` and secret `PRISMA_DIRECT_URL` are deliberately left untouched.
-- Updated bootstrap workflow on branch `wip-prisma-clean-standby-bootstrap` to target only `PRISMA_STANDBY_DIRECT_URL`, require the target to have zero public base tables before import, and remove Supabase-specific `CREATE POLICY` statements that refer to unavailable Supabase roles. Table RLS flags and schema objects are retained; Prisma access must remain server-side only and application authorization must be implemented in the gateway.
-- Bootstrap remains schema-only: no data replication, no routing change, no production failover. Do not activate Prisma until data sync, gateway, checkout/admin tests and failover/failback checks pass.
-- Next: validate YAML and inspect the diff, open PR, wait for checks and merge; then manually dispatch `.github/workflows/prisma-schema-bootstrap.yml` with `BOOTSTRAP_PRISMA_SCHEMA`. If policies are needed for app semantics, recreate an appropriate Prisma-compatible authorization model rather than adding fake Supabase roles.
+- User added GitHub Actions secret `retired third-party database_STANDBY_DIRECT_URL` for the dedicated connection `Stermont GitHub Actions standby direct` on database `db_e8ggytrcv5uj1nr6g4cx6jp9` (project `Stermont standby clean bootstrap`, Frankfurt). Secret presence/value cannot be inspected through the GitHub integration.
+- Existing partial database `excited-cobalt-auroch` and secret `retired third-party database_DIRECT_URL` are deliberately left untouched.
+- Updated bootstrap workflow on branch `wip-retired third-party database-clean-standby-bootstrap` to target only `retired third-party database_STANDBY_DIRECT_URL`, require the target to have zero public base tables before import, and remove Supabase-specific `CREATE POLICY` statements that refer to unavailable Supabase roles. Table RLS flags and schema objects are retained; retired third-party database access must remain server-side only and application authorization must be implemented in the gateway.
+- Bootstrap remains schema-only: no data replication, no routing change, no production failover. Do not activate retired third-party database until data sync, gateway, checkout/admin tests and failover/failback checks pass.
+- Next: validate YAML and inspect the diff, open PR, wait for checks and merge; then manually dispatch `.github/workflows/retired third-party database-schema-bootstrap.yml` with `BOOTSTRAP_retired third-party database_SCHEMA`. If policies are needed for app semantics, recreate an appropriate retired third-party database-compatible authorization model rather than adding fake Supabase roles.
 
 
-## 2026-12-16 — Prisma clean standby bootstrap workflow merged
+## 2026-12-16 — retired third-party database clean standby bootstrap workflow merged
 
 - PR #1790 merged to `main` as `48c29899e20fca8c793aae619af369696013bd59`.
 - GitHub workflow validation check passed (run `49653702056`): every workflow file parsed and defined a trigger and jobs.
-- Bootstrap now targets `PRISMA_STANDBY_DIRECT_URL`; the old `PRISMA_DIRECT_URL` and partial Prisma database remain untouched. It refuses to import unless the clean target has zero public base tables.
-- Schema export remains schema-only and excludes the three named repair backups. Supabase-role `CREATE POLICY` statements are filtered because those roles do not exist on Prisma; RLS-enabled flags remain. This assumes all Prisma access is private/server-side and a future gateway enforces application authorization.
+- Bootstrap now targets `retired third-party database_STANDBY_DIRECT_URL`; the old `retired third-party database_DIRECT_URL` and partial retired third-party database database remain untouched. It refuses to import unless the clean target has zero public base tables.
+- Schema export remains schema-only and excludes the three named repair backups. Supabase-role `CREATE POLICY` statements are filtered because those roles do not exist on retired third-party database; RLS-enabled flags remain. This assumes all retired third-party database access is private/server-side and a future gateway enforces application authorization.
 - No data rows have been copied, no app routing changed, and no production failover is active.
-- Next exact action: manually run GitHub Actions workflow `Bootstrap Prisma standby schema` on `main` with input `confirm=BOOTSTRAP_PRISMA_SCHEMA`; inspect every job step and table verification. Then implement and test full Prisma-native replication and the Cloudflare server-side gateway before routing traffic.
+- Next exact action: manually run GitHub Actions workflow `Bootstrap retired third-party database standby schema` on `main` with input `confirm=BOOTSTRAP_retired third-party database_SCHEMA`; inspect every job step and table verification. Then implement and test full retired third-party database-native replication and the Cloudflare server-side gateway before routing traffic.
 
 
-## 2026-12-16 — Prisma initial data bootstrap workflow (in progress)
+## 2026-12-16 — retired third-party database initial data bootstrap workflow (in progress)
 
-- Branch: `wip/prisma-initial-data-bootstrap`; workflow commit: `d196829dafb5c3ad4287698610bc51533f49b6a8`.
-- Added `.github/workflows/prisma-data-bootstrap.yml`, manual-only with exact confirmation `COPY_STERMONT_DATA_TO_PRISMA`. It uses `NEON_DATABASE_URL` and the private `PRISMA_STANDBY_DIRECT_URL` GitHub Actions secret; it never prints credentials.
+- Branch: `wip/retired third-party database-initial-data-bootstrap`; workflow commit: `d196829dafb5c3ad4287698610bc51533f49b6a8`.
+- Added `.github/workflows/retired third-party database-data-bootstrap.yml`, manual-only with exact confirmation `COPY_STERMONT_DATA_TO_retired third-party database`. It uses `NEON_DATABASE_URL` and the private `retired third-party database_STANDBY_DIRECT_URL` GitHub Actions secret; it never prints credentials.
 - Before export it compares source/target public base-table names, requires every target table to be empty, requires the direct role to own all target tables, and refuses FORCE ROW LEVEL SECURITY tables. It excludes the three repair-only backup tables.
 - It creates a data-only snapshot using INSERT statements (not COPY), restores in one transaction, and compares exact row counts table-by-table. It does not grant app permissions, create policies, schedule replication, or change production routing.
 - Important: this workflow has not been run. The earlier schema bootstrap status conflicts with this handoff's previous “schema not found” note; the data workflow's preflight will establish whether schema and credentials are actually ready.
 - Next: review/merge the PR; run the manual workflow only after schema preflight is confirmed; then implement secure role/policy design and recurring replication with failover-write reconciliation. Never edit `.github/workflows/product-pages.yml`.
 
 
-## 2026-12-16 — Prisma initial data restore trigger fix (in progress)
+## 2026-12-16 — retired third-party database initial data restore trigger fix (in progress)
 
 - Failure analysis: the first data bootstrap rolled back when the live products_posting_rules BEFORE INSERT trigger rejected legacy products with missing/non-positive baseline costs. Neon currently has 1,008 products; 134 have no positive cost. No source data was modified.
-- Correct fix: change only the one-time snapshot restore to temporarily disable user-defined triggers on the empty Prisma target tables inside the same transaction, load the historical snapshot unchanged, then re-enable those triggers before commit. PostgreSQL internal constraint triggers (including foreign-key enforcement) remain enabled; CHECK/UNIQUE constraints and exact row-count checks remain active. If restore fails, the transaction rolls back and trigger states revert automatically.
+- Correct fix: change only the one-time snapshot restore to temporarily disable user-defined triggers on the empty retired third-party database target tables inside the same transaction, load the historical snapshot unchanged, then re-enable those triggers before commit. PostgreSQL internal constraint triggers (including foreign-key enforcement) remain enabled; CHECK/UNIQUE constraints and exact row-count checks remain active. If restore fails, the transaction rolls back and trigger states revert automatically.
 - Added a post-restore guard that fails if any public user trigger remains disabled. No product costs are fabricated or changed; no live publishing trigger is altered in Neon.
-- Branch: fix/prisma-data-bootstrap-trigger-safe. Next: inspect workflow diff, run workflow validation/CI, merge, verify the previous failed transaction left Prisma empty, then dispatch the corrected one-time data bootstrap.
-- Production routing remains Neon → Supabase; Prisma is not active as a fallback. product-pages.yml and generated pages remain untouched.
+- Branch: fix/retired third-party database-data-bootstrap-trigger-safe. Next: inspect workflow diff, run workflow validation/CI, merge, verify the previous failed transaction left retired third-party database empty, then dispatch the corrected one-time data bootstrap.
+- Production routing remains Neon → Supabase; retired third-party database is not active as a fallback. product-pages.yml and generated pages remain untouched.
 
 
-## 2026-12-16 — Prisma tertiary gateway deployment and checkout replay repair
+## 2026-12-16 — retired third-party database tertiary gateway deployment and checkout replay repair
 
-- Merged PR #1801 as commit `4b95222c00ef03e84e9e095c99b0a496d0f98d05`. The Prisma gateway now treats a duplicate order reference or already-used payment code as a successful retry only when the existing order matches the original customer, payment, delivery, voucher and cart details. Verified replays do not create a second outbox row.
+- Merged PR #1801 as commit `4b95222c00ef03e84e9e095c99b0a496d0f98d05`. The retired third-party database gateway now treats a duplicate order reference or already-used payment code as a successful retry only when the existing order matches the original customer, payment, delivery, voucher and cart details. Verified replays do not create a second outbox row.
 - Post-merge validation run [49760983938](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49760983938) succeeded.
-- Deployment run [49760984084](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49760984084) succeeded. The workflow ran the initial Neon → Prisma catalogue and operational sync, deployed the Cloudflare Worker/Hyperdrive, and passed its live health, catalogue, category, delivery-fee, tracking and invalid-checkout smoke checks.
-- Prisma currently mirrors catalogue tables plus sellers, product variants, delivery fees, vouchers, orders and order events. Neon and Prisma schema introspection shows matching columns for the 31 inspected operational/admin tables; three Neon repair-backup tables are intentionally absent from Prisma, and Prisma has its additional `prisma_failover_outbox`.
-- Production browser fallback is already wired for storefront catalogue reads, delivery-fee reads, guest checkout and customer order tracking in the order Neon → Supabase → Prisma.
-- Important remaining gaps: recurring Prisma replication does not yet cover all Supabase-mirrored reporting/admin tables (including sales, stock restocks, loss logs, expenses, payment settings, M-Pesa payment records, quotations, messages, reviews, and admin audit history); admin mutation/authentication failover is not complete; and no controlled full outage/recovery/failback test has yet proven the complete chain. The current Supabase emergency orders admin is itself limited and does not record sales or deduct stock.
-- A read-only Prisma SQL inspection of the actual target routines and row counts is pending owner approval in Prisma Console. Do not claim full Supabase equivalence or complete production failover until that inspection, expanded replication/write paths, admin security, payment handling scope, and end-to-end failback tests are complete.
+- Deployment run [49760984084](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49760984084) succeeded. The workflow ran the initial Neon → retired third-party database catalogue and operational sync, deployed the Cloudflare Worker/Hyperdrive, and passed its live health, catalogue, category, delivery-fee, tracking and invalid-checkout smoke checks.
+- retired third-party database currently mirrors catalogue tables plus sellers, product variants, delivery fees, vouchers, orders and order events. Neon and retired third-party database schema introspection shows matching columns for the 31 inspected operational/admin tables; three Neon repair-backup tables are intentionally absent from retired third-party database, and retired third-party database has its additional `retired third-party database_failover_outbox`.
+- Production browser fallback is already wired for storefront catalogue reads, delivery-fee reads, guest checkout and customer order tracking in the order Neon → Supabase → retired third-party database.
+- Important remaining gaps: recurring retired third-party database replication does not yet cover all Supabase-mirrored reporting/admin tables (including sales, stock restocks, loss logs, expenses, payment settings, M-Pesa payment records, quotations, messages, reviews, and admin audit history); admin mutation/authentication failover is not complete; and no controlled full outage/recovery/failback test has yet proven the complete chain. The current Supabase emergency orders admin is itself limited and does not record sales or deduct stock.
+- A read-only retired third-party database SQL inspection of the actual target routines and row counts is pending owner approval in retired third-party database Console. Do not claim full Supabase equivalence or complete production failover until that inspection, expanded replication/write paths, admin security, payment handling scope, and end-to-end failback tests are complete.
 - Preserve manual M-Pesa Paybill `0748888230`, ImageKit URLs, and all generated-page/workflow safety rules. Do not edit `.github/workflows/product-pages.yml`.
+
+**WAL retention configuration audit (2026-12-16):**
+- Neon `pg_settings`: `wal_level=logical`, `max_replication_slots=10`, `max_wal_senders=10`, `max_slot_wal_keep_size=-1 MB` (source `default`).
+- Aiven `pg_settings`: `wal_level=logical`, `max_replication_slots=20`, `max_wal_senders=20`, `max_slot_wal_keep_size=-1 MB` (source `configuration file`).
+- Aiven documents `pg.max_slot_wal_keep_size` as a configurable advanced parameter, range -1 to 2,147,483,647 MB; changing it can require a service restart. Current setting -1 means unlimited slot WAL retention. See https://aiven.io/docs/products/postgresql/reference/advanced-params.
+- A cap is a tradeoff: if the slot exceeds the configured limit, PostgreSQL may remove WAL needed by the subscriber, invalidating the slot and requiring replica resynchronization/reinitialization. It protects disk at the expense of replication continuity. No cap was changed in this audit.
+- Neon reports the current parameter as -1 with source `default`; this SQL inspection does not establish that Neon exposes it as a user-configurable setting. Do not claim it is adjustable on Neon without provider confirmation.
+- The six-hour monitor uses warning at 256 MiB and critical failure at 512 MiB retained WAL. It does not replace a server-side WAL cap.
+
+**Supabase failover/reconciliation audit (2026-12-16):**
+- Supabase project `wuuufrmsngawrmgxzlfm` has active cron jobs: `failover-orders-push` every 5 minutes, `failover-order-edits-push` every 5 minutes, `failover-actions-push` every 5 minutes, and daily `failover-catalog-pull`.
+- Latest recorded run for each job succeeded; no failures were recorded in the preceding 24 hours.
+- Live queue counts: pending orders 0; pending order edits 0; pending order events 0; pending failover outbox actions 0; failed outbox actions 0; pending admin audit rows 0.
+- Existing functions `push_order_edits_to_neon(true)` and `push_failover_actions_to_neon(true)` support dry-run SQL generation. `push_orders_to_neon()` has no dry-run mode. It uses `ON CONFLICT DO NOTHING` and marks a duplicate as synced with `neon_sync_error`; any non-null error requires explicit order/payment conflict reconciliation.
+- Added `docs/AIVEN-FAILOVER-FAILBACK-RUNBOOK.md` with a ten-step operational procedure, queue preflight, dry-run instructions, sequence-advance plan and recovery safeguards. This is a runbook, not proof of a completed outage simulation.
