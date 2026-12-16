@@ -1,3 +1,10 @@
+## 2026-12-16 — Hyperdrive deployment automation added
+
+- Added `prisma-gateway/scripts/deploy-worker.mjs` and `.github/workflows/prisma-gateway-deploy.yml`. On merge to main, CI reads the protected Prisma standby URL and Cloudflare API token, creates the named Hyperdrive if absent, writes its generated ID only into an ephemeral CI Wrangler config, and deploys the Worker.
+- No credentials or Hyperdrive IDs are committed. Hyperdrive cache is disabled. Workflow runs the gateway tests before provisioning/deploying.
+- Deployment needs Cloudflare token scopes Workers Scripts:Edit and Hyperdrive:Edit. The Cloudflare account currently has no Hyperdrive or Worker. The deployed endpoint should be `https://stermont-prisma-gateway.stermontarcade.workers.dev` after a successful workflow.
+- The browser is not yet configured to call Prisma. Wait for Worker health and initial Neon → Prisma catalogue replication to pass before adding it as the third read fallback.
+
 ## 2026-12-16 — Prisma catalogue replication added (not yet run)
 
 - Added `prisma-gateway/scripts/sync-catalog.mjs` and `.github/workflows/prisma-catalog-sync.yml` for Neon → Prisma replication of the full `public.categories` and `public.products` rows. Triggers: every 15 minutes, existing `catalog-changed` repository dispatch, and manual.
