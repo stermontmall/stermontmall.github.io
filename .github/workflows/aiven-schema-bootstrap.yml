@@ -43,8 +43,13 @@ jobs:
           set -euo pipefail
           pg_dump "$NEON_DATABASE_URL" --schema-only --schema=public --no-owner --no-privileges --no-comments > /tmp/neon-public-schema.sql
 
+          # The Neon public schema has Supabase/Neon roles that do not exist on Aiven.
+          # Keep RLS enabled, but omit policies; Aiven access will be private to the trusted gateway.
+          # Also omit CREATE SCHEMA public because Aiven's database already owns that schema.
+          sed -E -i '/^CREATE SCHEMA public;$/d; /^CREATE POLICY /d; /^ALTER POLICY /d; /^DROP POLICY /d' /tmp/neon-public-schema.sql
+
           # Reject Neon-only JWT binaries or privileged role/ACL statements.
-          if grep -Eiq 'pg_session_jwt|CREATE ROLE|ALTER ROLE|GRANT |REVOKE ' /tmp/neon-public-schema.sql; then
+          if grep -Eiq 'pg_session_jwt|CREATE ROLE|ALTER ROLE|GRANT |REVOKE |^CREATE POLICY |^ALTER POLICY ' /tmp/neon-public-schema.sql; then
             echo "Schema export contains Neon-specific or privileged statements; refusing import."
             exit 1
           fi
@@ -56,6 +61,7 @@ jobs:
             exit 1
           fi
 
+          # RLS remains enabled with no imported policies, so non-owner access is denied.
           # The gateway must validate Supabase JWTs before setting request.jwt.claims.
           # Missing claims resolve to NULL (fail closed), not an elevated identity.
           cat > /tmp/aiven-schema.sql <<'SQL'
@@ -74,6 +80,7 @@ jobs:
           psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f /tmp/aiven-schema.sql
 
           psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT count(*) AS public_base_tables FROM pg_tables WHERE schemaname = 'public'"
+          psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT count(*) AS rls_enabled_tables FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p') AND c.relrowsecurity"
           psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regprocedure('auth.user_id()') AS jwt_compatibility_helper"
           BASH
 
