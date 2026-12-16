@@ -1,0 +1,68 @@
+import { writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+
+const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+const apiToken = process.env.CF_API_TOKEN;
+const connectionString = process.env.PRISMA_STANDBY_DIRECT_URL;
+if (!accountId || !apiToken || !connectionString) {
+  throw new Error("Cloudflare account/token and Prisma standby connection secrets are required");
+}
+
+const parsed = new URL(connectionString);
+if (!["postgres:", "postgresql:"].includes(parsed.protocol)) throw new Error("Prisma standby URL must use PostgreSQL");
+const database = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
+const origin = {
+  scheme: "postgresql",
+  host: parsed.hostname,
+  port: Number(parsed.port || 5432),
+  database,
+  user: decodeURIComponent(parsed.username),
+  password: decodeURIComponent(parsed.password)
+};
+if (!origin.host || !database || !origin.user || !origin.password || !Number.isInteger(origin.port)) {
+  throw new Error("Prisma standby URL is missing a required PostgreSQL connection component");
+}
+
+const api = async (method, path, body) => {
+  const response = await fetch("https://api.cloudflare.com/client/v4" + path, {
+    method,
+    headers: { Authorization: "Bearer " + apiToken, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const payload = await response.json();
+  if (!response.ok || !payload.success) {
+    const messages = (payload.errors || []).map(error => error.message).join("; ");
+    throw new Error("Cloudflare API " + method + " failed (" + response.status + "): " + (messages || "request rejected"));
+  }
+  return payload.result;
+};
+
+const basePath = "/accounts/" + accountId + "/hyperdrive/configs";
+const configs = await api("GET", basePath + "?per_page=100");
+let hyperdrive = configs.find(item => item.name === "stermont-prisma-gateway");
+if (!hyperdrive) {
+  hyperdrive = await api("POST", basePath, {
+    name: "stermont-prisma-gateway",
+    origin,
+    caching: { disabled: true },
+    mtls: { sslmode: "require" },
+    origin_connection_limit: 5
+  });
+}
+if (!hyperdrive?.id) throw new Error("Cloudflare did not return a Hyperdrive ID");
+
+const config = {
+  name: "stermont-prisma-gateway",
+  main: "src/index.js",
+  compatibility_date: "2026-12-16",
+  compatibility_flags: ["nodejs_compat"],
+  workers_dev: true,
+  observability: { enabled: true },
+  hyperdrive: [{ binding: "HYPERDRIVE", id: hyperdrive.id }]
+};
+await writeFile("wrangler.deploy.jsonc", JSON.stringify(config, null, 2) + "\n", { mode: 0o600 });
+process.stdout.write("Hyperdrive is configured; deploying the Prisma storefront gateway.\n");
+execFileSync("npx", ["wrangler", "deploy", "--config", "wrangler.deploy.jsonc"], {
+  stdio: "inherit",
+  env: { ...process.env, CLOUDFLARE_API_TOKEN: apiToken, CLOUDFLARE_ACCOUNT_ID: accountId }
+});
