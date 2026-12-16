@@ -414,4 +414,51 @@ REVOKE ALL ON FUNCTION public.mpesa_stk_record_start(text,text,text,integer,text
 REVOKE ALL ON FUNCTION public.mpesa_stk_status_worker(text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_worker_authorize(text,text,text,integer) FROM PUBLIC;
 
+
+-- Keep inactive historical/audit rows out of the active catalogue duplicate
+-- check. Preserve the existing Version 8 normalization and explicit variant
+-- escape hatch. This runs before INSERT conflict handling, so it must also
+-- permit an idempotent insert/upsert of an already-existing row.
+CREATE OR REPLACE FUNCTION public.products_near_duplicate_guard()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  dup text;
+BEGIN
+  IF coalesce(NEW.attributes->>'slug_variant_ok','') = 'true' THEN
+    RETURN NEW;
+  END IF;
+
+  -- Inactive rows are retained as audit/history and must sync without being
+  -- blocked by the active-catalogue duplicate rule.
+  IF NEW.active IS NOT TRUE THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT x.slug
+    INTO dup
+    FROM public.products x
+   WHERE x.id <> NEW.id
+     AND x.active IS TRUE
+     AND (
+       public.slug_norm_key(x.slug) = public.slug_norm_key(NEW.slug)
+       OR (
+         public.name_norm_key(NEW.name) <> ''
+         AND public.name_norm_key(x.name) = public.name_norm_key(NEW.name)
+       )
+     )
+   LIMIT 1;
+
+  IF dup IS NOT NULL THEN
+    RAISE EXCEPTION
+      'Near-duplicate of existing product slug "%". Skip it (Version 8: never create the same product or pack size twice). If it is genuinely a different product, set attributes.slug_variant_ok=true and attributes.slug_variant_reason.',
+      dup;
+  END IF;
+
+  RETURN NEW;
+END
+$function$;
+
 COMMIT;
