@@ -271,7 +271,7 @@ textarea{min-height:88px;resize:vertical}
 <div class="pay till">
 <span class="pay-label">M-PESA · SECURE STK PUSH</span>
 <div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Paying STERMONT ARCADE · Buy Goods Till 7404546</span></div>
-<p class="pay-note">When you place the order, we will send an M-PESA payment prompt to your phone. Check the amount and recipient before entering your M-PESA PIN. Never share your PIN or one-time password.</p>
+<p class="pay-note">When you place the order, we will send an M-PESA payment prompt to your phone. Check the amount and recipient before entering your M-PESA PIN. Never share your PIN or one-time password. If you cannot receive an STK prompt, contact Stermont for assistance with M-PESA Buy Goods and Services to Till 7404546.</p>
 <div id="stk-state" class="hint" aria-live="polite">Your phone must be available to receive the payment prompt.</div>
 </div>
 </section>
@@ -368,7 +368,7 @@ function setBtn(text,busy){$('btnlabel').textContent=text;$('submit').classList.
 
 function progress(){
  const del=method()==='delivery';
- const checks=[$('name').value.trim().length>=2&&/^\\+254[17]\\d{8}$/.test(phone()),!del||(!!$('county').value&&$('address').value.trim().length>2),total()>0];
+ const checks=[$('name').value.trim().length>=2&&/^\+254[17]\d{8}$/.test(phone()),!del||(!!$('county').value&&$('address').value.trim().length>2),total()>0];
  const active=checks.indexOf(false);
  document.querySelectorAll('.step').forEach((el,i)=>{el.classList.toggle('done',checks[i]);el.classList.toggle('active',i===active)});
 }
@@ -494,7 +494,7 @@ $('form').addEventListener('submit',async e=>{
  if(pendingOrder&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(!clean.length){fail('Your cart is empty. Return to the shop.');return}
  const name=$('name').value.trim(),ph=phone(),county=$('county').value,delivery=method()==='delivery',amount=Math.round(total());
- if(name.length<2||!/^\\+254[17]\\d{8}$/.test(ph)){fail('Enter your full name and a valid Kenyan phone number.',name.length<2?$('name'):$('phone'));return}
+ if(name.length<2||!/^\+254[17]\d{8}$/.test(ph)){fail('Enter your full name and a valid Kenyan phone number.',name.length<2?$('name'):$('phone'));return}
  if(delivery&&(!county||!$('address').value.trim())){fail('Enter your county and delivery address.',!county?$('county'):$('address'));return}
  if(delivery&&!rowOf(county)){fail('Choose your county from the list so the delivery fee can be added.',$('county'));return}
  if(!Number.isSafeInteger(amount)||amount<1){fail('Your order total is invalid. Please refresh your cart.');return}
