@@ -541,6 +541,16 @@ with sync_playwright() as p:
     p12.locator('#bottom-nav [data-tab="deals"]').click(); p12.reload(); p12.wait_for_selector('#deals-grid .card[data-id]', timeout=10000)
     check('reload on Deals stays on Deals and the badge stays cleared', p12.locator('#bottom-nav [data-tab="deals"][aria-current="page"]').count() == 1 and p12.locator('#bottom-nav [data-badge="deals"]').is_hidden())
     check('no page errors while reloading on tabs', not e12, e12[:3])
+    # Home is an explicit reset action: it clears a previously selected category and stale tab state.
+    p12.locator('#bottom-nav [data-tab="home"]').click()
+    p12.locator('#chips [data-chip="home-living"]').click()
+    p12.wait_for_function("document.querySelector('#grid-title').textContent === 'Home & Living'", timeout=10000)
+    p12.locator('.sa-brand').click()
+    p12.wait_for_function("document.querySelector('#view-home').hidden === false && document.querySelector('#grid-title').textContent === 'Recommended for you'", timeout=10000)
+    check('brand Home returns to the clean For you landing page and root URL', p12.url == URL and p12.locator('#bottom-nav [data-tab="home"][aria-current="page"]').count() == 1 and p12.locator('#chips-wrap').is_visible(), p12.url)
+    p12.reload(); p12.wait_for_selector('#grid .card[data-id]', timeout=15000)
+    check('refresh after Home stays on Home instead of restoring a stale tab/category', p12.locator('#view-home').is_visible() and p12.locator('#bottom-nav [data-tab="home"][aria-current="page"]').count() == 1 and p12.locator('#grid-title').inner_text() == 'Recommended for you' and p12.url == URL, p12.url)
+    check('no page errors after Home navigation and refresh', not e12, e12[:3])
     c12.close()
 
     # ---- the shell is now the home page (/): SEO head, handoff to the proven checkout, redirects ----

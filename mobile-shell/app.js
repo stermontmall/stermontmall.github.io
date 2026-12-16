@@ -563,7 +563,25 @@ function showTab(tab) {
   syncProductMeta();   // the category address belongs to the Home tab only
   window.scrollTo(0, scrollPos[tab] || 0);
 }
+function goHome() {
+  closeAllThen(() => {
+    // Home always means the clean For you landing page, not the last saved category/search.
+    store.set({ q: '', chip: 'all', sub: '', filters: { sort: 'rec', min: 0, max: 0, disc: false } });
+    const search = $('#search'); if (search) search.value = '';
+    try {
+      sessionStorage.setItem('shell.activeTab', 'home');
+      sessionStorage.removeItem('shell.activeCat');
+    } catch {}
+    scrollPos.home = 0;
+    history.replaceState({ tab: 'home', stack: [] }, '', '/');
+    showTab('home');
+    scrollPos.home = 0;
+    refreshGrid();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
 function goTab(tab) {
+  if (tab === 'home') return goHome();
   closeAllThen(() => {
     const cur = store.get().tab;
     if (tab === cur) return window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1419,6 +1437,7 @@ function toast(msg) {
 document.addEventListener('click', e => {
   const t = e.target;
   let el;
+  if ((el = t.closest('[data-home]'))) { e.preventDefault(); return goHome(); }
   if ((el = t.closest('[data-tab]'))) return goTab(el.dataset.tab);
   if ((el = t.closest('[data-open]'))) { opener = el; if (el.dataset.open === 'sheet-filters') { draftSort = store.get().filters.sort; syncFilterUI(); } return openOverlay(el.dataset.open); }
   if ((el = t.closest('[data-close]'))) return closeTop();
