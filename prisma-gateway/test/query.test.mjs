@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildProductsQuery, buildCategoriesQuery } from "../src/query.js";
+import { buildProductsQuery, buildCategoriesQuery, buildDeliveryFeesQuery, buildRpcStatement } from "../src/query.js";
 
 test("product query exposes only the storefront allowlist", () => {
   const q = buildProductsQuery(new URLSearchParams("select=id,slug,name,stock,images&order=id.asc&limit=1000&offset=0"));
@@ -38,4 +38,33 @@ test("category query is active-only and uses safe columns", () => {
 test("inactive categories and unbounded pagination are rejected", () => {
   assert.throws(() => buildCategoriesQuery(new URLSearchParams("active=eq.false")));
   assert.throws(() => buildCategoriesQuery(new URLSearchParams("limit=50000")));
+});
+
+
+test("delivery-fee query is active-only and allowlisted", () => {
+  const q = buildDeliveryFeesQuery(new URLSearchParams("select=county,region,fee,eta,sort&active=eq.true&order=sort.asc"));
+  assert.match(q.text, /FROM public.delivery_fees WHERE active = TRUE/);
+  assert.deepEqual(q.values, [1000, 0]);
+  assert.throws(() => buildDeliveryFeesQuery(new URLSearchParams("select=county,cost")));
+  assert.throws(() => buildDeliveryFeesQuery(new URLSearchParams("active=eq.false")));
+});
+
+test("checkout RPC uses parameterized arguments and validates cart bounds", () => {
+  const body = { p_ref: "STM-ABCDEFGH", p_customer_name: "Test Customer", p_phone: "+254712345678",
+    p_email: null, p_method: "pickup", p_county: null, p_address: null, p_notes: null,
+    p_items: [{ product_id: "STM-0001", qty: 2 }], p_pay_code: "ABCD1234", p_pay_amount: 2000, p_voucher_code: null };
+  const q = buildRpcStatement("/rpc/create_guest_order", body);
+  assert.match(q.text, /public\.create_guest_order/);
+  assert.doesNotMatch(q.text, /STM-ABCDEFGH|Test Customer|ABCD1234/);
+  assert.equal(q.values[0], body.p_ref);
+  assert.equal(JSON.parse(q.values[8])[0].product_id, "STM-0001");
+  assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, p_items: [] }));
+  assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, extra_sql: "DROP TABLE orders" }));
+});
+
+test("tracking RPC accepts only reference and phone and parameterizes both", () => {
+  const q = buildRpcStatement("/rpc/track_order", { p_ref: "STM-ABCDEFGH", p_phone: "0712345678" });
+  assert.match(q.text, /public\.track_order/);
+  assert.deepEqual(q.values, ["STM-ABCDEFGH", "0712345678"]);
+  assert.throws(() => buildRpcStatement("/rpc/track_order", { p_ref: "x", p_phone: "y", sql: "drop" }));
 });
