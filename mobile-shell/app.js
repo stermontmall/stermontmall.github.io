@@ -575,6 +575,7 @@ function goHome() {
     scrollPos.home = 0;
     history.replaceState({ tab: 'home', stack: [] }, '', '/');
     showTab('home');
+    scrollPos.home = 0;
     refreshGrid();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
