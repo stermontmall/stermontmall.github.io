@@ -5,7 +5,12 @@ on:
   pull_request:
     paths:
       - 'prisma-gateway/**'
+      - 'mobile-shell/app.js'
       - '.github/workflows/prisma-gateway.yml'
+      - '.github/workflows/prisma-catalog-sync.yml'
+      - '.github/workflows/prisma-gateway-deploy.yml'
+      - 'PRISMA-POSTGRES-ACCESS.md'
+      - 'HANDOFF-live.md'
   push:
     branches: [main]
     paths:
