@@ -508,6 +508,7 @@ $('form').addEventListener('submit',async e=>{
    if(!order.ok)throw new Error(order.reason||'We could not create your order.');
    if(Number(order.subtotal)!==amount)throw new Error('The server total differs from the checkout total. Please refresh and try again.');
    pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null};
+   window.STM_ORDER_DATA_SOURCE='supabase';
   }
   setBtn('Sending M-PESA prompt…',true);
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
