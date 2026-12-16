@@ -15,7 +15,7 @@ function selectedColumns(raw, allowed, fallback) {
 }
 function pageNumber(raw, fallback, max) {
   if (raw === null) return fallback;
-  if (!/^\\d+$/.test(raw)) throw new Error("Invalid pagination value");
+  if (!/^\d+$/.test(raw)) throw new Error("Invalid pagination value");
   const value = Number(raw);
   if (!Number.isSafeInteger(value) || value < 0 || value > max) throw new Error("Pagination value out of range");
   return value;
@@ -40,7 +40,7 @@ export function buildProductsQuery(params) {
   }
   const orFilter = params.get("or");
   if (orFilter !== null) {
-    const match = /^\\(slug\\.eq\\.([A-Za-z0-9._%~-]{1,160}),id\\.eq\\.([A-Za-z0-9._%~-]{1,160})\\)$/.exec(orFilter);
+    const match = /^\(slug\.eq\.([A-Za-z0-9._%~-]{1,160}),id\.eq\.([A-Za-z0-9._%~-]{1,160})\)$/.exec(orFilter);
     if (!match) throw new Error("Unsupported OR filter");
     values.push(match[1], match[2]); where.push("(slug = $" + (values.length - 1) + " OR id::text = $" + values.length + ")");
   }
