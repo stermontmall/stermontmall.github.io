@@ -69,7 +69,8 @@ function connectionConfig(value) {
   url.searchParams.delete("sslmode");
   return {
     connectionString: url.toString(),
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: false },
+    application_name: "stermont-supabase-replication"
   };
 }
 function stable(value) {

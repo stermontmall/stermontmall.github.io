@@ -118,6 +118,8 @@ jobs:
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
             --file=aiven-payment-gateway/sql/tests/002-products-near-duplicate-guard.sql
+          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
+            --file=aiven-payment-gateway/sql/tests/003-products-replication-preserves-source.sql
       - name: Incrementally sync Supabase into Aiven and reconcile Aiven writes back
         env:
           SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
