@@ -136,7 +136,7 @@ const MISSING_LEGACY_PRODUCT_PHOTO = /(?:acetochlor-50-ec-herbicide-1-litre|jade
 const byAgeThenId = (a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
 const fixProducts = list => list.map(p => ({ ...p, images: (Array.isArray(p.images) ? p.images : []).filter(u => typeof u === 'string' && !MISSING_LEGACY_PRODUCT_PHOTO.test(u)).map(fixImg) })).sort(byAgeThenId);
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\\/$/, '');
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
 const SUPABASE_REST = SUPABASE_URL + '/rest/v1/';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function getSlugHistory() {
