@@ -35,6 +35,7 @@ assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.inc
 assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
 assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
+assert.ok(script.includes("STK_API+'/stk-query'") && script.includes("query.paid===true"), 'a 1037 timeout must query the same CheckoutRequestID before offering another prompt and must honor verified late success');
 assert.ok(script.includes("sessionStorage.setItem(stkPushAttemptKey,'1')") && script.includes("sessionStorage.getItem(stkPushAttemptKey)==='1'"), 'an ambiguous STK request must never be sent a second time, including after reload');
 assert.ok(script.includes("sessionStorage.setItem('stm.checkout.order'") && script.includes("sessionStorage.removeItem('stm.checkout.order')"), 'a created order and its checkout ID must survive a page reload without creating a duplicate order');
 assert.ok(html.includes('#wa-float,#wa-float-2,[id^="wa-float"]{display:none!important;visibility:hidden!important;pointer-events:none!important}'), 'all floating WhatsApp controls must be hidden on checkout so they cannot cover the sticky payment bar');
