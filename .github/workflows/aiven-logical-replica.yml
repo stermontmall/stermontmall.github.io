@@ -185,9 +185,18 @@ jobs:
             fi
             sleep 10
           done
+          expected_tables="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')")"
+          subscription_enabled="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_subscription WHERE subname='stermont_neon_to_aiven' AND subenabled")"
+          subscription_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel")"
+          ready_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel WHERE srsubstate='r'")"
+          test "$subscription_enabled" = "1"
+          test "$subscription_tables" = "$expected_tables"
+          test "$ready_tables" = "$expected_tables"
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c \
             "SELECT subname, pid, received_lsn, latest_end_lsn FROM pg_stat_subscription"
-          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c \
-            "SELECT count(*) AS replicated_tables, count(*) FILTER (WHERE srsubstate='r') AS ready_tables FROM pg_subscription_rel"
-          echo "PASS: replica initialized and row counts converged for the published Neon tables."
+          echo "PASS: $ready_tables/$expected_tables tables are ready; subscription is enabled; row counts converged."
           echo "This is a private database replica only; website routing, Supabase services, and payment flows are unchanged."
