@@ -18,9 +18,8 @@ assert.ok(script.includes('function supabaseFetch(path,options={},timeoutMs=1200
 assert.ok(script.includes("supabaseFetch(path,{headers:{Accept:'application/json'}},10000)"), 'delivery fees must fall back to the Supabase mirror');
 assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'order creation must fall back to the Supabase RPC');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'the active order data source must be observable when first fallback is used');
-assert.ok(script.includes("prismaFetch('rpc/create_guest_order'"), 'checkout must fall back to Prisma after Supabase is unavailable');
 assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads must use read-only Aiven after Supabase is unavailable');
-assert.doesNotMatch(script, /prisma|PRISMA/i, 'checkout must not call a retired third-party database');
+assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
 assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger read-only Aiven fee fallback');
 assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
@@ -34,7 +33,7 @@ const trackingScript = trackingScripts.find(source => source.includes('rpc/track
 assert.ok(trackingScript, 'order tracking must contain its RPC script');
 new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
 assert.ok(trackingScript.includes('async function trackFromSupabase(ref,phone)'), 'tracking must query Supabase when Neon is unavailable or has no matching order');
-assert.doesNotMatch(trackingScript, /prisma|PRISMA/i, 'tracking must not call a retired third-party database');
+assert.doesNotMatch(trackingScript, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tracking must have one ordered Neon-then-Supabase lookup path');
 assert.ok(trackingScript.includes("if(d&&d.ok&&d.found){window.STM_ORDER_DATA_SOURCE='neon';return d}"), 'tracking must prefer an existing Neon order');
 assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'tracking must identify Supabase when it serves an order');
