@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, same, upsertBatch, assertAivenPromoted } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, same, upsertBatch, assertAivenPromoted, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -10,6 +10,18 @@ class FakeClient {
     return { rowCount: 1, rows: this.rows };
   }
 }
+
+
+test("replica allowlist covers every source application table except local sync bookkeeping and source outbox", () => {
+  const names = new Set(TABLES.map(spec => spec.table));
+  assert.equal(TABLES.length, 41);
+  for (const name of ["products", "product_variants", "orders", "mpesa_payments", "mpesa_stk_requests", "admin_audit_log", "client_quotations", "search_performance_details", "service_quotes"]) {
+    assert.ok(names.has(name), "missing mirrored table: " + name);
+  }
+  assert.equal(names.has("sync_log"), false);
+  assert.equal(names.has("failover_outbox"), false);
+  assert.ok(TABLES.some(spec => spec.table === "payment_settings" && spec.watermark === null));
+});
 
 test("Aiven secret defaultdb URL is safely redirected to stermont_replica", () => {
   const result = new URL(replicaUrl("postgres://user:pass@aiven.example:5432/defaultdb?sslmode=require"));
