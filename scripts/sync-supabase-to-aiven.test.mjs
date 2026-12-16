@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, TABLES } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -28,6 +28,14 @@ test("Aiven secret defaultdb URL is safely redirected to stermont_replica", () =
   assert.equal(result.pathname, "/stermont_replica");
   assert.equal(result.searchParams.get("sslmode"), "require");
   assert.throws(() => replicaUrl("postgres://user:pass@aiven.example:5432/otherdb"), /must identify defaultdb/);
+});
+
+test("Aiven connections require TLS while matching sslmode=require without broken verify-full parsing", () => {
+  const config = connectionConfig("postgres://user:pass@aiven.example:5432/defaultdb?sslmode=require");
+  const url = new URL(config.connectionString);
+  assert.equal(url.pathname, "/stermont_replica");
+  assert.equal(url.searchParams.has("sslmode"), false);
+  assert.deepEqual(config.ssl, { rejectUnauthorized: false });
 });
 
 test("exact PostgREST count headers are parsed and malformed counts fail closed", () => {
