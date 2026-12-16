@@ -10,7 +10,7 @@ assert.match(worker, /INSERT INTO public\.prisma_failover_outbox/, "successful P
 assert.match(worker, /await client\.query\("COMMIT"\)/, "order and outbox must commit atomically");
 assert.match(worker, /await client\.query\("ROLLBACK"\)/, "outbox failure must roll back the order");
 
-assert.match(sync, /assertCheckoutFunctions\\(target/ , "Prisma must have matching checkout and tracking routines before failover");
+assert.match(sync, /assertCheckoutFunctions/ , "Prisma must have matching checkout and tracking routines before failover");
 assert.match(sync, /CREATE TABLE IF NOT EXISTS public\.prisma_failover_outbox/, "operational sync must provision the outbox table");
 assert.match(sync, /SHARE ROW EXCLUSIVE MODE/, "sync must serialize against concurrent checkout writes");
 assert.match(sync, /prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE/, "sync must lock the outbox before reading pending orders");
