@@ -1,0 +1,200 @@
+name: Initialize Aiven logical replica
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type CREATE_STERMONT_LOGICAL_REPLICA to initialize the isolated Aiven replica
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-logical-replica-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: ${{ inputs.confirm == 'CREATE_STERMONT_LOGICAL_REPLICA' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          pg_dump --version
+          psql --version
+
+      - name: Derive isolated Aiven replica URL
+        env:
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$AIVEN_DATABASE_URL"
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          source = urlsplit(os.environ["AIVEN_DATABASE_URL"])
+          if source.scheme not in ("postgres", "postgresql"):
+              raise SystemExit("AIVEN_DATABASE_URL is not a PostgreSQL URI")
+          if source.path.strip("/") != "defaultdb":
+              raise SystemExit("Refusing: AIVEN_DATABASE_URL must point to the preserved defaultdb snapshot")
+          target = urlunsplit((source.scheme, source.netloc, "/stermont_replica", source.query, source.fragment))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
+          PY
+
+      - name: Validate Neon source and isolated target
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$AIVEN_REPLICA_DATABASE_URL"
+          test "$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT current_database()')" = "stermont_replica"
+          wal_level="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SHOW wal_level')"
+          test "$wal_level" = "logical"
+          existing_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public'")"
+          test "$existing_tables" = "0"
+          existing_subs="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription")"
+          test "$existing_subs" = "0"
+          source_without_pk="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_tables t
+            JOIN pg_class c ON c.relname=t.tablename
+            JOIN pg_namespace n ON n.oid=c.relnamespace AND n.nspname=t.schemaname
+            WHERE t.schemaname='public'
+              AND t.tablename NOT IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')
+              AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid=c.oid AND i.indisprimary)")"
+          test "$source_without_pk" = "0"
+          echo "PASS: Neon logical WAL is enabled; replica database is empty; all replicated tables have primary keys."
+
+      - name: Prepare compatible replica schema
+        env:
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -c 'CREATE EXTENSION IF NOT EXISTS aiven_extras'
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto'
+          pg_dump "$AIVEN_DATABASE_URL" \
+            --schema-only --schema=public --no-owner --no-privileges \
+            --exclude-extension=aiven_extras \
+            --file="$RUNNER_TEMP/aiven-public-schema.sql"
+          test -s "$RUNNER_TEMP/aiven-public-schema.sql"
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            --single-transaction --file="$RUNNER_TEMP/aiven-public-schema.sql"
+          echo "Aiven snapshot schema restored into the isolated replica database."
+
+      - name: Create Neon publication and Aiven subscription
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          publication_exists="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc \
+            "SELECT count(*) FROM pg_publication WHERE pubname='stermont_aiven_replica_pub'")"
+          test "$publication_exists" = "0"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT format(
+            'CREATE PUBLICATION stermont_aiven_replica_pub FOR TABLE %s',
+            string_agg(format('%I.%I', schemaname, tablename), ', ' ORDER BY tablename)
+          )
+          FROM pg_tables
+          WHERE schemaname='public'
+            AND tablename NOT IN (
+              'product_phone_repair_backup',
+              'product_variant_repair_backup_20261211',
+              'publishing_rules_phone_repair_backup_20261211'
+            )
+          \gexec
+          SQL
+
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -v neon_url="$NEON_DATABASE_URL" <<'SQL'
+          SELECT aiven_extras.pg_create_subscription(
+            'stermont_neon_to_aiven',
+            :'neon_url',
+            'stermont_aiven_replica_pub',
+            'stermont_aiven_replica_slot',
+            true,
+            true,
+            'any'
+          );
+          SQL
+
+      - name: Wait for initial table synchronization
+        env:
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 180); do
+            expected="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_publication_tables WHERE pubname='stermont_aiven_replica_pub'")"
+            total="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel")"
+            pending="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel WHERE srsubstate <> 'r'")"
+            if [[ "$expected" -gt 0 && "$total" = "$expected" && "$pending" = "0" ]]; then
+              echo "All subscribed tables report ready."
+              break
+            fi
+            if [[ "$attempt" = "180" ]]; then
+              echo "Initial synchronization is still pending after 30 minutes; subscription remains enabled and will continue." >&2
+              psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c \
+                "SELECT subname, pid, received_lsn, latest_end_lsn FROM pg_stat_subscription"
+              exit 1
+            fi
+            sleep 10
+          done
+
+      - name: Verify replica row counts and streaming status
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tables="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')
+            ORDER BY tablename")"
+          checked=0
+          for attempt in $(seq 1 6); do
+            mismatch=0
+            while IFS= read -r table; do
+              [[ -z "$table" ]] && continue
+              source_rows="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+              replica_rows="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+              if [[ "$source_rows" != "$replica_rows" ]]; then
+                mismatch=1
+                break
+              fi
+              checked=$((checked + 1))
+            done <<< "$tables"
+            if [[ "$mismatch" = "0" ]]; then
+              break
+            fi
+            if [[ "$attempt" = "6" ]]; then
+              echo "Row counts have not converged; replication remains enabled for catch-up." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+          expected_tables="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')")"
+          subscription_enabled="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_subscription WHERE subname='stermont_neon_to_aiven' AND subenabled")"
+          subscription_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel")"
+          ready_tables="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel WHERE srsubstate='r'")"
+          test "$subscription_enabled" = "1"
+          test "$subscription_tables" = "$expected_tables"
+          test "$ready_tables" = "$expected_tables"
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c \
+            "SELECT subname, pid, received_lsn, latest_end_lsn FROM pg_stat_subscription"
+          echo "PASS: $ready_tables/$expected_tables tables are ready; subscription is enabled; row counts converged."
+          echo "This is a private database replica only; website routing, Supabase services, and payment flows are unchanged."
