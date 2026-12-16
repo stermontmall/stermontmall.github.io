@@ -100,7 +100,7 @@ function parseCountRange(value) {
   return total;
 }
 async function supabaseCount(table) {
-  const response = await fetch(SUPABASE_URL + "/rest/v1/" + quoteIdent(table) + "?select=*", {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + quoteIdent(table).slice(1, -1) + "?select=*", {
     method: "HEAD",
     headers: supabaseHeaders({ Prefer: "count=exact", Range: "0-0" })
   });
