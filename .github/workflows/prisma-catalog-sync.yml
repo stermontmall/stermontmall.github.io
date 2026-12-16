@@ -1,0 +1,35 @@
+name: Sync Neon catalogue to Prisma standby
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [catalog-changed]
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-prisma-catalog-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: prisma-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install gateway dependencies
+        run: npm install --no-audit --no-fund
+      - name: Mirror and verify storefront catalogue
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        run: node scripts/sync-catalog.mjs
