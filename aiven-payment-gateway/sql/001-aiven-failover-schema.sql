@@ -405,10 +405,9 @@ BEGIN
 END
 $function$;
 
+REVOKE ALL ON FUNCTION public.create_guest_order(text,text,text,text,text,text,text,text,jsonb,text,numeric,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.process_mpesa_stk_callback(text,integer,text,text,numeric,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_stk_callback_worker(text,text,integer,text,text,numeric,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_stk_record_start(text,text,text,integer,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_stk_status_worker(text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_worker_authorize(text,text,text,integer) FROM PUBLIC;
-
-COMMIT;
