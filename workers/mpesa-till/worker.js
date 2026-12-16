@@ -137,8 +137,8 @@ export default {
         try { raw = JSON.parse(rawText); } catch {
           return json({ ResultCode: 1, ResultDesc: 'Invalid callback payload' }, 400, origin);
         }
-        // Preserve every callback as an append-only D1 audit record before processing it.
-        await auditCallback(env, raw);
+        // Supabase is the payment source of truth. Never let the optional D1 audit write
+        // delay or prevent the authoritative, idempotent callback transaction.
         const cb = raw?.Body?.stkCallback;
         if (!cb?.CheckoutRequestID || !Number.isInteger(Number(cb.ResultCode))) {
           return json({ ResultCode: 1, ResultDesc: 'Invalid STK callback structure' }, 400, origin);
@@ -154,7 +154,13 @@ export default {
           p_paid_amount: value('Amount') == null ? null : Number(value('Amount')),
           p_raw_callback: raw
         });
-        return json({ ResultCode: 0, ResultDesc: processed.ok ? 'Accepted' : 'Recorded for reconciliation' }, 200, origin);
+        if (!processed.ok) {
+          // Do not acknowledge an unknown or rejected payment callback as accepted.
+          return json({ ResultCode: 1, ResultDesc: 'Payment callback requires reconciliation' }, 503, origin);
+        }
+        // D1 is an optional append-only audit copy, never a prerequisite for payment confirmation.
+        try { await auditCallback(env, raw); } catch { /* Supabase already committed; audit may be retried separately. */ }
+        return json({ ResultCode: 0, ResultDesc: 'Accepted' }, 200, origin);
       }
 
       if (url.pathname === '/status' && request.method === 'GET') {
