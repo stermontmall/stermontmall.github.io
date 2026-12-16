@@ -60,6 +60,7 @@ function envFor(aivenHandler) {
     SUPABASE_URL: "https://supabase.invalid",
     SUPABASE_ANON_KEY: "anon-test",
     SUPABASE_RPC_TOKEN: "synthetic-test-worker-token",
+    AIVEN_RPC_TOKEN: "synthetic-aiven-worker-token",
     CALLBACK_SECRET: "synthetic-callback-secret",
     CONSUMER_KEY: "synthetic-consumer",
     CONSUMER_SECRET: "synthetic-consumer-secret",
@@ -71,9 +72,11 @@ function envFor(aivenHandler) {
     AIVEN_PAYMENT: {
       async fetch(request) {
         const name = new URL(request.url).pathname.split("/").pop();
+        const payload = await request.json();
+        if (name !== "create_guest_order") assert.equal(payload.p_token, "synthetic-aiven-worker-token");
         aivenCalls.push(name);
         DB.events.push({ type: "aiven", name });
-        return new Response(JSON.stringify(await aivenHandler(name, await request.json())), {
+        return new Response(JSON.stringify(await aivenHandler(name, payload)), {
           status: 200, headers: { "Content-Type": "application/json" }
         });
       }
