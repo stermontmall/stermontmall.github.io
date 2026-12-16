@@ -550,8 +550,8 @@ $('form').addEventListener('submit',async e=>{
    const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:payMode==='till'?tillCode:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
    orderCreationAttempted=true;
    sessionStorage.setItem(orderCreateAttemptKey,'1');
-   const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
-   const order=await rpcData(response,'Supabase checkout');
+   const response=await timedFetch(STK_API+'/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
+   const order=await rpcData(response,'Checkout order service');
    if(!order||typeof order.ok!=='boolean')throw new Error('We could not confirm the order response. Do not submit again until the order number is checked.');
    if(!order.ok){const error=new Error(order.reason||'We could not create your order.');error.status=409;throw error;}
    if(Number(order.subtotal)!==amount){const error=new Error('The server total differs from the checkout total. Please refresh and try again.');error.status=409;error.orderCreated=true;throw error;}
