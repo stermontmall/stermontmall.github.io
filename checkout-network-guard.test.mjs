@@ -10,6 +10,10 @@ assert.ok(script, 'checkout must contain its order submission script');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
+assert.ok(html.includes('id="checkout-order-ref"'), 'checkout must show the unique order number before payment');
+assert.ok(script.includes('function checkoutOrderRef()') && script.includes("sessionStorage.setItem('stm.checkout.pending'"), 'checkout must reuse the same order number after an ambiguous connection failure');
+assert.ok(script.includes("sessionStorage.removeItem('stm.checkout.pending')"), 'a completed order must clear its pending reference so the next order gets a new number');
+assert.ok(script.includes('We could not confirm whether order '+ 'reference') || script.includes('We could not confirm whether order '), 'ambiguous order-creation failures must tell customers to check the order reference before resubmitting');
 assert.ok(script.includes("timedFetch(AUTH+'/token/anonymous',{credentials:'include'},12000)"), 'anonymous Neon Auth requests must time out after 12 seconds');
 assert.ok(script.includes("},8000);"), 'primary live delivery-fee lookup must have an 8-second timeout');
 assert.ok(script.includes("},20000);"), 'primary and backup order submission must have a 20-second timeout');
