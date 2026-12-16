@@ -1,0 +1,12 @@
+{
+  "name": "stermont-mpesa-till-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test worker.test.mjs",
+    "check": "node --check worker.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.55.0"
+  }
+}
