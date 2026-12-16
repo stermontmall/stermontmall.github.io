@@ -279,6 +279,31 @@ async function assertAivenPromoted(client) {
   }
 }
 
+async function advanceSequences(client) {
+  const tables = TABLES.map(spec => spec.table);
+  const columns = await client.query(
+    "SELECT table_name,column_name FROM information_schema.columns " +
+    "WHERE table_schema='public' AND table_name=ANY($1::text[]) " +
+    "AND (is_identity='YES' OR column_default LIKE 'nextval(%')",
+    [tables]
+  );
+  let advanced = 0;
+  for (const column of columns.rows) {
+    const sequenceResult = await client.query(
+      "SELECT pg_get_serial_sequence($1,$2) AS sequence",
+      ["public." + column.table_name, column.column_name]
+    );
+    const sequence = sequenceResult.rows[0]?.sequence;
+    if (!sequence) continue;
+    const sql = "SELECT setval($1::regclass,COALESCE((SELECT max(" +
+      quoteIdent(column.column_name) + ") FROM public." + quoteIdent(column.table_name) +
+      "),0)+1,false)";
+    await client.query(sql, [sequence]);
+    advanced++;
+  }
+  return advanced;
+}
+
 async function main() {
   if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
@@ -310,7 +335,7 @@ async function main() {
         watermark: latest?.toISOString() || watermark
       };
     }
-    await client.query("SELECT setval(pg_get_serial_sequence('public.order_events','id'),COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
+    summary.sequencesAdvanced = await advanceSequences(client);
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
       ["supabase_to_aiven_failover", JSON.stringify(summary)]);
     process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
@@ -324,7 +349,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
+export { replicaUrl, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
