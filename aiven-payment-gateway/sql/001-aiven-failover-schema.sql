@@ -67,6 +67,29 @@ CREATE TABLE IF NOT EXISTS public.aiven_sync_state (
   last_error text
 );
 
+-- Mirror the one-way SHA-256 token verifier used by the live Supabase M-Pesa RPCs.
+-- The token itself remains only in the existing mpesa-till Worker secret.
+CREATE SCHEMA IF NOT EXISTS private;
+CREATE TABLE IF NOT EXISTS private.mpesa_worker_auth (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  token_sha256 text NOT NULL CHECK (length(token_sha256)=64),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+REVOKE ALL ON TABLE private.mpesa_worker_auth FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION private.mpesa_worker_token_valid(p_token text)
+RETURNS boolean
+LANGUAGE sql SECURITY DEFINER
+SET search_path TO 'pg_catalog','public'
+AS $function$
+  SELECT p_token IS NOT NULL AND EXISTS (
+    SELECT 1 FROM private.mpesa_worker_auth a
+    WHERE a.singleton=true
+      AND a.token_sha256=encode(public.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  );
+$function$;
+REVOKE ALL ON FUNCTION private.mpesa_worker_token_valid(text) FROM PUBLIC;
+
 -- Replace the old index which incorrectly made every unverified STK_PENDING
 -- order share one globally unique payment code.
 DROP INDEX IF EXISTS public.orders_pay_code_unique_idx;
@@ -222,7 +245,7 @@ DECLARE v_order record; v_phone text;
 BEGIN
   -- This RPC is reachable only through the private Cloudflare service binding.
   -- The caller still supplies the same worker token argument as Supabase.
-  IF p_token IS NULL OR length(trim(p_token)) < 16 THEN
+  IF NOT private.mpesa_worker_token_valid(p_token) THEN
     RAISE EXCEPTION 'Unauthorized' USING errcode='42501';
   END IF;
   v_phone := right(regexp_replace(coalesce(p_phone,''),'[^0-9]','','g'),9);
