@@ -24,7 +24,6 @@ async function queryDatabase(env, statement) {
   if (!connectionString) throw new Error("Prisma database gateway is not configured");
   const client = new Client({
     connectionString,
-    ssl: { rejectUnauthorized: true },
     connectionTimeoutMillis: 5000,
     query_timeout: 8000
   });
