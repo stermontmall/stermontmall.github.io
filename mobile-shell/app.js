@@ -123,10 +123,19 @@ async function storefrontFetch(path) {
   } catch (neonError) {
     console.warn('Neon unavailable; trying Supabase database failover:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    const response = await supabaseStorefrontFetch(path);
-    if (!response.ok) throw new Error('Neon failed (' + (window.STM_NEON_ERROR || 'unavailable') + '); Supabase HTTP ' + response.status);
-    window.STM_DATA_SOURCE = 'supabase';
-    return response;
+    try {
+      const response = await supabaseStorefrontFetch(path);
+      if (!response.ok) throw new Error('Supabase HTTP ' + response.status);
+      window.STM_DATA_SOURCE = 'supabase';
+      return response;
+    } catch (supabaseError) {
+      console.warn('Supabase unavailable; trying Prisma tertiary fallback:', supabaseError);
+      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
+      const response = await prismaStorefrontFetch(path);
+      if (!response.ok) throw new Error('Prisma HTTP ' + response.status);
+      window.STM_DATA_SOURCE = 'prisma';
+      return response;
+    }
   }
 }
 async function requestJson(fetcher, path, source) {
