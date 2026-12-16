@@ -16,6 +16,7 @@ const TABLES = [
   { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
   { table: "publishing_rules", key: ["key"], watermark: "updated_at" },
   { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true, immutableColumns: ["id"] },
+  { table: "order_notifications", key: ["id"], watermark: null },
   { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true, appendOnly: true },
   { table: "admin_profiles", key: ["email"], watermark: null },
   { table: "admin_audit_log", key: ["id"], watermark: "created_at" },
