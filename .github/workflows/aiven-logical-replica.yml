@@ -76,7 +76,6 @@ jobs:
       - name: Prepare compatible replica schema
         env:
           AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         run: |
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
@@ -95,7 +94,6 @@ jobs:
       - name: Create Neon publication and Aiven subscription
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -132,12 +130,11 @@ jobs:
 
       - name: Wait for initial table synchronization
         env:
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
           for attempt in $(seq 1 180); do
-            expected="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_publication_tables WHERE pubname='stermont_aiven_replica_pub'")"
+            expected="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_publication_tables WHERE pubname='stermont_aiven_replica_pub'")"
             total="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel")"
             pending="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel WHERE srsubstate <> 'r'")"
             if [[ "$expected" -gt 0 && "$total" = "$expected" && "$pending" = "0" ]]; then
@@ -156,7 +153,6 @@ jobs:
       - name: Verify replica row counts and streaming status
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
