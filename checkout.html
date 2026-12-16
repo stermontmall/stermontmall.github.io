@@ -235,6 +235,7 @@ textarea{min-height:88px;resize:vertical}
 <div class="layout">
 <aside class="summary"><section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-bag"/></svg></i>Items ordered</h2>
+ <div class="row" aria-live="polite"><span>Order number</span><b id="checkout-order-ref" style="font-family:ui-monospace,monospace;letter-spacing:.06em">—</b></div>
 <div id="items" class="items"><p class="muted">Loading your cart…</p></div>
 <div class="row"><span>Subtotal</span><b id="sub">—</b></div>
 <div class="row"><span id="fee-label">Delivery</span><b id="fee-val">—</b></div>
@@ -468,23 +469,33 @@ async function copy(btn,v){
 }
 
 $('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='/'});
-function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(8);crypto.getRandomValues(b);return 'STM-'+Array.from(b,x=>a[x%a.length]).join('')}
+function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(5);crypto.getRandomValues(b);const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(2,14);return 'STM-'+stamp+'-'+Array.from(b,x=>a[x%a.length]).join('')}
+ const orderFingerprint=JSON.stringify(clean.map(i=>[i.rowId,Number(i.qty),Number(i.price)]));
+ function checkoutOrderRef(){try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}
+ const checkoutRef=checkoutOrderRef();
+ const orderCreateAttemptKey='stm.checkout.order-attempted:'+checkoutRef;
+ const stkPushAttemptKey='stm.checkout.stk-attempted:'+checkoutRef;
+ $('checkout-order-ref').textContent=checkoutRef;
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
-let pendingOrder=null;
+let pendingOrder=(()=>{try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.order')||'null');return saved&&saved.ref===checkoutRef?saved:null}catch{return null}})();
+let orderCreationAttempted=sessionStorage.getItem(orderCreateAttemptKey)==='1';
+const reference=checkoutRef;
 let pollBusy=false;
 const STK_API='https://mpesa-till.stermontarcade.workers.dev';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function startStk(orderRef,ph,amount){
+ sessionStorage.setItem(stkPushAttemptKey,'1');
  const response=await timedFetch(STK_API+'/stk-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,phone:ph,amount})},25000);
  const data=await response.json().catch(()=>({}));
- if(!response.ok||!data.ok)throw new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');
+ if(!response.ok||!data.ok){const error=new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');error.status=response.status;if(response.status===400||response.status===409)sessionStorage.removeItem(stkPushAttemptKey);throw error;}
  pendingOrder.checkoutId=data.checkoutRequestId;
+ sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:pendingOrder.checkoutId}));
  $('stk-state').textContent=data.customerMessage||'Payment prompt sent. Check your phone.';
  return data.checkoutRequestId;
 }
 function finishOrder(orderRef,paid){
- try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
+ try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff');sessionStorage.removeItem('stm.checkout.pending');sessionStorage.removeItem('stm.checkout.order');sessionStorage.removeItem(orderCreateAttemptKey);sessionStorage.removeItem(stkPushAttemptKey)}catch{}
  $('form').classList.add('hidden');$('ref').textContent=orderRef;
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
  $('success-message').textContent=paid?'Safaricom has confirmed your M-Pesa payment. Your order is now marked as paid.':'Your order has been received. Payment is pending verification by Stermont. Keep your M-Pesa confirmation SMS and use the tracking page to check progress.';
@@ -505,6 +516,8 @@ async function pollStk(orderRef,checkoutId){
    if(response.ok&&data.status==='SUCCESS'&&data.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
    if(response.ok&&['FAILED','CANCELLED','TIMEOUT'].includes(data.status)){
     pendingOrder.checkoutId=null;
+    sessionStorage.removeItem(stkPushAttemptKey);
+    sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:null}));
     const message=data.status==='CANCELLED'?'You cancelled the M-PESA request.':'The M-PESA request '+data.status.toLowerCase()+'.';
     $('stk-state').textContent=message+' You can request a new prompt.';
     fail(message+' Tap “Try M-PESA again” to retry.');setBtn('Try M-PESA again',false);return;
@@ -523,6 +536,8 @@ $('form').addEventListener('submit',async e=>{
  e.preventDefault();$('error').textContent='';
  const btn=$('submit');
  if(pendingOrder&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
+ if(sessionStorage.getItem(stkPushAttemptKey)==='1'){fail('We could not confirm whether Safaricom received the payment request for order '+checkoutRef+'. Do not request another prompt. Contact Stermont with this order number.');setBtn('Payment status uncertain — contact Stermont',false);return}
+ if(!pendingOrder&&sessionStorage.getItem(orderCreateAttemptKey)==='1'){fail('We could not confirm whether order '+checkoutRef+' was created. Do not submit again yet. Contact Stermont with this order number.');setBtn('Order status uncertain — contact Stermont',false);return}
  if(!clean.length){fail('Your cart is empty. Return to the shop.');return}
  const name=$('name').value.trim(),ph=phone(),county=$('county').value,delivery=method()==='delivery',amount=Math.round(total()),payMode=paymentMethod();
  const tillCode=$('till-code').value.trim().toUpperCase().replace(/\s+/g,'');
@@ -534,13 +549,18 @@ $('form').addEventListener('submit',async e=>{
  btn.disabled=true;setBtn('Preparing secure checkout…',true);
  try{
   if(!pendingOrder){
-   const orderRef=ref();
+   const orderRef=checkoutRef;
    const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:payMode==='till'?tillCode:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
+   orderCreationAttempted=true;
+   sessionStorage.setItem(orderCreateAttemptKey,'1');
    const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
    const order=await rpcData(response,'Supabase checkout');
-   if(!order.ok)throw new Error(order.reason||'We could not create your order.');
-   if(Number(order.subtotal)!==amount)throw new Error('The server total differs from the checkout total. Please refresh and try again.');
+   if(!order||typeof order.ok!=='boolean')throw new Error('We could not confirm the order response. Do not submit again until the order number is checked.');
+   if(!order.ok){const error=new Error(order.reason||'We could not create your order.');error.status=409;throw error;}
+   if(Number(order.subtotal)!==amount){const error=new Error('The server total differs from the checkout total. Please refresh and try again.');error.status=409;error.orderCreated=true;throw error;}
+   sessionStorage.removeItem(orderCreateAttemptKey);
    pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null,paymentMode:payMode};
+   sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:null}));
    window.STM_ORDER_DATA_SOURCE='supabase';
    track('order_submitted',{currency:'KES',value:amount,transaction_id:pendingOrder.ref,payment_type:payMode,items:clean.map(i=>({item_id:String(i.rowId||i.id),item_name:i.name,quantity:Number(i.qty),price:Number(i.price)}))});
   }
@@ -553,12 +573,15 @@ $('form').addEventListener('submit',async e=>{
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
   await pollStk(pendingOrder.ref,checkoutId);
  }catch(err){
-  fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');
-  setBtn(pendingOrder?'Try M-PESA again':'Place order & pay',false);
+  if(!pendingOrder&&orderCreationAttempted&&providerUnavailable(err)){fail('We could not confirm whether order '+reference+' was created. Do not submit a second order yet. Contact Stermont with this order number.');}
+  else if(!pendingOrder){if(Number.isFinite(err.status)&&err.status<500&&!err.orderCreated)sessionStorage.removeItem(orderCreateAttemptKey);fail(err.message||'Could not create your order.');}
+  else if(sessionStorage.getItem(stkPushAttemptKey)==='1'&&!pendingOrder.checkoutId){fail('We could not confirm whether Safaricom received the payment request for order '+pendingOrder.ref+'. Do not request another prompt. Contact Stermont with this order number.');}
+  else{fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');}
+  setBtn(pendingOrder?(sessionStorage.getItem(stkPushAttemptKey)==='1'?'Payment status uncertain — contact Stermont':'Try M-PESA again'):'Place order & pay',false);
  }finally{btn.disabled=false}
 });
 $('done').addEventListener('click',()=>{if(window.parent!==window){try{parent.postMessage({stmCheckout:'closed'},location.origin)}catch{}}else location.href='/'});
 })();
-</script><script src="/analytics.js" defer></script>
+</script><style>#wa-float,#wa-float-2{display:none!important}</style><script src="/analytics.js" defer></script>
 </body>
 </html>

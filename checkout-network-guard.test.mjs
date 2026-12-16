@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import mpesaWorker from './workers/mpesa-till/worker.js';
 
 const html = readFileSync('checkout.html', 'utf8');
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
@@ -10,6 +11,10 @@ assert.ok(script, 'checkout must contain its order submission script');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
+assert.ok(html.includes('id="checkout-order-ref"'), 'checkout must show the unique order number before payment');
+assert.ok(script.includes('function checkoutOrderRef()') && script.includes("sessionStorage.setItem('stm.checkout.pending'"), 'checkout must reuse the same order number after an ambiguous connection failure');
+assert.ok(script.includes("sessionStorage.removeItem('stm.checkout.pending')"), 'a completed order must clear its pending reference so the next order gets a new number');
+assert.ok(script.includes("'We could not confirm whether order '+reference") && script.includes('Do not submit a second order yet.'), 'ambiguous order-creation failures must tell customers to check the order reference before resubmitting');
 assert.ok(script.includes("timedFetch(AUTH+'/token/anonymous',{credentials:'include'},12000)"), 'anonymous Neon Auth requests must time out after 12 seconds');
 assert.ok(script.includes("},8000);"), 'primary live delivery-fee lookup must have an 8-second timeout');
 assert.ok(script.includes("},20000);"), 'primary and backup order submission must have a 20-second timeout');
@@ -30,6 +35,11 @@ assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.inc
 assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
 assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
+assert.ok(script.includes("sessionStorage.setItem(stkPushAttemptKey,'1')") && script.includes("sessionStorage.getItem(stkPushAttemptKey)==='1'"), 'an ambiguous STK request must never be sent a second time, including after reload');
+assert.ok(script.includes("sessionStorage.setItem('stm.checkout.order'") && script.includes("sessionStorage.removeItem('stm.checkout.order')"), 'a created order and its checkout ID must survive a page reload without creating a duplicate order');
+assert.ok(html.includes('#wa-float,#wa-float-2{display:none!important}'), 'floating WhatsApp buttons must be hidden on checkout so they cannot cover payment controls');
+const analyticsSource = readFileSync('analytics.js', 'utf8');
+assert.ok(analyticsSource.includes('admin|upload-photos|checkout'), 'global floating WhatsApp widget must not be injected on checkout');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'new STK orders must expose Supabase as their source');
 assert.ok(!script.includes("API+'rpc/create_guest_order'"), 'new payment orders must not be created in Neon');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
@@ -40,6 +50,11 @@ new vm.Script(workerSource.replace('export default', 'const worker ='), { filena
 assert.ok(workerSource.includes("url.pathname === '/stk-push'"), 'Worker must expose STK initiation');
 assert.ok(workerSource.includes("url.pathname === '/callback'"), 'Worker must expose the secured Daraja callback');
 assert.ok(workerSource.includes("url.pathname === '/status'"), 'Worker must expose Supabase-backed payment status');
+assert.ok(workerSource.includes("'Access-Control-Allow-Headers': 'Content-Type, Authorization'"), 'Worker preflight must allow content-type and authorization headers');
+assert.ok(workerSource.includes("'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'"), 'Worker must advertise supported CORS methods');
+assert.ok(workerSource.includes("'https://stermontarcade.co.ke', 'https://www.stermontarcade.co.ke'"), 'Worker must allow both canonical and www storefront origins');
+assert.ok(workerSource.includes('return preflight(origin)'), 'Worker must answer allowed OPTIONS requests with a dedicated preflight response');
+assert.ok(workerSource.includes('return json({ error: \'Payment service temporarily unavailable\' }, 503, origin)'), 'Worker catch-all errors must retain CORS headers');
 assert.ok(workerSource.includes('mpesa_callback_audit'), 'D1 must retain raw callback audit records');
 assert.ok(workerSource.includes("'mpesa_stk_callback_worker'"), 'callbacks must be processed through the authenticated Supabase RPC');
 assert.ok(workerSource.includes("'mpesa_stk_status_worker'"), 'payment status must be read through the authenticated Supabase RPC');
@@ -66,4 +81,35 @@ assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must 
 const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
-console.log('OK: STK checkout creates orders in Supabase, uses Daraja push/status polling, and preserves bounded delivery-fee failover and tracking.');
+const corsEnv = { ALLOWED_ORIGIN: 'https://stermontarcade.co.ke', CALLBACK_SECRET: 'test-secret' };
+async function workerRequest(path, method = 'GET', origin = 'https://stermontarcade.co.ke', extra = {}) {
+  return mpesaWorker.fetch(new Request('https://mpesa-till.stermontarcade.workers.dev' + path, {
+    method,
+    headers: { Origin: origin, ...extra }
+  }), corsEnv);
+}
+const preflight = await workerRequest('/stk-push', 'OPTIONS', 'https://stermontarcade.co.ke', {
+  'Access-Control-Request-Method': 'POST',
+  'Access-Control-Request-Headers': 'content-type,authorization'
+});
+assert.equal(preflight.status, 204, 'allowed STK preflight must succeed');
+assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'https://stermontarcade.co.ke');
+assert.equal(preflight.headers.get('Access-Control-Allow-Methods'), 'GET, POST, OPTIONS');
+assert.equal(preflight.headers.get('Access-Control-Allow-Headers'), 'Content-Type, Authorization');
+const wwwPreflight = await workerRequest('/stk-push', 'OPTIONS', 'https://www.stermontarcade.co.ke');
+assert.equal(wwwPreflight.status, 204, 'www storefront origin must be allowed');
+for (const [path, method, expected] of [
+  ['/status', 'GET', 400],
+  ['/callback?secret=wrong', 'POST', 403],
+  ['/not-a-route', 'GET', 404],
+  ['/stk-push', 'POST', 503]
+]) {
+  const response = await workerRequest(path, method);
+  assert.equal(response.status, expected, path + ' must preserve its real HTTP status');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://stermontarcade.co.ke', path + ' error response must retain CORS');
+}
+const denied = await workerRequest('/status', 'GET', 'https://attacker.example');
+assert.equal(denied.status, 403, 'unapproved origins must be rejected');
+assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null, 'unapproved origins must not receive CORS permission');
+
+console.log('OK: STK checkout creates orders in Supabase, uses Daraja push/status polling, preserves bounded failover, and returns CORS on allowed-origin errors.');
