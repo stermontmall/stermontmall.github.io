@@ -110,7 +110,18 @@ export async function executeRpc(client, name, input) {
 export async function handleRequest(request, env) {
   const url = new URL(request.url);
   if (request.method === "GET" && url.pathname === "/health") {
-    return response({ ok: true, service: "aiven-payment-gateway" });
+    const connectionString = env.HYPERDRIVE?.connectionString;
+    if (!connectionString) return response({ ok: false, service: "aiven-payment-gateway" }, 503);
+    const client = new Client({ connectionString, connectionTimeoutMillis: 5000, query_timeout: 5000 });
+    try {
+      await client.connect();
+      await client.query("SELECT 1");
+      return response({ ok: true, service: "aiven-payment-gateway", database: "ready" });
+    } catch {
+      return response({ ok: false, service: "aiven-payment-gateway", database: "unavailable" }, 503);
+    } finally {
+      try { await client.end(); } catch {}
+    }
   }
   if (request.method !== "POST" || !url.pathname.startsWith("/rpc/")) {
     return response({ error: "Not found" }, 404);
