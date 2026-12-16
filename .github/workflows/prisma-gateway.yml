@@ -15,6 +15,7 @@ on:
       - '.github/workflows/prisma-gateway.yml'
       - '.github/workflows/prisma-catalog-sync.yml'
       - '.github/workflows/prisma-gateway-deploy.yml'
+      - '.github/workflows/prisma-reconcile-to-neon.yml'
       - 'PRISMA-POSTGRES-ACCESS.md'
       - 'HANDOFF-live.md'
   push:
@@ -49,6 +50,7 @@ jobs:
         run: |
           node --check scripts/sync-catalog.mjs
           node --check scripts/sync-operational.mjs
+          node --check scripts/reconcile-orders-to-neon.mjs
           node --check scripts/deploy-worker.mjs
       - name: Test website Neon → Supabase → Prisma fallback chains
         working-directory: ${{ github.workspace }}
