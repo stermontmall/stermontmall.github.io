@@ -1,0 +1,80 @@
+name: Bootstrap Aiven PostgreSQL schema
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type BOOTSTRAP_AIVEN_SCHEMA to create the empty Aiven schema from Neon
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-schema-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    if: ${{ inputs.confirm == 'BOOTSTRAP_AIVEN_SCHEMA' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate confirmation and secrets
+        shell: bash
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$AIVEN_DATABASE_URL"
+          echo "Both protected database secrets are present."
+
+      - name: Export and apply PostgreSQL-compatible public schema
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -e NEON_DATABASE_URL -e AIVEN_DATABASE_URL \
+            -v "$GITHUB_WORKSPACE:/work" postgres:17 \
+            bash -euo pipefail -c '
+              pg_dump "$NEON_DATABASE_URL" --schema-only --schema=public --no-owner --no-privileges --no-comments > /tmp/neon-public-schema.sql
+
+              # Refuse a dump that still contains the Neon-only JWT C extension or privileged role/ACL statements.
+              if grep -Eiq "pg_session_jwt|CREATE ROLE|ALTER ROLE|GRANT |REVOKE " /tmp/neon-public-schema.sql; then
+                echo "Schema export contains Neon-specific or privileged statements; refusing import."
+                exit 1
+              fi
+
+              # Aiven is an empty standby. Never overwrite or merge into an existing application schema.
+              existing_tables=$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atqc "SELECT count(*) FROM pg_tables WHERE schemaname = '''public'''")
+              if [ "$existing_tables" != "0" ]; then
+                echo "Aiven public schema is not empty; refusing bootstrap."
+                exit 1
+              fi
+
+              # Provide a fail-closed PostgreSQL equivalent for the Neon JWT helper.
+              # The application gateway must set request.jwt.claims only after validating the Supabase JWT.
+              cat > /tmp/aiven-schema.sql <<'''SQL'''
+              CREATE SCHEMA IF NOT EXISTS auth;
+              CREATE OR REPLACE FUNCTION auth.user_id()
+              RETURNS uuid
+              LANGUAGE sql
+              STABLE
+              PARALLEL SAFE
+              AS $function$
+                SELECT NULLIF(NULLIF(current_setting('''request.jwt.claims''', true), '''''')::jsonb ->> '''sub''', '''''')::uuid
+              $function$;
+              SQL
+              cat /tmp/neon-public-schema.sql >> /tmp/aiven-schema.sql
+
+              psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -f /tmp/aiven-schema.sql
+
+              # Verify core schema creation and that the compatibility helper is present.
+              psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT count(*) AS public_base_tables FROM pg_tables WHERE schemaname = '''public'''"
+              psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT to_regprocedure('''auth.user_id()''') AS jwt_compatibility_helper"
+            '
