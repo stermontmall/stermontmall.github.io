@@ -4,6 +4,29 @@ import { buildProductsQuery, buildCategoriesQuery, buildDeliveryFeesQuery, build
 const { Client } = pg;
 const ALLOWED_ORIGIN = "https://stermontarcade.co.ke";
 
+function digits(value) { return String(value ?? "").replace(/\D/g, "").slice(-9); }
+function cleanPayCode(value) { return String(value ?? "").trim().replace(/\s+/g, "").toUpperCase(); }
+function cleanNullable(value) { const result = String(value ?? "").trim(); return result || null; }
+export function sameCheckoutOrder(order, request) {
+  if (!order || !request) return false;
+  const incomingItems = (request.p_items || []).map(item => ({ product_id: String(item.product_id), qty: Number(item.qty) }))
+    .sort((a, b) => a.product_id.localeCompare(b.product_id) || a.qty - b.qty);
+  const storedItems = (Array.isArray(order.items) ? order.items : []).filter(item => item && item.product_id != null)
+    .map(item => ({ product_id: String(item.product_id), qty: Number(item.qty) }))
+    .sort((a, b) => a.product_id.localeCompare(b.product_id) || a.qty - b.qty);
+  return digits(order.phone) === digits(request.p_phone) &&
+    cleanPayCode(order.pay_code) === cleanPayCode(request.p_pay_code) &&
+    Number(order.pay_amount) === Number(request.p_pay_amount) &&
+    String(order.customer_name ?? "").trim() === String(request.p_customer_name ?? "").trim() &&
+    String(order.method ?? "") === String(request.p_method ?? "") &&
+    cleanNullable(order.county) === cleanNullable(request.p_county) &&
+    cleanNullable(order.address) === cleanNullable(request.p_address) &&
+    cleanNullable(order.notes) === cleanNullable(request.p_notes) &&
+    (String(order.email ?? "").trim().toLowerCase() || null) === (String(request.p_email ?? "").trim().toLowerCase() || null) &&
+    (String(order.voucher_code ?? "").trim().toUpperCase() || null) === (String(request.p_voucher_code ?? "").trim().toUpperCase() || null) &&
+    JSON.stringify(storedItems) === JSON.stringify(incomingItems);
+}
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -31,8 +54,20 @@ async function queryDatabase(env, statement, failoverOrder = null) {
       transaction = true;
     }
     const result = await client.query(statement.text, statement.values);
-    const data = result.rows[0]?.data;
-    if (failoverOrder && data?.ok === true) {
+    let data = result.rows[0]?.data;
+    if (failoverOrder && data?.ok !== true &&
+        /order reference already exists|order reference has already been used/i.test(String(data?.reason || ""))) {
+      const existing = await client.query(
+        "SELECT ref,customer_name,phone,email,method,county,address,notes,items,subtotal,pay_code,pay_amount,voucher_code FROM public.orders WHERE upper(ref)=upper($1) FOR UPDATE",
+        [failoverOrder.orderRef]
+      );
+      const prior = existing.rows[0];
+      if (prior && sameCheckoutOrder(prior, failoverOrder.request)) {
+        data = { ok: true, ref: prior.ref, subtotal: prior.subtotal, items: prior.items, replayed: true };
+        result.rows[0].data = data;
+      }
+    }
+    if (failoverOrder && data?.ok === true && data.replayed !== true) {
       await client.query(
         "INSERT INTO public.prisma_failover_outbox (kind,order_ref,payload) VALUES ('guest_order',$1,$2::jsonb) ON CONFLICT (order_ref) DO NOTHING",
         [failoverOrder.orderRef, JSON.stringify({ voucher_code: failoverOrder.voucherCode })]
@@ -100,7 +135,7 @@ export async function handleRequest(request, env) {
       const body = await readJsonBody(request);
       statement = buildRpcStatement(url.pathname, body);
       if (url.pathname === "/rpc/create_guest_order") {
-        failoverOrder = { orderRef: body.p_ref.trim(), voucherCode: typeof body.p_voucher_code === 'string' ? (body.p_voucher_code.trim().toUpperCase() || null) : null };
+        failoverOrder = { orderRef: body.p_ref.trim(), voucherCode: typeof body.p_voucher_code === 'string' ? (body.p_voucher_code.trim().toUpperCase() || null) : null, request: body };
       }
     } else {
       return json({ error: "Not found" }, 404);
