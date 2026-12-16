@@ -16,15 +16,15 @@ assert.match(app, /apiAllFrom\(supabaseStorefrontFetch, path, pageSize, 'Supabas
 assert.match(app, /apiAllFrom\(prismaStorefrontFetch, path, pageSize, 'Prisma tertiary standby'\)/);
 assert.match(app, /requestJson\(prismaStorefrontFetch, path, 'Prisma tertiary standby'\)/);
 assert.match(app, /PRISMA_GATEWAY/);
-assert.match(app, /Neon returned an error or empty result; trying Supabase standby/);
-assert.match(app, /Neon catalogue unavailable or incomplete; retrying the full catalogue from Supabase/);
+assert.match(app, /Neon unavailable; trying Supabase standby/);
+assert.match(app, /Neon catalogue unavailable or incomplete; trying Supabase standby/);
 assert.match(app, /Catalogue provider returned an incomplete product\/category set/);
 assert.match(app, /catalog-snapshot\.json/);
 assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
-assert.match(index, /mobile-shell\/app\.js\?v=67/);
+assert.match(index, /mobile-shell\/app\.js\?v=68/);
 assert.match(routeLoader, /mobile-shell\/app\.js\?v=67/);
-assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=64/);
+assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=67/);
 assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=64/);
 
 console.log('Neon -> Supabase -> static snapshot catalogue fallback guards passed.');
