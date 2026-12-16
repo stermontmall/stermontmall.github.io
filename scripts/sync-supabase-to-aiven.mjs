@@ -93,6 +93,24 @@ async function supabaseRequest(path, options = {}) {
   }
   return data;
 }
+
+function parseCountRange(value) {
+  const total = Number(String(value || "").split("/").pop());
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error("Supabase did not return an exact row count");
+  return total;
+}
+async function supabaseCount(table) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + quoteIdent(table) + "?select=*", {
+    method: "HEAD",
+    headers: supabaseHeaders({ Prefer: "count=exact", Range: "0-0" })
+  });
+  if (!response.ok) throw new Error("Supabase count check failed for " + table + " (HTTP " + response.status + ")");
+  return parseCountRange(response.headers.get("content-range"));
+}
+async function replicaCount(client, table) {
+  const result = await client.query("SELECT count(*)::bigint AS count FROM public." + quoteIdent(table));
+  return Number(result.rows[0].count);
+}
 async function fetchRows(spec, watermark) {
   const rows = [];
   let offset = 0;
@@ -282,7 +300,15 @@ async function main() {
         return !max || time > max ? time : max;
       }, null);
       if (latest) await saveWatermark(client, spec.table, latest.toISOString());
-      summary.tables[spec.table] = { fetched: rows.length, insertedOrUpdated: changed, watermark: latest?.toISOString() || watermark };
+      const sourceRows = await supabaseCount(spec.table);
+      const replicaRows = await replicaCount(client, spec.table);
+      if (replicaRows < sourceRows) {
+        throw new Error("Aiven replica coverage shortfall for " + spec.table + ": source=" + sourceRows + ", replica=" + replicaRows);
+      }
+      summary.tables[spec.table] = {
+        fetched: rows.length, insertedOrUpdated: changed, sourceRows, replicaRows,
+        watermark: latest?.toISOString() || watermark
+      };
     }
     await client.query("SELECT setval(pg_get_serial_sequence('public.order_events','id'),COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
@@ -298,7 +324,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, stable, same, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
+export { replicaUrl, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
