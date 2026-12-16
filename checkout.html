@@ -520,7 +520,7 @@ async function pollStk(orderRef,checkoutId){
     try{
      const queryResponse=await timedFetch(STK_API+'/stk-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,checkoutRequestId:checkoutId})},20000);
      const query=await queryResponse.json().catch(()=>({}));
-     if(queryResponse.ok&&query.status==='SUCCESS'&&query.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
+     if(queryResponse.ok&&query.status==='SUCCESS'&&(query.pay_verified===true||query.paid===true)){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
      if(!queryResponse.ok||!['TIMEOUT','FAILED','CANCELLED'].includes(query.status)){
       const message=query.message||'Safaricom is still reconciling this request. Do not pay again while confirmation is pending.';
       $('stk-state').textContent=message;fail(message);setBtn('Check payment status',false);return;
