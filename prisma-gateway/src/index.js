@@ -19,13 +19,35 @@ function json(data, status = 200) {
   });
 }
 
-async function queryDatabase(env, statement) {
+async function queryDatabase(env, statement, failoverOrder = null) {
   const connectionString = env.HYPERDRIVE?.connectionString;
   if (!connectionString) throw new Error("Prisma database gateway is not configured");
   const client = new Client({ connectionString, connectionTimeoutMillis: 5000, query_timeout: 12000 });
+  let transaction = false;
   try {
     await client.connect();
-    return await client.query(statement.text, statement.values);
+    if (failoverOrder) {
+      await client.query("BEGIN");
+      transaction = true;
+    }
+    const result = await client.query(statement.text, statement.values);
+    const data = result.rows[0]?.data;
+    if (failoverOrder && data?.ok === true) {
+      await client.query(
+        "INSERT INTO public.prisma_failover_outbox (kind,order_ref,payload) VALUES ('guest_order',$1,$2::jsonb) ON CONFLICT (order_ref) DO NOTHING",
+        [failoverOrder.orderRef, JSON.stringify({ voucher_code: failoverOrder.voucherCode })]
+      );
+    }
+    if (transaction) {
+      await client.query("COMMIT");
+      transaction = false;
+    }
+    return result;
+  } catch (error) {
+    if (transaction) {
+      try { await client.query("ROLLBACK"); } catch {}
+    }
+    throw error;
   } finally {
     try { await client.end(); } catch { /* connection may not have opened */ }
   }
@@ -69,12 +91,17 @@ export async function handleRequest(request, env) {
   }
 
   let statement;
+  let failoverOrder = null;
   try {
     if (request.method === "GET" && url.pathname === "/rest/v1/storefront_products") statement = buildProductsQuery(url.searchParams);
     else if (request.method === "GET" && url.pathname === "/rest/v1/categories") statement = buildCategoriesQuery(url.searchParams);
     else if (request.method === "GET" && url.pathname === "/rest/v1/delivery_fees") statement = buildDeliveryFeesQuery(url.searchParams);
     else if (request.method === "POST" && ["/rpc/create_guest_order","/rpc/track_order"].includes(url.pathname)) {
-      statement = buildRpcStatement(url.pathname, await readJsonBody(request));
+      const body = await readJsonBody(request);
+      statement = buildRpcStatement(url.pathname, body);
+      if (url.pathname === "/rpc/create_guest_order") {
+        failoverOrder = { orderRef: body.p_ref, voucherCode: body.p_voucher_code || null };
+      }
     } else {
       return json({ error: "Not found" }, 404);
     }
@@ -83,7 +110,7 @@ export async function handleRequest(request, env) {
   }
 
   try {
-    const result = await queryDatabase(env, statement);
+    const result = await queryDatabase(env, statement, failoverOrder);
     if (url.pathname.startsWith("/rpc/")) return json(result.rows[0]?.data ?? { ok: false, reason: "No database result" });
     return json(result.rows);
   } catch {
