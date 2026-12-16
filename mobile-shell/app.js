@@ -1436,6 +1436,7 @@ function toast(msg) {
 document.addEventListener('click', e => {
   const t = e.target;
   let el;
+  if ((el = t.closest('[data-home]'))) { e.preventDefault(); return goHome(); }
   if ((el = t.closest('[data-tab]'))) return goTab(el.dataset.tab);
   if ((el = t.closest('[data-open]'))) { opener = el; if (el.dataset.open === 'sheet-filters') { draftSort = store.get().filters.sort; syncFilterUI(); } return openOverlay(el.dataset.open); }
   if ((el = t.closest('[data-close]'))) return closeTop();
