@@ -32,3 +32,15 @@ Therefore this repository must not attempt to create a `prisma_application` role
 3. Replication covers required catalog and operational records with conflict/outbox preservation.
 4. Read failover, write protection, recovery, and failback tests pass.
 5. Production routing changes only after explicit review and end-to-end verification.
+
+
+## Tertiary storefront gateway implementation (in progress)
+
+- Branch: `wip/prisma-tertiary-failover`.
+- Added a Cloudflare Worker gateway under `prisma-gateway/`. It serves only GET requests for `/rest/v1/storefront_products` and `/rest/v1/categories`, with strict column/filter/order/pagination allowlists and parameterized SQL. It never accepts arbitrary SQL or writes. Product rows are filtered to `active = TRUE`; category rows to `active = TRUE`; the stock field is reduced to a boolean-like 0/1 value. Cost and administrative columns are not in the projection.
+- Product detail lookup supports the existing mobile-shell `id=eq.<id>` request; variant-group and slug/id deep-link filters are also explicitly allowlisted.
+- Gateway uses a Cloudflare Hyperdrive binding named `HYPERDRIVE` to connect to Prisma Postgres. The Hyperdrive ID is intentionally a deployment prerequisite and must be supplied in `prisma-gateway/wrangler.jsonc`; do not replace it with a guessed ID or put the database URL in source/config.
+- GitHub Actions workflow currently runs query allowlist tests and a Wrangler dry-run. It does not deploy, alter storefront routing, or write to Prisma.
+- Prisma Postgres still has full-access credentials; the gateway's GET-only allowlist is an application-layer boundary, not database-level read-only enforcement. Only a server-side secret may be bound to Hyperdrive.
+- This gateway alone does not activate failover. Remaining prerequisites: create Hyperdrive using the clean standby direct URL; deploy and verify health/read endpoints; add recurring conflict-safe Neon-to-Prisma replication for the live catalogue and other required tables; then add Prisma as the third read fallback and test Neon outage, Supabase outage, Prisma outage, recovery, and failback. Checkout/order writes remain on the existing Neon → Supabase path until their separate Prisma write semantics and outbox reconciliation are proven.
+- No production app routing, database rows, generated pages, Supabase sync, or `.github/workflows/product-pages.yml` changed.
