@@ -1,0 +1,151 @@
+name: Copy Neon public data to Aiven standby
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type COPY_STERMONT_DATA_TO_AIVEN to copy the initial live snapshot
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-initial-data-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    if: ${{ inputs.confirm == 'COPY_STERMONT_DATA_TO_AIVEN' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Validate source and empty destination
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$AIVEN_DATABASE_URL"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT current_database()" >/dev/null
+          psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT current_database()" >/dev/null
+
+          source_tables="$(mktemp)"
+          target_tables="$(mktemp)"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public' ORDER BY tablename" > "$source_tables"
+          psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public' ORDER BY tablename" > "$target_tables"
+          diff -u "$source_tables" "$target_tables"
+
+          while IFS= read -r table; do
+            [[ -z "$table" ]] && continue
+            rows="$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            if [[ "$rows" != "0" ]]; then
+              echo "Refusing initial copy: Aiven table $table already contains $rows rows." >&2
+              exit 1
+            fi
+          done < "$target_tables"
+          echo "Source and destination table lists match; all Aiven public tables are empty."
+
+      - name: Export consistent Neon public data snapshot
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          pg_dump "$NEON_DATABASE_URL" \
+            --data-only --schema=public --no-owner --no-privileges \\
+            --exclude-table=public.product_phone_repair_backup \\
+            --exclude-table=public.product_variant_repair_backup_20261211 \\
+            --exclude-table=public.publishing_rules_phone_repair_backup_20261211 \
+            --inserts --rows-per-insert=100 \
+            --file="$RUNNER_TEMP/neon-public-data.sql"
+          test -s "$RUNNER_TEMP/neon-public-data.sql"
+          echo "Neon public data snapshot exported."
+
+      - name: Restore snapshot transactionally with user triggers paused
+        env:
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+          SNAPSHOT_FILE: ${{ runner.temp }}/neon-public-data.sql
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/aiven-restore.sql" <<'SQL'
+          DO $disable_user_triggers$
+          DECLARE item record;
+          BEGIN
+            FOR item IN
+              SELECT schemaname, tablename
+              FROM pg_tables WHERE schemaname='public'
+              ORDER BY tablename
+            LOOP
+              EXECUTE format('ALTER TABLE %I.%I DISABLE TRIGGER USER', item.schemaname, item.tablename);
+            END LOOP;
+          END
+          $disable_user_triggers$;
+          SQL
+
+          cat "$SNAPSHOT_FILE" >> "$RUNNER_TEMP/aiven-restore.sql"
+
+          cat >> "$RUNNER_TEMP/aiven-restore.sql" <<'SQL'
+          DO $enable_user_triggers$
+          DECLARE item record;
+          BEGIN
+            FOR item IN
+              SELECT schemaname, tablename
+              FROM pg_tables WHERE schemaname='public'
+              ORDER BY tablename
+            LOOP
+              EXECUTE format('ALTER TABLE %I.%I ENABLE TRIGGER USER', item.schemaname, item.tablename);
+            END LOOP;
+          END
+          $enable_user_triggers$;
+          SQL
+
+          psql "$AIVEN_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
+            --file="$RUNNER_TEMP/aiven-restore.sql"
+          echo "Initial snapshot committed and user triggers restored."
+
+      - name: Verify exact row counts and restored triggers
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tables="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT quote_ident(tablename) FROM pg_tables
+            WHERE schemaname='public'
+              AND tablename NOT IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')
+            ORDER BY tablename")"
+          checked=0
+          while IFS= read -r table; do
+            [[ -z "$table" ]] && continue
+            source_rows="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            target_rows="$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$table")"
+            if [[ "$source_rows" != "$target_rows" ]]; then
+              echo "Row-count mismatch for $table: Neon=$source_rows Aiven=$target_rows" >&2
+              exit 1
+            fi
+            checked=$((checked + 1))
+          done <<< "$tables"
+
+          disabled="$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
+            SELECT count(*) FROM pg_trigger t
+            JOIN pg_class c ON c.oid=t.tgrelid
+            JOIN pg_namespace n ON n.oid=c.relnamespace
+            WHERE n.nspname='public' AND NOT t.tgisinternal AND t.tgenabled='D'")"
+          test "$disabled" = "0"
+          echo "PASS: exact row counts match across $checked public tables; no user triggers remain disabled."
+          echo "Aiven is populated as a private initial snapshot only; application routing and continuous replication are unchanged."
