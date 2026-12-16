@@ -308,6 +308,7 @@ const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const AIVEN_READ_API='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 let tok='',tokExp=0;
+function track(name,params){try{if(window.STMAnalytics&&typeof window.STMAnalytics.track==='function')window.STMAnalytics.track(name,params)}catch(e){}}
 function aivenReadFetch(path,timeoutMs=12000){return timedFetch(AIVEN_READ_API+path,{},timeoutMs)}
 function supabaseFetch(path,options={},timeoutMs=12000){
  const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,...(options.headers||{})};
@@ -509,6 +510,7 @@ $('form').addEventListener('submit',async e=>{
    if(Number(order.subtotal)!==amount)throw new Error('The server total differs from the checkout total. Please refresh and try again.');
    pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null};
    window.STM_ORDER_DATA_SOURCE='supabase';
+   track('order_submitted',{currency:'KES',value:amount,transaction_id:pendingOrder.ref,items:clean.map(i=>({item_id:String(i.rowId||i.id),item_name:i.name,quantity:Number(i.qty),price:Number(i.price)}))});
   }
   setBtn('Sending M-PESA prompt…',true);
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
