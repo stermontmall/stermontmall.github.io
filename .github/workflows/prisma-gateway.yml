@@ -34,7 +34,9 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Test allowlisted read-only query builder
         run: npm test
-      - name: Check catalogue sync script syntax
-        run: node --check scripts/sync-catalog.mjs
+      - name: Check deployment and catalogue sync script syntax
+        run: |
+          node --check scripts/sync-catalog.mjs
+          node --check scripts/deploy-worker.mjs
       - name: Validate Worker configuration
         run: npx wrangler deploy --dry-run --outdir=/tmp/prisma-gateway-dry-run
