@@ -11,7 +11,7 @@ Deno.serve(async (req) => {
   if (!cb?.CheckoutRequestID) return ok();
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  let row: { id: string; amount: number } | null = null;
+  let row: { id: string; amount: number; order_ref: string } | null = null;
   for (let i = 0; i < 4 && !row; i++) {
     const { data } = await sb.from("mpesa_payments").select("id, amount, order_ref")
       .eq("checkout_request_id", cb.CheckoutRequestID).maybeSingle();
