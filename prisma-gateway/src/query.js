@@ -135,11 +135,18 @@ export function buildRpcStatement(path, body) {
   if (path === "/rpc/create_guest_order") {
     const keys = ["p_ref","p_customer_name","p_phone","p_email","p_method","p_county","p_address","p_notes","p_items","p_pay_code","p_pay_amount","p_voucher_code"];
     if (Object.keys(body).some(key => !keys.includes(key))) throw new Error("Unsupported checkout field");
-    if (typeof body.p_ref !== "string" || body.p_ref.length < 3 || body.p_ref.length > 30 ||
-        typeof body.p_customer_name !== "string" || typeof body.p_phone !== "string" ||
+    const optionalString = (key, max) => body[key] == null ||
+      (typeof body[key] === "string" && body[key].length <= max);
+    if (typeof body.p_ref !== "string" || body.p_ref.trim().length < 3 || body.p_ref.length > 30 ||
+        typeof body.p_customer_name !== "string" || body.p_customer_name.trim().length < 2 || body.p_customer_name.length > 120 ||
+        typeof body.p_phone !== "string" || body.p_phone.length > 40 ||
+        !optionalString("p_email", 200) || !optionalString("p_county", 60) ||
+        !optionalString("p_address", 200) || !optionalString("p_notes", 500) ||
+        !optionalString("p_voucher_code", 80) ||
         !["pickup","delivery"].includes(body.p_method) || !Array.isArray(body.p_items) ||
         body.p_items.length < 1 || body.p_items.length > 59 ||
-        typeof body.p_pay_code !== "string" || !Number.isFinite(Number(body.p_pay_amount))) {
+        typeof body.p_pay_code !== "string" || body.p_pay_code.length > 120 ||
+        !Number.isFinite(Number(body.p_pay_amount)) || Number(body.p_pay_amount) <= 0) {
       throw new Error("Invalid checkout request");
     }
     for (const item of body.p_items) {
