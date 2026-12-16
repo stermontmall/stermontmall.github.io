@@ -82,6 +82,8 @@ jobs:
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
             -c 'CREATE EXTENSION IF NOT EXISTS aiven_extras'
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
+            -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto'
           pg_dump "$AIVEN_DATABASE_URL" \
             --schema-only --schema=public --no-owner --no-privileges \
             --exclude-extension=aiven_extras \
