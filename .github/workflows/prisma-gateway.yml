@@ -50,7 +50,7 @@ jobs:
           node --check scripts/sync-catalog.mjs
           node --check scripts/deploy-worker.mjs
       - name: Test website Neon → Supabase → Prisma fallback chains
-        working-directory: ..
+        working-directory: ${{ github.workspace }}
         run: |
           node checkout-network-guard.test.mjs
           node mobile-shell/supabase-fallback.test.mjs
