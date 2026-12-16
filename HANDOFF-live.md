@@ -1,3 +1,11 @@
+## 2026-12-16 — Prisma catalogue replication added (not yet run)
+
+- Added `prisma-gateway/scripts/sync-catalog.mjs` and `.github/workflows/prisma-catalog-sync.yml` for Neon → Prisma replication of the full `public.categories` and `public.products` rows. Triggers: every 15 minutes, existing `catalog-changed` repository dispatch, and manual.
+- The script checks exact schema column parity, reads Neon in a repeatable-read snapshot, upserts categories in parent-first order then products, deactivates target-only stale rows, verifies per-row SHA-256 fingerprints and active-row counts, and checks that no user trigger remains disabled.
+- Target user triggers are temporarily disabled only within the target transaction because the product posting trigger rejects historical imported rows. It refuses to proceed if any trigger is already disabled; FK/internal triggers and CHECK/UNIQUE constraints remain active; trigger re-enable and data changes are in one transaction.
+- This sync is limited to storefront catalogue tables. It does not mirror orders, payments, finance, inventory, admin or outbox data. No checkout/admin failover is enabled.
+- Workflow is not yet run; it becomes active only after merge to main. Required next: PR checks, merge, run and verify the initial sync, create Cloudflare Hyperdrive + deploy gateway, then add Prisma as third read fallback and test outage/recovery/failback. No production routing changed.
+
 ## 2026-12-16 — Prisma tertiary storefront gateway foundation (in progress)
 
 - Branch: `wip/prisma-tertiary-failover`.
