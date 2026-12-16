@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mpesa-till",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "ALLOWED_ORIGIN": "https://stermontarcade.co.ke",
+    "MPESA_ENV": "production",
+    "SHORTCODE": "6036220",
+    "TILL_NUMBER": "7404546"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mpesa-payments",
+      "database_id": "e8590ba6-82b8-4692-b97a-c61b10835e97"
+    }
+  ],
+  "services": [
+    {
+      "binding": "AIVEN_PAYMENT",
+      "service": "stermont-aiven-payment-gateway"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  }
+}
