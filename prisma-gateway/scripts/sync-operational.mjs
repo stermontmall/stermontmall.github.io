@@ -40,6 +40,22 @@ function fingerprint(rows) {
   for (const row of rows) hash.update(JSON.stringify(stable(row)) + "\n");
   return hash.digest("hex");
 }
+async function assertCheckoutFunctions(client, label) {
+  const result = await client.query(
+    "SELECT p.proname,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_function_result(p.oid) AS result " +
+    "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace " +
+    "WHERE n.nspname='public' AND p.proname=ANY($1::text[]) ORDER BY p.proname",
+    [["create_guest_order","track_order"]]
+  );
+  const actual = result.rows.map(row => row.proname + "(" + row.arguments + ")->" + row.result);
+  const expected = [
+    "create_guest_order(p_ref text, p_customer_name text, p_phone text, p_email text, p_method text, p_county text, p_address text, p_notes text, p_items jsonb, p_pay_code text, p_pay_amount numeric, p_voucher_code text)->jsonb",
+    "track_order(p_ref text, p_phone text)->jsonb"
+  ];
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(label + " checkout/tracking SQL routines are missing or have unexpected signatures; refusing to enable failover");
+  }
+}
 async function assertColumns(client, table, expected) {
   const result = await client.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=$1 ORDER BY ordinal_position", [table]);
   const actual = result.rows.map(row => row.column_name);
@@ -81,6 +97,8 @@ async function main() {
   try {
     await source.connect();
     await target.connect();
+    await assertCheckoutFunctions(source, 'Neon source');
+    await assertCheckoutFunctions(target, 'Prisma standby');
     await target.query(`CREATE TABLE IF NOT EXISTS public.prisma_failover_outbox (
       id BIGSERIAL PRIMARY KEY,
       kind TEXT NOT NULL,
