@@ -1,3 +1,11 @@
+## 2026-12-16 — Checkout tertiary fallback code audit correction
+
+- Correction to the conversational audit: `checkout.html` already contains a Prisma tertiary path for both delivery-fee reads and `rpc/create_guest_order`, after Neon and Supabase. `checkout-network-guard.test.mjs` asserts these paths and the shared order reference. The earlier statement that checkout had no Prisma path was incorrect.
+- `track.html` is also asserted by `checkout-network-guard.test.mjs` to have Neon → Supabase → Prisma tracking lookup.
+- The code path is not live-verified because `stermont-prisma-gateway` has not been deployed; the Cloudflare GitHub secret currently returns HTTP 403.
+- Safety review: checkout can advance providers on network/timeout errors as well as quota/server responses. Because a timeout can occur after the first provider committed, the shared order reference and reconciliation logic are important; the create_guest_order function currently returns a duplicate-reference error rather than replaying the original result. Treat timeout failover/idempotency as a remaining risk requiring a controlled, non-production or rollback-only integration test before declaring order failover verified.
+- Current M-Pesa state remains manual Paybill reference entry; historical audit says the Daraja callback acknowledges without persisting payment. No M-Pesa callback failover is active.
+
 ## 2026-12-16 — Prisma catalogue + operational sync verified; Cloudflare token blocks deployment
 
 - PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`.
