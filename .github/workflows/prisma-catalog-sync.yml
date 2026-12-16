@@ -4,6 +4,11 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [catalog-changed]
+  push:
+    branches: [main]
+    paths:
+      - 'prisma-gateway/scripts/sync-catalog.mjs'
+      - '.github/workflows/prisma-catalog-sync.yml'
   schedule:
     - cron: '*/15 * * * *'
 
