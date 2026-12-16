@@ -1,5 +1,5 @@
 import pg from "pg";
-import { buildProductsQuery, buildCategoriesQuery } from "./query.js";
+import { buildProductsQuery, buildCategoriesQuery, buildDeliveryFeesQuery, buildRpcStatement } from "./query.js";
 
 const { Client } = pg;
 const ALLOWED_ORIGIN = "https://stermontarcade.co.ke";
@@ -11,7 +11,7 @@ function json(data, status = 200) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "access-control-allow-origin": ALLOWED_ORIGIN,
-      "access-control-allow-methods": "GET, OPTIONS",
+      "access-control-allow-methods": "GET, POST, OPTIONS",
       "access-control-allow-headers": "content-type",
       "vary": "Origin",
       "x-content-type-options": "nosniff"
@@ -22,17 +22,23 @@ function json(data, status = 200) {
 async function queryDatabase(env, statement) {
   const connectionString = env.HYPERDRIVE?.connectionString;
   if (!connectionString) throw new Error("Prisma database gateway is not configured");
-  const client = new Client({
-    connectionString,
-    connectionTimeoutMillis: 5000,
-    query_timeout: 8000
-  });
+  const client = new Client({ connectionString, connectionTimeoutMillis: 5000, query_timeout: 12000 });
   try {
     await client.connect();
     return await client.query(statement.text, statement.values);
   } finally {
     try { await client.end(); } catch { /* connection may not have opened */ }
   }
+}
+
+async function readJsonBody(request) {
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) throw new Error("Content-Type must be application/json");
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > 16384) throw new Error("Request body is too large");
+  const raw = await request.text();
+  if (raw.length > 16384) throw new Error("Request body is too large");
+  try { return JSON.parse(raw); } catch { throw new Error("Invalid JSON body"); }
 }
 
 export async function handleRequest(request, env) {
@@ -44,36 +50,41 @@ export async function handleRequest(request, env) {
       status: 204,
       headers: {
         "access-control-allow-origin": ALLOWED_ORIGIN,
-        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-methods": "GET, POST, OPTIONS",
         "access-control-allow-headers": "content-type",
         "access-control-max-age": "600",
         "vary": "Origin"
       }
     });
   }
-  if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
 
   const url = new URL(request.url);
-  if (url.pathname === "/health") {
+  if (url.pathname === "/health" && request.method === "GET") {
     try {
       await queryDatabase(env, { text: "SELECT 1 AS ok", values: [] });
-      return json({ ok: true, service: "prisma-storefront-gateway" });
+      return json({ ok: true, service: "prisma-tertiary-gateway" });
     } catch {
-      return json({ ok: false, service: "prisma-storefront-gateway" }, 503);
+      return json({ ok: false, service: "prisma-tertiary-gateway" }, 503);
     }
   }
 
   let statement;
   try {
-    if (url.pathname === "/rest/v1/storefront_products") statement = buildProductsQuery(url.searchParams);
-    else if (url.pathname === "/rest/v1/categories") statement = buildCategoriesQuery(url.searchParams);
-    else return json({ error: "Not found" }, 404);
+    if (request.method === "GET" && url.pathname === "/rest/v1/storefront_products") statement = buildProductsQuery(url.searchParams);
+    else if (request.method === "GET" && url.pathname === "/rest/v1/categories") statement = buildCategoriesQuery(url.searchParams);
+    else if (request.method === "GET" && url.pathname === "/rest/v1/delivery_fees") statement = buildDeliveryFeesQuery(url.searchParams);
+    else if (request.method === "POST" && ["/rpc/create_guest_order","/rpc/track_order"].includes(url.pathname)) {
+      statement = buildRpcStatement(url.pathname, await readJsonBody(request));
+    } else {
+      return json({ error: "Not found" }, 404);
+    }
   } catch (error) {
     return json({ error: error.message || "Invalid request" }, 400);
   }
 
   try {
     const result = await queryDatabase(env, statement);
+    if (url.pathname.startsWith("/rpc/")) return json(result.rows[0]?.data ?? { ok: false, reason: "No database result" });
     return json(result.rows);
   } catch {
     return json({ error: "Prisma standby is temporarily unavailable" }, 503);
