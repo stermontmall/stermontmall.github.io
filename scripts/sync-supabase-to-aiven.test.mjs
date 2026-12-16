@@ -86,7 +86,7 @@ test("order events are append-only during source replication", async () => {
     table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true, overrideIdentity: true
   }, [{ id: 100, order_ref: "STM-TEST", stage: "pending", created_at: "2026-12-16T10:00:00Z" }], new Set());
   const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."order_events"'));
-  assert.match(insert.sql, /ON CONFLICT \("id"\) DO NOTHING/);
+  assert.match(insert.sql, /ON CONFLICT DO NOTHING/);
   assert.match(insert.sql, /OVERRIDING SYSTEM VALUE/);
 });
 
