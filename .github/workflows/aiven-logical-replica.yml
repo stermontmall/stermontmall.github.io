@@ -75,21 +75,20 @@ jobs:
 
       - name: Prepare compatible replica schema
         env:
-          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
             -c 'CREATE EXTENSION IF NOT EXISTS aiven_extras'
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
             -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto'
-          pg_dump "$AIVEN_DATABASE_URL" \
+          pg_dump "$NEON_DATABASE_URL" \
             --schema-only --schema=public --no-owner --no-privileges \
-            --exclude-extension=aiven_extras \
-            --file="$RUNNER_TEMP/aiven-public-schema.sql"
-          test -s "$RUNNER_TEMP/aiven-public-schema.sql"
+            --file="$RUNNER_TEMP/neon-public-schema.sql"
+          test -s "$RUNNER_TEMP/neon-public-schema.sql"
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
-            --single-transaction --file="$RUNNER_TEMP/aiven-public-schema.sql"
-          echo "Aiven snapshot schema restored into the isolated replica database."
+            --single-transaction --file="$RUNNER_TEMP/neon-public-schema.sql"
+          echo "Neon primary schema restored into the isolated replica database."
 
       - name: Create Neon publication and Aiven subscription
         env:
