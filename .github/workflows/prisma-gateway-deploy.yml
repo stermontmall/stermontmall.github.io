@@ -10,6 +10,7 @@ on:
       - 'prisma-gateway/scripts/sync-catalog.mjs'
       - 'prisma-gateway/scripts/sync-operational.mjs'
       - 'prisma-gateway/scripts/reconcile-orders-to-neon.mjs'
+      - 'prisma-gateway/scripts/smoke-checkout-transaction.mjs'
       - 'prisma-gateway/wrangler.jsonc'
       - 'prisma-gateway/package.json'
       - '.github/workflows/prisma-gateway-deploy.yml'
@@ -46,6 +47,7 @@ jobs:
         run: |
           node scripts/sync-catalog.mjs
           node scripts/sync-operational.mjs
+          node scripts/smoke-checkout-transaction.mjs
       - name: Provision Hyperdrive from protected Prisma secret and deploy Worker
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
