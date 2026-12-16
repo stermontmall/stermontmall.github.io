@@ -26,7 +26,7 @@ const TABLES = {
   order_events: {
     columns: ["id","order_id","order_ref","stage","note","public_visible","actor_email","created_at"],
     key: ["id"], order: "created_at,id"
-  }
+  },
   sales: {
     columns: ["id","order_ref","product_id","product_code","product_name","qty","unit_price","line_total","sold_at"],
     key: ["id"], order: "id", identityAlways: true
