@@ -1,3 +1,16 @@
+## 2026-12-16 — Merge blocker fixed; Prisma checkout outbox and reconciliation added
+
+- Branch: `wip/prisma-tertiary-failover`.
+- Fixed the merge-blocking regression assertion: the test expected mobile-shell cache v67 after the app was bumped to v68. The latest rerun passed the Prisma gateway validation and full mobile-shell route regression; the SEO quality gate also passed on commit `95472847c7b12dff401eb3bb2ed17b8b4719a142`.
+- Confirmed Cloudflare currently has no Hyperdrive configuration and no deployed `stermont-prisma-gateway` Worker. Deployment is not yet complete.
+- Added `sync-operational.mjs` to mirror sellers, product variants, delivery fees, vouchers, orders and order events. It protects pending Prisma checkout writes with an outbox/table lock.
+- Updated the Worker so a successful Prisma checkout and its outbox record commit atomically. If outbox recording fails, the order transaction rolls back.
+- Added `reconcile-orders-to-neon.mjs` plus a five-minute scheduled workflow. It copies pending Prisma orders/events back to Neon idempotently and increments voucher usage only for a newly inserted order.
+- Updated catalogue sync and deployment workflows to run operational replication before Worker deployment. Added outbox/reconciliation regression tests.
+- Scope remains limited: storefront reads, delivery-fee reads, guest order creation and customer tracking. Admin/finance/inventory/payment-admin mutation paths are not yet routed to Prisma. No production traffic is considered active on Prisma.
+- Next: run CI on the latest head; fix any new failures; merge only when all required checks are green; then allow the deployment workflow to create Hyperdrive and deploy; verify initial replication and the actual checkout/outbox/failback path before enabling/claiming production failover.
+- Exact check commands in CI: `npm test`, `node --check scripts/sync-operational.mjs`, `node --check scripts/reconcile-orders-to-neon.mjs`, `node checkout-network-guard.test.mjs`, `node mobile-shell/supabase-fallback.test.mjs`, and `npx wrangler deploy --dry-run`.
+
 ## 2026-12-16 — Expanding Prisma from catalogue fallback to operational failover
 
 - Kept PR #1797 as draft rather than merging the earlier catalogue-only design.
