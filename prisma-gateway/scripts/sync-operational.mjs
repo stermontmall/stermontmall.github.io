@@ -76,7 +76,8 @@ async function upsertRows(client, table, rows, spec) {
     const action = mutable.length
       ? "DO UPDATE SET " + mutable.map(column => column + "=EXCLUDED." + column).join(", ")
       : "DO NOTHING";
-    await client.query("INSERT INTO public." + table + " (" + columns.join(",") + ") VALUES " +
+    const identityOverride = table === "order_events" ? " OVERRIDING SYSTEM VALUE" : "";
+    await client.query("INSERT INTO public." + table + " (" + columns.join(",") + ")" + identityOverride + " VALUES " +
       tuples.join(",") + " ON CONFLICT (" + conflict + ") " + action, values);
   }
 }
