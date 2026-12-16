@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, same, upsertBatch } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, same, upsertBatch, assertAivenPromoted } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
+  constructor(rows = []) { this.rows = rows; }
   async query(sql, values) {
     this.calls.push({ sql, values });
-    return { rowCount: 1, rows: [] };
+    return { rowCount: 1, rows: this.rows };
   }
 }
 
@@ -46,4 +47,16 @@ test("order events are append-only during source replication", async () => {
   }, [{ id: 100, order_ref: "STM-TEST", stage: "pending", created_at: "2026-12-16T10:00:00Z" }], new Set());
   const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."order_events"'));
   assert.match(insert.sql, /ON CONFLICT \("id"\) DO NOTHING/);
+});
+
+test("Aiven promotion guard refuses writes while Neon logical subscription is enabled", async () => {
+  const client = new FakeClient([{ subname: "stermont_neon_to_aiven" }]);
+  await assert.rejects(() => assertAivenPromoted(client), /active Neon logical subscriber/);
+  assert.match(client.calls[0].sql, /pg_subscription WHERE subenabled = true/);
+});
+
+test("Aiven promotion guard permits writes only after logical subscription is disabled", async () => {
+  const client = new FakeClient([]);
+  await assert.doesNotReject(() => assertAivenPromoted(client));
+  assert.match(client.calls[0].sql, /pg_subscription WHERE subenabled = true/);
 });
