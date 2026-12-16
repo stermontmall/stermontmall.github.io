@@ -75,10 +75,16 @@ async function aivenRpc(env, name, args) {
     error.status = 503;
     throw error;
   }
+  if (name !== "create_guest_order" && !env.AIVEN_RPC_TOKEN) {
+    const error = new Error("Aiven payment authentication is not configured");
+    error.status = 503;
+    throw error;
+  }
+  const forwardedArgs = name === "create_guest_order" ? args : { ...args, p_token: env.AIVEN_RPC_TOKEN };
   const r = await env.AIVEN_PAYMENT.fetch(new Request("https://aiven-internal/rpc/" + name, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Stermont-Internal": "mpesa-till" },
-    body: JSON.stringify(args)
+    body: JSON.stringify(forwardedArgs)
   }));
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -235,12 +241,16 @@ function corsAllowed(request, env) {
   return !request.headers.get("Origin") || Boolean(corsOrigin(request, env));
 }
 function rpcConfigMissing(env) {
-  return !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.SUPABASE_RPC_TOKEN;
+  const supabaseReady = Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY && env.SUPABASE_RPC_TOKEN);
+  const aivenReady = Boolean(env.AIVEN_PAYMENT && env.AIVEN_RPC_TOKEN);
+  return !supabaseReady && !aivenReady;
 }
 function paymentConfigMissing(env) {
+  const supabaseReady = Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY && env.SUPABASE_RPC_TOKEN);
+  const aivenReady = Boolean(env.AIVEN_PAYMENT && env.AIVEN_RPC_TOKEN);
   return !env.CONSUMER_KEY || !env.CONSUMER_SECRET || !env.PASSKEY ||
-    !env.SHORTCODE || !env.TILL_NUMBER || !env.SUPABASE_URL ||
-    !env.SUPABASE_ANON_KEY || !env.SUPABASE_RPC_TOKEN || !env.CALLBACK_SECRET;
+    !env.SHORTCODE || !env.TILL_NUMBER || !env.CALLBACK_SECRET ||
+    (!supabaseReady && !aivenReady);
 }
 
 export default {
