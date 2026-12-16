@@ -102,6 +102,22 @@ textarea{min-height:88px;resize:vertical}
 #pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
 
 /* payment */
+/* Safaricom M-PESA Buy Goods till presentation */
+.pay.till{background:#fff;color:#173b2a;border:1px solid #b9e3c8;box-shadow:0 14px 30px #087a3a16}
+.pay.till:after{border-color:#087a3a20;box-shadow:0 0 0 22px #087a3a08,0 0 0 46px #087a3a05}
+.pay.till .pay-label{color:#087a3a;letter-spacing:.12em}
+.pay.till .pay-row{background:#f1faf4;border:1px solid #cdebd7;color:#173b2a}
+.pay.till .pay-row small{color:#48745a}
+.pay.till .pay-row b{color:#075c2b;font-size:clamp(22px,5vw,30px);letter-spacing:.12em}
+.pay.till .copy{background:#087a3a;color:#fff}
+.pay.till .copy.on{background:#c7f51b;color:#173b2a}
+.pay.till .how{color:#315d42}
+.pay.till .how li:before{background:#087a3a;color:#fff}
+.pay.till .how b{color:#075c2b}
+.pay-merchant{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:13px;background:#e8f7ed;color:#075c2b;font-size:13px;font-weight:850}
+.pay-merchant .dot{width:9px;height:9px;flex:none;border-radius:50%;background:#079447;box-shadow:0 0 0 4px #0794471c}
+.pay-note{position:relative;margin:12px 0 0;color:#52715d;font-size:11.5px;line-height:1.5}
+
 .pay{position:relative;overflow:hidden;background:linear-gradient(145deg,#2a0b52,#3c1175 62%,#5319a6);color:#fff;border-radius:24px;padding:20px 18px 18px;box-shadow:0 14px 30px #2a0b5244}
 .pay:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-80px;top:-100px;border:1px solid #ffffff1c;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05;pointer-events:none}
 .pay-label{position:relative;display:block;font-size:11.5px;font-weight:900;letter-spacing:.16em;color:var(--lime);margin-bottom:14px}
@@ -252,23 +268,26 @@ textarea{min-height:88px;resize:vertical}
 
 <section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-wallet"/></svg></i>M-Pesa payment</h2>
-<div class="pay">
-<span class="pay-label">M-PESA PAYMENT DETAILS</span>
-<div class="pay-row"><div><small>Paybill</small><b>714777</b></div><button class="copy" type="button" data-copy="714777">Copy</button></div>
-<div class="pay-row"><div><small>Account number</small><b>0748888230</b></div><button class="copy" type="button" data-copy="0748888230">Copy</button></div>
+<div class="pay till">
+<span class="pay-label">M-PESA · BUY GOODS &amp; SERVICES</span>
+<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Business name: STERMONT ARCADE</span></div>
+<div class="pay-row"><div><small>Buy Goods Till Number</small><b>7404546</b></div><button class="copy" type="button" data-copy="7404546" aria-label="Copy Buy Goods Till number">Copy Till</button></div>
 <ol class="how">
-<li><span>Open M-Pesa and choose <b>Lipa na M-Pesa → Paybill</b>.</span></li>
-<li><span>Pay exactly <b id="paytotal">the order total</b>.</span></li>
-<li><span>Enter the code from your M-Pesa SMS below.</span></li>
+<li><span>Open <b>M-PESA</b> on your phone.</span></li>
+<li><span>Select <b>Lipa na M-PESA → Buy Goods and Services</b>.</span></li>
+<li><span>Enter Till number <b>7404546</b> and confirm the business name is <b>STERMONT ARCADE</b>.</span></li>
+<li><span>Enter exactly <b id="paytotal">the order total</b>, then confirm with your M-PESA PIN.</span></li>
+<li><span>Enter the transaction code from your M-PESA confirmation SMS below.</span></li>
 </ol>
+<p class="pay-note">Always check that the recipient shown by M-PESA is STERMONT ARCADE before entering your PIN. Never share your M-PESA PIN or one-time password.</p>
 </div>
 <div class="grid" style="margin-top:14px">
-<div class="field"><label for="paycode">M-Pesa transaction code</label><input id="paycode" maxlength="120" autocapitalize="characters" autocomplete="off" required placeholder="e.g. QAB12CD34E"><span class="hint" id="codehint">Find it in your M-Pesa confirmation SMS.</span></div>
+<div class="field"><label for="paycode">M-Pesa transaction code</label><input id="paycode" maxlength="120" autocapitalize="characters" autocomplete="off" required placeholder="e.g. QAB12CD34E"><span class="hint" id="codehint">Find it in your M-PESA Buy Goods confirmation SMS.</span></div>
 <div class="field"><div class="lab"><label for="payamount">Amount paid (KSh)</label><span class="chip idle" id="amtchip">Enter amount</span></div><input id="payamount" type="number" min="1" step="1" inputmode="numeric" required></div>
 </div>
 </section>
 
-<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Before you place your order:</b> confirm the M-Pesa transaction code and amount match your M-Pesa message. Your payment remains pending until our team verifies it.</div></div>
+<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Before you place your order:</b> pay the exact order total to Buy Goods Till 7404546, confirm the recipient is STERMONT ARCADE, and enter the transaction code and amount from your M-PESA SMS. Your order remains pending until payment is verified.</div></div>
 <p id="error" class="err" role="alert"></p>
 
 <div class="bar">
@@ -374,7 +393,7 @@ function progress(){
  else{chip.className='chip warn';chip.textContent='Short by '+money(t-amt)}
  const hint=$('codehint');
  if(/^[A-Z0-9]{10}$/.test(code)){hint.className='hint ok';hint.textContent='✓ Code format looks right'}
- else{hint.className='hint';hint.textContent='Find it in your M-Pesa confirmation SMS.'}
+ else{hint.className='hint';hint.textContent='Find it in your M-PESA Buy Goods confirmation SMS.'}
 }
 
 function paint(){

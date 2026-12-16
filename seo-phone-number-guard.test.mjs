@@ -35,8 +35,11 @@ for (const path of files) {
   assert.doesNotMatch(source, retiredPhone, path + ' must not publish the retired customer-care number');
 }
 const checkout = read('checkout.html');
-assert.match(checkout, /0748888230/, 'M-Pesa Paybill account number must remain unchanged');
+assert.match(checkout, /7404546/, 'Checkout must display the current Safaricom Buy Goods Till');
+assert.match(checkout, /STERMONT ARCADE/, 'Checkout must show the Safaricom recipient business name');
+assert.match(checkout, /Buy Goods and Services/, 'Checkout must use Safaricom Buy Goods instructions');
+assert.doesNotMatch(checkout, /714777|0748888230/, 'Retired Paybill details must not appear in checkout');
 assert.match(checkout, /https:\/\/wa\.me\/254789514060/, 'checkout WhatsApp support must use the official customer-care number');
 assert.match(read('seo-blog-chrome.mjs'), /replaceAll\(LEGACY_PHONE_COMPACT/, 'blog generator must repair existing legacy phone references during build');
 
-console.log('OK: retired customer-care number removed from maintained sources; M-Pesa Paybill 0748888230 preserved.');
+console.log('OK: retired customer-care number removed from maintained sources; Safaricom Buy Goods Till 7404546 shown with the correct merchant name.');
