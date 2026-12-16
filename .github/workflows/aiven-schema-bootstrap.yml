@@ -66,6 +66,7 @@ jobs:
           # Missing claims resolve to NULL (fail closed), not an elevated identity.
           cat > /tmp/aiven-schema.sql <<'SQL'
           CREATE SCHEMA IF NOT EXISTS auth;
+          CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
           CREATE OR REPLACE FUNCTION auth.user_id()
           RETURNS uuid
           LANGUAGE sql
