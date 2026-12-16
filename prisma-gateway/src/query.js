@@ -110,3 +110,61 @@ export function buildCategoriesQuery(params) {
     values: [limit, offset]
   };
 }
+
+
+export function buildDeliveryFeesQuery(params) {
+  rejectUnknown(params, new Set(["select", "active", "order", "limit", "offset"]));
+  const columns = selectedColumns(params.get("select"), {
+    county: "county", region: "region", fee: "fee", eta: "eta", sort: "sort"
+  }, ["county", "region", "fee", "eta", "sort"]);
+  const active = params.get("active");
+  if (active !== null && active !== "eq.true") throw new Error("Only active delivery fees are available");
+  const order = params.get("order") || "sort.asc";
+  if (order !== "sort.asc" && order !== "county.asc") throw new Error("Unsupported order");
+  const limit = pageNumber(params.get("limit"), 1000, 1000);
+  const offset = pageNumber(params.get("offset"), 0, 1000000);
+  return {
+    text: "SELECT " + columns + " FROM public.delivery_fees WHERE active = TRUE ORDER BY " +
+      (order === "sort.asc" ? "sort ASC, county ASC" : "county ASC") + " LIMIT $1 OFFSET $2",
+    values: [limit, offset]
+  };
+}
+
+export function buildRpcStatement(path, body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("A JSON object is required");
+  if (path === "/rpc/create_guest_order") {
+    const keys = ["p_ref","p_customer_name","p_phone","p_email","p_method","p_county","p_address","p_notes","p_items","p_pay_code","p_pay_amount","p_voucher_code"];
+    if (Object.keys(body).some(key => !keys.includes(key))) throw new Error("Unsupported checkout field");
+    if (typeof body.p_ref !== "string" || body.p_ref.length < 3 || body.p_ref.length > 30 ||
+        typeof body.p_customer_name !== "string" || typeof body.p_phone !== "string" ||
+        !["pickup","delivery"].includes(body.p_method) || !Array.isArray(body.p_items) ||
+        body.p_items.length < 1 || body.p_items.length > 59 ||
+        typeof body.p_pay_code !== "string" || !Number.isFinite(Number(body.p_pay_amount))) {
+      throw new Error("Invalid checkout request");
+    }
+    for (const item of body.p_items) {
+      if (!item || typeof item.product_id !== "string" || item.product_id.length > 160 ||
+          !Number.isInteger(Number(item.qty)) || Number(item.qty) < 1 || Number(item.qty) > 99) {
+        throw new Error("Invalid checkout item");
+      }
+    }
+    return {
+      text: "SELECT public.create_guest_order($1::text,$2::text,$3::text,$4::text,$5::text,$6::text,$7::text,$8::text,$9::jsonb,$10::text,$11::numeric,$12::text) AS data",
+      values: [body.p_ref,body.p_customer_name,body.p_phone,body.p_email ?? null,body.p_method,
+        body.p_county ?? null,body.p_address ?? null,body.p_notes ?? null,JSON.stringify(body.p_items),
+        body.p_pay_code,body.p_pay_amount,body.p_voucher_code ?? null]
+    };
+  }
+  if (path === "/rpc/track_order") {
+    if (Object.keys(body).some(key => !["p_ref","p_phone"].includes(key)) ||
+        typeof body.p_ref !== "string" || body.p_ref.length < 3 || body.p_ref.length > 30 ||
+        typeof body.p_phone !== "string" || body.p_phone.length > 40) {
+      throw new Error("Invalid tracking request");
+    }
+    return {
+      text: "SELECT public.track_order($1::text,$2::text) AS data",
+      values: [body.p_ref, body.p_phone]
+    };
+  }
+  throw new Error("Unsupported RPC");
+}
