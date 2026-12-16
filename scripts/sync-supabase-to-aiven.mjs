@@ -16,7 +16,7 @@ const TABLES = [
   { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
   { table: "publishing_rules", key: ["key"], watermark: "updated_at" },
   { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true, immutableColumns: ["id"] },
-  { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true },
+  { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true, appendOnly: true },
   { table: "admin_profiles", key: ["email"], watermark: null },
   { table: "admin_audit_log", key: ["id"], watermark: "created_at" },
   { table: "expenses", key: ["id"], watermark: "created_at" },
@@ -199,7 +199,7 @@ async function upsertBatch(client, spec, rows, jsonbColumns, identityColumns = n
     const mutable = columns.filter(column => !immutableColumns.has(column));
     let conflict;
     if (spec.appendOnly) {
-      conflict = "ON CONFLICT (" + key + ") DO NOTHING";
+      conflict = "ON CONFLICT DO NOTHING";
     } else {
       const set = mutable.map(column => quoteIdent(column) + "=EXCLUDED." + quoteIdent(column)).join(",");
       let where = "";
