@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sameCheckoutOrder } from "../src/index.js";
+import { sameCheckoutOrder } from "../src/checkout-replay.js";
 
 const worker = readFileSync("src/index.js", "utf8");
 const catalog = readFileSync("scripts/sync-catalog.mjs", "utf8");
