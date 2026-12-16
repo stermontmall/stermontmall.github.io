@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, TABLES } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, getIdentityColumns, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -92,6 +92,25 @@ test("all mirrored serial and identity sequences are advanced beyond copied IDs"
   };
   assert.equal(await advanceSequences(client), 1);
   assert.ok(calls.some(call => call.sql.includes("setval($1::regclass")));
+});
+
+test("identity columns are detected dynamically for every mirrored table", async () => {
+  const client = new FakeClient([
+    { table_name: "expenses", column_name: "id" },
+    { table_name: "reviews", column_name: "id" }
+  ]);
+  const columns = await getIdentityColumns(client, ["expenses", "reviews", "order_events"]);
+  assert.deepEqual([...columns].sort(), ["expenses.id", "reviews.id"]);
+  assert.match(client.calls[0].sql, /is_identity='YES'/);
+});
+
+test("upsert uses OVERRIDING SYSTEM VALUE for dynamically detected identity columns", async () => {
+  const client = new FakeClient();
+  await upsertBatch(client, {
+    table: "reviews", key: ["id"], watermark: null
+  }, [{ id: 9, status: "pending" }], new Set(), new Set(["reviews.id"]));
+  const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."reviews"'));
+  assert.match(insert.sql, /OVERRIDING SYSTEM VALUE/);
 });
 
 test("Aiven promotion guard refuses writes while Neon logical subscription is enabled", async () => {
