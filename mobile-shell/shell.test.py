@@ -605,11 +605,22 @@ with sync_playwright() as p:
     p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
     p4b.goto(URL); p4b.wait_for_selector('#grid .card[data-id]')
     p4b.locator('#bottom-nav [data-tab="cart"]').click(); p4b.locator('#checkout').click()
-    p4b.route('**/rpc/create_guest_order', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'ref': 'STM-TEST1234', 'subtotal': 1800})))
+    checkout_cors = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'apikey, authorization, content-type', 'vary': 'Origin'}
+    def mock_order_create(rt):
+        if rt.request.method == 'OPTIONS':
+            return rt.fulfill(status=204, headers=checkout_cors)
+        return rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'ref': 'STM-TEST1234', 'subtotal': 1800}), headers=checkout_cors)
+    def mock_stk_push(rt):
+        if rt.request.method == 'OPTIONS':
+            return rt.fulfill(status=204, headers=checkout_cors)
+        return rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'orderRef': 'STM-TEST1234', 'checkoutRequestId': 'ws_CO_TEST123', 'customerMessage': 'Test prompt sent'}), headers=checkout_cors)
+    p4b.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', mock_order_create)
+    p4b.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', mock_stk_push)
+    p4b.route('**/mpesa-till.stermontarcade.workers.dev/status?*', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'status': 'SUCCESS', 'pay_verified': True, 'pay_code': 'TESTRECEIPT', 'pay_amount': 1800}), headers=checkout_cors))
     co4b = p4b.frame_locator('#checkout-frame'); co4b.locator('#items .item').first.wait_for(timeout=15000)
     co4b.locator('#name').fill('Test Customer'); co4b.locator('#phone').fill('0712345678')
-    co4b.locator('.seg label', has_text='Pickup').click(); co4b.locator('#paycode').fill('ABCD1234'); co4b.locator('#payamount').fill('1800')
-    co4b.locator('#submit').click(); co4b.locator('#success:not(.hidden)').wait_for(timeout=10000)
+    co4b.locator('.seg label', has_text='Pickup').click()
+    co4b.locator('#submit').click(); co4b.locator('#success:not(.hidden)').wait_for(timeout=12000)
     check('successful checkout clears the handoff only after order creation', p4b.evaluate("localStorage.getItem('stm_handoff')") is None)
     co4b.locator('#done').click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
     check('finished order: the shell cart is cleared', json.loads(p4b.evaluate("localStorage.getItem('shell.cart')") or '[]') == [])
@@ -619,12 +630,14 @@ with sync_playwright() as p:
     c5 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c5)
     p5 = c5.new_page()
     p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
-    p5.route('**/rpc/create_guest_order', lambda rt: rt.fulfill(status=409, content_type='application/json', body=json.dumps({'message': 'The price for Hot Plate has changed. Please refresh the shop and try again.'})))
+    p5.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else rt.fulfill(status=409, content_type='application/json', body=json.dumps({'message': 'The price for Hot Plate has changed. Please refresh the shop and try again.'}), headers=checkout_cors))
+    stk_attempts = []
+    p5.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else (stk_attempts.append(rt.request.post_data_json), rt.fulfill(status=200, content_type='application/json', body='{"ok":true,"checkoutRequestId":"unexpected"}', headers=checkout_cors)))
     p5.goto(f'{BASE}/checkout.html?checkout=1'); p5.wait_for_selector('#items .item', timeout=15000)
     check('checkout displays the handed-off product lines and their quoted prices', 'Hot Plate' in p5.locator('#items').inner_text() and 'Kettle' in p5.locator('#items').inner_text() and '1,999' in p5.locator('#items').inner_text() and '1,800' in p5.locator('#items').inner_text())
-    p5.fill('#name', 'Test Customer'); p5.fill('#phone', '0712345678'); p5.locator('.seg label', has_text='Pickup').click(); p5.fill('#paycode', 'ABCD1234'); p5.fill('#payamount', '3799'); p5.locator('#submit').click()
+    p5.fill('#name', 'Test Customer'); p5.fill('#phone', '0712345678'); p5.locator('.seg label', has_text='Pickup').click(); p5.locator('#submit').click()
     p5.wait_for_function("document.querySelector('#error').textContent.includes('price for Hot Plate has changed')", timeout=10000)
-    check('changed price: server rejection is shown and checkout does not report success', 'price for Hot Plate has changed' in p5.locator('#error').inner_text() and p5.locator('#success').is_hidden())
+    check('changed price: server rejection is shown and checkout does not report success', 'price for Hot Plate has changed' in p5.locator('#error').inner_text() and p5.locator('#success').is_hidden() and len(stk_attempts) == 0)
     c5.close()
 
     # product page: Add to cart and Buy now work from the full page
@@ -921,8 +934,8 @@ with sync_playwright() as p:
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
-    check('checkout submits through Neon first and Supabase when Neon is unavailable',
-          "API+'rpc/create_guest_order'" in co and "supabaseFetch('rpc/create_guest_order'" in co)
+    check('checkout creates its pending Supabase order before requesting the M-PESA STK prompt',
+          "supabaseFetch('rpc/create_guest_order'" in co and "startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount)" in co and "window.STM_ORDER_DATA_SOURCE='supabase'" in co)
     tracking_html = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
     check('order tracking can read both Neon orders and Supabase failover orders',
           'async function lookupOrder(ref,phone)' in tracking_html and 'trackFromSupabase(ref,phone)' in tracking_html)
