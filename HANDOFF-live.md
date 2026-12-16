@@ -1,3 +1,57 @@
+## 2026-12-16 — Merge blocker fixed; Prisma checkout outbox and reconciliation added
+
+- Branch: `wip/prisma-tertiary-failover`.
+- Fixed the merge-blocking regression assertion: the test expected mobile-shell cache v67 after the app was bumped to v68. The latest rerun passed the Prisma gateway validation and full mobile-shell route regression; the SEO quality gate also passed on commit `95472847c7b12dff401eb3bb2ed17b8b4719a142`.
+- Confirmed Cloudflare currently has no Hyperdrive configuration and no deployed `stermont-prisma-gateway` Worker. Deployment is not yet complete.
+- Added `sync-operational.mjs` to mirror sellers, product variants, delivery fees, vouchers, orders and order events. It protects pending Prisma checkout writes with an outbox/table lock.
+- Updated the Worker so a successful Prisma checkout and its outbox record commit atomically. If outbox recording fails, the order transaction rolls back.
+- Added `reconcile-orders-to-neon.mjs` plus a five-minute scheduled workflow. It copies pending Prisma orders/events back to Neon idempotently and increments voucher usage only for a newly inserted order.
+- Updated catalogue sync and deployment workflows to run operational replication before Worker deployment. Added outbox/reconciliation regression tests.
+- Scope remains limited: storefront reads, delivery-fee reads, guest order creation and customer tracking. Admin/finance/inventory/payment-admin mutation paths are not yet routed to Prisma. No production traffic is considered active on Prisma.
+- Next: run CI on the latest head; fix any new failures; merge only when all required checks are green; then allow the deployment workflow to create Hyperdrive and deploy; verify initial replication and the actual checkout/outbox/failback path before enabling/claiming production failover.
+- Exact check commands in CI: `npm test`, `node --check scripts/sync-operational.mjs`, `node --check scripts/reconcile-orders-to-neon.mjs`, `node checkout-network-guard.test.mjs`, `node mobile-shell/supabase-fallback.test.mjs`, and `npx wrangler deploy --dry-run`.
+
+## 2026-12-16 — Expanding Prisma from catalogue fallback to operational failover
+
+- Kept PR #1797 as draft rather than merging the earlier catalogue-only design.
+- Added allowlisted Worker routes for active delivery-fee reads and the existing `create_guest_order` / `track_order` SQL functions. Input is schema-validated and parameterized; no arbitrary SQL or general table writes are exposed.
+- Added third-tier browser routing in `checkout.html` for delivery-fee reads and checkout order creation, and in `track.html` for customer tracking. Prisma is attempted only after Neon and Supabase are unavailable; a Supabase business-validation rejection does not get retried on Prisma. The same order reference is retained across providers.
+- Updated gateway and checkout/tracking regression tests.
+- Still pending: owner approval for a read-only Prisma routine/schema inspection; verify the imported SQL functions and trigger dependencies; full operational-table replication; durable Prisma write outbox and reconciliation to Neon then Supabase; emergency order-admin fallback; quota simulation and end-to-end failback. Do not merge/deploy or describe Prisma as active until those gates pass.
+- Existing Supabase scope is not full admin failover: its emergency orders page does not record sales or deduct stock. Keep that limit explicit.
+
+## 2026-12-16 — Prisma third-tier storefront reads wired (pending deployment)
+
+- Updated source `mobile-shell/app.js`: read fallback order is now Neon → Supabase → Prisma gateway for both single-request reads and the paginated full catalogue. The Prisma source marker is set only after a successful response. Existing Neon/Supabase behaviour is retained.
+- Gateway deployment now performs a live `/health` check. Catalogue sync runs on merge/push of its source/workflow, every 15 minutes, repository dispatch and manual execution.
+- Worker URL configured in the storefront source: `https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/`. This is not live until the deployment and initial catalogue-sync workflows pass.
+- No checkout/order/payment/admin writes are routed to Prisma. Existing Neon → Supabase write fallback remains unchanged. No generated pages or product-pages workflow changed.
+
+## 2026-12-16 — Hyperdrive deployment automation added
+
+- Added `prisma-gateway/scripts/deploy-worker.mjs` and `.github/workflows/prisma-gateway-deploy.yml`. On merge to main, CI reads the protected Prisma standby URL and Cloudflare API token, creates the named Hyperdrive if absent, writes its generated ID only into an ephemeral CI Wrangler config, and deploys the Worker.
+- No credentials or Hyperdrive IDs are committed. Hyperdrive cache is disabled. Workflow runs the gateway tests before provisioning/deploying.
+- Deployment needs Cloudflare token scopes Workers Scripts:Edit and Hyperdrive:Edit. The Cloudflare account currently has no Hyperdrive or Worker. The deployed endpoint should be `https://stermont-prisma-gateway.stermontarcade.workers.dev` after a successful workflow.
+- The browser is not yet configured to call Prisma. Wait for Worker health and initial Neon → Prisma catalogue replication to pass before adding it as the third read fallback.
+
+## 2026-12-16 — Prisma catalogue replication added (not yet run)
+
+- Added `prisma-gateway/scripts/sync-catalog.mjs` and `.github/workflows/prisma-catalog-sync.yml` for Neon → Prisma replication of the full `public.categories` and `public.products` rows. Triggers: every 15 minutes, existing `catalog-changed` repository dispatch, and manual.
+- The script checks exact schema column parity, reads Neon in a repeatable-read snapshot, upserts categories in parent-first order then products, deactivates target-only stale rows, verifies per-row SHA-256 fingerprints and active-row counts, and checks that no user trigger remains disabled.
+- Target user triggers are temporarily disabled only within the target transaction because the product posting trigger rejects historical imported rows. It refuses to proceed if any trigger is already disabled; FK/internal triggers and CHECK/UNIQUE constraints remain active; trigger re-enable and data changes are in one transaction.
+- This sync is limited to storefront catalogue tables. It does not mirror orders, payments, finance, inventory, admin or outbox data. No checkout/admin failover is enabled.
+- Workflow is not yet run; it becomes active only after merge to main. Required next: PR checks, merge, run and verify the initial sync, create Cloudflare Hyperdrive + deploy gateway, then add Prisma as third read fallback and test outage/recovery/failback. No production routing changed.
+
+## 2026-12-16 — Prisma tertiary storefront gateway foundation (in progress)
+
+- Branch: `wip/prisma-tertiary-failover`.
+- Added `prisma-gateway/src/index.js` and `src/query.js`: GET-only Cloudflare Worker API for the current storefront's product/category endpoints. SQL is parameterized; selected columns, filters, ordering and pagination are allowlisted; active-only row filters are enforced; no write or raw-SQL endpoint exists.
+- Added query-builder regression tests for product projection, product detail lookup, variant groups, slug/id lookup, active categories, pagination and SQL injection rejection.
+- Added a Wrangler Worker config scaffold (Hyperdrive binding ID remains a deployment prerequisite), plus a GitHub Actions workflow that tests the gateway and runs Wrangler dry-run on PRs. It deliberately does not deploy or alter production routing.
+- Cloudflare `workers.dev` subdomain `stermontarcade` has now been created; no Worker script is deployed yet. A Hyperdrive resource must be created using the clean Prisma standby connection URL; its generated ID must be entered in the Wrangler deployment config. Keep the URL private and never commit it.
+- No Prisma data, Neon, Supabase, production routing, generated pages or product-pages workflow changed. Prisma is not yet active failover.
+- Next: validate PR checks; set up Hyperdrive + Worker endpoint; implement conflict-safe recurring catalogue replication; only then wire Prisma after Supabase as the third storefront read fallback and run failover/failback tests. Checkout/order writes remain on the tested Neon → Supabase path until separately implemented and verified.
+
 ## 2026-12-16 10:05 (Africa/Nairobi) — Prisma Postgres access limitation confirmed; unsafe permission workflow retired
 
 - Branch: `fix/prisma-no-custom-roles`.

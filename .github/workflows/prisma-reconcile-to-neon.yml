@@ -1,0 +1,38 @@
+name: Reconcile Prisma failover orders to Neon
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'prisma-gateway/scripts/reconcile-orders-to-neon.mjs'
+      - '.github/workflows/prisma-reconcile-to-neon.yml'
+  schedule:
+    - cron: '*/5 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-orders-to-neon-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: prisma-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install gateway dependencies
+        run: npm install --no-audit --no-fund
+      - name: Reconcile pending Prisma checkout orders
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        run: node scripts/reconcile-orders-to-neon.mjs

@@ -297,17 +297,20 @@ textarea{min-height:88px;resize:vertical}
 const API='https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const AUTH='https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
+const PRISMA_API='https://stermont-prisma-gateway.stermontarcade.workers.dev/';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 let tok='',tokExp=0;
+function prismaFetch(path,options={},timeoutMs=20000){return timedFetch(PRISMA_API+path,options,timeoutMs)}
 function supabaseFetch(path,options={},timeoutMs=12000){
  const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,...(options.headers||{})};
  return timedFetch(SUPABASE_API+path,{...options,headers},timeoutMs);
 }
 async function rpcData(response,label){
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.message||data.reason||(label+' HTTP '+response.status));
+ if(!response.ok){const error=new Error(data.message||data.reason||(label+' HTTP '+response.status));error.status=response.status;throw error;}
  return data;
 }
+function providerUnavailable(error){return !error||!Number.isFinite(error.status)||error.status===402||error.status===408||error.status===429||error.status>=500}
 function timedFetch(url,options,timeoutMs){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
@@ -414,9 +417,16 @@ paint();
    r=await timedFetch(API+path,{headers:{Authorization:'Bearer '+jwt,Accept:'application/json'}},8000);
    if(!r.ok)throw new Error('Neon delivery-fees HTTP '+r.status);
   }catch(neonError){
-   console.warn('Neon delivery-fees unavailable; using Supabase mirror.',neonError);
-   r=await supabaseFetch(path,{headers:{Accept:'application/json'}},10000);
-   if(!r.ok)throw new Error('Supabase delivery-fees HTTP '+r.status);
+   console.warn('Neon delivery-fees unavailable; trying Supabase mirror.',neonError);
+   try{
+    r=await supabaseFetch(path,{headers:{Accept:'application/json'}},10000);
+    if(!r.ok)throw Object.assign(new Error('Supabase delivery-fees HTTP '+r.status),{status:r.status});
+   }catch(supabaseError){
+    if(!providerUnavailable(supabaseError))throw supabaseError;
+    console.warn('Supabase delivery-fees unavailable; trying Prisma standby.',supabaseError);
+    r=await prismaFetch('rest/v1/'+path,{headers:{Accept:'application/json'}},12000);
+    if(!r.ok)throw new Error('Prisma delivery-fees HTTP '+r.status);
+   }
   }
   const rows=await r.json();
   if(!Array.isArray(rows))throw new Error('Invalid delivery-fees response');
@@ -448,7 +458,7 @@ $('form').addEventListener('submit',async e=>{
  if(code.length<4||code.length>120||!amount||amount<total()){fail('Enter the M-Pesa code and pay at least the displayed total (items + delivery fee).',code.length<4?$('paycode'):$('payamount'));return}
  const btn=$('submit');btn.disabled=true;setBtn('Submitting order…',true);
  const orderRef=ref(),payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:code,p_pay_amount:amount,p_voucher_code:null};
- let resultData=null,primaryError=null;
+ let resultData=null,primaryError=null,secondaryError=null;
  try{
   try{
    const jwt=await token();
@@ -461,11 +471,23 @@ $('form').addEventListener('submit',async e=>{
    if(err&&err.checkoutBusinessError)throw err;
    primaryError=err;
    console.warn('Neon checkout unavailable; submitting the same order reference to Supabase failover.',err);
-   const res=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
-   const data=await rpcData(res,'Supabase checkout');
-   if(!data.ok)throw new Error(data.reason||'The backup checkout could not create your order.');
-   resultData=data;
-   window.STM_ORDER_DATA_SOURCE='supabase';
+   try{
+    const res=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
+    const data=await rpcData(res,'Supabase checkout');
+    if(!data.ok)throw Object.assign(new Error(data.reason||'The backup checkout could not create your order.'),{checkoutBusinessError:true});
+    resultData=data;
+    window.STM_ORDER_DATA_SOURCE='supabase';
+   }catch(supabaseError){
+    if(supabaseError&&supabaseError.checkoutBusinessError)throw supabaseError;
+    if(!providerUnavailable(supabaseError))throw supabaseError;
+    secondaryError=supabaseError;
+    console.warn('Supabase checkout unavailable; submitting the same order reference to Prisma tertiary failover.',supabaseError);
+    const res=await prismaFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
+    const data=await rpcData(res,'Prisma checkout');
+    if(!data.ok)throw new Error(data.reason||'The Prisma standby could not create your order.');
+    resultData=data;
+    window.STM_ORDER_DATA_SOURCE='prisma';
+  }
   }
   if(Number(resultData.subtotal)>amount)throw new Error('The database-calculated total is higher than the amount entered. Please contact us before paying again.');
   try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
@@ -481,7 +503,7 @@ $('form').addEventListener('submit',async e=>{
   window.scrollTo({top:0,behavior:'smooth'});
   try{if(window.STMOrderEmails)window.STMOrderEmails.send(payload,resultData)}catch{}
  }catch(err){
-  const suffix=primaryError?' (The primary and backup checkout services both failed.)':'';
+  const suffix=secondaryError?' (Neon and Supabase were unavailable; Prisma could not complete the order.)':primaryError&&providerUnavailable(err)?' (Neon and Supabase were unavailable.)':'';
   fail((err.message||'Could not place order. Check your connection and try again.')+suffix);
   btn.disabled=false;setBtn('Place order',false)
  }
