@@ -68,7 +68,7 @@ jobs:
           npx --yes wrangler@4.56.0 deploy --dry-run --outdir=/tmp/mpesa-till-dry-run --config workers/mpesa-till/wrangler.jsonc
 
   sync:
-    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'sync') || github.event_name == 'schedule'
+    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'sync') || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
