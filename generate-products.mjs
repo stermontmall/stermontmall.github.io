@@ -136,97 +136,50 @@ const MISSING_LEGACY_PRODUCT_PHOTO = /(?:acetochlor-50-ec-herbicide-1-litre|jade
 const byAgeThenId = (a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0) || (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
 const fixProducts = list => list.map(p => ({ ...p, images: (Array.isArray(p.images) ? p.images : []).filter(u => typeof u === 'string' && !MISSING_LEGACY_PRODUCT_PHOTO.test(u)).map(fixImg) })).sort(byAgeThenId);
 
-const NEON_REST = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
-const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
-let neonToken = '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\\/$/, '');
+const SUPABASE_REST = SUPABASE_URL + '/rest/v1/';
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function getSlugHistory() {
-  const r = await fetch(`${NEON_REST}product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000`, { headers: { Authorization: 'Bearer ' + neonToken, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${(await r.text()).slice(0, 150)}`);
+  if (!SUPABASE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY is required to load historical product slugs.');
+  const r = await fetch(SUPABASE_REST + 'product_slug_redirects?select=old_slug,product_id&order=old_slug.asc&limit=5000', { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error('Supabase slug history HTTP ' + r.status + ': ' + (await r.text()).slice(0, 200));
   return r.json();
 }
-
 async function getProducts() {
-  if (process.env.PRODUCTS_JSON) return fixProducts(JSON.parse(readFileSync(process.env.PRODUCTS_JSON, 'utf8')));   // for local testing only
-  // The storefront now reads the live Neon catalogue. Keep this build on the same
-  // anonymous Neon Auth + Data API path used by mobile-shell/app.js; do not call
-  // the retired Supabase project.
-  const cols = ['id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                // Same shapes without content_updated_at: until the Version 8 lastmod migration is applied to Neon that column does not exist,
-                // and dropping straight to a slug-less shape would turn every product page into a UUID address (and break the static link graph).
-                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
-                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,stock,images,description,categories(name,slug)',
-                'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'];
+  if (process.env.PRODUCTS_JSON) return fixProducts(JSON.parse(readFileSync(process.env.PRODUCTS_JSON, 'utf8')));
+  if (!SUPABASE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY is required to build from the active Supabase catalogue.');
+  const cols = [
+    'id,product_code,created_at,updated_at,priority_score,featured,content_updated_at,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug,description,meta_title,meta_description)',
+    'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,seo_title,meta_title,meta_description,alt_text,keywords,stock_status,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+    'id,product_code,created_at,updated_at,priority_score,featured,slug,name,seo_name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,gtin,mpn,categories(name,slug)',
+    'id,product_code,created_at,updated_at,priority_score,featured,name,price,old_price,unit,variant_group,variant_label,attributes,stock,images,description,categories(name,slug)',
+    'id,product_code,created_at,updated_at,priority_score,featured,name,price,stock,images,description,categories(name,slug)'
+  ];
   const PAGE_SIZE = 200;
-  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   let lastError = 'No request attempted';
-  let token = '';
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const response = await fetch(NEON_AUTH + '/token/anonymous', { signal: AbortSignal.timeout(30000) });
-      if (!response.ok) throw new Error(`Neon Auth HTTP ${response.status}: ${(await response.text()).slice(0, 250)}`);
-      const payload = await response.json();
-      if (typeof payload?.token !== 'string' || !payload.token) throw new Error('Neon Auth returned no anonymous token');
-      token = payload.token;
-      break;
-    } catch (error) {
-      lastError = String(error?.message || error).slice(0, 350);
-      if (attempt < 3) await pause(700 * attempt);
-    }
-  }
-  if (!token) throw new Error(`Could not obtain anonymous Neon Auth token: ${lastError}`);
-  neonToken = token;
-
-  for (const c of cols) {
-    const all = [];
-    let offset = 0;
-    let failed = false;
+  for (const columns of cols) {
+    const all = []; let offset = 0; let failed = false;
     while (true) {
-      const url = `${NEON_REST}products?active=eq.true&select=${encodeURIComponent(c)}&order=created_at.asc,id.asc&limit=${PAGE_SIZE}&offset=${offset}`;
+      const url = SUPABASE_REST + 'products?active=eq.true&select=' + encodeURIComponent(columns) + '&order=created_at.asc,id.asc&limit=' + PAGE_SIZE + '&offset=' + offset;
       let batch = null;
       for (let attempt = 1; attempt <= 3; attempt++) {
         try {
-          const r = await fetch(url, {
-            headers: { Authorization: 'Bearer ' + token, accept: 'application/json' },
-            signal: AbortSignal.timeout(30000)
-          });
-          if (!r.ok) {
-            const detail = (await r.text()).replace(/\\s+/g, ' ').slice(0, 350);
-            lastError = `HTTP ${r.status} at offset ${offset}: ${detail || r.statusText}`;
-            if (r.status === 401 || r.status === 403) throw new Error(lastError);
-            if (![408, 425, 429, 500, 502, 503, 504].includes(r.status)) break;
-            if (attempt < 3) await pause(700 * attempt);
-            continue;
-          }
-          const payload = await r.json();
-          if (!Array.isArray(payload)) {
-            lastError = `Unexpected JSON response at offset ${offset}: ${JSON.stringify(payload).slice(0, 350)}`;
-            break;
-          }
-          batch = payload;
-          break;
-        } catch (error) {
-          if (error?.message?.startsWith('HTTP 401') || error?.message?.startsWith('HTTP 403')) throw error;
-          lastError = `Request error at offset ${offset}: ${String(error?.message || error).slice(0, 350)}`;
-          if (attempt < 3) await pause(700 * attempt);
-        }
+          const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+          if (!r.ok) { lastError = 'Supabase HTTP ' + r.status + ' at offset ' + offset + ': ' + (await r.text()).replace(/\\s+/g, ' ').slice(0, 300); if (![408,425,429,500,502,503,504].includes(r.status)) break; if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt)); continue; }
+          const payload = await r.json(); if (!Array.isArray(payload)) { lastError = 'Supabase returned a non-array product payload'; break; }
+          batch = payload; break;
+        } catch (error) { lastError = String(error?.message || error).slice(0, 300); if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt)); }
       }
       if (batch === null) { failed = true; break; }
-      all.push(...batch);
-      if (batch.length < PAGE_SIZE) break;
-      offset += batch.length;
+      all.push(...batch); if (batch.length < PAGE_SIZE) break; offset += batch.length;
     }
     if (!failed) {
-      console.log(`Loaded ${all.length} active products from Neon using ${PAGE_SIZE}-row pages.`);
+      if (!all.length) throw new Error('Supabase returned zero active products; refusing to publish an empty catalogue.');
+      console.log('Loaded ' + all.length + ' active products from Supabase in ' + PAGE_SIZE + '-row pages.');
       return fixProducts(all);
     }
   }
-  throw new Error(`Could not read products from Neon after trying all compatible select shapes. Last API error: ${lastError}`);
+  throw new Error('Could not read active products from Supabase using compatible select shapes. Last API error: ' + lastError);
 }
 
 function productContentHtml(p) {
