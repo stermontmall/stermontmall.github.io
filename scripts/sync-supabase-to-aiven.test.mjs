@@ -14,8 +14,8 @@ class FakeClient {
 
 test("replica allowlist covers every source application table except local sync bookkeeping and source outbox", () => {
   const names = new Set(TABLES.map(spec => spec.table));
-  assert.equal(TABLES.length, 41);
-  for (const name of ["products", "product_variants", "orders", "mpesa_payments", "mpesa_stk_requests", "admin_audit_log", "client_quotations", "search_performance_details", "service_quotes"]) {
+  assert.equal(TABLES.length, 42);
+  for (const name of ["products", "product_variants", "orders", "order_notifications", "mpesa_payments", "mpesa_stk_requests", "admin_audit_log", "client_quotations", "search_performance_details", "service_quotes"]) {
     assert.ok(names.has(name), "missing mirrored table: " + name);
   }
   assert.equal(names.has("sync_log"), false);

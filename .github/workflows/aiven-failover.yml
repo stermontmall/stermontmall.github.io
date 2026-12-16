@@ -134,7 +134,7 @@ jobs:
 
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER'
-    needs: validate
+    needs: [validate, sync]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
