@@ -556,7 +556,7 @@ $('form').addEventListener('submit',async e=>{
    const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
    const order=await rpcData(response,'Supabase checkout');
    if(!order.ok){const error=new Error(order.reason||'We could not create your order.');error.status=409;throw error;}
-   if(Number(order.subtotal)!==amount){const error=new Error('The server total differs from the checkout total. Please refresh and try again.');error.status=409;throw error;}
+   if(Number(order.subtotal)!==amount){const error=new Error('The server total differs from the checkout total. Please refresh and try again.');error.status=409;error.orderCreated=true;throw error;}
    sessionStorage.removeItem(orderCreateAttemptKey);
    pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null,paymentMode:payMode};
    sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:null}));
@@ -573,7 +573,7 @@ $('form').addEventListener('submit',async e=>{
   await pollStk(pendingOrder.ref,checkoutId);
  }catch(err){
   if(!pendingOrder&&orderCreationAttempted&&providerUnavailable(err)){fail('We could not confirm whether order '+reference+' was created. Do not submit a second order yet. Contact Stermont with this order number.');}
-  else if(!pendingOrder){if(Number.isFinite(err.status)&&err.status<500)sessionStorage.removeItem(orderCreateAttemptKey);fail(err.message||'Could not create your order.');}
+  else if(!pendingOrder){if(Number.isFinite(err.status)&&err.status<500&&!err.orderCreated)sessionStorage.removeItem(orderCreateAttemptKey);fail(err.message||'Could not create your order.');}
   else if(sessionStorage.getItem(stkPushAttemptKey)==='1'&&!pendingOrder.checkoutId){fail('We could not confirm whether Safaricom received the payment request for order '+pendingOrder.ref+'. Do not request another prompt. Contact Stermont with this order number.');}
   else{fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');}
   setBtn(pendingOrder?(sessionStorage.getItem(stkPushAttemptKey)==='1'?'Payment status uncertain — contact Stermont':'Try M-PESA again'):'Place order & pay',false);
