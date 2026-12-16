@@ -12,6 +12,7 @@ const CATEGORY_COLUMNS = [
   "id","name","slug","parent_id","description","meta_title","meta_description","keywords",
   "sort_order","is_promo","active","created_at","updated_at","legacy_id","top_label","top_sort","image_url"
 ];
+const SELLER_COLUMNS = ["id","name","email","phone","active","created_at","updated_at"];
 
 function stable(value) {
   if (value instanceof Date) return value.toISOString();
@@ -41,7 +42,7 @@ async function readRows(client, table, columns) {
     );
     return result.rows;
   }
-  return (await client.query("SELECT " + projection + " FROM public.products ORDER BY id")).rows;
+  return (await client.query("SELECT " + projection + " FROM public." + table + " ORDER BY id")).rows;
 }
 
 async function upsertRows(client, table, columns, rows, batchSize = 100) {
@@ -86,9 +87,13 @@ async function main() {
     await source.connect();
     await target.connect();
     await source.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    const sellers = await readRows(source, "sellers", SELLER_COLUMNS);
     const categories = await readRows(source, "categories", CATEGORY_COLUMNS);
+    const categoryTotal = Number((await source.query("SELECT count(*)::int AS count FROM public.categories")).rows[0].count);
+    if (categories.length !== categoryTotal) throw new Error("Category hierarchy contains an orphan or cycle; refusing incomplete standby sync");
     const products = await readRows(source, "products", PRODUCT_COLUMNS);
     const sourceCounts = {
+      sellers: sellers.length,
       categories: categories.length,
       activeCategories: categories.filter(row => row.active).length,
       products: products.length,
@@ -98,12 +103,13 @@ async function main() {
       throw new Error("Neon source returned an empty active catalogue; refusing to overwrite standby");
     }
 
+    await assertColumns(target, "sellers", SELLER_COLUMNS);
     await assertColumns(target, "categories", CATEGORY_COLUMNS);
     await assertColumns(target, "products", PRODUCT_COLUMNS);
 
     await target.query("BEGIN");
     try {
-      await target.query("LOCK TABLE public.categories, public.products IN SHARE ROW EXCLUSIVE MODE");
+      await target.query("LOCK TABLE public.sellers, public.categories, public.products IN SHARE ROW EXCLUSIVE MODE");
       const disabledBefore = await target.query(
         "SELECT count(*)::int AS disabled FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('products','categories') AND NOT t.tgisinternal AND t.tgenabled='D'"
       );
@@ -111,9 +117,11 @@ async function main() {
       await target.query("ALTER TABLE public.categories DISABLE TRIGGER USER");
       await target.query("ALTER TABLE public.products DISABLE TRIGGER USER");
 
+      await upsertRows(target, "sellers", SELLER_COLUMNS, sellers);
       await upsertRows(target, "categories", CATEGORY_COLUMNS, categories);
       await upsertRows(target, "products", PRODUCT_COLUMNS, products);
 
+      const sellerIds = sellers.map(row => row.id);
       const categoryIds = categories.map(row => row.id);
       const productIds = products.map(row => row.id);
       await target.query(
@@ -128,6 +136,10 @@ async function main() {
       await target.query("ALTER TABLE public.products ENABLE TRIGGER USER");
       await target.query("ALTER TABLE public.categories ENABLE TRIGGER USER");
 
+      const targetSellers = (await target.query(
+        "SELECT " + SELLER_COLUMNS.join(", ") + " FROM public.sellers WHERE id = ANY($1::uuid[]) ORDER BY id",
+        [sellerIds]
+      )).rows;
       const targetCategories = (await target.query(
         "SELECT " + CATEGORY_COLUMNS.join(", ") + " FROM public.categories WHERE id = ANY($1::uuid[]) ORDER BY id",
         [categoryIds]
@@ -144,8 +156,10 @@ async function main() {
         throw new Error("Prisma active catalogue counts do not match Neon");
       }
 
+      const expectedSellerRows = [...sellers].sort((a,b) => String(a.id).localeCompare(String(b.id)));
       const expectedCategoryRows = [...categories].sort((a,b) => String(a.id).localeCompare(String(b.id)));
       const expectedProductRows = [...products].sort((a,b) => String(a.id).localeCompare(String(b.id)));
+      if (fingerprint(targetSellers) !== fingerprint(expectedSellerRows)) throw new Error("Prisma seller verification fingerprint mismatch");
       if (fingerprint(targetCategories) !== fingerprint(expectedCategoryRows)) throw new Error("Prisma category verification fingerprint mismatch");
       if (fingerprint(targetProducts) !== fingerprint(expectedProductRows)) throw new Error("Prisma product verification fingerprint mismatch");
 
@@ -161,7 +175,7 @@ async function main() {
         source: "neon",
         target: "prisma",
         counts: sourceCounts,
-        fingerprints: { products: fingerprint(expectedProductRows), categories: fingerprint(expectedCategoryRows) }
+        fingerprints: { sellers: fingerprint(expectedSellerRows), products: fingerprint(expectedProductRows), categories: fingerprint(expectedCategoryRows) }
       }) + "\n");
     } catch (error) {
       await target.query("ROLLBACK");
