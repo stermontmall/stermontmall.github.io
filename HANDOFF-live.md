@@ -1,3 +1,12 @@
+## 2026-12-16 — Prisma operational sync JSONB serialization repair in progress
+
+- PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`; the post-merge catalogue sync succeeded (1,008 total products / 992 active; 94 active categories).
+- Operational sync failed at `orders.items` because node-postgres encodes JavaScript arrays as PostgreSQL array literals. The target JSONB column requires JSON text.
+- Branch: `fix/prisma-jsonb-operational-sync`.
+- Fix: explicitly `JSON.stringify` values for declared JSON/JSONB columns during operational upsert; add a regression assertion. No production order or payment rows are created by this repair.
+- Blocked: Prisma direct read verification is awaiting approval; Cloudflare has no Hyperdrive or Worker yet. Deployment must remain stopped until operational sync and rollback-only checkout smoke pass.
+- Next: run gateway tests, merge the serialization fix after checks, rerun Neon → Prisma operational sync and rollback-only smoke, then deploy Hyperdrive/Worker and verify `/health`.
+
 ## 2026-12-16 — Merge blocker fixed; Prisma checkout outbox and reconciliation added
 
 - Branch: `wip/prisma-tertiary-failover`.
