@@ -104,6 +104,10 @@ async function main() {
     await target.query("BEGIN");
     try {
       await target.query("LOCK TABLE public.categories, public.products IN SHARE ROW EXCLUSIVE MODE");
+      const disabledBefore = await target.query(
+        "SELECT count(*)::int AS disabled FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('products','categories') AND NOT t.tgisinternal AND t.tgenabled='D'"
+      );
+      if (disabledBefore.rows[0].disabled !== 0) throw new Error("Target already has disabled user triggers; refusing to change trigger state");
       await target.query("ALTER TABLE public.categories DISABLE TRIGGER USER");
       await target.query("ALTER TABLE public.products DISABLE TRIGGER USER");
 
@@ -132,6 +136,13 @@ async function main() {
         "SELECT " + PRODUCT_COLUMNS.join(", ") + " FROM public.products WHERE id = ANY($1::text[]) ORDER BY id",
         [productIds]
       )).rows;
+      const activeCounts = await target.query(
+        "SELECT (SELECT count(*)::int FROM public.categories WHERE active=TRUE) AS categories, (SELECT count(*)::int FROM public.products WHERE active=TRUE) AS products"
+      );
+      if (activeCounts.rows[0].categories !== sourceCounts.activeCategories ||
+          activeCounts.rows[0].products !== sourceCounts.activeProducts) {
+        throw new Error("Prisma active catalogue counts do not match Neon");
+      }
 
       const expectedCategoryRows = [...categories].sort((a,b) => String(a.id).localeCompare(String(b.id)));
       const expectedProductRows = [...products].sort((a,b) => String(a.id).localeCompare(String(b.id)));
