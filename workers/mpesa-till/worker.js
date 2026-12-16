@@ -1,14 +1,17 @@
 const SUPABASE_RPC = '/rest/v1/rpc/';
-const json = (data, status = 200, origin = '*') => new Response(JSON.stringify(data), {
-  status, headers: {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-    'Vary': 'Origin'
-  }
+const corsHeaders = origin => ({
+  'Content-Type': 'application/json; charset=utf-8',
+  'Cache-Control': 'no-store',
+  ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}),
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
+  'Vary': 'Origin',
+  'X-Content-Type-Options': 'nosniff'
 });
+const json = (data, status = 200, origin = '') =>
+  new Response(JSON.stringify(data), { status, headers: corsHeaders(origin) });
+const preflight = origin => new Response(null, { status: 204, headers: corsHeaders(origin) });
 const mpesaBase = env => env.MPESA_ENV === 'production'
   ? 'https://api.safaricom.co.ke' : 'https://sandbox.safaricom.co.ke';
 function normalizePhone(value) {
@@ -59,16 +62,25 @@ async function auditCallback(env, raw) {
     'INSERT INTO mpesa_callback_audit (id, checkout_request_id, received_at, raw_callback) VALUES (?, ?, ?, ?)'
   ).bind(crypto.randomUUID(), cb?.CheckoutRequestID || null, new Date().toISOString(), JSON.stringify(raw)).run();
 }
-function corsAllowed(request, env) {
+function corsOrigin(request, env) {
   const origin = request.headers.get('Origin');
-  return !origin || !env.ALLOWED_ORIGIN || env.ALLOWED_ORIGIN === '*' || origin === env.ALLOWED_ORIGIN;
+  if (!origin) return '';
+  const configured = String(env.ALLOWED_ORIGIN || '').trim();
+  const allowed = new Set([configured, 'https://stermontarcade.co.ke', 'https://www.stermontarcade.co.ke'].filter(Boolean));
+  return allowed.has(origin) ? origin : '';
+}
+function corsAllowed(request, env) {
+  return !request.headers.get('Origin') || Boolean(corsOrigin(request, env));
 }
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const origin = env.ALLOWED_ORIGIN || '*';
-    if (request.method === 'OPTIONS') return json({}, 204, origin);
-    if (!corsAllowed(request, env)) return json({ error: 'Origin not allowed' }, 403, origin);
+    const origin = corsOrigin(request, env);
+    if (request.method === 'OPTIONS') {
+      if (!corsAllowed(request, env)) return json({ error: 'Origin not allowed' }, 403, '');
+      return preflight(origin);
+    }
+    if (!corsAllowed(request, env)) return json({ error: 'Origin not allowed' }, 403, '');
     try {
       if (url.pathname === '/stk-push' && request.method === 'POST') {
         if (!env.CONSUMER_KEY || !env.CONSUMER_SECRET || !env.PASSKEY ||
