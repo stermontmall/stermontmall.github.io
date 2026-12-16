@@ -502,7 +502,7 @@ $('form').addEventListener('submit',async e=>{
   window.scrollTo({top:0,behavior:'smooth'});
   try{if(window.STMOrderEmails)window.STMOrderEmails.send(payload,resultData)}catch{}
  }catch(err){
-  const suffix=primaryError&&secondaryError?' (Neon and Supabase were unavailable; Prisma could not complete the order.)':primaryError?' (The primary and backup checkout services both failed.)':'';
+  const suffix=secondaryError?' (Neon and Supabase were unavailable; Prisma could not complete the order.)':primaryError&&providerUnavailable(err)?' (Neon and Supabase were unavailable.)':'';
   fail((err.message||'Could not place order. Check your connection and try again.')+suffix);
   btn.disabled=false;setBtn('Place order',false)
  }
