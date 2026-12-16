@@ -605,9 +605,18 @@ with sync_playwright() as p:
     p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
     p4b.goto(URL); p4b.wait_for_selector('#grid .card[data-id]')
     p4b.locator('#bottom-nav [data-tab="cart"]').click(); p4b.locator('#checkout').click()
-    p4b.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'ref': 'STM-TEST1234', 'subtotal': 1800}), headers={'access-control-allow-origin': '*'}))
-    p4b.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'orderRef': 'STM-TEST1234', 'checkoutRequestId': 'ws_CO_TEST123', 'customerMessage': 'Test prompt sent'}), headers={'access-control-allow-origin': '*'}))
-    p4b.route('**/mpesa-till.stermontarcade.workers.dev/status?*', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'status': 'SUCCESS', 'pay_verified': True, 'pay_code': 'TESTRECEIPT', 'pay_amount': 1800}), headers={'access-control-allow-origin': '*'}))
+    checkout_cors = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'apikey, authorization, content-type', 'vary': 'Origin'}
+    def mock_order_create(rt):
+        if rt.request.method == 'OPTIONS':
+            return rt.fulfill(status=204, headers=checkout_cors)
+        return rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'ref': 'STM-TEST1234', 'subtotal': 1800}), headers=checkout_cors)
+    def mock_stk_push(rt):
+        if rt.request.method == 'OPTIONS':
+            return rt.fulfill(status=204, headers=checkout_cors)
+        return rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'orderRef': 'STM-TEST1234', 'checkoutRequestId': 'ws_CO_TEST123', 'customerMessage': 'Test prompt sent'}), headers=checkout_cors)
+    p4b.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', mock_order_create)
+    p4b.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', mock_stk_push)
+    p4b.route('**/mpesa-till.stermontarcade.workers.dev/status?*', lambda rt: rt.fulfill(status=200, content_type='application/json', body=json.dumps({'ok': True, 'status': 'SUCCESS', 'pay_verified': True, 'pay_code': 'TESTRECEIPT', 'pay_amount': 1800}), headers=checkout_cors))
     co4b = p4b.frame_locator('#checkout-frame'); co4b.locator('#items .item').first.wait_for(timeout=15000)
     co4b.locator('#name').fill('Test Customer'); co4b.locator('#phone').fill('0712345678')
     co4b.locator('.seg label', has_text='Pickup').click()
@@ -621,9 +630,9 @@ with sync_playwright() as p:
     c5 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c5)
     p5 = c5.new_page()
     p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
-    p5.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', lambda rt: rt.fulfill(status=409, content_type='application/json', body=json.dumps({'message': 'The price for Hot Plate has changed. Please refresh the shop and try again.'}), headers={'access-control-allow-origin': '*'}))
+    p5.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else rt.fulfill(status=409, content_type='application/json', body=json.dumps({'message': 'The price for Hot Plate has changed. Please refresh the shop and try again.'}), headers=checkout_cors))
     stk_attempts = []
-    p5.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: (stk_attempts.append(rt.request.post_data_json), rt.fulfill(status=200, content_type='application/json', body='{"ok":true,"checkoutRequestId":"unexpected"}', headers={'access-control-allow-origin': '*'})))
+    p5.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else (stk_attempts.append(rt.request.post_data_json), rt.fulfill(status=200, content_type='application/json', body='{"ok":true,"checkoutRequestId":"unexpected"}', headers=checkout_cors)))
     p5.goto(f'{BASE}/checkout.html?checkout=1'); p5.wait_for_selector('#items .item', timeout=15000)
     check('checkout displays the handed-off product lines and their quoted prices', 'Hot Plate' in p5.locator('#items').inner_text() and 'Kettle' in p5.locator('#items').inner_text() and '1,999' in p5.locator('#items').inner_text() and '1,800' in p5.locator('#items').inner_text())
     p5.fill('#name', 'Test Customer'); p5.fill('#phone', '0712345678'); p5.locator('.seg label', has_text='Pickup').click(); p5.locator('#submit').click()
