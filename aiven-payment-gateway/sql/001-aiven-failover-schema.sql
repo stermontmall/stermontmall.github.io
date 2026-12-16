@@ -367,7 +367,7 @@ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO 'pg_catalog','public'
 AS $function$
 BEGIN
-  IF p_token IS NULL OR length(trim(p_token)) < 16 THEN
+  IF NOT private.mpesa_worker_token_valid(p_token) THEN
     RAISE EXCEPTION 'Unauthorized' USING errcode='42501';
   END IF;
   RETURN public.process_mpesa_stk_callback(
@@ -384,7 +384,7 @@ SET search_path TO 'pg_catalog','public'
 AS $function$
 DECLARE v_req record; v_order record;
 BEGIN
-  IF p_token IS NULL OR length(trim(p_token)) < 16 THEN
+  IF NOT private.mpesa_worker_token_valid(p_token) THEN
     RAISE EXCEPTION 'Unauthorized' USING errcode='42501';
   END IF;
   SELECT r.checkout_request_id,r.order_ref,r.status,r.result_code,r.result_desc,
