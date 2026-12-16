@@ -5,6 +5,7 @@ const worker = readFileSync("src/index.js", "utf8");
 const catalog = readFileSync("scripts/sync-catalog.mjs", "utf8");
 const sync = readFileSync("scripts/sync-operational.mjs", "utf8");
 const reconcile = readFileSync("scripts/reconcile-orders-to-neon.mjs", "utf8");
+const smoke = readFileSync("scripts/smoke-checkout-transaction.mjs", "utf8");
 
 assert.ok(catalog.indexOf('upsertRows(target, "sellers"') < catalog.indexOf('upsertRows(target, "products"'), "seller parents must be mirrored before products that reference them");
 assert.match(catalog, /Category hierarchy contains an orphan or cycle/, "catalog sync must fail closed if parent-first category traversal omits rows");
@@ -21,6 +22,10 @@ assert.match(sync, /SHARE ROW EXCLUSIVE MODE/, "sync must serialize against conc
 assert.match(sync, /prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE/, "sync must lock the outbox before reading pending orders");
 assert.match(sync, /orders: sourceRows\.orders\.filter\(row => !pendingRefs\.has\(row\.ref\)\)/, "Neon refresh must not overwrite pending Prisma orders");
 assert.match(sync, /vouchers: sourceRows\.vouchers\.filter\(row => !pendingVouchers\.has\(row\.code\)\)/, "Neon refresh must not overwrite voucher usage for pending Prisma orders");
+
+assert.match(smoke, /ROLLBACK/, "the integration checkout test must roll back its synthetic order");
+assert.match(smoke, /prisma_failover_outbox/, "the integration test must prove checkout and outbox are written together");
+assert.match(smoke, /unexpectedly persisted/, "the integration test must verify no test order remains");
 
 assert.match(reconcile, /FOR UPDATE SKIP LOCKED/, "reconciliation must claim pending outbox rows safely");
 assert.match(reconcile, /ON CONFLICT \(ref\) DO NOTHING/, "order reconciliation must be idempotent by public order reference");
