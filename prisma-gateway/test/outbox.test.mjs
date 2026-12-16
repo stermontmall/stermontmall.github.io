@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const worker = readFileSync("src/index.js", "utf8");
+const catalog = readFileSync("scripts/sync-catalog.mjs", "utf8");
 const sync = readFileSync("scripts/sync-operational.mjs", "utf8");
 const reconcile = readFileSync("scripts/reconcile-orders-to-neon.mjs", "utf8");
+
+assert.ok(catalog.indexOf('upsertRows(target, "sellers"') < catalog.indexOf('upsertRows(target, "products"'), "seller parents must be mirrored before products that reference them");
+assert.match(catalog, /Category hierarchy contains an orphan or cycle/, "catalog sync must fail closed if parent-first category traversal omits rows");
 
 assert.match(worker, /await client\.query\("BEGIN"\)/, "Prisma checkout must run in a transaction");
 assert.match(worker, /INSERT INTO public\.prisma_failover_outbox/, "successful Prisma orders must be written to the durable outbox");
