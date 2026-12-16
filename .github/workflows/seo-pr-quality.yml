@@ -254,6 +254,9 @@ jobs:
           fi
       - name: Build product and category pages from the live public catalogue
         if: steps.live_catalogue.outputs.required == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node generate-products.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/14-generate-products.log"
       - name: Build Kenya price guides and normalize their category links
         run: node seo-kenya.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15-seo-kenya.log"
