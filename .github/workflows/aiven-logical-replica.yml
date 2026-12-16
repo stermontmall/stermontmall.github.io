@@ -86,6 +86,21 @@ jobs:
             --schema-only --schema=public --no-owner --no-privileges \
             --file="$RUNNER_TEMP/neon-public-schema.sql"
           test -s "$RUNNER_TEMP/neon-public-schema.sql"
+          # Supabase RLS policies in public reference these PostgreSQL roles.
+          # Create non-login placeholders so policy DDL can be restored on Aiven;
+          # this does not provision Supabase Auth or grant application access.
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          DECLARE role_name text;
+          BEGIN
+            FOREACH role_name IN ARRAY ARRAY['anonymous', 'authenticated', 'supabase_sync'] LOOP
+              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
+                EXECUTE format('CREATE ROLE %I NOLOGIN', role_name);
+              END IF;
+            END LOOP;
+          END
+          $$;
+          SQL
           # Aiven creates the public schema with the database; omit pg_dump's
           # duplicate CREATE SCHEMA statement while preserving all objects.
           sed -i '/^CREATE SCHEMA public;$/d' "$RUNNER_TEMP/neon-public-schema.sql"
