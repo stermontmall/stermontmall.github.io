@@ -8,7 +8,7 @@ test("products use active-only allowlisted parameterized SQL",()=>{
 });
 test("product id and variant filters are parameterized",()=>{
  const q=buildProductsQuery(new URLSearchParams("id=eq.123&variant_group=eq.pack-a"));
- assert.deepEqual(q.values,["123","pack-a",1000,0]); assert.match(q.text,/id::text = \\$1/);
+ assert.deepEqual(q.values,["123","pack-a",1000,0]); assert.match(q.text,/id::text = \$1/);
 });
 test("rejects SQL injection and unsupported query parameters",()=>{
  assert.throws(()=>buildProductsQuery(new URLSearchParams("select=id,cost")));
