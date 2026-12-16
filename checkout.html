@@ -269,30 +269,19 @@ textarea{min-height:88px;resize:vertical}
 <section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-wallet"/></svg></i>M-Pesa payment</h2>
 <div class="pay till">
-<span class="pay-label">M-PESA · BUY GOODS &amp; SERVICES</span>
-<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Business name: STERMONT ARCADE</span></div>
-<div class="pay-row"><div><small>Buy Goods Till Number</small><b>7404546</b></div><button class="copy" type="button" data-copy="7404546" aria-label="Copy Buy Goods Till number">Copy Till</button></div>
-<ol class="how">
-<li><span>Open <b>M-PESA</b> on your phone.</span></li>
-<li><span>Select <b>Lipa na M-PESA → Buy Goods and Services</b>.</span></li>
-<li><span>Enter Till number <b>7404546</b> and confirm the business name is <b>STERMONT ARCADE</b>.</span></li>
-<li><span>Enter exactly <b id="paytotal">the order total</b>, then confirm with your M-PESA PIN.</span></li>
-<li><span>Enter the transaction code from your M-PESA confirmation SMS below.</span></li>
-</ol>
-<p class="pay-note">Always check that the recipient shown by M-PESA is STERMONT ARCADE before entering your PIN. Never share your M-PESA PIN or one-time password.</p>
-</div>
-<div class="grid" style="margin-top:14px">
-<div class="field"><label for="paycode">M-Pesa transaction code</label><input id="paycode" maxlength="120" autocapitalize="characters" autocomplete="off" required placeholder="e.g. QAB12CD34E"><span class="hint" id="codehint">Find it in your M-PESA Buy Goods confirmation SMS.</span></div>
-<div class="field"><div class="lab"><label for="payamount">Amount paid (KSh)</label><span class="chip idle" id="amtchip">Enter amount</span></div><input id="payamount" type="number" min="1" step="1" inputmode="numeric" required></div>
+<span class="pay-label">M-PESA · SECURE STK PUSH</span>
+<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Paying STERMONT ARCADE · Buy Goods Till 7404546</span></div>
+<p class="pay-note">When you place the order, we will send an M-PESA payment prompt to your phone. Check the amount and recipient before entering your M-PESA PIN. Never share your PIN or one-time password.</p>
+<div id="stk-state" class="hint" aria-live="polite">Your phone must be available to receive the payment prompt.</div>
 </div>
 </section>
 
-<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Before you place your order:</b> pay the exact order total to Buy Goods Till 7404546, confirm the recipient is STERMONT ARCADE, and enter the transaction code and amount from your M-PESA SMS. Your order remains pending until payment is verified.</div></div>
+<div class="notice"><svg class="ic"><use href="#i-info"/></svg><div><b>Secure M-PESA prompt:</b> we only mark your order paid after Safaricom confirms payment and Supabase verifies the receipt and amount. Do not approve a prompt for an amount you do not recognize.</div></div>
 <p id="error" class="err" role="alert"></p>
 
 <div class="bar">
 <div class="bar-total"><small>Total</small><b id="bartotal">—</b></div>
-<button id="submit" class="btn" type="submit"><svg class="ic"><use href="#i-lock"/></svg><span id="btnlabel">Place order</span></button>
+<button id="submit" class="btn" type="submit"><svg class="ic"><use href="#i-lock"/></svg><span id="btnlabel">Place order &amp; pay</span></button>
 </div>
 <p class="help"><span>Need help?</span><a href="https://wa.me/254789514060" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg>WhatsApp us</a></p>
 </form>
@@ -378,24 +367,11 @@ function phone(){const d=$('phone').value.replace(/\D/g,'');return d.length===9?
 function setBtn(text,busy){$('btnlabel').textContent=text;$('submit').classList.toggle('busy',!!busy)}
 
 function progress(){
- const t=total(),code=$('paycode').value.trim().toUpperCase(),amt=Number($('payamount').value)||0,del=method()==='delivery';
- const s=[
-  $('name').value.trim().length>=2&&/^\+254[17]\d{8}$/.test(phone()),
-  !del||(!!$('county').value&&$('address').value.trim().length>2),
-  code.length>=4&&t>0&&amt>=t
- ];
- let active=s.indexOf(false);
- document.querySelectorAll('.step').forEach((el,i)=>{el.classList.toggle('done',s[i]);el.classList.toggle('active',i===active)});
- const chip=$('amtchip');
- if(!amt){chip.className='chip idle';chip.textContent='Enter amount'}
- else if(amt===t){chip.className='chip ok';chip.textContent='✓ Amount matches'}
- else if(amt>t){chip.className='chip ok';chip.textContent='✓ Covers total'}
- else{chip.className='chip warn';chip.textContent='Short by '+money(t-amt)}
- const hint=$('codehint');
- if(/^[A-Z0-9]{10}$/.test(code)){hint.className='hint ok';hint.textContent='✓ Code format looks right'}
- else{hint.className='hint';hint.textContent='Find it in your M-PESA Buy Goods confirmation SMS.'}
+ const del=method()==='delivery';
+ const checks=[$('name').value.trim().length>=2&&/^\\+254[17]\\d{8}$/.test(phone()),!del||(!!$('county').value&&$('address').value.trim().length>2),total()>0];
+ const active=checks.indexOf(false);
+ document.querySelectorAll('.step').forEach((el,i)=>{el.classList.toggle('done',checks[i]);el.classList.toggle('active',i===active)});
 }
-
 function paint(){
  const box=$('items');box.replaceChildren();
  if(!clean.length){const p=document.createElement('p');p.className='muted';p.textContent='Your cart is empty. Return to the shop and add products.';box.append(p);$('submit').disabled=true}
@@ -413,8 +389,7 @@ function paint(){
  $('fee-label').textContent=delivery?(county?'Delivery to '+county:'Delivery'):'Pickup';
  const fv=$('fee-val');
  if(delivery){fv.className='';fv.textContent=cr?money(cr.fee):'Choose county'}else{fv.className='free';fv.textContent='Free'}
- $('total').textContent=money(t);$('bartotal').textContent=money(t);$('paytotal').textContent=money(t);
- $('payamount').value=t||'';
+ $('total').textContent=money(t);$('bartotal').textContent=money(t);
  $('delivery-fields').classList.toggle('hidden',!delivery);$('pickup-note').classList.toggle('hidden',delivery);
  $('county').required=delivery;$('address').required=delivery;
  $('fee-note').textContent=delivery?(cr?'Delivery fee for '+county+' is added automatically'+(cr.eta?' · estimated '+cr.eta.toLowerCase():'')+'.':'Choose your county and the delivery fee is added automatically.'):'Pickup at Sarit Centre, Westlands.';
@@ -422,8 +397,7 @@ function paint(){
 }
 document.querySelectorAll('input[name=method]').forEach(x=>x.addEventListener('change',paint));
 $('county').addEventListener('change',paint);
-['name','phone','address','paycode','payamount'].forEach(id=>$(id).addEventListener('input',progress));
-$('paycode').addEventListener('input',()=>{const el=$('paycode'),p=el.selectionStart;el.value=el.value.toUpperCase();try{el.setSelectionRange(p,p)}catch{}});
+['name','phone','address'].forEach(id=>$(id).addEventListener('input',progress));
 paint();
 
 /* Prefer Neon delivery fees; use the mirrored Supabase table if Neon is unavailable. */
@@ -467,60 +441,81 @@ $('back').addEventListener('click',()=>{if(history.length>1)history.back();else 
 function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(8);crypto.getRandomValues(b);return 'STM-'+Array.from(b,x=>a[x%a.length]).join('')}
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
+let pendingOrder=null;
+let pollBusy=false;
+const STK_API='https://mpesa-till.stermontarcade.workers.dev';
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function startStk(orderRef,ph,amount){
+ const response=await timedFetch(STK_API+'/stk-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,phone:ph,amount})},25000);
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.ok)throw new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');
+ pendingOrder.checkoutId=data.checkoutRequestId;
+ $('stk-state').textContent=data.customerMessage||'Payment prompt sent. Check your phone.';
+ return data.checkoutRequestId;
+}
+function finishPaid(orderRef){
+ try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
+ $('form').classList.add('hidden');$('ref').textContent=orderRef;
+ $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
+ $('success').classList.remove('hidden');
+ document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
+ window.scrollTo({top:0,behavior:'smooth'});
+ try{if(window.STMOrderEmails)window.STMOrderEmails.send(pendingOrder.payload,pendingOrder.order)}catch{}
+}
+async function pollStk(orderRef,checkoutId){
+ if(pollBusy)return;pollBusy=true;setBtn('Waiting for M-PESA…',true);
+ $('stk-state').textContent='Waiting for Safaricom confirmation. Approve the prompt on your phone.';
+ try{
+  for(let i=0;i<30;i++){
+   await sleep(3000);
+   const u=STK_API+'/status?ref='+encodeURIComponent(orderRef)+'&checkout_id='+encodeURIComponent(checkoutId);
+   const response=await timedFetch(u,{headers:{Accept:'application/json'}},10000);
+   const data=await response.json().catch(()=>({}));
+   if(response.ok&&data.status==='SUCCESS'&&data.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishPaid(orderRef);return}
+   if(response.ok&&['FAILED','CANCELLED','TIMEOUT'].includes(data.status)){
+    pendingOrder.checkoutId=null;
+    const message=data.status==='CANCELLED'?'You cancelled the M-PESA request.':'The M-PESA request '+data.status.toLowerCase()+'.';
+    $('stk-state').textContent=message+' You can request a new prompt.';
+    fail(message+' Tap “Try M-PESA again” to retry.');setBtn('Try M-PESA again',false);return;
+   }
+  }
+  $('stk-state').textContent='No final confirmation yet. You can check again without sending another prompt.';
+  fail('Payment is still pending. Do not pay again. Tap “Check payment status” to continue checking.');
+  setBtn('Check payment status',false);
+ }catch(error){
+  $('stk-state').textContent='We could not retrieve the latest payment status.';
+  fail('Could not check payment status. Your order remains pending. Please try checking again.');
+  setBtn('Check payment status',false);
+ }finally{pollBusy=false}
+}
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();$('error').textContent='';
+ const btn=$('submit');
+ if(pendingOrder&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(!clean.length){fail('Your cart is empty. Return to the shop.');return}
- const name=$('name').value.trim(),ph=phone(),code=$('paycode').value.trim().toUpperCase(),amount=Number($('payamount').value),county=$('county').value,delivery=method()==='delivery';
- if(name.length<2||!/^\+254[17]\d{8}$/.test(ph)){fail('Enter your full name and a valid Kenyan phone number.',name.length<2?$('name'):$('phone'));return}
+ const name=$('name').value.trim(),ph=phone(),county=$('county').value,delivery=method()==='delivery',amount=Math.round(total());
+ if(name.length<2||!/^\\+254[17]\\d{8}$/.test(ph)){fail('Enter your full name and a valid Kenyan phone number.',name.length<2?$('name'):$('phone'));return}
  if(delivery&&(!county||!$('address').value.trim())){fail('Enter your county and delivery address.',!county?$('county'):$('address'));return}
  if(delivery&&!rowOf(county)){fail('Choose your county from the list so the delivery fee can be added.',$('county'));return}
- if(code.length<4||code.length>120||!amount||amount<total()){fail('Enter the M-Pesa code and pay at least the displayed total (items + delivery fee).',code.length<4?$('paycode'):$('payamount'));return}
- const btn=$('submit');btn.disabled=true;setBtn('Submitting order…',true);
- const orderRef=ref(),payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:code,p_pay_amount:amount,p_voucher_code:null};
- let resultData=null,primaryError=null,secondaryError=null;
+ if(!Number.isSafeInteger(amount)||amount<1){fail('Your order total is invalid. Please refresh your cart.');return}
+ btn.disabled=true;setBtn('Preparing secure checkout…',true);
  try{
-  try{
-   const jwt=await token();
-   const res=await timedFetch(API+'rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify(payload)},20000);
-   const data=await rpcData(res,'Neon checkout');
-   if(!data.ok)throw Object.assign(new Error(data.reason||'We could not create your order.'),{checkoutBusinessError:true});
-   resultData=data;
-   window.STM_ORDER_DATA_SOURCE='neon';
-  }catch(err){
-   if(err&&err.checkoutBusinessError)throw err;
-   primaryError=err;
-   console.warn('Neon checkout unavailable; submitting the same order reference to Supabase failover.',err);
-   try{
-    const res=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
-    const data=await rpcData(res,'Supabase checkout');
-    if(!data.ok)throw Object.assign(new Error(data.reason||'The backup checkout could not create your order.'),{checkoutBusinessError:true});
-    resultData=data;
-    window.STM_ORDER_DATA_SOURCE='supabase';
-   }catch(supabaseError){
-    if(supabaseError&&supabaseError.checkoutBusinessError)throw supabaseError;
-    if(!providerUnavailable(supabaseError))throw supabaseError;
-    secondaryError=supabaseError;
-    throw new Error('Checkout is temporarily unavailable. Your order has not been placed. Please do not pay again; contact Stermont on WhatsApp and quote '+orderRef+'.');
+  if(!pendingOrder){
+   const orderRef=ref();
+   const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
+   const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
+   const order=await rpcData(response,'Supabase checkout');
+   if(!order.ok)throw new Error(order.reason||'We could not create your order.');
+   if(Number(order.subtotal)!==amount)throw new Error('The server total differs from the checkout total. Please refresh and try again.');
+   pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null};
   }
-  }
-  if(Number(resultData.subtotal)>amount)throw new Error('The database-calculated total is higher than the amount entered. Please contact us before paying again.');
-  try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
-  try{
-   if(window.STMAnalytics)window.STMAnalytics.track('order_submitted',{
-    transaction_id:resultData.ref||orderRef,currency:'KES',
-    value:clean.reduce((sum,i)=>sum+(Number(i.price)||0)*(Number(i.qty)||0),0),
-    items:clean.map(i=>({item_id:String(i.rowId),item_name:i.name,item_variant:i.size,price:Number(i.price)||0,quantity:Number(i.qty)||0}))
-   });
-  }catch{}
-  $('form').classList.add('hidden');$('ref').textContent=resultData.ref||orderRef;$('track').href='/track.html?ref='+encodeURIComponent(resultData.ref||orderRef);$('success').classList.remove('hidden');
-  document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
-  window.scrollTo({top:0,behavior:'smooth'});
-  try{if(window.STMOrderEmails)window.STMOrderEmails.send(payload,resultData)}catch{}
+  setBtn('Sending M-PESA prompt…',true);
+  const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
+  await pollStk(pendingOrder.ref,checkoutId);
  }catch(err){
-  const suffix=secondaryError?' Please do not retry payment until Stermont confirms the order reference.':primaryError&&providerUnavailable(err)?' Neon and Supabase are currently unavailable.':'';
-  fail((err.message||'Could not place order. Check your connection and try again.')+suffix);
-  btn.disabled=false;setBtn('Place order',false)
- }
+  fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');
+  setBtn(pendingOrder?'Try M-PESA again':'Place order & pay',false);
+ }finally{btn.disabled=false}
 });
 $('done').addEventListener('click',()=>{if(window.parent!==window){try{parent.postMessage({stmCheckout:'closed'},location.origin)}catch{}}else location.href='/'});
 })();
