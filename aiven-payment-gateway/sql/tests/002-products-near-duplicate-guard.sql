@@ -16,18 +16,25 @@ SELECT * FROM public.products
 ON CONFLICT (id) DO UPDATE
    SET updated_at = EXCLUDED.updated_at;
 
--- A different active row with the same normalized name must still be rejected.
+-- Test the guard in isolation on a disposable LIKE-table. The real
+-- products_posting_rules trigger intentionally forces all new rows inactive,
+-- so testing active-vs-active on public.products would never reach this guard.
+CREATE TEMP TABLE products_guard_probe (LIKE public.products INCLUDING DEFAULTS);
+CREATE TRIGGER trg_probe_near_duplicate
+BEFORE INSERT ON products_guard_probe
+FOR EACH ROW EXECUTE FUNCTION public.products_near_duplicate_guard();
+
 DO $guard_test$
 DECLARE
   rejected boolean := false;
 BEGIN
   BEGIN
-    INSERT INTO public.products
+    INSERT INTO products_guard_probe
     SELECT (
       jsonb_populate_record(
         NULL::public.products,
         to_jsonb(p) || jsonb_build_object(
-          'id', 'guard-regression-active-duplicate',
+          'id', gen_random_uuid(),
           'product_code', 'GUARD-REGRESSION-DUP',
           'slug', 'guard-regression-unique-slug',
           'active', true,
