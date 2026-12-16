@@ -1,4 +1,4 @@
-name: Deploy Prisma storefront gateway
+name: Validate Prisma storefront gateway
 
 on:
   workflow_dispatch:
@@ -26,8 +26,8 @@ jobs:
       run:
         working-directory: prisma-gateway
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install dependencies
