@@ -1,0 +1,65 @@
+name: Remove empty Aiven repair-backup tables
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type REMOVE_EMPTY_REPAIR_BACKUP_TABLES to remove only the three verified empty backup definitions from stermont_replica
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-repair-backup-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: ${{ inputs.confirm == 'REMOVE_EMPTY_REPAIR_BACKUP_TABLES' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Remove only empty repair-backup definitions from isolated replica
+        env:
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$AIVEN_DATABASE_URL"
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          source = urlsplit(os.environ["AIVEN_DATABASE_URL"])
+          if source.scheme not in ("postgres", "postgresql") or source.path.strip("/") != "defaultdb":
+              raise SystemExit("Refusing: AIVEN_DATABASE_URL must identify the preserved defaultdb connection.")
+          target = urlunsplit((source.scheme, source.netloc, "/stermont_replica", source.query, source.fragment))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
+          PY
+          test "$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT current_database()')" = "stermont_replica"
+          for table in product_phone_repair_backup product_variant_repair_backup_20261211 publishing_rules_phone_repair_backup_20261211; do
+            exists="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT to_regclass('public.' || '$table') IS NOT NULL")"
+            if [[ "$exists" == "t" ]]; then
+              rows="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.\"$table\"")"
+              if [[ "$rows" != "0" ]]; then
+                echo "Refusing to remove non-empty repair table: $table" >&2
+                exit 1
+              fi
+            fi
+          done
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DROP TABLE IF EXISTS public.product_phone_repair_backup;
+          DROP TABLE IF EXISTS public.product_variant_repair_backup_20261211;
+          DROP TABLE IF EXISTS public.publishing_rules_phone_repair_backup_20261211;
+          SQL
+          remaining="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')")"
+          test "$remaining" = "0"
+          echo "PASS: all three empty repair-backup definitions are absent from stermont_replica. defaultdb was not modified."
