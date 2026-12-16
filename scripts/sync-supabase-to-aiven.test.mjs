@@ -1,0 +1,62 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { replicaUrl, same, upsertBatch, assertAivenPromoted } from "./sync-supabase-to-aiven.mjs";
+
+class FakeClient {
+  calls = [];
+  constructor(rows = []) { this.rows = rows; }
+  async query(sql, values) {
+    this.calls.push({ sql, values });
+    return { rowCount: 1, rows: this.rows };
+  }
+}
+
+test("Aiven secret defaultdb URL is safely redirected to stermont_replica", () => {
+  const result = new URL(replicaUrl("postgres://user:pass@aiven.example:5432/defaultdb?sslmode=require"));
+  assert.equal(result.pathname, "/stermont_replica");
+  assert.equal(result.searchParams.get("sslmode"), "require");
+  assert.throws(() => replicaUrl("postgres://user:pass@aiven.example:5432/otherdb"), /must identify defaultdb/);
+});
+
+test("timestamps from PostgreSQL and PostgREST compare canonically", () => {
+  assert.equal(same(
+    { ref: "A", updated_at: "2026-12-16T10:00:00.000Z" },
+    { updated_at: "2026-12-16T10:00:00+00:00", ref: "A" }
+  ), true);
+});
+
+test("forward order sync uses timestamp guard and protects pending Aiven failover writes", async () => {
+  const client = new FakeClient();
+  await upsertBatch(client, {
+    table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true
+  }, [{
+    ref: "STM-TEST", updated_at: "2026-12-16T10:00:00Z",
+    items: [{ product_id: "p1", qty: 1 }], status: "pending"
+  }], new Set(["orders.items"]));
+  const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."orders"'));
+  assert.ok(insert);
+  assert.match(insert.sql, /EXCLUDED\."updated_at" >= target\."updated_at"/);
+  assert.match(insert.sql, /aiven_failover_outbox/);
+  assert.equal(insert.values[2], '[{"product_id":"p1","qty":1}]');
+});
+
+test("order events are append-only during source replication", async () => {
+  const client = new FakeClient();
+  await upsertBatch(client, {
+    table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true
+  }, [{ id: 100, order_ref: "STM-TEST", stage: "pending", created_at: "2026-12-16T10:00:00Z" }], new Set());
+  const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."order_events"'));
+  assert.match(insert.sql, /ON CONFLICT \("id"\) DO NOTHING/);
+});
+
+test("Aiven promotion guard refuses writes while Neon logical subscription is enabled", async () => {
+  const client = new FakeClient([{ subname: "stermont_neon_to_aiven" }]);
+  await assert.rejects(() => assertAivenPromoted(client), /active Neon logical subscriber/);
+  assert.match(client.calls[0].sql, /pg_subscription WHERE subenabled = true/);
+});
+
+test("Aiven promotion guard permits writes only after logical subscription is disabled", async () => {
+  const client = new FakeClient([]);
+  await assert.doesNotReject(() => assertAivenPromoted(client));
+  assert.match(client.calls[0].sql, /pg_subscription WHERE subenabled = true/);
+});

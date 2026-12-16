@@ -1,0 +1,273 @@
+import pg from "pg";
+
+const { Client } = pg;
+const SUPABASE_URL = (process.env.SUPABASE_URL || "https://wuuufrmsngawrmgxzlfm.supabase.co").replace(/\/$/, "");
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const AIVEN_SOURCE_URL = process.env.AIVEN_DATABASE_URL;
+const PAGE_SIZE = 500;
+const BATCH_SIZE = 50;
+
+const TABLES = [
+  { table: "categories", key: ["id"], watermark: "updated_at" },
+  { table: "delivery_fees", key: ["county"], watermark: "updated_at" },
+  { table: "products", key: ["id"], watermark: "updated_at" },
+  { table: "product_variants", key: ["id"], watermark: "updated_at" },
+  { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true },
+  { table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true },
+  { table: "mpesa_stk_requests", key: ["checkout_request_id"], watermark: "updated_at", protectOutbox: true }
+];
+
+function replicaUrl(value) {
+  if (!value) throw new Error("AIVEN_DATABASE_URL is missing");
+  const url = new URL(value);
+  if (!["postgres:", "postgresql:"].includes(url.protocol)) throw new Error("AIVEN_DATABASE_URL is not PostgreSQL");
+  if (url.pathname.replace(/^\/+/, "") === "defaultdb") url.pathname = "/stermont_replica";
+  if (url.pathname.replace(/^\/+/, "") !== "stermont_replica") throw new Error("AIVEN_DATABASE_URL must identify defaultdb or stermont_replica");
+  return url.toString();
+}
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+    const time = new Date(value);
+    if (Number.isFinite(time.getTime())) return time.toISOString();
+  }
+  return value;
+}
+function same(a, b) {
+  return JSON.stringify(stable(a)) === JSON.stringify(stable(b));
+}
+function quoteIdent(value) {
+  if (!/^[a-z_][a-z0-9_]*$/i.test(value)) throw new Error("Unsafe database identifier");
+  return '"' + value + '"';
+}
+function supabaseHeaders(extra = {}) {
+  return { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, ...extra };
+}
+async function supabaseRequest(path, options = {}) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
+    ...options,
+    headers: supabaseHeaders({ "Content-Type": "application/json", ...(options.headers || {}) })
+  });
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch {}
+  if (!response.ok) {
+    const error = new Error("Supabase REST " + response.status + ": " + (data?.message || data?.hint || "request failed"));
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+async function fetchRows(spec, watermark) {
+  const rows = [];
+  let offset = 0;
+  while (true) {
+    const params = new URLSearchParams({
+      select: "*",
+      order: spec.watermark + ".asc",
+      limit: String(PAGE_SIZE),
+      offset: String(offset)
+    });
+    if (watermark) params.set(spec.watermark, "gte." + watermark);
+    const page = await supabaseRequest(spec.table + "?" + params.toString(), {
+      headers: { Range: offset + "-" + (offset + PAGE_SIZE - 1) }
+    });
+    if (!Array.isArray(page)) throw new Error("Supabase returned a non-array for " + spec.table);
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
+  }
+  return rows;
+}
+async function getJsonbColumns(client, tables) {
+  const result = await client.query(
+    "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND data_type='jsonb' AND table_name=ANY($1::text[])",
+    [tables]
+  );
+  return new Set(result.rows.map(row => row.table_name + "." + row.column_name));
+}
+async function getWatermark(client, table) {
+  const result = await client.query("SELECT watermark FROM public.aiven_sync_state WHERE table_name=$1", [table]);
+  return result.rows[0]?.watermark ? new Date(result.rows[0].watermark).toISOString() : null;
+}
+async function saveWatermark(client, table, watermark) {
+  if (!watermark) return;
+  await client.query(
+    "INSERT INTO public.aiven_sync_state(table_name,watermark,last_synced_at,last_error) " +
+    "VALUES ($1,$2,now(),NULL) ON CONFLICT(table_name) DO UPDATE SET " +
+    "watermark=GREATEST(public.aiven_sync_state.watermark,EXCLUDED.watermark),last_synced_at=now(),last_error=NULL",
+    [table, watermark]
+  );
+}
+async function upsertBatch(client, spec, rows, jsonbColumns) {
+  if (!rows.length) return 0;
+  let changed = 0;
+  for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+    const batch = rows.slice(start, start + BATCH_SIZE);
+    const columns = Object.keys(batch[0]);
+    for (const row of batch) {
+      if (JSON.stringify(Object.keys(row).sort()) !== JSON.stringify([...columns].sort())) {
+        throw new Error("Inconsistent column set in " + spec.table);
+      }
+    }
+    const names = columns.map(quoteIdent);
+    const values = [];
+    const tuples = batch.map(row => "(" + columns.map(column => {
+      const value = row[column];
+      values.push(jsonbColumns.has(spec.table + "." + column) && value != null ? JSON.stringify(value) : value);
+      return "$" + values.length;
+    }).join(",") + ")");
+    const key = spec.key.map(quoteIdent).join(",");
+    const mutable = columns.filter(column => !spec.key.includes(column));
+    let conflict;
+    if (spec.appendOnly) {
+      conflict = "ON CONFLICT (" + key + ") DO NOTHING";
+    } else {
+      const set = mutable.map(column => quoteIdent(column) + "=EXCLUDED." + quoteIdent(column)).join(",");
+      let where = "";
+      if (spec.watermark) where = " WHERE EXCLUDED." + quoteIdent(spec.watermark) + " >= target." + quoteIdent(spec.watermark);
+      if (spec.protectOutbox) {
+        const keyColumn = spec.key[0];
+        where += (where ? " AND " : " WHERE ") +
+          "NOT EXISTS (SELECT 1 FROM public.aiven_failover_outbox f WHERE f.kind='" + spec.table +
+          "' AND f.row_key=EXCLUDED." + quoteIdent(keyColumn) + " AND f.reconciled_at IS NULL)";
+      }
+      conflict = "ON CONFLICT (" + key + ") DO UPDATE SET " + set + where;
+    }
+    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ") VALUES " +
+      tuples.join(",") + " " + conflict;
+    await client.query("BEGIN");
+    try {
+      const result = await client.query(sql, values);
+      changed += result.rowCount || 0;
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    }
+  }
+  return changed;
+}
+async function getSupabaseRow(kind, key) {
+  const spec = kind === "orders"
+    ? { table: "orders", key: "ref" }
+    : { table: "mpesa_stk_requests", key: "checkout_request_id" };
+  const params = new URLSearchParams({ select: "*", [spec.key]: "eq." + key, limit: "1" });
+  const rows = await supabaseRequest(spec.table + "?" + params.toString());
+  return Array.isArray(rows) ? rows[0] || null : null;
+}
+async function pushOutboxRow(client, item) {
+  const payload = item.payload;
+  if (!payload || !payload.updated_at) throw new Error("Outbox payload has no updated_at timestamp");
+  const existing = await getSupabaseRow(item.kind, item.row_key);
+  if (!existing) {
+    try {
+      await supabaseRequest(item.kind + "?on_conflict=" + (item.kind === "orders" ? "ref" : "checkout_request_id"), {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+        body: JSON.stringify(payload)
+      });
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+    const afterInsert = await getSupabaseRow(item.kind, item.row_key);
+    if (!afterInsert) throw new Error("Supabase did not accept failover row");
+    if (same(afterInsert, payload)) return;
+    if (new Date(payload.updated_at) <= new Date(afterInsert.updated_at)) {
+      throw new Error("Supabase row is equal/newer; conflicting fields require review");
+    }
+  } else {
+    const sourceTime = new Date(payload.updated_at).getTime();
+    const targetTime = new Date(existing.updated_at).getTime();
+    if (sourceTime < targetTime) throw new Error("Supabase row is newer; preserving it for manual conflict review");
+    if (sourceTime === targetTime) {
+      if (same(existing, payload)) return;
+      throw new Error("Equal updated_at with different row data; preserving both for manual review");
+    }
+  }
+
+  const keyName = item.kind === "orders" ? "ref" : "checkout_request_id";
+  const params = new URLSearchParams({
+    [keyName]: "eq." + item.row_key,
+    updated_at: "lt." + payload.updated_at
+  });
+  const patched = await supabaseRequest(item.kind + "?" + params.toString(), {
+    method: "PATCH",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(payload)
+  });
+  if (!Array.isArray(patched) || !patched.length) {
+    const afterPatch = await getSupabaseRow(item.kind, item.row_key);
+    if (!afterPatch || !same(afterPatch, payload)) throw new Error("Supabase conditional failback update did not apply");
+  }
+}
+async function reconcileAivenWrites(client) {
+  const pending = await client.query(
+    "SELECT id,kind,row_key,payload FROM public.aiven_failover_outbox WHERE reconciled_at IS NULL ORDER BY id LIMIT 100"
+  );
+  let reconciled = 0;
+  for (const item of pending.rows) {
+    try {
+      await pushOutboxRow(client, item);
+      await client.query("UPDATE public.aiven_failover_outbox SET reconciled_at=now(),last_error=NULL WHERE id=$1", [item.id]);
+      reconciled++;
+    } catch (error) {
+      await client.query("UPDATE public.aiven_failover_outbox SET last_error=$2 WHERE id=$1",
+        [item.id, String(error?.message || error).slice(0, 500)]);
+    }
+  }
+  return { pending: pending.rowCount, reconciled };
+}
+async function assertAivenPromoted(client) {
+  const result = await client.query("SELECT subname FROM pg_subscription WHERE subenabled = true");
+  if (result.rows.length) {
+    throw new Error("Aiven is still an active Neon logical subscriber; refusing independent Supabase writes until the subscription is disabled during a controlled promotion.");
+  }
+}
+
+async function main() {
+  if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
+  if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
+  const client = new Client({ connectionString: replicaUrl(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 30000 });
+  const summary = { source: "supabase", target: "aiven:stermont_replica", tables: {}, failback: null };
+  try {
+    await client.connect();
+    await assertAivenPromoted(client);
+    summary.failback = await reconcileAivenWrites(client);
+    const jsonbColumns = await getJsonbColumns(client, TABLES.map(x => x.table));
+    for (const spec of TABLES) {
+      const watermark = await getWatermark(client, spec.table);
+      const rows = await fetchRows(spec, watermark);
+      const changed = await upsertBatch(client, spec, rows, jsonbColumns);
+      const latest = rows.reduce((max, row) => {
+        const value = row[spec.watermark];
+        if (!value) return max;
+        const time = new Date(value);
+        return !max || time > max ? time : max;
+      }, null);
+      if (latest) await saveWatermark(client, spec.table, latest.toISOString());
+      summary.tables[spec.table] = { fetched: rows.length, insertedOrUpdated: changed, watermark: latest?.toISOString() || watermark };
+    }
+    await client.query("SELECT setval('public.order_events_id_seq',COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
+    await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
+      ["supabase_to_aiven_failover", JSON.stringify(summary)]);
+    process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
+  } catch (error) {
+    try {
+      await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,false,$2)",
+        ["supabase_to_aiven_failover", String(error?.message || error).slice(0, 1000)]);
+    } catch {}
+    throw error;
+  } finally {
+    try { await client.end(); } catch {}
+  }
+}
+export { replicaUrl, stable, same, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
+
+if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+  main().catch(error => {
+    process.stderr.write("Supabase -> Aiven sync failed: " + (error?.message || "unknown error") + "\n");
+    process.exitCode = 1;
+  });
+}
