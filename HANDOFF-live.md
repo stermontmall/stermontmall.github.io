@@ -1,3 +1,13 @@
+## 2026-12-16 13:45 (Africa/Nairobi) — Aiven schema bootstrap prepared
+
+- Confirmed Aiven PostgreSQL service `stermont-postgresql` is RUNNING on free-1-1gb in Bangalore; the database is still empty (0 public tables, 0 public views, 0 public functions).
+- Neon public schema has 58 RLS policies targeting Neon/Supabase roles (`authenticated`, `anonymous`, `supabase_sync`). These cannot be copied blindly to Aiven. The guarded schema workflow preserves RLS-enabled flags but omits those foreign-role policies; non-owner access remains denied, and any future application access must go through a trusted server-side gateway.
+- Added manual-only `.github/workflows/aiven-schema-bootstrap.yml` on branch `infra/aiven-schema-bootstrap`, PR #1803: https://github.com/stermontmall/stermontmall.github.io/pull/1803
+- Workflow requires `BOOTSTRAP_AIVEN_SCHEMA`, reads only protected `NEON_DATABASE_URL` and `AIVEN_DATABASE_URL`, refuses non-empty Aiven public tables, exports schema only, replaces Neon `auth.user_id()` C extension with a fail-closed JWT-claims helper, and applies in one transaction. No data or production routing is changed.
+- Current PR head: `9b2cf01fa39a89108e346d80fff5643742787c37`. SEO quality gate was still running on the earlier PR revision; latest revision checks have not yet been observed.
+- Next: wait for PR #1803 checks; merge only when required checks pass; manually dispatch `Bootstrap Aiven PostgreSQL schema` with `BOOTSTRAP_AIVEN_SCHEMA`; inspect schema and routine compatibility before designing data replication. Do not edit `.github/workflows/product-pages.yml`.
+- Aiven free plan is a cold standby, not guaranteed always-on automatic HA. Aiven does not replace Supabase Auth/REST/Storage by itself.
+
 ## 2026-12-16 — Checkout tertiary fallback code audit correction
 
 - Correction to the conversational audit: `checkout.html` already contains a Prisma tertiary path for both delivery-fee reads and `rpc/create_guest_order`, after Neon and Supabase. `checkout-network-guard.test.mjs` asserts these paths and the shared order reference. The earlier statement that checkout had no Prisma path was incorrect.
