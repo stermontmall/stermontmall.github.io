@@ -115,6 +115,9 @@ export async function handleRequest(request, env) {
   if (request.method !== "POST" || !url.pathname.startsWith("/rpc/")) {
     return response({ error: "Not found" }, 404);
   }
+  if (request.headers.get("X-Stermont-Internal") !== "mpesa-till") {
+    return response({ error: "Internal service binding required" }, 403);
+  }
 
   const name = url.pathname.slice("/rpc/".length);
   if (!RPC_SQL[name]) return response({ error: "RPC is not allowed" }, 404);
