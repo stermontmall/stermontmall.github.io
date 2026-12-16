@@ -100,7 +100,7 @@ export async function handleRequest(request, env) {
       const body = await readJsonBody(request);
       statement = buildRpcStatement(url.pathname, body);
       if (url.pathname === "/rpc/create_guest_order") {
-        failoverOrder = { orderRef: body.p_ref, voucherCode: body.p_voucher_code || null };
+        failoverOrder = { orderRef: body.p_ref.trim(), voucherCode: typeof body.p_voucher_code === 'string' ? (body.p_voucher_code.trim().toUpperCase() || null) : null };
       }
     } else {
       return json({ error: "Not found" }, 404);
