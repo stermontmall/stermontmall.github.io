@@ -64,7 +64,7 @@ export function buildProductsQuery(params) {
 
   const group = params.get("variant_group");
   if (group !== null) {
-    if (!group.startsWith("eq.") || group.length <= 3 || group.length > 160) throw new Error("Invalid variant_group filter");
+    if (!group.startsWith("eq.") || !/^[A-Za-z0-9._~-]{1,156}$/.test(group.slice(3))) throw new Error("Invalid variant_group filter");
     values.push(group.slice(3));
     where.push("variant_group = $" + values.length);
   }
