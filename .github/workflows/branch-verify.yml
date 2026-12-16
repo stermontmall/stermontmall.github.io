@@ -53,6 +53,9 @@ jobs:
         run: node catalogue-count-guard.mjs
 
       - name: Audit active catalogue before page generation
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node seo-catalog-guard.mjs
 
       - name: Test allowlisted ordinary-product meta descriptions
