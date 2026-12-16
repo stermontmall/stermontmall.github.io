@@ -252,8 +252,19 @@ jobs:
             echo "required=false" >> "$GITHUB_OUTPUT"
             echo "Skipping live catalogue build: this PR does not change catalogue/page-generation inputs."
           fi
+      - name: Load historical slugs and approved reviews from Supabase
+        if: steps.live_catalogue.outputs.required == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/supabase-extras"
+          node neon-extras.mjs "$RUNNER_TEMP/supabase-extras" 2>&1 | tee "$RUNNER_TEMP/ci-logs/13-supabase-extras.log"
       - name: Build product and category pages from the live public catalogue
         if: steps.live_catalogue.outputs.required == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node generate-products.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/14-generate-products.log"
       - name: Build Kenya price guides and normalize their category links
         run: node seo-kenya.mjs 2>&1 | tee "$RUNNER_TEMP/ci-logs/15-seo-kenya.log"

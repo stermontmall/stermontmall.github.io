@@ -413,3 +413,5 @@ REVOKE ALL ON FUNCTION public.mpesa_stk_callback_worker(text,text,integer,text,t
 REVOKE ALL ON FUNCTION public.mpesa_stk_record_start(text,text,text,integer,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_stk_status_worker(text,text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.mpesa_worker_authorize(text,text,text,integer) FROM PUBLIC;
+
+COMMIT;

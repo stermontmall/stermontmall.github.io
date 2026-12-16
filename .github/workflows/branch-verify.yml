@@ -53,6 +53,9 @@ jobs:
         run: node catalogue-count-guard.mjs
 
       - name: Audit active catalogue before page generation
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node seo-catalog-guard.mjs
 
       - name: Test allowlisted ordinary-product meta descriptions
@@ -86,10 +89,16 @@ jobs:
       - name: Test homepage server-rendered product cards
         run: node home-grid-ssr.test.mjs
 
-      - name: Fetch historical slugs and reviews from Neon
+      - name: Fetch historical slugs and reviews from Supabase
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node neon-extras.mjs "$RUNNER_TEMP"
 
-      - name: Build pages and sitemap from the live catalog (nothing is pushed)
+      - name: Build pages and sitemap from the live Supabase catalog (nothing is pushed)
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node generate-products.mjs
 
       - name: Confirm historical product URLs were generated
