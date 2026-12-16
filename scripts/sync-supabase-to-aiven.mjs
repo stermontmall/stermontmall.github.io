@@ -12,8 +12,42 @@ const TABLES = [
   { table: "delivery_fees", key: ["county"], watermark: "updated_at" },
   { table: "products", key: ["id"], watermark: "updated_at" },
   { table: "product_variants", key: ["id"], watermark: "updated_at" },
+  { table: "product_slug_redirects", key: ["old_slug"], watermark: "created_at" },
+  { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
+  { table: "publishing_rules", key: ["key"], watermark: "updated_at" },
   { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true },
-  { table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true, overrideIdentity: true },
+  { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true },
+  { table: "admin_profiles", key: ["email"], watermark: null },
+  { table: "admin_audit_log", key: ["id"], watermark: "created_at" },
+  { table: "expenses", key: ["id"], watermark: "created_at" },
+  { table: "sales", key: ["id"], watermark: "sold_at" },
+  { table: "stock_restocks", key: ["id"], watermark: "created_at" },
+  { table: "loss_logs", key: ["id"], watermark: "created_at" },
+  { table: "vouchers", key: ["id"], watermark: null },
+  { table: "sellers", key: ["id"], watermark: "updated_at" },
+  { table: "payment_settings", key: ["key"], watermark: null },
+  { table: "advert_drafts", key: ["id"], watermark: "updated_at" },
+  { table: "advert_publish_audit", key: ["id"], watermark: "created_at" },
+  { table: "chat_conversations", key: ["id"], watermark: "updated_at" },
+  { table: "chat_messages", key: ["id"], watermark: "created_at" },
+  { table: "client_quotations", key: ["id"], watermark: "updated_at" },
+  { table: "content_topics", key: ["slug"], watermark: "synced_at" },
+  { table: "google_index_inspections", key: ["url"], watermark: "inspected_at" },
+  { table: "google_product_sitemap_urls", key: ["url"], watermark: "synced_at" },
+  { table: "google_sitemap_submissions", key: ["id"], watermark: "submitted_at" },
+  { table: "messages", key: ["id"], watermark: null },
+  { table: "mpesa_c2b_payments", key: ["id"], watermark: "created_at" },
+  { table: "mpesa_payments", key: ["id"], watermark: "updated_at" },
+  { table: "order_notifications", key: ["id"], watermark: null },
+  { table: "reviews", key: ["id"], watermark: null },
+  { table: "search_logs", key: ["id"], watermark: "created_at" },
+  { table: "search_performance_daily", key: ["property", "day"], watermark: "synced_at" },
+  { table: "search_performance_details", key: ["property", "day", "query", "page"], watermark: "synced_at" },
+  { table: "search_performance_pages", key: ["property", "day", "page"], watermark: "synced_at" },
+  { table: "seo_audits", key: ["id"], watermark: "created_at" },
+  { table: "service_catalog", key: ["slug"], watermark: "updated_at" },
+  { table: "service_posts", key: ["id"], watermark: "updated_at" },
+  { table: "service_quotes", key: ["id"], watermark: null },
   { table: "mpesa_stk_requests", key: ["checkout_request_id"], watermark: "updated_at", protectOutbox: true }
 ];
 
@@ -63,13 +97,14 @@ async function fetchRows(spec, watermark) {
   const rows = [];
   let offset = 0;
   while (true) {
+    const orderColumns = [...new Set([...(spec.watermark ? [spec.watermark] : []), ...spec.key])];
     const params = new URLSearchParams({
       select: "*",
-      order: spec.watermark + ".asc",
+      order: orderColumns.map(column => column + ".asc").join(","),
       limit: String(PAGE_SIZE),
       offset: String(offset)
     });
-    if (watermark) params.set(spec.watermark, "gte." + watermark);
+    if (watermark && spec.watermark) params.set(spec.watermark, "gte." + watermark);
     const page = await supabaseRequest(spec.table + "?" + params.toString(), {
       headers: { Range: offset + "-" + (offset + PAGE_SIZE - 1) }
     });
