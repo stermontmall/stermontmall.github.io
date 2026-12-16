@@ -29,13 +29,22 @@ Deno.serve(async (req) => {
   let phone = String(body.phone || "").replace(/\D/g, "");
   if (phone.startsWith("0")) phone = "254" + phone.slice(1);
   else if (phone.length === 9) phone = "254" + phone;
-  const amount = Math.round(Number(body.amount));
   const ref = String(body.ref || "");
   if (!/^254[17]\d{8}$/.test(phone)) return json({ error: "Enter a valid Safaricom number." }, 400);
-  if (!(amount >= 1 && amount <= 250000)) return json({ error: "Invalid amount." }, 400);
   if (!/^[A-Za-z0-9-]{3,30}$/.test(ref)) return json({ error: "Invalid order reference." }, 400);
 
   const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
+  // The amount always comes from the stored order, never from the browser.
+  const found = await sb.from("orders").select("phone, subtotal, status, pay_verified").eq("ref", ref).maybeSingle();
+  if (found.error) return json({ error: "M-Pesa is unavailable right now." }, 503);
+  const order = found.data;
+  if (!order || String(order.phone).replace(/\D/g, "").slice(-9) !== phone.slice(-9)) return json({ error: "Order not found for this phone number." }, 404);
+  if (order.pay_verified || ["declined", "cancelled"].includes(order.status)) return json({ error: "This order cannot be paid." }, 409);
+  const amount = Math.round(Number(order.subtotal));
+  if (!(amount >= 1 && amount <= 250000)) return json({ error: "Invalid amount." }, 400);
+  const perOrder = await sb.from("mpesa_payments").select("id", { count: "exact", head: true }).eq("order_ref", ref).gte("created_at", new Date(Date.now() - 600000).toISOString());
+  if (perOrder.error) return json({ error: "M-Pesa is unavailable right now." }, 503);
+  if ((perOrder.count || 0) >= 5) return json({ error: "Too many attempts. Wait a few minutes." }, 429);
   const since = new Date(Date.now() - 60000).toISOString();
   const recent = await sb.from("mpesa_payments").select("id", { count: "exact", head: true }).eq("phone", phone).gte("created_at", since);
   if (recent.error) return json({ error: "M-Pesa is unavailable right now." }, 503);

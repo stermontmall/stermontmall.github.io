@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   let row: { id: string; amount: number } | null = null;
   for (let i = 0; i < 4 && !row; i++) {
-    const { data } = await sb.from("mpesa_payments").select("id, amount")
+    const { data } = await sb.from("mpesa_payments").select("id, amount, order_ref")
       .eq("checkout_request_id", cb.CheckoutRequestID).maybeSingle();
     row = data;
     if (!row) await new Promise((r) => setTimeout(r, 1500));
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     ? (receipt && paid === Number(row.amount) ? "success" : "amount_mismatch")
     : code === 1032 ? "cancelled" : "failed";
 
-  const { error } = await sb.from("mpesa_payments").update({
+  const { data: updated, error } = await sb.from("mpesa_payments").update({
     status,
     result_code: code,
     result_desc: String(cb.ResultDesc || "").slice(0, 300),
@@ -41,7 +41,16 @@ Deno.serve(async (req) => {
     paid_at: code === 0 ? new Date().toISOString() : null,
     updated_at: new Date().toISOString(),
     raw: payload,
-  }).eq("id", row.id).eq("status", "pending");
-  if (error) console.error("Callback update failed", error.message);
+  }).eq("id", row.id).eq("status", "pending").select("id");
+  // A non-200 reply keeps a failed write visible in the logs.
+  if (error) {
+    console.error("Callback update failed", error.message);
+    return new Response("Update failed", { status: 500 });
+  }
+  if (status === "success" && updated?.length) {
+    const marked = await sb.from("orders").update({ pay_code: receipt, pay_amount: paid, pay_verified: true, updated_at: new Date().toISOString() })
+      .eq("ref", row.order_ref).eq("pay_verified", false).lte("subtotal", paid).select("ref");
+    if (marked.error || !marked.data?.length) console.error("Paid but order not marked", row.order_ref, receipt, marked.error?.message);
+  }
   return ok();
 });

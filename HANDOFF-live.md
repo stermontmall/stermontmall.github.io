@@ -1,3 +1,8 @@
+## 2026-12-16 19:00 (Africa/Nairobi) — M-Pesa STK hardened on Supabase (branch wip-mpesa-stk-hardening)
+- Done: stk-push takes the amount from the stored order and checks the phone; mpesa-callback marks the order pay_verified. Functions deployed to Supabase wuuufrmsngawrmgxzlfm; status check constraint allows amount_mismatch.
+- Blocked: owner must set MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY, MPESA_SHORTCODE, MPESA_CALLBACK_SECRET in Supabase.
+- Next: one real low-value test, then wire checkout.html (create order with STK_PENDING, call stk-push, poll stk-status). Checkout is unchanged (manual Till 7404546). Orders created on Neon are not visible to these functions.
+
 ## 2026-12-16 — Aiven disaster-recovery audit and hardening (current architecture)
 
 **Current architecture decision:** Neon is the primary PostgreSQL database; Supabase remains the existing application fallback for its configured Auth, REST, Storage, Edge Functions and checkout/catalogue services; Aiven `stermont_replica` is a tertiary logical-replication standby. retired third-party database is excluded from the active target architecture. Older historical notes below that describe retired third-party database are retained as history only and do not authorize adding retired third-party database to the current implementation.
