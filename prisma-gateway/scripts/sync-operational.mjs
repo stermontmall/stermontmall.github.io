@@ -181,6 +181,8 @@ async function main() {
     await target.query("BEGIN");
     try {
       const triggerTables = ["orders","vouchers"];
+      const syncLock = await target.query("SELECT pg_try_advisory_xact_lock(hashtext($1)) AS locked", ["stermont:prisma:operational-sync"]);
+      if (!syncLock.rows[0]?.locked) throw new Error("another operational sync is already running");
       await target.query("LOCK TABLE " + Object.keys(TABLES).map(table => "public." + table).concat(["public.prisma_failover_outbox"]).join(",") + " IN SHARE ROW EXCLUSIVE MODE");
       const pending = (await target.query("SELECT order_ref,payload FROM public.prisma_failover_outbox WHERE reconciled_at IS NULL ORDER BY id")).rows;
       const pendingRefs = new Set(pending.map(row => row.order_ref));
