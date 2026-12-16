@@ -3,7 +3,7 @@
 - Branch: `wip/prisma-tertiary-failover`.
 - Added `prisma-gateway/src/index.js` and `src/query.js`: GET-only Cloudflare Worker API for the current storefront's product/category endpoints. SQL is parameterized; selected columns, filters, ordering and pagination are allowlisted; active-only row filters are enforced; no write or raw-SQL endpoint exists.
 - Added query-builder regression tests for product projection, product detail lookup, variant groups, slug/id lookup, active categories, pagination and SQL injection rejection.
-- Added Wrangler config with a required Cloudflare Hyperdrive binding, plus a GitHub Actions workflow that tests the gateway and runs Wrangler dry-run on PRs. It deliberately does not deploy or alter production routing.
+- Added a Wrangler Worker config scaffold (Hyperdrive binding ID remains a deployment prerequisite), plus a GitHub Actions workflow that tests the gateway and runs Wrangler dry-run on PRs. It deliberately does not deploy or alter production routing.
 - Important: Cloudflare account currently has no `workers.dev` subdomain and no Worker script. A Hyperdrive resource must be created using the clean Prisma standby connection URL; its generated ID must be entered in `prisma-gateway/wrangler.jsonc`. Keep the URL private and never commit it.
 - No Prisma data, Neon, Supabase, production routing, generated pages or product-pages workflow changed. Prisma is not yet active failover.
 - Next: validate PR checks; set up Hyperdrive + Worker endpoint; implement conflict-safe recurring catalogue replication; only then wire Prisma after Supabase as the third storefront read fallback and run failover/failback tests. Checkout/order writes remain on the tested Neon → Supabase path until separately implemented and verified.
