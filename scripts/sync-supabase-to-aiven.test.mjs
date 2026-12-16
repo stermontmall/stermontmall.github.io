@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, same, parseCountRange, upsertBatch, assertAivenPromoted, TABLES } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -66,6 +66,24 @@ test("order events are append-only during source replication", async () => {
   const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."order_events"'));
   assert.match(insert.sql, /ON CONFLICT \("id"\) DO NOTHING/);
   assert.match(insert.sql, /OVERRIDING SYSTEM VALUE/);
+});
+
+test("all mirrored serial and identity sequences are advanced beyond copied IDs", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql.includes("information_schema.columns")) {
+        return { rows: [{ table_name: "order_events", column_name: "id" }] };
+      }
+      if (sql.includes("pg_get_serial_sequence")) {
+        return { rows: [{ sequence: "public.order_events_id_seq" }] };
+      }
+      return { rows: [] };
+    }
+  };
+  assert.equal(await advanceSequences(client), 1);
+  assert.ok(calls.some(call => call.sql.includes("setval($1::regclass")));
 });
 
 test("Aiven promotion guard refuses writes while Neon logical subscription is enabled", async () => {
