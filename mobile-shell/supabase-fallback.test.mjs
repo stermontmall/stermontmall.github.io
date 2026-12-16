@@ -24,7 +24,7 @@ assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
 assert.match(index, /mobile-shell\/app\.js\?v=68/);
 assert.match(routeLoader, /mobile-shell\/app\.js\?v=68/);
-assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=68/);
+assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=67/);
 assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=67/);
 
 console.log('Neon -> Supabase -> static snapshot catalogue fallback guards passed.');
