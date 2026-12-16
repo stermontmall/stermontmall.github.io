@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'prisma-gateway/scripts/sync-catalog.mjs'
+      - 'prisma-gateway/scripts/sync-operational.mjs'
       - '.github/workflows/prisma-catalog-sync.yml'
   schedule:
     - cron: '*/15 * * * *'
@@ -37,4 +38,6 @@ jobs:
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
-        run: node scripts/sync-catalog.mjs
+        run: |
+          node scripts/sync-catalog.mjs
+          node scripts/sync-operational.mjs
