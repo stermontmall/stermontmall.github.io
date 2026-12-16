@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, same, upsertBatch, assertAivenPromoted } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -11,11 +11,29 @@ class FakeClient {
   }
 }
 
+
+test("replica allowlist covers every source application table except local sync bookkeeping and source outbox", () => {
+  const names = new Set(TABLES.map(spec => spec.table));
+  assert.equal(TABLES.length, 41);
+  for (const name of ["products", "product_variants", "orders", "mpesa_payments", "mpesa_stk_requests", "admin_audit_log", "client_quotations", "search_performance_details", "service_quotes"]) {
+    assert.ok(names.has(name), "missing mirrored table: " + name);
+  }
+  assert.equal(names.has("sync_log"), false);
+  assert.equal(names.has("failover_outbox"), false);
+  assert.ok(TABLES.some(spec => spec.table === "payment_settings" && spec.watermark === null));
+});
+
 test("Aiven secret defaultdb URL is safely redirected to stermont_replica", () => {
   const result = new URL(replicaUrl("postgres://user:pass@aiven.example:5432/defaultdb?sslmode=require"));
   assert.equal(result.pathname, "/stermont_replica");
   assert.equal(result.searchParams.get("sslmode"), "require");
   assert.throws(() => replicaUrl("postgres://user:pass@aiven.example:5432/otherdb"), /must identify defaultdb/);
+});
+
+test("exact PostgREST count headers are parsed and malformed counts fail closed", () => {
+  assert.equal(parseCountRange("0-0/1008"), 1008);
+  assert.equal(parseCountRange("*/0"), 0);
+  assert.throws(() => parseCountRange(null), /exact row count/);
 });
 
 test("timestamps from PostgreSQL and PostgREST compare canonically", () => {
@@ -43,10 +61,29 @@ test("forward order sync uses timestamp guard and protects pending Aiven failove
 test("order events are append-only during source replication", async () => {
   const client = new FakeClient();
   await upsertBatch(client, {
-    table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true
+    table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true, overrideIdentity: true
   }, [{ id: 100, order_ref: "STM-TEST", stage: "pending", created_at: "2026-12-16T10:00:00Z" }], new Set());
   const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."order_events"'));
   assert.match(insert.sql, /ON CONFLICT \("id"\) DO NOTHING/);
+  assert.match(insert.sql, /OVERRIDING SYSTEM VALUE/);
+});
+
+test("all mirrored serial and identity sequences are advanced beyond copied IDs", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql.includes("information_schema.columns")) {
+        return { rows: [{ table_name: "order_events", column_name: "id" }] };
+      }
+      if (sql.includes("pg_get_serial_sequence")) {
+        return { rows: [{ sequence: "public.order_events_id_seq" }] };
+      }
+      return { rows: [] };
+    }
+  };
+  assert.equal(await advanceSequences(client), 1);
+  assert.ok(calls.some(call => call.sql.includes("setval($1::regclass")));
 });
 
 test("Aiven promotion guard refuses writes while Neon logical subscription is enabled", async () => {

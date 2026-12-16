@@ -12,8 +12,42 @@ const TABLES = [
   { table: "delivery_fees", key: ["county"], watermark: "updated_at" },
   { table: "products", key: ["id"], watermark: "updated_at" },
   { table: "product_variants", key: ["id"], watermark: "updated_at" },
+  { table: "product_slug_redirects", key: ["old_slug"], watermark: "created_at" },
+  { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
+  { table: "publishing_rules", key: ["key"], watermark: "updated_at" },
   { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true },
-  { table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true },
+  { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true },
+  { table: "admin_profiles", key: ["email"], watermark: null },
+  { table: "admin_audit_log", key: ["id"], watermark: "created_at" },
+  { table: "expenses", key: ["id"], watermark: "created_at" },
+  { table: "sales", key: ["id"], watermark: "sold_at" },
+  { table: "stock_restocks", key: ["id"], watermark: "created_at" },
+  { table: "loss_logs", key: ["id"], watermark: "created_at" },
+  { table: "vouchers", key: ["id"], watermark: null },
+  { table: "sellers", key: ["id"], watermark: "updated_at" },
+  { table: "payment_settings", key: ["key"], watermark: null },
+  { table: "advert_drafts", key: ["id"], watermark: "updated_at" },
+  { table: "advert_publish_audit", key: ["id"], watermark: "created_at" },
+  { table: "chat_conversations", key: ["id"], watermark: "updated_at" },
+  { table: "chat_messages", key: ["id"], watermark: "created_at" },
+  { table: "client_quotations", key: ["id"], watermark: "updated_at" },
+  { table: "content_topics", key: ["slug"], watermark: "synced_at" },
+  { table: "google_index_inspections", key: ["url"], watermark: "inspected_at" },
+  { table: "google_product_sitemap_urls", key: ["url"], watermark: "synced_at" },
+  { table: "google_sitemap_submissions", key: ["id"], watermark: "submitted_at" },
+  { table: "messages", key: ["id"], watermark: null },
+  { table: "mpesa_c2b_payments", key: ["id"], watermark: "created_at" },
+  { table: "mpesa_payments", key: ["id"], watermark: "updated_at" },
+  { table: "order_notifications", key: ["id"], watermark: null },
+  { table: "reviews", key: ["id"], watermark: null },
+  { table: "search_logs", key: ["id"], watermark: "created_at" },
+  { table: "search_performance_daily", key: ["property", "day"], watermark: "synced_at" },
+  { table: "search_performance_details", key: ["property", "day", "query", "page"], watermark: "synced_at" },
+  { table: "search_performance_pages", key: ["property", "day", "page"], watermark: "synced_at" },
+  { table: "seo_audits", key: ["id"], watermark: "created_at" },
+  { table: "service_catalog", key: ["slug"], watermark: "updated_at" },
+  { table: "service_posts", key: ["id"], watermark: "updated_at" },
+  { table: "service_quotes", key: ["id"], watermark: null },
   { table: "mpesa_stk_requests", key: ["checkout_request_id"], watermark: "updated_at", protectOutbox: true }
 ];
 
@@ -59,17 +93,38 @@ async function supabaseRequest(path, options = {}) {
   }
   return data;
 }
+
+function parseCountRange(value) {
+  const match = String(value || "").match(/\/(\d+)$/);
+  if (!match) throw new Error("Supabase did not return an exact row count");
+  const total = Number(match[1]);
+  if (!Number.isSafeInteger(total) || total < 0) throw new Error("Supabase did not return an exact row count");
+  return total;
+}
+async function supabaseCount(table) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/" + quoteIdent(table).slice(1, -1) + "?select=*", {
+    method: "HEAD",
+    headers: supabaseHeaders({ Prefer: "count=exact", Range: "0-0" })
+  });
+  if (!response.ok) throw new Error("Supabase count check failed for " + table + " (HTTP " + response.status + ")");
+  return parseCountRange(response.headers.get("content-range"));
+}
+async function replicaCount(client, table) {
+  const result = await client.query("SELECT count(*)::bigint AS count FROM public." + quoteIdent(table));
+  return Number(result.rows[0].count);
+}
 async function fetchRows(spec, watermark) {
   const rows = [];
   let offset = 0;
   while (true) {
+    const orderColumns = [...new Set([...(spec.watermark ? [spec.watermark] : []), ...spec.key])];
     const params = new URLSearchParams({
       select: "*",
-      order: spec.watermark + ".asc",
+      order: orderColumns.map(column => column + ".asc").join(","),
       limit: String(PAGE_SIZE),
       offset: String(offset)
     });
-    if (watermark) params.set(spec.watermark, "gte." + watermark);
+    if (watermark && spec.watermark) params.set(spec.watermark, "gte." + watermark);
     const page = await supabaseRequest(spec.table + "?" + params.toString(), {
       headers: { Range: offset + "-" + (offset + PAGE_SIZE - 1) }
     });
@@ -135,7 +190,7 @@ async function upsertBatch(client, spec, rows, jsonbColumns) {
       }
       conflict = "ON CONFLICT (" + key + ") DO UPDATE SET " + set + where;
     }
-    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ") VALUES " +
+    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ")" + (spec.overrideIdentity ? " OVERRIDING SYSTEM VALUE" : "") + " VALUES " +
       tuples.join(",") + " " + conflict;
     await client.query("BEGIN");
     try {
@@ -226,6 +281,31 @@ async function assertAivenPromoted(client) {
   }
 }
 
+async function advanceSequences(client) {
+  const tables = TABLES.map(spec => spec.table);
+  const columns = await client.query(
+    "SELECT table_name,column_name FROM information_schema.columns " +
+    "WHERE table_schema='public' AND table_name=ANY($1::text[]) " +
+    "AND (is_identity='YES' OR column_default LIKE 'nextval(%')",
+    [tables]
+  );
+  let advanced = 0;
+  for (const column of columns.rows) {
+    const sequenceResult = await client.query(
+      "SELECT pg_get_serial_sequence($1,$2) AS sequence",
+      ["public." + column.table_name, column.column_name]
+    );
+    const sequence = sequenceResult.rows[0]?.sequence;
+    if (!sequence) continue;
+    const sql = "SELECT setval($1::regclass,COALESCE((SELECT max(" +
+      quoteIdent(column.column_name) + ") FROM public." + quoteIdent(column.table_name) +
+      "),0)+1,false)";
+    await client.query(sql, [sequence]);
+    advanced++;
+  }
+  return advanced;
+}
+
 async function main() {
   if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
@@ -247,9 +327,17 @@ async function main() {
         return !max || time > max ? time : max;
       }, null);
       if (latest) await saveWatermark(client, spec.table, latest.toISOString());
-      summary.tables[spec.table] = { fetched: rows.length, insertedOrUpdated: changed, watermark: latest?.toISOString() || watermark };
+      const sourceRows = await supabaseCount(spec.table);
+      const replicaRows = await replicaCount(client, spec.table);
+      if (replicaRows < sourceRows) {
+        throw new Error("Aiven replica coverage shortfall for " + spec.table + ": source=" + sourceRows + ", replica=" + replicaRows);
+      }
+      summary.tables[spec.table] = {
+        fetched: rows.length, insertedOrUpdated: changed, sourceRows, replicaRows,
+        watermark: latest?.toISOString() || watermark
+      };
     }
-    await client.query("SELECT setval('public.order_events_id_seq',COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
+    summary.sequencesAdvanced = await advanceSequences(client);
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
       ["supabase_to_aiven_failover", JSON.stringify(summary)]);
     process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
@@ -263,7 +351,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, stable, same, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
+export { replicaUrl, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {

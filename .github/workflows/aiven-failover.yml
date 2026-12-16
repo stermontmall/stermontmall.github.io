@@ -71,7 +71,7 @@ jobs:
     if: (github.event_name == 'workflow_dispatch' && inputs.action == 'sync') || github.event_name == 'schedule'
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -109,8 +109,10 @@ jobs:
       - name: Apply additive Aiven failover schema
         run: |
           set -euo pipefail
-          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
+          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
             --file=aiven-payment-gateway/sql/001-aiven-failover-schema.sql
+          schema_ready="$(psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -Atc "SELECT (to_regclass('public.mpesa_stk_requests') IS NOT NULL AND to_regclass('public.failover_outbox') IS NOT NULL AND to_regclass('public.sync_log') IS NOT NULL AND to_regclass('public.aiven_sync_state') IS NOT NULL AND to_regclass('public.aiven_failover_outbox') IS NOT NULL)::int")"
+          test "$schema_ready" = "1" || { echo "Aiven failover schema verification failed"; exit 1; }
       - name: Incrementally sync Supabase into Aiven and reconcile Aiven writes back
         env:
           SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
@@ -158,8 +160,10 @@ jobs:
             echo "Aiven is still an active Neon logical subscriber. Refusing schema changes and payment-worker deployment."
             exit 1
           fi
-          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
+          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
             --file=aiven-payment-gateway/sql/001-aiven-failover-schema.sql
+          schema_ready="$(psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -Atc "SELECT (to_regclass('public.mpesa_stk_requests') IS NOT NULL AND to_regclass('public.failover_outbox') IS NOT NULL AND to_regclass('public.sync_log') IS NOT NULL AND to_regclass('public.aiven_sync_state') IS NOT NULL AND to_regclass('public.aiven_failover_outbox') IS NOT NULL)::int")"
+          test "$schema_ready" = "1" || { echo "Aiven failover schema verification failed"; exit 1; }
       - name: Set a dedicated Aiven Worker authentication token
         shell: bash
         run: |

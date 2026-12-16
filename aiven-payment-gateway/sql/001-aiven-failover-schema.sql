@@ -13,6 +13,10 @@ ALTER TABLE public.orders
 ALTER TABLE public.order_events
   ADD COLUMN IF NOT EXISTS failover_pending boolean NOT NULL DEFAULT false;
 
+ALTER TABLE public.admin_audit_log
+  ADD COLUMN IF NOT EXISTS failover_pending boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS source_event_id bigint;
+
 CREATE TABLE IF NOT EXISTS public.mpesa_stk_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_ref text NOT NULL REFERENCES public.orders(ref) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -107,17 +111,13 @@ CREATE INDEX IF NOT EXISTS order_events_order_id_idx ON public.order_events(orde
 CREATE INDEX IF NOT EXISTS products_category_active_idx ON public.products(category_id, active);
 CREATE INDEX IF NOT EXISTS categories_parent_active_idx ON public.categories(parent_id, active);
 
--- Give Aiven's existing order_events table a safe local sequence without
--- changing any historical event IDs.
-CREATE SEQUENCE IF NOT EXISTS public.order_events_id_seq;
+-- Preserve the existing GENERATED ALWAYS identity definition. The identity
+-- sequence already exists; only advance it beyond mirrored historical IDs.
 SELECT setval(
-  'public.order_events_id_seq',
+  pg_get_serial_sequence('public.order_events','id'),
   COALESCE((SELECT max(id) FROM public.order_events), 0) + 1,
   false
 );
-ALTER TABLE public.order_events
-  ALTER COLUMN id SET DEFAULT nextval('public.order_events_id_seq');
-ALTER SEQUENCE public.order_events_id_seq OWNED BY public.order_events.id;
 
 CREATE OR REPLACE FUNCTION public.create_guest_order(
   p_ref text, p_customer_name text, p_phone text, p_email text, p_method text,
