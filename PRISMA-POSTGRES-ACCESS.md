@@ -67,3 +67,24 @@ Therefore this repository must not attempt to create a `prisma_application` role
 - Prisma is read-only from the browser. There are no Prisma checkout, order, payment, inventory, admin or mutation endpoints. All write operations continue using the established Neon/Supabase flow.
 - The Worker deployment script performs a live `/health` check after deploy. The catalogue sync workflow now also runs immediately on merge when the sync script/workflow changes, in addition to every 15 minutes, repository dispatch and manual execution.
 - The endpoint URL is `https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/`; do not regard this as live until the deployment and first sync workflows pass.
+
+
+## Tertiary operations being added
+
+The gateway now has explicit, parameterized routes for:
+- `GET /rest/v1/storefront_products` and `GET /rest/v1/categories` (active public catalogue only).
+- `GET /rest/v1/delivery_fees` (active county fees only).
+- `POST /rpc/create_guest_order` (calls the imported Neon checkout function with validated, bounded input).
+- `POST /rpc/track_order` (calls the imported Neon tracking function with reference + phone).
+
+The browser source is being extended to try Prisma only after the existing Neon and Supabase operations are unavailable. Checkout business-validation responses must stop the chain rather than retrying an invalid order on another provider. The same order reference is reused across providers.
+
+## Still required before this is a complete three-provider failover
+
+- Verify that the imported Prisma database actually contains the checkout/tracking functions and that their dependencies/triggers work under Prisma Postgres. A read-only Prisma schema query is pending owner approval.
+- Replicate the operational dataset, not just products/categories: delivery fees, sellers, variants, vouchers, orders, order events, payment state, finance/inventory records, admin records and other mirrored tables.
+- Add a durable Prisma failover outbox and a tested reconciliation path back to Neon, then Supabase. A scheduled Neon → Prisma copy alone is not safe once Prisma has accepted writes; it must preserve pending Prisma writes and resolve conflicts/idempotency.
+- Extend the emergency orders admin to use Prisma when Supabase's database API is unavailable, while retaining Supabase Auth for administrator identity where that service remains reachable.
+- Exercise quota-style HTTP 402/429 failures for Neon and Supabase, prove checkout/tracking/order edits are served by Prisma, and verify recovery/failback without duplicate orders, lost edits or inventory drift.
+- The existing Supabase emergency orders page still does not record sales or deduct stock; this limit must not be described as full admin failover.
+- Do not deploy or route production traffic until all above checks pass. The current PR remains draft and production remains Neon → Supabase.
