@@ -74,7 +74,38 @@ for (let attempt = 1; attempt <= 12; attempt++) {
     const response = await fetch(healthUrl, { signal: AbortSignal.timeout(8000) });
     const payload = await response.json();
     if (response.ok && payload.ok === true) {
-      process.stdout.write("Prisma gateway health check passed.\n");
+      const base = "https://stermont-prisma-gateway.stermontarcade.workers.dev";
+      for (const path of [
+        "/rest/v1/storefront_products?limit=1",
+        "/rest/v1/categories?active=eq.true&limit=1",
+        "/rest/v1/delivery_fees?active=eq.true&limit=1"
+      ]) {
+        const smoke = await fetch(base + path, { signal: AbortSignal.timeout(8000) });
+        const rows = await smoke.json().catch(() => null);
+        if (!smoke.ok || !Array.isArray(rows) || rows.length < 1) {
+          throw new Error("Prisma gateway data smoke test failed for " + path + " (HTTP " + smoke.status + ").");
+        }
+      }
+      const tracking = await fetch(base + "/rpc/track_order", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ p_ref: "STM-PRISMA-SMOKE-NOT-FOUND", p_phone: "0712345678" }),
+        signal: AbortSignal.timeout(8000)
+      });
+      const trackingResult = await tracking.json().catch(() => ({}));
+      if (!tracking.ok || trackingResult.ok !== false || trackingResult.found !== false) {
+        throw new Error("Prisma tracking RPC smoke test did not return the expected safe not-found response.");
+      }
+      const invalidCheckout = await fetch(base + "/rpc/create_guest_order", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({}),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (invalidCheckout.status !== 400) {
+        throw new Error("Prisma checkout validation smoke test did not reject an invalid request.");
+      }
+      process.stdout.write("Prisma gateway health, catalogue, categories, delivery fees, tracking RPC and checkout validation smoke tests passed.\\n");
       process.exit(0);
     }
     lastStatus = "HTTP " + response.status;
