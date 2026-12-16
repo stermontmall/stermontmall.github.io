@@ -155,6 +155,13 @@ async function getJsonbColumns(client, tables) {
   );
   return new Set(result.rows.map(row => row.table_name + "." + row.column_name));
 }
+async function getIdentityColumns(client, tables) {
+  const result = await client.query(
+    "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema='public' AND is_identity='YES' AND table_name=ANY($1::text[])",
+    [tables]
+  );
+  return new Set(result.rows.map(row => row.table_name + "." + row.column_name));
+}
 async function getWatermark(client, table) {
   const result = await client.query("SELECT watermark FROM public.aiven_sync_state WHERE table_name=$1", [table]);
   return result.rows[0]?.watermark ? new Date(result.rows[0].watermark).toISOString() : null;
@@ -168,7 +175,7 @@ async function saveWatermark(client, table, watermark) {
     [table, watermark]
   );
 }
-async function upsertBatch(client, spec, rows, jsonbColumns) {
+async function upsertBatch(client, spec, rows, jsonbColumns, identityColumns = new Set()) {
   if (!rows.length) return 0;
   let changed = 0;
   for (let start = 0; start < rows.length; start += BATCH_SIZE) {
@@ -203,7 +210,9 @@ async function upsertBatch(client, spec, rows, jsonbColumns) {
       }
       conflict = "ON CONFLICT (" + key + ") DO UPDATE SET " + set + where;
     }
-    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ")" + (spec.overrideIdentity ? " OVERRIDING SYSTEM VALUE" : "") + " VALUES " +
+    const hasIdentityColumn = columns.some(column => identityColumns.has(spec.table + "." + column));
+    const overrideIdentity = spec.overrideIdentity || hasIdentityColumn;
+    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ")" + (overrideIdentity ? " OVERRIDING SYSTEM VALUE" : "") + " VALUES " +
       tuples.join(",") + " " + conflict;
     await client.query("BEGIN");
     try {
@@ -328,11 +337,13 @@ async function main() {
     await client.connect();
     await assertAivenPromoted(client);
     summary.failback = await reconcileAivenWrites(client);
-    const jsonbColumns = await getJsonbColumns(client, TABLES.map(x => x.table));
+    const tableNames = TABLES.map(x => x.table);
+    const jsonbColumns = await getJsonbColumns(client, tableNames);
+    const identityColumns = await getIdentityColumns(client, tableNames);
     for (const spec of TABLES) {
       const watermark = await getWatermark(client, spec.table);
       const rows = await fetchRows(spec, watermark);
-      const changed = await upsertBatch(client, spec, rows, jsonbColumns);
+      const changed = await upsertBatch(client, spec, rows, jsonbColumns, identityColumns);
       const latest = rows.reduce((max, row) => {
         const value = row[spec.watermark];
         if (!value) return max;
@@ -347,6 +358,8 @@ async function main() {
       }
       summary.tables[spec.table] = {
         fetched: rows.length, insertedOrUpdated: changed, sourceRows, replicaRows,
+        aivenOnlyRows: Math.max(0, replicaRows - sourceRows),
+        countsMatch: replicaRows === sourceRows,
         watermark: latest?.toISOString() || watermark
       };
     }
@@ -364,7 +377,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, connectionConfig, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
+export { replicaUrl, connectionConfig, stable, same, parseCountRange, getIdentityColumns, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
