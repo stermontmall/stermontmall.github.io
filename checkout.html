@@ -235,6 +235,7 @@ textarea{min-height:88px;resize:vertical}
 <div class="layout">
 <aside class="summary"><section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-bag"/></svg></i>Items ordered</h2>
+ <div class="row" aria-live="polite"><span>Order number</span><b id="checkout-order-ref" style="font-family:ui-monospace,monospace;letter-spacing:.06em">—</b></div>
 <div id="items" class="items"><p class="muted">Loading your cart…</p></div>
 <div class="row"><span>Subtotal</span><b id="sub">—</b></div>
 <div class="row"><span id="fee-label">Delivery</span><b id="fee-val">—</b></div>
@@ -468,7 +469,11 @@ async function copy(btn,v){
 }
 
 $('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='/'});
-function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(8);crypto.getRandomValues(b);return 'STM-'+Array.from(b,x=>a[x%a.length]).join('')}
+function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(5);crypto.getRandomValues(b);const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(2,14);return 'STM-'+stamp+'-'+Array.from(b,x=>a[x%a.length]).join('')}
+ const orderFingerprint=JSON.stringify(clean.map(i=>[i.rowId,Number(i.qty),Number(i.price)]));
+ function checkoutOrderRef(){try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}
+ const checkoutRef=checkoutOrderRef();
+ $('checkout-order-ref').textContent=checkoutRef;
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
 let pendingOrder=null;
@@ -484,7 +489,7 @@ async function startStk(orderRef,ph,amount){
  return data.checkoutRequestId;
 }
 function finishOrder(orderRef,paid){
- try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
+ try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff');sessionStorage.removeItem('stm.checkout.pending')}catch{}
  $('form').classList.add('hidden');$('ref').textContent=orderRef;
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
  $('success-message').textContent=paid?'Safaricom has confirmed your M-Pesa payment. Your order is now marked as paid.':'Your order has been received. Payment is pending verification by Stermont. Keep your M-Pesa confirmation SMS and use the tracking page to check progress.';
@@ -534,7 +539,7 @@ $('form').addEventListener('submit',async e=>{
  btn.disabled=true;setBtn('Preparing secure checkout…',true);
  try{
   if(!pendingOrder){
-   const orderRef=ref();
+   const orderRef=checkoutRef;
    const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:payMode==='till'?tillCode:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
    const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
    const order=await rpcData(response,'Supabase checkout');
