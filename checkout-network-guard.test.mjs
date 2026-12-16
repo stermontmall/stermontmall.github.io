@@ -16,14 +16,17 @@ assert.ok(script.includes("},20000);"), 'primary and backup order submission mus
 assert.ok(script.includes("const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/'"), 'checkout must use the configured Supabase project as its independent fallback');
 assert.ok(script.includes('function supabaseFetch(path,options={},timeoutMs=12000)'), 'Supabase requests must use the bounded fetch helper and the public anon key');
 assert.ok(script.includes("supabaseFetch(path,{headers:{Accept:'application/json'}},10000)"), 'delivery fees must fall back to the Supabase mirror');
-assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'order creation must fall back to the Supabase RPC');
+assert.ok(script.includes("supabaseFetch('rpc/create_guest_order'"), 'new STK orders must be created directly in Supabase, the payment source of truth');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'the active order data source must be observable when first fallback is used');
 assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads must use read-only Aiven after Supabase is unavailable');
 assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
 assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger read-only Aiven fee fallback');
-assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
-assert.ok(script.includes("const orderRef=ref(),payload="), 'the order reference must be generated once before either database is called');
+assert.ok(script.includes("p_pay_code:'STK_PENDING'"), 'STK checkout must create an unpaid order without a fake receipt');
+assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
+assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
+assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'new STK orders must expose Supabase as their source');
+assert.ok(!script.includes("API+'rpc/create_guest_order'"), 'new payment orders must not be created in Neon');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
 assert.equal((script.match(/fetch\(API\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
 
@@ -49,4 +52,4 @@ assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must 
 const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
-console.log('OK: checkout writes and tracking use Neon then Supabase; delivery fees may use read-only Aiven.');
+console.log('OK: STK checkout creates orders in Supabase, uses Daraja push/status polling, and preserves bounded delivery-fee failover and tracking.');
