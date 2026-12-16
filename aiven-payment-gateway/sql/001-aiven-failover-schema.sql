@@ -427,6 +427,12 @@ AS $function$
 DECLARE
   dup text;
 BEGIN
+  -- INSERT ... ON CONFLICT invokes BEFORE INSERT even for an existing ID.
+  -- Let that idempotent upsert proceed; only genuinely new IDs are duplicates.
+  IF EXISTS (SELECT 1 FROM public.products x WHERE x.id = NEW.id) THEN
+    RETURN NEW;
+  END IF;
+
   IF coalesce(NEW.attributes->>'slug_variant_ok','') = 'true' THEN
     RETURN NEW;
   END IF;
