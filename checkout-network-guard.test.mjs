@@ -30,6 +30,15 @@ assert.ok(!script.includes("API+'rpc/create_guest_order'"), 'new payment orders 
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
 assert.equal((script.match(/fetch\(API\+/g) || []).length, 0, 'Neon Data API requests must use timedFetch');
 
+const workerSource = readFileSync('workers/mpesa-till/worker.js', 'utf8');
+new vm.Script(workerSource.replace('export default', 'const worker ='), { filename: 'mpesa-worker.js' });
+assert.ok(workerSource.includes("url.pathname === '/stk-push'"), 'Worker must expose STK initiation');
+assert.ok(workerSource.includes("url.pathname === '/callback'"), 'Worker must expose the secured Daraja callback');
+assert.ok(workerSource.includes("url.pathname === '/status'"), 'Worker must expose Supabase-backed payment status');
+assert.ok(workerSource.includes('mpesa_callback_audit'), 'D1 must retain raw callback audit records');
+assert.ok(workerSource.includes("'mpesa_stk_callback_worker'"), 'callbacks must be processed through the authenticated Supabase RPC');
+assert.ok(workerSource.includes("'mpesa_stk_status_worker'"), 'payment status must be read through the authenticated Supabase RPC');
+
 const trackingHtml = readFileSync('track.html', 'utf8');
 const trackingScripts = [...trackingHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
 const trackingScript = trackingScripts.find(source => source.includes('rpc/track_order'));
