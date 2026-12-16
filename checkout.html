@@ -29,7 +29,7 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 /* header */
 .top{position:sticky;top:0;z-index:30;background:#faf7ffd9;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid #e9dff7;padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1040px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
-.back{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--purple);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #35106412;transition:transform .15s}
+.back{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--purple);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #35106412;transition:transform .15s;text-decoration:none;flex:none}.back.home .ic{width:20px;height:20px}
 .back:active{transform:scale(.94)}
 .brand{font-weight:900;letter-spacing:.16em;font-size:15px;color:var(--purple)}
 .brand em{font-style:normal;background:var(--lime);padding:2px 7px;border-radius:6px;margin-left:4px}
@@ -215,7 +215,8 @@ textarea{min-height:88px;resize:vertical}
 </defs></svg>
 
 <header class="top"><div class="top-in">
-<button class="back" id="back" type="button" aria-label="Back">‹</button>
+<button class="back" id="back" type="button" aria-label="Back" title="Back">‹</button>
+<a class="back home" id="home" href="/" aria-label="Home" title="Home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></a>
 <div><div class="brand">STERMONT<em>ARCADE</em></div><div class="brand-sub">Secure checkout</div></div>
 <div class="secure"><svg class="ic"><use href="#i-shield"/></svg><span>Secure &amp; encrypted</span></div>
 </div></header>
