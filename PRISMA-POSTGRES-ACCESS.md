@@ -88,3 +88,17 @@ The browser source is being extended to try Prisma only after the existing Neon 
 - Exercise quota-style HTTP 402/429 failures for Neon and Supabase, prove checkout/tracking/order edits are served by Prisma, and verify recovery/failback without duplicate orders, lost edits or inventory drift.
 - The existing Supabase emergency orders page still does not record sales or deduct stock; this limit must not be described as full admin failover.
 - Do not deploy or route production traffic until all above checks pass. The current PR remains draft and production remains Neon → Supabase.
+
+
+## 2026-12-16 implementation correction — checkout/tracking third tier
+
+This section supersedes earlier status paragraphs that said Prisma was catalogue-only or that no Prisma checkout route was being added.
+
+- Browser fallback order is Neon → Supabase → Prisma for storefront reads, delivery-fee reads, guest checkout creation, and customer order tracking.
+- Worker checkout calls the imported `public.create_guest_order(...)` function using validated parameters. The order insert and a row in `public.prisma_failover_outbox` are committed in one Prisma transaction; if the outbox insert fails, the order transaction rolls back.
+- `sync-operational.mjs` mirrors sellers, product variants, delivery fees, vouchers, orders and order events from Neon. It locks those target tables and the Prisma outbox before reading pending writes. It does not overwrite pending Prisma orders or their voucher-use counts.
+- `reconcile-orders-to-neon.mjs` claims pending outbox rows with `FOR UPDATE SKIP LOCKED`, copies orders/events to Neon idempotently by order reference, increments voucher use only when the order is newly inserted, then marks the outbox row reconciled. A crash after the Neon commit is safe to retry because existing matching orders are not reinserted or charged another voucher use.
+- `.github/workflows/prisma-catalog-sync.yml` now runs both catalogue and operational sync every 15 minutes, on catalogue-change dispatch, and manually. The deploy workflow performs an initial sync before deploying the Worker. `.github/workflows/prisma-reconcile-to-neon.yml` retries pending order reconciliation every five minutes and manually.
+- This is still not full admin failover. Sales, stock movements, expenses, payment administration, admin authentication/authorization, and all other admin mutation paths are not routed to Prisma. The M-Pesa Daraja callback was previously disabled and acknowledges without writing; do not infer payment automation from checkout order creation.
+- The imported Prisma routines have been confirmed in Neon with matching signatures, but the Prisma target routine presence and live execution still require the first deployment/health and checkout integration verification. The Cloudflare account currently has no Hyperdrive configuration or deployed Worker.
+- Do not mark Prisma active until the initial sync, Hyperdrive/Worker deployment, live product/category/fee reads, a real test order, outbox reconciliation, and Neon/Supabase/Prisma outage/recovery tests pass. Do not promise absolute 100% availability; this is a tested failover chain with bounded replication lag and provider/platform dependencies.
