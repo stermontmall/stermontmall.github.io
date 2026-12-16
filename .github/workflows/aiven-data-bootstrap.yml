@@ -65,7 +65,10 @@ jobs:
         run: |
           set -euo pipefail
           pg_dump "$NEON_DATABASE_URL" \
-            --data-only --schema=public --no-owner --no-privileges \
+            --data-only --schema=public --no-owner --no-privileges \\
+            --exclude-table=public.product_phone_repair_backup \\
+            --exclude-table=public.product_variant_repair_backup_20261211 \\
+            --exclude-table=public.publishing_rules_phone_repair_backup_20261211 \
             --inserts --rows-per-insert=100 \
             --file="$RUNNER_TEMP/neon-public-data.sql"
           test -s "$RUNNER_TEMP/neon-public-data.sql"
