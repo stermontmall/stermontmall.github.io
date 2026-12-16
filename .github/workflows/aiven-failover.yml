@@ -16,8 +16,6 @@ on:
       - 'aiven-payment-gateway/**'
       - 'workers/mpesa-till/**'
       - '.github/workflows/aiven-failover.yml'
-  schedule:
-    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -68,7 +66,7 @@ jobs:
           npx --yes wrangler@4.56.0 deploy --dry-run --outdir=/tmp/mpesa-till-dry-run --config workers/mpesa-till/wrangler.jsonc
 
   sync:
-    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.action == 'sync')
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'sync'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -98,6 +96,14 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
           PY
+      - name: Refuse promotion writes while Neon logical replication is active
+        run: |
+          set -euo pipefail
+          active_subscriptions="$(psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription WHERE subenabled = true")"
+          if [[ "$active_subscriptions" != "0" ]]; then
+            echo "Aiven is still an active Neon logical subscriber. Stop here; do not mutate the standby until controlled promotion disables replication."
+            exit 1
+          fi
       - name: Apply additive Aiven failover schema
         run: |
           set -euo pipefail
@@ -145,6 +151,11 @@ jobs:
           PY
           )"
           echo "AIVEN_REPLICA_DATABASE_URL=$AIVEN_REPLICA_DATABASE_URL" >> "$GITHUB_ENV"
+          active_subscriptions="$(psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription WHERE subenabled = true")"
+          if [[ "$active_subscriptions" != "0" ]]; then
+            echo "Aiven is still an active Neon logical subscriber. Refusing schema changes and payment-worker deployment."
+            exit 1
+          fi
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
             --file=aiven-payment-gateway/sql/001-aiven-failover-schema.sql
       - name: Set a dedicated Aiven Worker authentication token
