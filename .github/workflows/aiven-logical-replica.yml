@@ -86,6 +86,9 @@ jobs:
             --schema-only --schema=public --no-owner --no-privileges \
             --file="$RUNNER_TEMP/neon-public-schema.sql"
           test -s "$RUNNER_TEMP/neon-public-schema.sql"
+          # Aiven creates the public schema with the database; omit pg_dump's
+          # duplicate CREATE SCHEMA statement while preserving all objects.
+          sed -i '/^CREATE SCHEMA public;$/d' "$RUNNER_TEMP/neon-public-schema.sql"
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
             --single-transaction --file="$RUNNER_TEMP/neon-public-schema.sql"
           echo "Neon primary schema restored into the isolated replica database."
