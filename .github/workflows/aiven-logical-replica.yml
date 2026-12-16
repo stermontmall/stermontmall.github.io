@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   initialize:
-    if: \${{ inputs.confirm == 'CREATE_STERMONT_LOGICAL_REPLICA' }}
+    if: ${{ inputs.confirm == 'CREATE_STERMONT_LOGICAL_REPLICA' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -31,7 +31,7 @@ jobs:
 
       - name: Derive isolated Aiven replica URL
         env:
-          AIVEN_DATABASE_URL: \${{ secrets.AIVEN_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
         run: |
           set -euo pipefail
           test -n "$AIVEN_DATABASE_URL"
@@ -50,8 +50,8 @@ jobs:
 
       - name: Validate Neon source and isolated target
         env:
-          NEON_DATABASE_URL: \${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: \${{ env.AIVEN_REPLICA_DATABASE_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -76,8 +76,8 @@ jobs:
 
       - name: Prepare compatible replica schema
         env:
-          AIVEN_DATABASE_URL: \${{ secrets.AIVEN_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: \${{ env.AIVEN_REPLICA_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         run: |
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 \
@@ -93,8 +93,8 @@ jobs:
 
       - name: Create Neon publication and Aiven subscription
         env:
-          NEON_DATABASE_URL: \${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: \${{ env.AIVEN_REPLICA_DATABASE_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -103,7 +103,7 @@ jobs:
           test "$publication_exists" = "0"
           psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
           SELECT format(
-            'CREATE PUBLICATION ster mont_aiven_replica_pub FOR TABLE %s',
+            'CREATE PUBLICATION stermont_aiven_replica_pub FOR TABLE %s',
             string_agg(format('%I.%I', schemaname, tablename), ', ' ORDER BY tablename)
           )
           FROM pg_tables
@@ -131,7 +131,7 @@ jobs:
 
       - name: Wait for initial table synchronization
         env:
-          AIVEN_REPLICA_DATABASE_URL: \${{ env.AIVEN_REPLICA_DATABASE_URL }}
+          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -153,8 +153,8 @@ jobs:
 
       - name: Verify replica row counts and streaming status
         env:
-          NEON_DATABASE_URL: \${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: \${{ env.AIVEN_REPLICA_DATABASE_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
