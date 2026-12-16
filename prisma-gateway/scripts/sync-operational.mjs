@@ -153,6 +153,9 @@ async function main() {
       await target.query("UPDATE public.product_variants SET stock_qty=0 WHERE NOT (id=ANY($1::uuid[])) AND stock_qty<>0", [productVariantIds]);
 
       for (const table of triggerTables) await target.query("ALTER TABLE public." + table + " ENABLE TRIGGER USER");
+      await target.query(
+        "SELECT setval(pg_get_serial_sequence('public.order_events','id'),COALESCE(max(id),1),count(*)>0) FROM public.order_events"
+      );
       const triggerCheck = await target.query(
         "SELECT count(*)::int AS count FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1::text[]) AND NOT t.tgisinternal AND t.tgenabled='D'",
         [triggerTables]
