@@ -461,4 +461,66 @@ BEGIN
 END
 $function$;
 
+
+-- Trusted replication preserves source product values without weakening normal
+-- product creation rules. The active-image and near-duplicate guards stay live.
+CREATE OR REPLACE FUNCTION public.products_posting_rules()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT'
+     AND current_setting('application_name', true) IS DISTINCT FROM 'stermont-supabase-replication' THEN
+    IF coalesce(NEW.name, '') ILIKE '%syngenta%' THEN
+      RAISE EXCEPTION 'Syngenta products are excluded from automatic pricing unless the owner explicitly instructs otherwise';
+    END IF;
+    IF NEW.cost IS NULL OR NEW.cost <= 0 THEN
+      RAISE EXCEPTION 'A verified positive KES baseline cost is required for every new product';
+    END IF;
+    NEW.cost := round(NEW.cost, 2);
+    NEW.price := public.price_4tier(NEW.cost);
+    NEW.stock := 1000;
+    NEW.low_at := 20;
+    NEW.featured := false;
+    NEW.active := false;
+  END IF;
+  IF NEW.active IS TRUE AND coalesce(cardinality(NEW.images), 0) = 0 THEN
+    RAISE EXCEPTION 'A product must have at least one verified photo in images before it can be published or remain active.';
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+CREATE OR REPLACE FUNCTION public.products_round_prices()
+RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public'
+AS $function$
+DECLARE b numeric;
+BEGIN
+  IF current_setting('application_name', true) = 'stermont-supabase-replication' THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.price IS NOT NULL THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.price := round(NEW.price / 50) * 50;
+    ELSE
+      b := floor(NEW.price / 100) * 100;
+      NEW.price := (SELECT min(b + o) FROM unnest(array[0,50,99,100]) o WHERE b + o >= NEW.price);
+    END IF;
+  END IF;
+  IF NEW.old_price IS NOT NULL THEN
+    IF TG_OP = 'INSERT' THEN
+      NEW.old_price := round(NEW.old_price / 50) * 50;
+      IF NEW.price IS NOT NULL AND NEW.old_price <= NEW.price THEN NEW.old_price := NULL; END IF;
+    ELSE
+      b := floor(NEW.old_price / 100) * 100;
+      NEW.old_price := (SELECT min(b + o) FROM unnest(array[0,50,99,100]) o WHERE b + o >= NEW.old_price);
+      IF NEW.price IS NOT NULL AND NEW.old_price <= NEW.price THEN
+        b := floor((NEW.price + 1) / 100) * 100;
+        NEW.old_price := (SELECT min(b + o) FROM unnest(array[0,50,99,100]) o WHERE b + o >= NEW.price + 1);
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
 COMMIT;
