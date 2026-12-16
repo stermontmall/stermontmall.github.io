@@ -514,6 +514,22 @@ async function pollStk(orderRef,checkoutId){
    const response=await timedFetch(u,{headers:{Accept:'application/json'}},10000);
    const data=await response.json().catch(()=>({}));
    if(response.ok&&data.status==='SUCCESS'&&data.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
+   if(response.ok&&data.status==='TIMEOUT'){
+    // A 1037 callback can race with a customer who completes the prompt late.
+    // Query the same CheckoutRequestID before offering another charge attempt.
+    try{
+     const queryResponse=await timedFetch(STK_API+'/stk-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,checkoutRequestId:checkoutId})},20000);
+     const query=await queryResponse.json().catch(()=>({}));
+     if(queryResponse.ok&&query.status==='SUCCESS'&&query.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
+     if(!queryResponse.ok||!['TIMEOUT','FAILED','CANCELLED'].includes(query.status)){
+      const message=query.message||'Safaricom is still reconciling this request. Do not pay again while confirmation is pending.';
+      $('stk-state').textContent=message;fail(message);setBtn('Check payment status',false);return;
+     }
+    }catch(queryError){
+     const message='We could not confirm the final Safaricom result. Do not pay again yet. Tap “Check payment status” to retry the check.';
+     $('stk-state').textContent=message;fail(message);setBtn('Check payment status',false);return;
+    }
+   }
    if(response.ok&&['FAILED','CANCELLED','TIMEOUT'].includes(data.status)){
     pendingOrder.checkoutId=null;
     sessionStorage.removeItem(stkPushAttemptKey);
