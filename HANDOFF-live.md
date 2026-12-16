@@ -1335,3 +1335,15 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Added a post-restore guard that fails if any public user trigger remains disabled. No product costs are fabricated or changed; no live publishing trigger is altered in Neon.
 - Branch: fix/prisma-data-bootstrap-trigger-safe. Next: inspect workflow diff, run workflow validation/CI, merge, verify the previous failed transaction left Prisma empty, then dispatch the corrected one-time data bootstrap.
 - Production routing remains Neon → Supabase; Prisma is not active as a fallback. product-pages.yml and generated pages remain untouched.
+
+
+## 2026-12-16 — Prisma tertiary gateway deployment and checkout replay repair
+
+- Merged PR #1801 as commit `4b95222c00ef03e84e9e095c99b0a496d0f98d05`. The Prisma gateway now treats a duplicate order reference or already-used payment code as a successful retry only when the existing order matches the original customer, payment, delivery, voucher and cart details. Verified replays do not create a second outbox row.
+- Post-merge validation run [49760983938](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49760983938) succeeded.
+- Deployment run [49760984084](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49760984084) succeeded. The workflow ran the initial Neon → Prisma catalogue and operational sync, deployed the Cloudflare Worker/Hyperdrive, and passed its live health, catalogue, category, delivery-fee, tracking and invalid-checkout smoke checks.
+- Prisma currently mirrors catalogue tables plus sellers, product variants, delivery fees, vouchers, orders and order events. Neon and Prisma schema introspection shows matching columns for the 31 inspected operational/admin tables; three Neon repair-backup tables are intentionally absent from Prisma, and Prisma has its additional `prisma_failover_outbox`.
+- Production browser fallback is already wired for storefront catalogue reads, delivery-fee reads, guest checkout and customer order tracking in the order Neon → Supabase → Prisma.
+- Important remaining gaps: recurring Prisma replication does not yet cover all Supabase-mirrored reporting/admin tables (including sales, stock restocks, loss logs, expenses, payment settings, M-Pesa payment records, quotations, messages, reviews, and admin audit history); admin mutation/authentication failover is not complete; and no controlled full outage/recovery/failback test has yet proven the complete chain. The current Supabase emergency orders admin is itself limited and does not record sales or deduct stock.
+- A read-only Prisma SQL inspection of the actual target routines and row counts is pending owner approval in Prisma Console. Do not claim full Supabase equivalence or complete production failover until that inspection, expanded replication/write paths, admin security, payment handling scope, and end-to-end failback tests are complete.
+- Preserve manual M-Pesa Paybill `0748888230`, ImageKit URLs, and all generated-page/workflow safety rules. Do not edit `.github/workflows/product-pages.yml`.
