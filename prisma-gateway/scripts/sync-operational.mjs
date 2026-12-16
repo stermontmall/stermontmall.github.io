@@ -29,6 +29,8 @@ const TABLES = {
   }
 };
 
+const JSON_COLUMNS = { orders: new Set(["items"]) };
+
 function stable(value) {
   if (value instanceof Date) return value.toISOString();
   if (Array.isArray(value)) return value.map(stable);
@@ -69,7 +71,10 @@ async function upsertRows(client, table, rows, spec) {
     const batch = rows.slice(start, start + 100);
     const values = [];
     const tuples = batch.map(row => "(" + columns.map(column => {
-      values.push(row[column]);
+      const value = JSON_COLUMNS[table]?.has(column) && row[column] != null
+        ? JSON.stringify(row[column])
+        : row[column];
+      values.push(value);
       return "$" + values.length;
     }).join(",") + ")");
     const conflict = spec.key.join(", ");

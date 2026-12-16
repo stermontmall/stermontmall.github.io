@@ -16,6 +16,7 @@ assert.match(worker, /await client\.query\("COMMIT"\)/, "order and outbox must c
 assert.match(worker, /await client\.query\("ROLLBACK"\)/, "outbox failure must roll back the order");
 
 assert.match(sync, /assertCheckoutFunctions/ , "Prisma must have matching checkout and tracking routines before failover");
+assert.match(sync, /JSON.stringify\(row\[column\]\)/, "JSONB arrays such as orders.items must be encoded as JSON, not PostgreSQL array literals");
 assert.match(sync, /CREATE TABLE IF NOT EXISTS public\.prisma_failover_outbox/, "operational sync must provision the outbox table");
 assert.match(sync, /OVERRIDING SYSTEM VALUE/, "identity-always order-event IDs must be imported explicitly");
 assert.match(sync, /SHARE ROW EXCLUSIVE MODE/, "sync must serialize against concurrent checkout writes");
