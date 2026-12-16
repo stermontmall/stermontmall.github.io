@@ -27,7 +27,7 @@ BEGIN
       jsonb_populate_record(
         NULL::public.products,
         to_jsonb(p) || jsonb_build_object(
-          'id', 'guard-regression-active-duplicate',
+          'id', gen_random_uuid(),
           'product_code', 'GUARD-REGRESSION-DUP',
           'slug', 'guard-regression-unique-slug',
           'active', true,
