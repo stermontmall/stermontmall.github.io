@@ -28,7 +28,7 @@ function replicaUrl(value) {
 function stable(value) {
   if (Array.isArray(value)) return value.map(stable);
   if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
-  if (typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}T/.test(value)) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
     const time = new Date(value);
     if (Number.isFinite(time.getTime())) return time.toISOString();
   }
