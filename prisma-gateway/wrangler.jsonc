@@ -5,8 +5,5 @@
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "observability": { "enabled": true },
-  "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "REPLACE_WITH_PRISMA_HYPERDRIVE_ID" }
-  ]
+  "observability": { "enabled": true }
 }
