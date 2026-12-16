@@ -63,9 +63,9 @@ jobs:
           IFS='|' read -r total ready <<< "$readiness"
           test "$total" = "40"
           test "$ready" = "40"
-          worker="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_stat_subscription WHERE subname='stermont_neon_to_aiven' AND pid IS NOT NULL AND latest_end_lsn IS NOT NULL")"
+          worker="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_stat_subscription WHERE subname='stermont_neon_to_aiven' AND pid IS NOT NULL AND latest_end_lsn IS NOT NULL AND latest_end_time > now() - interval '10 minutes'")"
           test "$worker" = "1"
-          echo "PASS: Aiven subscription enabled; 40/40 relations ready; apply worker has a PID and latest_end_lsn."
+          echo "PASS: Aiven subscription enabled; 40/40 relations ready; apply worker active and latest_end_time advanced within 10 minutes."
 
           replica_bytes="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT pg_database_size(current_database())')"
           default_bytes="$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT pg_database_size(current_database())')"
