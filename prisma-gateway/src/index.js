@@ -56,7 +56,7 @@ async function queryDatabase(env, statement, failoverOrder = null) {
     const result = await client.query(statement.text, statement.values);
     let data = result.rows[0]?.data;
     if (failoverOrder && data?.ok !== true &&
-        /order reference already exists|order reference has already been used/i.test(String(data?.reason || ""))) {
+        /order reference already exists|order reference has already been used|payment code has already been used/i.test(String(data?.reason || ""))) {
       const existing = await client.query(
         "SELECT ref,customer_name,phone,email,method,county,address,notes,items,subtotal,pay_code,pay_amount,voucher_code FROM public.orders WHERE upper(ref)=upper($1) FOR UPDATE",
         [failoverOrder.orderRef]
