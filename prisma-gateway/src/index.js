@@ -1,3 +1,4 @@
+import { sameCheckoutOrder } from "./checkout-replay.js";
 import pg from "pg";
 import { buildProductsQuery, buildCategoriesQuery, buildDeliveryFeesQuery, buildRpcStatement } from "./query.js";
 
@@ -31,8 +32,20 @@ async function queryDatabase(env, statement, failoverOrder = null) {
       transaction = true;
     }
     const result = await client.query(statement.text, statement.values);
-    const data = result.rows[0]?.data;
-    if (failoverOrder && data?.ok === true) {
+    let data = result.rows[0]?.data;
+    if (failoverOrder && data?.ok !== true &&
+        /order reference already exists|order reference has already been used|payment code has already been used/i.test(String(data?.reason || ""))) {
+      const existing = await client.query(
+        "SELECT ref,customer_name,phone,email,method,county,address,notes,items,subtotal,pay_code,pay_amount,voucher_code FROM public.orders WHERE upper(ref)=upper($1) FOR UPDATE",
+        [failoverOrder.orderRef]
+      );
+      const prior = existing.rows[0];
+      if (prior && sameCheckoutOrder(prior, failoverOrder.request)) {
+        data = { ok: true, ref: prior.ref, subtotal: prior.subtotal, items: prior.items, replayed: true };
+        result.rows[0].data = data;
+      }
+    }
+    if (failoverOrder && data?.ok === true && data.replayed !== true) {
       await client.query(
         "INSERT INTO public.prisma_failover_outbox (kind,order_ref,payload) VALUES ('guest_order',$1,$2::jsonb) ON CONFLICT (order_ref) DO NOTHING",
         [failoverOrder.orderRef, JSON.stringify({ voucher_code: failoverOrder.voucherCode })]
@@ -100,7 +113,7 @@ export async function handleRequest(request, env) {
       const body = await readJsonBody(request);
       statement = buildRpcStatement(url.pathname, body);
       if (url.pathname === "/rpc/create_guest_order") {
-        failoverOrder = { orderRef: body.p_ref.trim(), voucherCode: typeof body.p_voucher_code === 'string' ? (body.p_voucher_code.trim().toUpperCase() || null) : null };
+        failoverOrder = { orderRef: body.p_ref.trim(), voucherCode: typeof body.p_voucher_code === 'string' ? (body.p_voucher_code.trim().toUpperCase() || null) : null, request: body };
       }
     } else {
       return json({ error: "Not found" }, 404);
