@@ -90,7 +90,7 @@ jobs:
           # Create non-login placeholders so policy DDL can be restored on Aiven;
           # this does not provision Supabase Auth or grant application access.
           psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $$
           DECLARE role_name text;
           BEGIN
             FOREACH role_name IN ARRAY ARRAY['anonymous', 'authenticated', 'supabase_sync'] LOOP
@@ -99,7 +99,7 @@ jobs:
               END IF;
             END LOOP;
           END
-          $;
+          $$;
           SQL
           # Aiven creates the public schema with the database; omit pg_dump's
           # duplicate CREATE SCHEMA statement while preserving all objects.
