@@ -488,6 +488,7 @@ $('form').addEventListener('submit',async e=>{
     resultData=data;
     window.STM_ORDER_DATA_SOURCE='prisma';
   }
+  }
   if(Number(resultData.subtotal)>amount)throw new Error('The database-calculated total is higher than the amount entered. Please contact us before paying again.');
   try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
   try{
