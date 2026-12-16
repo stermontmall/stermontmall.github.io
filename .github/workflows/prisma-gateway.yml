@@ -6,6 +6,12 @@ on:
     paths:
       - 'prisma-gateway/**'
       - 'mobile-shell/app.js'
+      - 'mobile-shell/supabase-fallback.test.mjs'
+      - 'checkout.html'
+      - 'track.html'
+      - 'checkout-network-guard.test.mjs'
+      - 'index.html'
+      - 'shell-route-loader.js'
       - '.github/workflows/prisma-gateway.yml'
       - '.github/workflows/prisma-catalog-sync.yml'
       - '.github/workflows/prisma-gateway-deploy.yml'
