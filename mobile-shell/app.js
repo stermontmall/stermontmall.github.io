@@ -95,6 +95,10 @@ async function getStorefrontToken() {
 // browser code; RLS limits these requests to active storefront rows. Never use a service-role key here.
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
+const PRISMA_GATEWAY = 'https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/';
+async function prismaStorefrontFetch(path) {
+  return fetchWithTimeout(PRISMA_GATEWAY + String(path), {}, 'Prisma tertiary fallback');
+}
 async function supabaseStorefrontFetch(path) {
   // Neon and Supabase expose the same safe, active-only storefront_products view.
   // Supabase deliberately does not grant browser access to the underlying products table.
@@ -138,11 +142,19 @@ const api = async path => {
     window.STM_DATA_SOURCE = 'neon';
     return data;
   } catch (neonError) {
-    console.warn('Neon returned an error or empty result; trying Supabase standby:', neonError);
+    console.warn('Neon unavailable; trying Supabase standby:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    const data = await requestJson(supabaseStorefrontFetch, path, 'Supabase standby');
-    window.STM_DATA_SOURCE = 'supabase';
-    return data;
+    try {
+      const data = await requestJson(supabaseStorefrontFetch, path, 'Supabase standby');
+      window.STM_DATA_SOURCE = 'supabase';
+      return data;
+    } catch (supabaseError) {
+      console.warn('Supabase unavailable; trying Prisma tertiary standby:', supabaseError);
+      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
+      const data = await requestJson(prismaStorefrontFetch, path, 'Prisma tertiary standby');
+      window.STM_DATA_SOURCE = 'prisma';
+      return data;
+    }
   }
 };
 const CAT_Q = 'categories?select=id,name,slug,parent_id,sort_order,is_promo&active=eq.true&order=sort_order.asc,name.asc';
@@ -172,11 +184,19 @@ async function apiAll(path, pageSize = 1000) {
     window.STM_DATA_SOURCE = 'neon';
     return rows;
   } catch (neonError) {
-    console.warn('Neon catalogue unavailable or incomplete; retrying the full catalogue from Supabase:', neonError);
+    console.warn('Neon catalogue unavailable or incomplete; trying Supabase standby:', neonError);
     window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
-    window.STM_DATA_SOURCE = 'supabase';
-    return rows;
+    try {
+      const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
+      window.STM_DATA_SOURCE = 'supabase';
+      return rows;
+    } catch (supabaseError) {
+      console.warn('Supabase catalogue unavailable or incomplete; trying Prisma tertiary standby:', supabaseError);
+      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
+      const rows = await apiAllFrom(prismaStorefrontFetch, path, pageSize, 'Prisma tertiary standby');
+      window.STM_DATA_SOURCE = 'prisma';
+      return rows;
+    }
   }
 }
 const ICONS = { 'pest-control-fumigation': '🪳', agrovet: '🌱', 'phones-accessories': '📱', 'tv-audio-video': '📺', appliances: '🍳', 'home-kitchen': '🏠',
