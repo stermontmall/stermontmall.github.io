@@ -1,0 +1,110 @@
+name: Prove Aiven logical replication DML
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RUN_STERMONT_DML_PROBE to run an isolated INSERT UPDATE DELETE replication proof
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-logical-replication-dml-probe
+  cancel-in-progress: false
+
+jobs:
+  prove:
+    if: ${{ inputs.confirm == 'RUN_STERMONT_DML_PROBE' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Run isolated INSERT UPDATE DELETE proof and clean up
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$AIVEN_DATABASE_URL"
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          neon = urlsplit(os.environ["NEON_DATABASE_URL"])
+          host = (neon.hostname or "").lower()
+          if not host or "-pooler." in host or host.endswith("-pooler"):
+              raise SystemExit("Refusing: Neon logical replication probe requires the direct endpoint.")
+          aiven = urlsplit(os.environ["AIVEN_DATABASE_URL"])
+          if aiven.scheme not in ("postgres", "postgresql") or aiven.path.strip("/") != "defaultdb":
+              raise SystemExit("Refusing: AIVEN_DATABASE_URL must identify preserved defaultdb.")
+          target = urlunsplit((aiven.scheme, aiven.netloc, "/stermont_replica", aiven.query, aiven.fragment))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
+          PY
+          test "$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT current_database()')" = "stermont_replica"
+          probe="_dr_replication_probe"
+          source_exists="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT to_regclass('public.$probe') IS NOT NULL")"
+          target_exists="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT to_regclass('public.$probe') IS NOT NULL")"
+          test "$source_exists" = "f"
+          test "$target_exists" = "f"
+
+          cleanup() {
+            set +e
+            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER PUBLICATION stermont_aiven_replica_pub DROP TABLE public.$probe" >/dev/null 2>&1
+            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER SUBSCRIPTION stermont_neon_to_aiven REFRESH PUBLICATION WITH (copy_data = false)" >/dev/null 2>&1
+            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1
+            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1
+          }
+          trap cleanup EXIT
+
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE TABLE public.$probe (probe_id integer PRIMARY KEY, payload text NOT NULL)"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE TABLE public.$probe (probe_id integer PRIMARY KEY, payload text NOT NULL)"
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER PUBLICATION stermont_aiven_replica_pub ADD TABLE public.$probe"
+          psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER SUBSCRIPTION stermont_neon_to_aiven REFRESH PUBLICATION WITH (copy_data = true)"
+
+          for attempt in $(seq 1 60); do
+            ready="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel r JOIN pg_class c ON c.oid=r.srrelid WHERE c.relname='$probe' AND r.srsubstate='r'")"
+            [[ "$ready" = "1" ]] && break
+            [[ "$attempt" = "60" ]] && { echo "Probe relation did not become ready" >&2; exit 1; }
+            sleep 2
+          done
+
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO public.$probe (probe_id,payload) VALUES (1,'inserted')"
+          for attempt in $(seq 1 30); do
+            value="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT payload FROM public.$probe WHERE probe_id=1")"
+            [[ "$value" = "inserted" ]] && break
+            [[ "$attempt" = "30" ]] && { echo "INSERT did not replicate" >&2; exit 1; }
+            sleep 1
+          done
+          echo "SOURCE INSERT: $(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT probe_id || '|' || payload FROM public.$probe WHERE probe_id=1")"
+          echo "AIVEN INSERT: $(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT probe_id || '|' || payload FROM public.$probe WHERE probe_id=1")"
+
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "UPDATE public.$probe SET payload='updated' WHERE probe_id=1"
+          for attempt in $(seq 1 30); do
+            value="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT payload FROM public.$probe WHERE probe_id=1")"
+            [[ "$value" = "updated" ]] && break
+            [[ "$attempt" = "30" ]] && { echo "UPDATE did not replicate" >&2; exit 1; }
+            sleep 1
+          done
+          echo "SOURCE UPDATE: $(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT probe_id || '|' || payload FROM public.$probe WHERE probe_id=1")"
+          echo "AIVEN UPDATE: $(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT probe_id || '|' || payload FROM public.$probe WHERE probe_id=1")"
+
+          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DELETE FROM public.$probe WHERE probe_id=1"
+          for attempt in $(seq 1 30); do
+            value="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$probe WHERE probe_id=1")"
+            [[ "$value" = "0" ]] && break
+            [[ "$attempt" = "30" ]] && { echo "DELETE did not replicate" >&2; exit 1; }
+            sleep 1
+          done
+          echo "SOURCE DELETE remaining rows: $(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$probe")"
+          echo "AIVEN DELETE remaining rows: $(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$probe")"
+          echo "PASS: INSERT, UPDATE and DELETE replicated; EXIT trap removes probe table and publication membership."
