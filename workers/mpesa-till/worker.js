@@ -175,6 +175,67 @@ export default {
         return json({ ResultCode: 0, ResultDesc: 'Accepted' }, 200, origin);
       }
 
+      if (url.pathname === '/stk-query' && request.method === 'POST') {
+        if (!env.CONSUMER_KEY || !env.CONSUMER_SECRET || !env.PASSKEY ||
+            !env.SHORTCODE || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY ||
+            !env.SUPABASE_RPC_TOKEN) {
+          return json({ error: 'Payment service is not fully configured' }, 503, origin);
+        }
+        const body = await request.json();
+        const orderRef = String(body.orderRef || '').trim();
+        const checkoutId = String(body.checkoutRequestId || '').trim();
+        if (!/^[A-Za-z0-9_-]{3,30}$/.test(orderRef) || !/^ws_CO_[A-Za-z0-9]+$/.test(checkoutId)) {
+          return json({ error: 'A valid order reference and CheckoutRequestID are required' }, 400, origin);
+        }
+        // Verify that this CheckoutRequestID belongs to the supplied order before
+        // querying Safaricom. This endpoint never initiates a customer charge.
+        const known = await supabaseRpc(env, 'mpesa_stk_status_worker', {
+          p_token: env.SUPABASE_RPC_TOKEN, p_order_ref: orderRef,
+          p_checkout_request_id: checkoutId
+        });
+        if (!known.ok) return json({ error: 'Unknown payment request' }, 404, origin);
+
+        const timestamp = nairobiTimestamp();
+        const password = btoa(String(env.SHORTCODE) + String(env.PASSKEY) + timestamp);
+        const accessToken = await mpesaToken(env);
+        const response = await fetch(mpesaBase(env) + '/mpesa/stkpushquery/v1/query', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            BusinessShortCode: env.SHORTCODE,
+            Password: password,
+            Timestamp: timestamp,
+            CheckoutRequestID: checkoutId
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) return json({ status: 'PENDING', message: result.errorMessage || 'Safaricom has not returned a final result yet.' }, 200, origin);
+        if (result.ResultCode == null) return json({ status: 'PENDING', message: result.errorMessage || result.ResponseDescription || 'Safaricom has not returned a final result yet.' }, 200, origin);
+
+        const resultCode = Number(result.ResultCode);
+        const items = result.CallbackMetadata?.Item || [];
+        const value = name => items.find(item => item.Name === name)?.Value;
+        const receipt = value('MpesaReceiptNumber') ? String(value('MpesaReceiptNumber')) : null;
+        const paidAmount = value('Amount') == null ? null : Number(value('Amount'));
+        if (resultCode === 0 && (!receipt || paidAmount == null)) {
+          // STK Query's success response may omit the receipt. Do not mark an
+          // order paid without a unique M-Pesa receipt; the secured callback
+          // remains authoritative and can arrive later.
+          return json({ status: 'AWAITING_CALLBACK', message: 'Safaricom reports success. Waiting for the receipt callback before marking this order paid.' }, 200, origin);
+        }
+        const processed = await supabaseRpc(env, 'mpesa_stk_callback_worker', {
+          p_token: env.SUPABASE_RPC_TOKEN,
+          p_checkout_request_id: checkoutId,
+          p_result_code: resultCode,
+          p_result_desc: String(result.ResultDesc || result.ResponseDescription || ''),
+          p_receipt: receipt,
+          p_paid_amount: paidAmount,
+          p_raw_callback: { source: 'stk-query', response: result }
+        });
+        if (!processed.ok) return json({ status: 'RECONCILIATION_REQUIRED', message: processed.reason || 'Payment requires reconciliation.' }, 409, origin);
+        return json({ ...processed, source: 'stk-query' }, 200, origin);
+      }
+
       if (url.pathname === '/status' && request.method === 'GET') {
         const orderRef = String(url.searchParams.get('ref') || '').trim();
         const checkoutId = String(url.searchParams.get('checkout_id') || '').trim();

@@ -35,9 +35,11 @@ assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.inc
 assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
 assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
+assert.ok(script.includes("STK_API+'/stk-query'") && script.includes("query.paid===true"), 'a 1037 timeout must query the same CheckoutRequestID before offering another prompt and must honor verified late success');
 assert.ok(script.includes("sessionStorage.setItem(stkPushAttemptKey,'1')") && script.includes("sessionStorage.getItem(stkPushAttemptKey)==='1'"), 'an ambiguous STK request must never be sent a second time, including after reload');
 assert.ok(script.includes("sessionStorage.setItem('stm.checkout.order'") && script.includes("sessionStorage.removeItem('stm.checkout.order')"), 'a created order and its checkout ID must survive a page reload without creating a duplicate order');
-assert.ok(html.includes('#wa-float,#wa-float-2{display:none!important}'), 'floating WhatsApp buttons must be hidden on checkout so they cannot cover payment controls');
+assert.ok(html.includes('#wa-float,#wa-float-2,[id^="wa-float"]{display:none!important;visibility:hidden!important;pointer-events:none!important}'), 'all floating WhatsApp controls must be hidden on checkout so they cannot cover the sticky payment bar');
+assert.ok(script.includes("The M-PESA prompt timed out on your phone. Keep your screen unlocked and tap 'Try M-PESA again', or pay manually to Till 7404546."), 'Safaricom 1037 must show the exact helpful retry and manual Till guidance');
 const analyticsSource = readFileSync('analytics.js', 'utf8');
 assert.ok(analyticsSource.includes('admin|upload-photos|checkout'), 'global floating WhatsApp widget must not be injected on checkout');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'new STK orders must expose Supabase as their source');
@@ -50,6 +52,8 @@ new vm.Script(workerSource.replace('export default', 'const worker ='), { filena
 assert.ok(workerSource.includes("url.pathname === '/stk-push'"), 'Worker must expose STK initiation');
 assert.ok(workerSource.includes("url.pathname === '/callback'"), 'Worker must expose the secured Daraja callback');
 assert.ok(workerSource.includes("url.pathname === '/status'"), 'Worker must expose Supabase-backed payment status');
+assert.ok(workerSource.includes("url.pathname === '/stk-query' && request.method === 'POST'"), 'Worker must expose the non-charging Daraja STK query reconciliation endpoint');
+assert.ok(workerSource.includes("resultCode === 0 && (!receipt || paidAmount == null)"), 'STK query success without a unique receipt must wait for the callback rather than mark an order paid');
 assert.ok(workerSource.includes("'Access-Control-Allow-Headers': 'Content-Type, Authorization'"), 'Worker preflight must allow content-type and authorization headers');
 assert.ok(workerSource.includes("'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'"), 'Worker must advertise supported CORS methods');
 assert.ok(workerSource.includes("'https://stermontarcade.co.ke', 'https://www.stermontarcade.co.ke'"), 'Worker must allow both canonical and www storefront origins');
@@ -78,6 +82,9 @@ assert.ok(syncScript.includes("upsert('orders', 'ref', ordersToMirror)"), 'order
 assert.ok(syncScript.includes('FROM public.order_events ORDER BY created_at,order_ref'), 'order tracking history must also be mirrored');
 assert.ok(syncScript.includes("upsert('order_events', 'order_ref,stage,created_at', safeEvents)"), 'order event mirroring must be idempotent');
 assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must page beyond the first 1,000 orders');
+const lateCallbackMigration = readFileSync('supabase/migrations/2026-12-16-allow-late-stk-success.sql', 'utf8');
+assert.ok(lateCallbackMigration.includes("IF v_req.status = 'SUCCESS'") && lateCallbackMigration.includes("IF v_req.status IN ('FAILED','CANCELLED','TIMEOUT')"), 'late success may recover negative terminal results while successful callbacks remain idempotent');
+assert.ok(lateCallbackMigration.includes("upper(btrim(coalesce(r.mpesa_receipt_number,'')))=v_receipt"), 'late callback recovery must reject a receipt already used by another STK request');
 const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
