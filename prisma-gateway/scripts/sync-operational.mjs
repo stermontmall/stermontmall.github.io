@@ -97,21 +97,20 @@ async function main() {
     for (const [table, spec] of Object.entries(TABLES)) {
       sourceRows[table] = (await source.query("SELECT " + spec.columns.join(",") + " FROM public." + table + " ORDER BY " + spec.order)).rows;
     }
-    const pending = (await target.query("SELECT order_ref,payload FROM public.prisma_failover_outbox WHERE reconciled_at IS NULL ORDER BY id")).rows;
-    const pendingRefs = new Set(pending.map(row => row.order_ref));
-    const pendingVouchers = new Set(pending.map(row => row.payload?.voucher_code).filter(Boolean));
-    const rows = {
-      ...sourceRows,
-      orders: sourceRows.orders.filter(row => !pendingRefs.has(row.ref)),
-      order_events: sourceRows.order_events.filter(row => !pendingRefs.has(row.order_ref)),
-      vouchers: sourceRows.vouchers.filter(row => !pendingVouchers.has(row.code))
-    };
-
     for (const [table, spec] of Object.entries(TABLES)) await assertColumns(target, table, spec.columns);
     await target.query("BEGIN");
     try {
       const triggerTables = ["orders","vouchers"];
-      await target.query("LOCK TABLE public.sellers,public.product_variants,public.delivery_fees,public.vouchers,public.orders,public.order_events IN SHARE ROW EXCLUSIVE MODE");
+      await target.query("LOCK TABLE public.sellers,public.product_variants,public.delivery_fees,public.vouchers,public.orders,public.order_events,public.prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE");
+      const pending = (await target.query("SELECT order_ref,payload FROM public.prisma_failover_outbox WHERE reconciled_at IS NULL ORDER BY id")).rows;
+      const pendingRefs = new Set(pending.map(row => row.order_ref));
+      const pendingVouchers = new Set(pending.map(row => row.payload?.voucher_code).filter(Boolean));
+      const rows = {
+        ...sourceRows,
+        orders: sourceRows.orders.filter(row => !pendingRefs.has(row.ref)),
+        order_events: sourceRows.order_events.filter(row => !pendingRefs.has(row.order_ref)),
+        vouchers: sourceRows.vouchers.filter(row => !pendingVouchers.has(row.code))
+      };
       const disabled = await target.query(
         "SELECT count(*)::int AS count FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1::text[]) AND NOT t.tgisinternal AND t.tgenabled='D'",
         [triggerTables]
