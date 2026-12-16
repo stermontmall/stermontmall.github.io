@@ -22,9 +22,9 @@ assert.match(app, /Catalogue provider returned an incomplete product\/category s
 assert.match(app, /catalog-snapshot\.json/);
 assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
-assert.match(index, /mobile-shell\/app\.js\?v=68/);
-assert.match(routeLoader, /mobile-shell\/app\.js\?v=68/);
-assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=67/);
-assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=67/);
+assert.match(index, /mobile-shell\/app\.js\?v=69/);
+assert.match(routeLoader, /mobile-shell\/app\.js\?v=69/);
+assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=68/);
+assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=68/);
 
 console.log('Neon -> Supabase -> static snapshot catalogue fallback guards passed.');
