@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { sameCheckoutOrder } from "../src/index.js";
 
 const worker = readFileSync("src/index.js", "utf8");
 const catalog = readFileSync("scripts/sync-catalog.mjs", "utf8");
@@ -33,4 +34,22 @@ assert.match(reconcile, /ON CONFLICT \(ref\) DO NOTHING/, "order reconciliation 
 assert.match(reconcile, /newlyInserted && item\.payload\?\.voucher_code/, "voucher usage must be replayed only for a newly inserted order");
 assert.match(reconcile, /reconciled_at=now\(\)/, "outbox rows must be marked reconciled only after Neon commit");
 
-console.log("Prisma failover outbox, sync protection and Neon reconciliation guards passed.");
+
+const replayRequest = {
+  p_customer_name: "Test Customer", p_phone: "0712345678", p_email: "TEST@example.com",
+  p_method: "pickup", p_county: null, p_address: null, p_notes: "Leave at desk",
+  p_items: [{ product_id: "product-1", qty: 2 }, { product_id: "product-2", qty: 1 }],
+  p_pay_code: " ABC12345 ", p_pay_amount: 1500, p_voucher_code: " save10 "
+};
+const committedOrder = {
+  customer_name: "Test Customer", phone: "+254712345678", email: "test@example.com",
+  method: "pickup", county: null, address: null, notes: "Leave at desk",
+  items: [{ product_id: "product-2", qty: 1 }, { product_id: "product-1", qty: 2 }, { name: "Delivery fee", qty: 1 }],
+  pay_code: "ABC12345", pay_amount: "1500", voucher_code: "SAVE10"
+};
+assert.equal(sameCheckoutOrder(committedOrder, replayRequest), true, "identical committed checkout must be safely replayable");
+assert.equal(sameCheckoutOrder({ ...committedOrder, pay_code: "OTHER123" }, replayRequest), false, "different payment code must not replay");
+assert.equal(sameCheckoutOrder({ ...committedOrder, items: [{ product_id: "product-1", qty: 1 }] }, replayRequest), false, "different cart must not replay");
+assert.equal(sameCheckoutOrder({ ...committedOrder, phone: "+254700000000" }, replayRequest), false, "different customer phone must not replay");
+
+console.log("Prisma failover outbox, sync protection, replay matching and Neon reconciliation guards passed.");
