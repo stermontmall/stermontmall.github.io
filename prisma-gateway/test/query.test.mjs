@@ -60,6 +60,9 @@ test("checkout RPC uses parameterized arguments and validates cart bounds", () =
   assert.equal(JSON.parse(q.values[8])[0].product_id, "STM-0001");
   assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, p_items: [] }));
   assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, extra_sql: "DROP TABLE orders" }));
+  assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, p_email: { injected: true } }));
+  assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, p_voucher_code: 99 }));
+  assert.throws(() => buildRpcStatement("/rpc/create_guest_order", { ...body, p_pay_amount: 0 }));
 });
 
 test("tracking RPC accepts only reference and phone and parameterizes both", () => {
