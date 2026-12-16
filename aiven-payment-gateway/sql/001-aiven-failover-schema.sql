@@ -13,6 +13,10 @@ ALTER TABLE public.orders
 ALTER TABLE public.order_events
   ADD COLUMN IF NOT EXISTS failover_pending boolean NOT NULL DEFAULT false;
 
+ALTER TABLE public.admin_audit_log
+  ADD COLUMN IF NOT EXISTS failover_pending boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS source_event_id bigint;
+
 CREATE TABLE IF NOT EXISTS public.mpesa_stk_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_ref text NOT NULL REFERENCES public.orders(ref) ON UPDATE CASCADE ON DELETE RESTRICT,
