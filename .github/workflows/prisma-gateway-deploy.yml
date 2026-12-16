@@ -1,0 +1,44 @@
+name: Deploy Prisma storefront gateway
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'prisma-gateway/src/**'
+      - 'prisma-gateway/scripts/deploy-worker.mjs'
+      - 'prisma-gateway/wrangler.jsonc'
+      - 'prisma-gateway/package.json'
+      - '.github/workflows/prisma-gateway-deploy.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-storefront-gateway-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: prisma-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: prisma-gateway/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test gateway query allowlist
+        run: npm test
+      - name: Provision Hyperdrive from protected Prisma secret and deploy Worker
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 08183780cbc23b4367f2a1212b9b38e2
+          PRISMA_STANDBY_DIRECT_URL: ${{ secrets.PRISMA_STANDBY_DIRECT_URL }}
+        run: node scripts/deploy-worker.mjs
