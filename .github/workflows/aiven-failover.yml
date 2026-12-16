@@ -99,8 +99,6 @@ jobs:
               env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
           PY
       - name: Apply additive Aiven failover schema
-        env:
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         run: |
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
@@ -137,21 +135,19 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$AIVEN_DATABASE_URL"
-          python3 - <<'PY'
+          AIVEN_REPLICA_DATABASE_URL="$(python3 - <<'PY'
           import os
           from urllib.parse import urlsplit, urlunsplit
           source = urlsplit(os.environ["AIVEN_DATABASE_URL"])
           if source.scheme not in ("postgres", "postgresql") or source.path.strip("/") not in ("defaultdb", "stermont_replica"):
               raise SystemExit("AIVEN_DATABASE_URL must point to defaultdb or stermont_replica.")
-          target = urlunsplit((source.scheme, source.netloc, "/stermont_replica", source.query, source.fragment))
-          with open(os.environ["GITHUB_ENV"], "a") as env:
-              env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
+          print(urlunsplit((source.scheme, source.netloc, "/stermont_replica", source.query, source.fragment)))
           PY
+          )"
+          echo "AIVEN_REPLICA_DATABASE_URL=$AIVEN_REPLICA_DATABASE_URL" >> "$GITHUB_ENV"
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 --single-transaction \
             --file=aiven-payment-gateway/sql/001-aiven-failover-schema.sql
       - name: Set a dedicated Aiven Worker authentication token
-        env:
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
