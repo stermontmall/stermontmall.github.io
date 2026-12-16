@@ -53,3 +53,10 @@ Therefore this repository must not attempt to create a `prisma_application` role
 - Extra target rows absent from Neon are deactivated rather than deleted. Product/seller FK mismatches or schema drift fail the sync closed.
 - This sync mirrors the storefront catalogue only; it does not mirror orders, payments, finance, inventory, admin identities or outbox events. It does not enable checkout or admin failover.
 - The workflow has not run yet. It will begin only after the PR is merged to `main`; the initial successful run and exact row/fingerprint verification are required before enabling Prisma in the browser fallback.
+
+### Automated Cloudflare deployment
+
+- Added `prisma-gateway/scripts/deploy-worker.mjs` and `.github/workflows/prisma-gateway-deploy.yml`. After merge to `main`, the deployment workflow tests the query allowlist, provisions a Hyperdrive config named `stermont-prisma-gateway` from the protected `PRISMA_STANDBY_DIRECT_URL` secret (if it does not already exist), writes the Hyperdrive ID only to an ephemeral CI config, and deploys the Worker.
+- The workflow uses `CF_API_TOKEN` and the Cloudflare account ID from CI secrets/environment. It never prints or commits the database URL/password. Hyperdrive caching is disabled so the gateway always reads the replicated Prisma standby state.
+- Deployment still requires the Cloudflare API token to have Workers Scripts:Edit and Hyperdrive:Edit permissions. If those scopes are missing, the workflow fails without changing storefront routing.
+- Expected public read endpoint after successful deployment: `https://stermont-prisma-gateway.stermontarcade.workers.dev`. Do not wire this URL into the storefront until the deployment health check and initial catalogue sync have both passed.
