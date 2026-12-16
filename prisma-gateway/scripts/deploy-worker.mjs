@@ -48,6 +48,13 @@ if (!hyperdrive) {
     mtls: { sslmode: "require" },
     origin_connection_limit: 5
   });
+} else {
+  const current = await api("GET", basePath + "/" + hyperdrive.id);
+  const currentOrigin = current.origin || {};
+  if (currentOrigin.host !== origin.host || currentOrigin.database !== origin.database ||
+      currentOrigin.user !== origin.user) {
+    throw new Error("Existing Hyperdrive points to a different Prisma database; refusing to deploy against it.");
+  }
 }
 if (!hyperdrive?.id) throw new Error("Cloudflare did not return a Hyperdrive ID");
 
