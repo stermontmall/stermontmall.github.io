@@ -22,7 +22,11 @@ assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads
 assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
 assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger read-only Aiven fee fallback');
-assert.ok(script.includes("p_pay_code:'STK_PENDING'"), 'STK checkout must create an unpaid order without a fake receipt');
+assert.ok(script.includes("p_pay_code:payMode==='till'?tillCode:'STK_PENDING'"), 'Till checkout must submit the customer M-Pesa transaction code while STK checkout creates an unpaid pending order');
+assert.ok(html.includes('name="payment" value="till"') && html.includes('name="payment" value="stk"'), 'checkout must present exactly the Till and Daraja STK payment choices');
+assert.ok(html.includes('id="phone"') && html.includes('id="till-code"'), 'checkout must collect the customer phone number and, for Till, the M-Pesa transaction code');
+assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.includes("finishOrder(pendingOrder.ref,false)"), 'Till orders must remain pending verification and must not trigger an STK charge');
+assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
 assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'new STK orders must expose Supabase as their source');
