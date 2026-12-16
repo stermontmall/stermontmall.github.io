@@ -36,7 +36,7 @@ new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
 assert.ok(trackingScript.includes('async function trackFromSupabase(ref,phone)'), 'tracking must query Supabase when Neon is unavailable or has no matching order');
 assert.ok(trackingScript.includes('async function trackFromPrisma(ref,phone)'), 'tracking must query Prisma when both Neon and Supabase are unavailable or have no matching order');
 assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tracking must have one ordered Neon-then-Supabase lookup path');
-assert.ok(trackingScript.includes('if(d&&d.ok&&d.found)return d'), 'tracking must prefer an existing Neon order');
+assert.ok(trackingScript.includes("if(d&&d.ok&&d.found){window.STM_ORDER_DATA_SOURCE='neon';return d}"), 'tracking must prefer an existing Neon order');
 assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'tracking must identify Supabase when it serves an order');
 assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='prisma'"), 'tracking must identify Prisma when it serves an order');
 assert.ok(trackingScript.includes('timedFetch(SUPABASE_API'), 'Supabase tracking requests must be bounded');
