@@ -44,7 +44,7 @@ test("M-Pesa callback records both request and order changes for failback", asyn
 
 test("unknown RPCs are rejected before connecting to PostgreSQL", async () => {
   const res = await handleRequest(new Request("https://internal/rpc/drop_everything", {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+    method: "POST", headers: { "Content-Type": "application/json", "X-Stermont-Internal": "mpesa-till" }, body: "{}"
   }), {});
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error, "RPC is not allowed");
