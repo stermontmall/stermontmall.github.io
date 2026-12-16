@@ -30,6 +30,11 @@ async function main() {
   try {
     await prisma.connect();
     await neon.connect();
+    const outboxExists = await prisma.query("SELECT to_regclass('public.prisma_failover_outbox') IS NOT NULL AS ready");
+    if (!outboxExists.rows[0].ready) {
+      process.stdout.write("Prisma outbox is not provisioned yet; reconciliation will start after initial sync.\\n");
+      return;
+    }
     await prisma.query("BEGIN");
     const pending = (await prisma.query(
       "SELECT id,order_ref,payload FROM public.prisma_failover_outbox WHERE reconciled_at IS NULL ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 50"
