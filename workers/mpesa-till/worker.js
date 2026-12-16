@@ -153,7 +153,14 @@ async function ensureRequestRecorded(env, checkoutRequestId) {
     p_checkout_request_id: checkoutRequestId,
     p_merchant_request_id: intent.merchant_request_id
   });
-  if (!result.data?.ok) throw new Error(result.data?.reason || "STK request registration is pending");
+  if (!result.data?.ok) {
+    const existing = await rpcWithFailover(env, "mpesa_stk_status_worker", {
+      p_token: env.SUPABASE_RPC_TOKEN,
+      p_order_ref: intent.order_ref,
+      p_checkout_request_id: checkoutRequestId
+    });
+    if (!existing.data?.ok) throw new Error(result.data?.reason || "STK request registration is pending");
+  }
   await markIntentRecorded(env, checkoutRequestId);
   return { ...intent, recorded_at: new Date().toISOString() };
 }
@@ -381,15 +388,29 @@ export default {
         if (resultCode === 0 && (!receipt || paidAmount == null)) {
           return json({ status: "AWAITING_CALLBACK", message: "Safaricom reports success. Waiting for the receipt callback before marking this order paid." }, 200, origin);
         }
-        const processed = await rpcWithFailover(env, "mpesa_stk_callback_worker", {
-          p_token: env.SUPABASE_RPC_TOKEN, p_checkout_request_id: checkoutId,
-          p_result_code: resultCode, p_result_desc: String(result.ResultDesc || result.ResponseDescription || ""),
-          p_receipt: receipt, p_paid_amount: paidAmount,
-          p_raw_callback: { source: "stk-query", response: result }
-        });
-        if (!processed.data?.ok) return json({ status: "RECONCILIATION_REQUIRED", message: processed.data?.reason || "Payment requires reconciliation." }, 409, origin);
-        await updateIntentFromResult(env, checkoutId, processed.data);
-        return json({ ...processed.data, source: processed.source || "stk-query" }, 200, origin);
+        const queryRaw = {
+          source: "stk-query",
+          response: result,
+          Body: { stkCallback: {
+            CheckoutRequestID: checkoutId,
+            ResultCode: resultCode,
+            ResultDesc: String(result.ResultDesc || result.ResponseDescription || ""),
+            CallbackMetadata: { Item: [
+              ...(receipt ? [{ Name: "MpesaReceiptNumber", Value: receipt }] : []),
+              ...(paidAmount == null ? [] : [{ Name: "Amount", Value: paidAmount }])
+            ] }
+          } }
+        };
+        const queryText = JSON.stringify(queryRaw);
+        const eventHash = await auditCallback(env, queryText, checkoutId);
+        try {
+          const processed = await processCallback(env, queryRaw, checkoutId);
+          await markQueueProcessed(env, eventHash);
+          return json({ ...processed.data, source: processed.source || "stk-query" }, 200, origin);
+        } catch (error) {
+          await markQueueProcessed(env, eventHash, error?.message || "STK query reconciliation pending");
+          return json({ status: "RECONCILIATION_REQUIRED", message: "Payment result has been queued for reconciliation." }, 503, origin);
+        }
       }
 
       if (url.pathname === "/status" && request.method === "GET") {
