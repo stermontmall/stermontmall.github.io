@@ -34,6 +34,11 @@ assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.inc
 assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
 assert.ok(script.includes("STK_API+'/status?ref='"), 'checkout must poll the authoritative Supabase-backed payment status');
+assert.ok(script.includes("sessionStorage.setItem(stkPushAttemptKey,'1')") && script.includes("sessionStorage.getItem(stkPushAttemptKey)==='1'"), 'an ambiguous STK request must never be sent a second time, including after reload');
+assert.ok(script.includes("sessionStorage.setItem('stm.checkout.order'") && script.includes("sessionStorage.removeItem('stm.checkout.order')"), 'a created order and its checkout ID must survive a page reload without creating a duplicate order');
+assert.ok(html.includes('#wa-float,#wa-float-2{display:none!important}'), 'floating WhatsApp buttons must be hidden on checkout so they cannot cover payment controls');
+const analyticsSource = readFileSync('analytics.js', 'utf8');
+assert.ok(analyticsSource.includes('admin|upload-photos|checkout'), 'global floating WhatsApp widget must not be injected on checkout');
 assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'new STK orders must expose Supabase as their source');
 assert.ok(!script.includes("API+'rpc/create_guest_order'"), 'new payment orders must not be created in Neon');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
@@ -44,6 +49,11 @@ new vm.Script(workerSource.replace('export default', 'const worker ='), { filena
 assert.ok(workerSource.includes("url.pathname === '/stk-push'"), 'Worker must expose STK initiation');
 assert.ok(workerSource.includes("url.pathname === '/callback'"), 'Worker must expose the secured Daraja callback');
 assert.ok(workerSource.includes("url.pathname === '/status'"), 'Worker must expose Supabase-backed payment status');
+assert.ok(workerSource.includes("'Access-Control-Allow-Headers': 'Content-Type, Authorization'"), 'Worker preflight must allow content-type and authorization headers');
+assert.ok(workerSource.includes("'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'"), 'Worker must advertise supported CORS methods');
+assert.ok(workerSource.includes("'https://stermontarcade.co.ke', 'https://www.stermontarcade.co.ke'"), 'Worker must allow both canonical and www storefront origins');
+assert.ok(workerSource.includes('return preflight(origin)'), 'Worker must answer allowed OPTIONS requests with a dedicated preflight response');
+assert.ok(workerSource.includes('return json({ error: \'Payment service temporarily unavailable\' }, 503, origin)'), 'Worker catch-all errors must retain CORS headers');
 assert.ok(workerSource.includes('mpesa_callback_audit'), 'D1 must retain raw callback audit records');
 assert.ok(workerSource.includes("'mpesa_stk_callback_worker'"), 'callbacks must be processed through the authenticated Supabase RPC');
 assert.ok(workerSource.includes("'mpesa_stk_status_worker'"), 'payment status must be read through the authenticated Supabase RPC');
