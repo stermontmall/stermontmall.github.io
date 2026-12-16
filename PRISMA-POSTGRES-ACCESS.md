@@ -60,3 +60,10 @@ Therefore this repository must not attempt to create a `prisma_application` role
 - The workflow uses `CF_API_TOKEN` and the Cloudflare account ID from CI secrets/environment. It never prints or commits the database URL/password. Hyperdrive caching is disabled so the gateway always reads the replicated Prisma standby state.
 - Deployment still requires the Cloudflare API token to have Workers Scripts:Edit and Hyperdrive:Edit permissions. If those scopes are missing, the workflow fails without changing storefront routing.
 - Expected public read endpoint after successful deployment: `https://stermont-prisma-gateway.stermontarcade.workers.dev`. Do not wire this URL into the storefront until the deployment health check and initial catalogue sync have both passed.
+
+### Storefront read routing
+
+- `mobile-shell/app.js` now attempts storefront reads in this order: Neon → Supabase → Prisma gateway. Both the one-request API and paginated full-catalogue path use the same order. The source marker is set to `prisma` only after a successful Prisma response.
+- Prisma is read-only from the browser. There are no Prisma checkout, order, payment, inventory, admin or mutation endpoints. All write operations continue using the established Neon/Supabase flow.
+- The Worker deployment script performs a live `/health` check after deploy. The catalogue sync workflow now also runs immediately on merge when the sync script/workflow changes, in addition to every 15 minutes, repository dispatch and manual execution.
+- The endpoint URL is `https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/`; do not regard this as live until the deployment and first sync workflows pass.
