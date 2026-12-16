@@ -1,3 +1,12 @@
+## 2026-12-16 — Expanding Prisma from catalogue fallback to operational failover
+
+- Kept PR #1797 as draft rather than merging the earlier catalogue-only design.
+- Added allowlisted Worker routes for active delivery-fee reads and the existing `create_guest_order` / `track_order` SQL functions. Input is schema-validated and parameterized; no arbitrary SQL or general table writes are exposed.
+- Added third-tier browser routing in `checkout.html` for delivery-fee reads and checkout order creation, and in `track.html` for customer tracking. Prisma is attempted only after Neon and Supabase are unavailable; a Supabase business-validation rejection does not get retried on Prisma. The same order reference is retained across providers.
+- Updated gateway and checkout/tracking regression tests.
+- Still pending: owner approval for a read-only Prisma routine/schema inspection; verify the imported SQL functions and trigger dependencies; full operational-table replication; durable Prisma write outbox and reconciliation to Neon then Supabase; emergency order-admin fallback; quota simulation and end-to-end failback. Do not merge/deploy or describe Prisma as active until those gates pass.
+- Existing Supabase scope is not full admin failover: its emergency orders page does not record sales or deduct stock. Keep that limit explicit.
+
 ## 2026-12-16 — Prisma third-tier storefront reads wired (pending deployment)
 
 - Updated source `mobile-shell/app.js`: read fallback order is now Neon → Supabase → Prisma gateway for both single-request reads and the paginated full catalogue. The Prisma source marker is set only after a successful response. Existing Neon/Supabase behaviour is retained.
