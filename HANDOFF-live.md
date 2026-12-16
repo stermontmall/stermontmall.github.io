@@ -1,3 +1,14 @@
+## 2026-12-16 — Prisma catalogue + operational sync verified; Cloudflare token blocks deployment
+
+- PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`.
+- The first post-merge sync found a JSONB serialization bug in `orders.items`; fixed on PR #1800 and merged as `0786bf173ab95cc45256fcfa4f5750c3e67d6e34`.
+- Post-fix sync workflow [#49752830117](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49752830117) passed. It verified 1,008 products (992 active), 94 categories (94 active), 47 delivery-fee rows, 1 voucher, 6 orders and 14 order events. Seller and product_variant source counts are zero. SHA-256 row fingerprints matched.
+- Deployment workflow [#49752830068](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49752830068) passed initial catalogue + operational sync and the rollback-only checkout/outbox smoke test; no test order or outbox row remained after rollback.
+- Worker deployment then stopped at Cloudflare API authentication: HTTP 403 `Authentication error` while reading Hyperdrive configs. The protected `CF_API_TOKEN` secret is present but the value is rejected by Cloudflare (invalid/expired/wrong account or token permissions). No Hyperdrive or Worker was created; `/health` remains unverified.
+- Cloudflare connected account access is valid, but GitHub Actions uses the separate `CF_API_TOKEN` secret. Owner must replace that secret in repository Settings → Secrets and variables → Actions with a valid token for account `08183780cbc23b4367f2a1212b9b38e2`, including Hyperdrive Edit and Workers Scripts Edit. Do not paste the token into chat.
+- Paybill `0748888230` and ImageKit configuration were not changed by PR #1797 or #1800. No generated pages, sitemap files, or `.github/workflows/product-pages.yml` were modified.
+- Remaining: update `CF_API_TOKEN`, rerun deployment, verify live Worker `/health` and data endpoints; run controlled HTTP 402/429/timeout failover and recovery tests; prove idempotent non-empty outbox reconciliation; admin/finance/inventory/payment-admin writes remain outside Prisma failover.
+
 ## 2026-12-16 — Prisma operational sync JSONB serialization repair in progress
 
 - PR #1797 merged to `main` as `a83caa1123f3f5c81b95df341d7ab0ecfaf2896e`; the post-merge catalogue sync succeeded (1,008 total products / 992 active; 94 active categories).
