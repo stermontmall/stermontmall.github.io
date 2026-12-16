@@ -44,3 +44,12 @@ Therefore this repository must not attempt to create a `prisma_application` role
 - Prisma Postgres still has full-access credentials; the gateway's GET-only allowlist is an application-layer boundary, not database-level read-only enforcement. Only a server-side secret may be bound to Hyperdrive.
 - This gateway alone does not activate failover. Remaining prerequisites: create Hyperdrive using the clean standby direct URL; deploy and verify health/read endpoints; add recurring conflict-safe Neon-to-Prisma replication for the live catalogue and other required tables; then add Prisma as the third read fallback and test Neon outage, Supabase outage, Prisma outage, recovery, and failback. Checkout/order writes remain on the existing Neon → Supabase path until their separate Prisma write semantics and outbox reconciliation are proven.
 - No production app routing, database rows, generated pages, Supabase sync, or `.github/workflows/product-pages.yml` changed.
+
+### Read-catalogue replication
+
+- Added `prisma-gateway/scripts/sync-catalog.mjs` and `.github/workflows/prisma-catalog-sync.yml` to mirror the complete `public.categories` and `public.products` rows from Neon into Prisma every 15 minutes, on the existing `catalog-changed` repository event, or manually.
+- The script checks the exact expected column layouts before writing, reads Neon in a repeatable-read snapshot, upserts parent categories before child categories and products afterward, and verifies source-to-target row fingerprints plus active-row counts before commit.
+- On the Prisma target only, it temporarily disables user triggers on the two catalogue tables inside one transaction because the historical product posting trigger rejects imported legacy rows. It refuses to proceed if any user trigger is already disabled, keeps internal FK triggers and table constraints enabled, re-enables user triggers before commit, and verifies none remain disabled. Failure rolls back the whole target transaction.
+- Extra target rows absent from Neon are deactivated rather than deleted. Product/seller FK mismatches or schema drift fail the sync closed.
+- This sync mirrors the storefront catalogue only; it does not mirror orders, payments, finance, inventory, admin identities or outbox events. It does not enable checkout or admin failover.
+- The workflow has not run yet. It will begin only after the PR is merged to `main`; the initial successful run and exact row/fingerprint verification are required before enabling Prisma in the browser fallback.
