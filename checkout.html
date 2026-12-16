@@ -561,7 +561,7 @@ $('form').addEventListener('submit',async e=>{
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
   await pollStk(pendingOrder.ref,checkoutId);
  }catch(err){
-  if(!pendingOrder&&orderCreationAttempted){fail('We could not confirm whether order '+reference+' was created. Do not submit a second order yet. Contact Stermont with this order number.');}
+  if(!pendingOrder&&orderCreationAttempted&&providerUnavailable(err)){fail('We could not confirm whether order '+reference+' was created. Do not submit a second order yet. Contact Stermont with this order number.');}
   else{fail((err.message||'Could not start M-PESA payment.')+' If a prompt appeared on your phone, do not request another one; contact Stermont with your order reference.');}
   setBtn(pendingOrder?'Try M-PESA again':'Place order & pay',false);
  }finally{btn.disabled=false}
