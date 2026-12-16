@@ -934,8 +934,8 @@ with sync_playwright() as p:
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
-    check('checkout submits through Neon first and Supabase when Neon is unavailable',
-          "API+'rpc/create_guest_order'" in co and "supabaseFetch('rpc/create_guest_order'" in co)
+    check('checkout creates its pending Supabase order before requesting the M-PESA STK prompt',
+          "supabaseFetch('rpc/create_guest_order'" in co and "startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount)" in co and "window.STM_ORDER_DATA_SOURCE='supabase'" in co)
     tracking_html = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
     check('order tracking can read both Neon orders and Supabase failover orders',
           'async function lookupOrder(ref,phone)' in tracking_html and 'trackFromSupabase(ref,phone)' in tracking_html)
