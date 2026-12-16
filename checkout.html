@@ -310,7 +310,7 @@ async function rpcData(response,label){
  if(!response.ok){const error=new Error(data.message||data.reason||(label+' HTTP '+response.status));error.status=response.status;throw error;}
  return data;
 }
-function providerUnavailable(error){return !error||!Number.isFinite(error.status)||error.status===408||error.status===429||error.status>=500}
+function providerUnavailable(error){return !error||!Number.isFinite(error.status)||error.status===402||error.status===408||error.status===429||error.status>=500}
 function timedFetch(url,options,timeoutMs){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
