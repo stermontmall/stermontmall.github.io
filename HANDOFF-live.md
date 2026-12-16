@@ -1,3 +1,24 @@
+## 2026-12-16 — Aiven disaster-recovery audit and hardening (current architecture)
+
+**Current architecture decision:** Neon is the primary PostgreSQL database; Supabase remains the existing application fallback for its configured Auth, REST, Storage, Edge Functions and checkout/catalogue services; Aiven `stermont_replica` is a tertiary logical-replication standby. Prisma is excluded from the active target architecture. Older historical notes below that describe Prisma are retained as history only and do not authorize adding Prisma to the current implementation.
+
+**Live database evidence collected during this audit:**
+- Neon publication `stermont_aiven_replica_pub` contains exactly 40 tables.
+- Neon logical slot `stermont_aiven_replica_slot` is active; retained WAL at inspection was 928 bytes.
+- Aiven `stermont_replica` has 40 subscribed relations, all in ready state (`srsubstate='r'`).
+- Aiven `stermont_replica` size: 33,453,759 bytes. Preserved `defaultdb` size: 32,339,647 bytes and 43 public tables.
+- The three repair-backup tables are not in the publication and each contains zero rows on Aiven, but their empty table definitions still exist in `stermont_replica`. They must be removed from the replica schema through the guarded maintenance workflow; do not touch similarly named source backups.
+- Existing publication and slot names are intentionally retained. Do not rename or recreate them.
+
+**Code audit findings:**
+- The existing bootstrap workflow excluded the three backup tables from publication membership but omitted `pg_dump --exclude-table`, so its schema dump could restore their definitions. The hardening change adds explicit exclusions.
+- The workflow did not reject a Neon PgBouncer hostname. The hardening change validates that the secret hostname is not a pooler endpoint without printing the URL or credentials.
+- A bootstrap workflow is not a recurring replication monitor and must not be rerun against the already-populated replica.
+
+**Failover boundary:** Supabase continues to provide only the application services already configured there (including Auth/REST/Storage/Edge Functions and configured checkout/catalogue fallback). Aiven logical replication supplies a database standby; it does not supply Supabase Auth, PostgREST, Storage or Edge Functions. Aiven must remain read-only for application fallback until a separately secured server-side/Cloudflare route and recovery process are tested. No production write routing is changed by this audit.
+
+**Free-plan constraints:** Aiven reports 1 GB shared disk. Live measured database sizes above total approximately 65.8 MB, but this does not include all service-level overhead or future growth. Monitor combined database sizes and WAL retention. Logical replication is one-way; writes accepted on Aiven do not automatically flow back to Neon. Therefore automatic, lossless write failover/failback is not established. Until a write-reconciliation mechanism and end-to-end tests exist, the honest capability is monitored manual DR, not automatic write HA.
+
 ## 2026-12-16 13:45 (Africa/Nairobi) — Aiven schema bootstrap prepared
 
 - Confirmed Aiven PostgreSQL service `stermont-postgresql` is RUNNING on free-1-1gb in Bangalore; the database is still empty (0 public tables, 0 public views, 0 public functions).
