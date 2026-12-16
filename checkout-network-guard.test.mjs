@@ -22,6 +22,7 @@ assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE='prisma'"), 'the active 
 assert.ok(script.includes("prismaFetch('rpc/create_guest_order'"), 'checkout must fall back to Prisma after Supabase is unavailable');
 assert.ok(script.includes("prismaFetch('rest/v1/'+path"), 'delivery-fee reads must fall back to Prisma after Supabase is unavailable');
 assert.ok(script.includes('function providerUnavailable(error)'), 'Prisma checkout must only be attempted for provider/network availability failures');
+assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger Prisma tertiary fallback');
 assert.ok(script.includes('same order reference'), 'the same order reference must be reused when switching databases');
 assert.ok(script.includes("const orderRef=ref(),payload="), 'the order reference must be generated once before either database is called');
 assert.equal((script.match(/fetch\(AUTH/g) || []).length, 0, 'Auth requests must use timedFetch');
