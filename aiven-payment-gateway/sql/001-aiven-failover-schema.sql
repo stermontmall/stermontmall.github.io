@@ -76,9 +76,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS orders_pay_code_verified_unique_idx
 CREATE INDEX IF NOT EXISTS orders_unsynced_idx
   ON public.orders(created_at) WHERE synced_to_neon_at IS NULL;
 
-CREATE INDEX IF NOT EXISTS order_events_mirror_unique
-  ON public.order_events(order_ref, stage, created_at);
-CREATE UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique_guard
+CREATE UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique
   ON public.order_events(order_ref, stage, created_at);
 CREATE INDEX IF NOT EXISTS order_events_order_id_idx ON public.order_events(order_id);
 CREATE INDEX IF NOT EXISTS products_category_active_idx ON public.products(category_id, active);
