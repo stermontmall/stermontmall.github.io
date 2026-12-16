@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, getIdentityColumns, TABLES } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, getIdentityColumns, remapOrderNotificationForeignKeys, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -78,6 +78,37 @@ test("order replication never rewrites the primary key referenced by order_event
   assert.ok(insert);
   assert.doesNotMatch(insert.sql, /DO UPDATE SET[^;]*"id"=EXCLUDED\."id"/);
   assert.match(insert.sql, /"status"=EXCLUDED\."status"/);
+});
+
+test("order notifications are rebound to the existing Aiven order UUID by immutable order_ref", async () => {
+  const client = new FakeClient([{ id: "aiven-order-uuid", ref: "STM-KEEP-ID" }]);
+  const rows = await remapOrderNotificationForeignKeys(client, [{
+    id: "notification-1", order_id: "different-source-uuid", order_ref: "STM-KEEP-ID", status: "sent"
+  }]);
+  assert.equal(rows[0].order_id, "aiven-order-uuid");
+  assert.equal(rows[0].order_ref, "STM-KEEP-ID");
+  assert.deepEqual(client.calls[0].values, [["STM-KEEP-ID"]]);
+  assert.match(client.calls[0].sql, /WHERE ref=ANY\(\$1::text\[\]\)/);
+});
+
+test("order notification sync fails closed when the parent order is absent on Aiven", async () => {
+  const client = new FakeClient([]);
+  await assert.rejects(
+    () => remapOrderNotificationForeignKeys(client, [{
+      id: "notification-2", order_id: "source-uuid", order_ref: "STM-MISSING"
+    }]),
+    /missing parent orders.*STM-MISSING/
+  );
+});
+
+test("order notification sync rejects missing order references instead of guessing", async () => {
+  const client = new FakeClient([]);
+  await assert.rejects(
+    () => remapOrderNotificationForeignKeys(client, [{
+      id: "notification-3", order_id: "source-uuid", order_ref: null
+    }]),
+    /without order_ref/
+  );
 });
 
 test("order events are append-only during source replication", async () => {
