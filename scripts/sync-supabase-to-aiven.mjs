@@ -15,7 +15,7 @@ const TABLES = [
   { table: "product_slug_redirects", key: ["old_slug"], watermark: "created_at" },
   { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
   { table: "publishing_rules", key: ["key"], watermark: "updated_at" },
-  { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true },
+  { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true, immutableColumns: ["id"] },
   { table: "order_events", key: ["id"], watermark: "created_at", overrideIdentity: true },
   { table: "admin_profiles", key: ["email"], watermark: null },
   { table: "admin_audit_log", key: ["id"], watermark: "created_at" },
@@ -195,7 +195,8 @@ async function upsertBatch(client, spec, rows, jsonbColumns, identityColumns = n
       return "$" + values.length;
     }).join(",") + ")");
     const key = spec.key.map(quoteIdent).join(",");
-    const mutable = columns.filter(column => !spec.key.includes(column));
+    const immutableColumns = new Set([...(spec.key || []), ...(spec.immutableColumns || [])]);
+    const mutable = columns.filter(column => !immutableColumns.has(column));
     let conflict;
     if (spec.appendOnly) {
       conflict = "ON CONFLICT (" + key + ") DO NOTHING";
