@@ -29,7 +29,7 @@ assert.match(sync, /JSON.stringify\(row\[column\]\)/, "JSONB arrays such as orde
 assert.match(sync, /CREATE TABLE IF NOT EXISTS public\.prisma_failover_outbox/, "operational sync must provision the outbox table");
 assert.match(sync, /OVERRIDING SYSTEM VALUE/, "identity-always order-event IDs must be imported explicitly");
 assert.match(sync, /SHARE ROW EXCLUSIVE MODE/, "sync must serialize against concurrent checkout writes");
-assert.match(sync, /prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE/, "sync must lock the outbox before reading pending orders");
+assert.match(sync, /concat\(\["public\\.prisma_failover_outbox"\]\)/, "dynamic sync lock must include the outbox before reading pending orders");
 assert.match(sync, /orders: sourceRows\.orders\.filter\(row => !pendingRefs\.has\(row\.ref\)\)/, "Neon refresh must not overwrite pending Prisma orders");
 assert.match(sync, /vouchers: sourceRows\.vouchers\.filter\(row => !pendingVouchers\.has\(row\.code\)\)/, "Neon refresh must not overwrite voucher usage for pending Prisma orders");
 
