@@ -264,6 +264,16 @@ export default {
     if (!corsAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, "");
 
     try {
+      if (url.pathname === "/health/aiven" && request.method === "GET") {
+        if (!env.AIVEN_PAYMENT || typeof env.AIVEN_PAYMENT.fetch !== "function") {
+          return json({ ok: false, service: "mpesa-till", aiven: "unbound" }, 503, origin);
+        }
+        const health = await env.AIVEN_PAYMENT.fetch(new Request("https://aiven-internal/health"));
+        const data = await health.json().catch(() => ({}));
+        return json({ ok: health.ok && data.ok === true, service: "mpesa-till", aiven: data.database || "unavailable" },
+          health.ok && data.ok === true ? 200 : 503, origin);
+      }
+
       if (url.pathname === "/order" && request.method === "POST") {
         if (rpcConfigMissing(env)) return json({ error: "Order service is not fully configured" }, 503, origin);
         const payload = await request.json();
