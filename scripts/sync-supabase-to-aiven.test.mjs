@@ -66,6 +66,20 @@ test("forward order sync uses timestamp guard and protects pending Aiven failove
   assert.equal(insert.values[2], '[{"product_id":"p1","qty":1}]');
 });
 
+test("order replication never rewrites the primary key referenced by order_events", async () => {
+  const client = new FakeClient();
+  const orderSpec = TABLES.find(spec => spec.table === "orders");
+  assert.deepEqual(orderSpec.immutableColumns, ["id"]);
+  await upsertBatch(client, orderSpec, [{
+    id: "source-order-id", ref: "STM-TEST", updated_at: "2026-12-16T10:00:00Z",
+    status: "paid", total: 100
+  }], new Set());
+  const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."orders"'));
+  assert.ok(insert);
+  assert.doesNotMatch(insert.sql, /DO UPDATE SET[^;]*"id"=EXCLUDED\."id"/);
+  assert.match(insert.sql, /"status"=EXCLUDED\."status"/);
+});
+
 test("order events are append-only during source replication", async () => {
   const client = new FakeClient();
   await upsertBatch(client, {
