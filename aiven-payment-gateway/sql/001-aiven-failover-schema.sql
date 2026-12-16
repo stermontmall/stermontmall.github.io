@@ -2,6 +2,8 @@
 -- Additive only: preserves all existing products, orders, payment records and history.
 BEGIN;
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS synced_to_neon_at timestamptz,
   ADD COLUMN IF NOT EXISTS neon_sync_error text,
