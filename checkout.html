@@ -518,9 +518,9 @@ async function pollStk(orderRef,checkoutId){
     pendingOrder.checkoutId=null;
     sessionStorage.removeItem(stkPushAttemptKey);
     sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:null}));
-    const message=data.status==='CANCELLED'?'You cancelled the M-PESA request.':'The M-PESA request '+data.status.toLowerCase()+'.';
-    $('stk-state').textContent=message+' You can request a new prompt.';
-    fail(message+' Tap “Try M-PESA again” to retry.');setBtn('Try M-PESA again',false);return;
+    const message=data.status==='TIMEOUT'?"The M-PESA prompt timed out on your phone. Keep your screen unlocked and tap 'Try M-PESA again', or pay manually to Till 7404546.":data.status==='CANCELLED'?'You cancelled the M-PESA request.':'The M-PESA request failed.';
+    $('stk-state').textContent=message;
+    fail(message);setBtn('Try M-PESA again',false);return;
    }
   }
   $('stk-state').textContent='No final confirmation yet. You can check again without sending another prompt.';
@@ -582,6 +582,9 @@ $('form').addEventListener('submit',async e=>{
 });
 $('done').addEventListener('click',()=>{if(window.parent!==window){try{parent.postMessage({stmCheckout:'closed'},location.origin)}catch{}}else location.href='/'});
 })();
-</script><style>#wa-float,#wa-float-2{display:none!important}</style><script src="/analytics.js" defer></script>
+</script><style>
+/* Checkout must never inject or display floating WhatsApp controls over the sticky payment bar. */
+#wa-float,#wa-float-2,[id^="wa-float"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style><script src="/analytics.js" defer></script>
 </body>
 </html>
