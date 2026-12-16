@@ -49,11 +49,18 @@ function rejectUnknown(params, allowed) {
 }
 
 export function buildProductsQuery(params) {
-  rejectUnknown(params, new Set(["select", "order", "limit", "offset", "variant_group", "or"]));
+  rejectUnknown(params, new Set(["select", "order", "limit", "offset", "variant_group", "or", "id"]));
   const columns = selectedColumns(params.get("select"), PRODUCT_COLUMNS,
     ["id", "slug", "name", "category_id", "price", "old_price", "stock", "featured", "images", "unit", "variant_group", "variant_label"]);
   const where = ["active = TRUE"];
   const values = [];
+
+  const idFilter = params.get("id");
+  if (idFilter !== null) {
+    if (!idFilter.startsWith("eq.") || !/^[A-Za-z0-9._~-]{1,160}$/.test(idFilter.slice(3))) throw new Error("Invalid id filter");
+    values.push(idFilter.slice(3));
+    where.push("id::text = $" + values.length);
+  }
 
   const group = params.get("variant_group");
   if (group !== null) {
