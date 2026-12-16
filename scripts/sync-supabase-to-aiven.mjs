@@ -59,6 +59,19 @@ function replicaUrl(value) {
   if (url.pathname.replace(/^\/+/, "") !== "stermont_replica") throw new Error("AIVEN_DATABASE_URL must identify defaultdb or stermont_replica");
   return url.toString();
 }
+function connectionConfig(value) {
+  const url = new URL(replicaUrl(value));
+  // Aiven's documented sslmode=require contract is encrypted TLS without CA
+  // validation. pg 8.16 currently interprets sslmode=require as verify-full,
+  // which rejects Aiven's project CA unless a separate CA bundle is supplied.
+  // Remove the URL flag so it cannot override this explicit, connection-local
+  // TLS setting. TLS remains mandatory; this does not disable encryption.
+  url.searchParams.delete("sslmode");
+  return {
+    connectionString: url.toString(),
+    ssl: { rejectUnauthorized: false }
+  };
+}
 function stable(value) {
   if (Array.isArray(value)) return value.map(stable);
   if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map(k => [k, stable(value[k])]));
@@ -309,7 +322,7 @@ async function advanceSequences(client) {
 async function main() {
   if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
-  const client = new Client({ connectionString: replicaUrl(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 30000 });
+  const client = new Client({ ...connectionConfig(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 30000 });
   const summary = { source: "supabase", target: "aiven:stermont_replica", tables: {}, failback: null };
   try {
     await client.connect();
@@ -351,7 +364,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
+export { replicaUrl, connectionConfig, stable, same, parseCountRange, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
