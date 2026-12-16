@@ -1,3 +1,14 @@
+## 2026-12-16 10:05 (Africa/Nairobi) — Prisma Postgres access limitation confirmed; unsafe permission workflow retired
+
+- Branch: `fix/prisma-no-custom-roles`.
+- Diagnosed failed Actions run [#49740042244](https://github.com/stermontmall/stermontmall.github.io/actions/runs/49740042244). PostgreSQL connectivity and preflight succeeded; first `GRANT` failed with `ERROR: restricted superuser cannot grant or revoke privileges`.
+- Confirmed against current Prisma Postgres documentation: custom PostgreSQL roles are unsupported; every connection string has full database access. A separate credential cannot be made read-only, and database-level least-privilege/RLS isolation using `prisma_application` is not a supported design.
+- Retiring `.github/workflows/prisma-storefront-access.yml`; it cannot succeed on Prisma Postgres and must not be retried.
+- Required architecture: keep all Prisma credentials server-side; enforce storefront read-only behavior and customer/admin authorization in a trusted API/service layer. Do not expose credentials to browser code. Do not claim Prisma RLS or a read-only database user.
+- Neon → Supabase remains the only active production failover. Prisma standby still has imported data but no ongoing replication, gateway, or production routing; do not claim it is an active fallback.
+- No Neon, Supabase, generated pages, `.github/workflows/product-pages.yml`, or production routing changed.
+- Next exact work: implement and test a server-side Prisma gateway/API (Cloudflare Worker or equivalent), then add ongoing replication and failover/failback tests before any production routing.
+ 
 ## 2026-12-16 — Prisma standby readiness inspection
 
 - Branch: `infra/prisma-standby`; prior head: `9b212339388935e60556018408adf1e6f40e9d90`.
