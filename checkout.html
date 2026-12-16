@@ -267,11 +267,31 @@ textarea{min-height:88px;resize:vertical}
 </section>
 
 <section class="card">
-<h2 class="h"><i><svg class="ic"><use href="#i-wallet"/></svg></i>M-Pesa payment</h2>
-<div class="pay till">
+<h2 class="h"><i><svg class="ic"><use href="#i-wallet"/></svg></i>Choose how to pay</h2>
+<div class="seg payment-options" role="radiogroup" aria-label="Payment method">
+<label><input type="radio" name="payment" value="till"><svg class="ic"><use href="#i-store"/></svg><span>Pay using Till<small>Pay in M-Pesa, then enter code</small></span></label>
+<label><input type="radio" name="payment" value="stk" checked><svg class="ic"><use href="#i-wallet"/></svg><span>M-Pesa prompt<small>Get a payment prompt on your phone</small></span></label>
+</div>
+<div id="pay-till" class="pay till hidden">
+<span class="pay-label">M-PESA · BUY GOODS</span>
+<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Pay STERMONT ARCADE · Till Number 7404546</span></div>
+<ol class="how">
+<li>Open M-PESA on your phone and choose <b>Lipa na M-PESA</b>.</li>
+<li>Choose <b>Buy Goods and Services</b>.</li>
+<li>Enter Till number <b>7404546</b> and pay the exact order total shown above.</li>
+<li>Enter the M-Pesa transaction code below to submit your order for verification.</li>
+</ol>
+<div class="field">
+<label for="till-code">M-Pesa transaction code</label>
+<input id="till-code" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. QGH7ABC123" inputmode="text">
+<span class="hint">Use the code from the Safaricom confirmation SMS. Never enter your M-Pesa PIN.</span>
+</div>
+<p class="pay-note">Your order will remain pending until Stermont verifies the payment. Do not pay twice.</p>
+</div>
+<div id="pay-stk" class="pay">
 <span class="pay-label">M-PESA · SECURE STK PUSH</span>
-<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Paying STERMONT ARCADE · Buy Goods Till 7404546</span></div>
-<p class="pay-note">When you place the order, we will send an M-PESA payment prompt to your phone. Check the amount and recipient before entering your M-PESA PIN. Never share your PIN or one-time password. If you cannot receive an STK prompt, contact Stermont for assistance with M-PESA Buy Goods and Services to Till 7404546.</p>
+<div class="pay-merchant"><span class="dot" aria-hidden="true"></span><span>Paying STERMONT ARCADE · Till 7404546</span></div>
+<p class="pay-note">We will send a payment prompt to the phone number entered above. Check the amount and recipient before entering your M-PESA PIN. Never share your PIN or one-time password.</p>
 <div id="stk-state" class="hint" aria-live="polite">Your phone must be available to receive the payment prompt.</div>
 </div>
 </section>
@@ -291,7 +311,7 @@ textarea{min-height:88px;resize:vertical}
 <h2>Order received</h2>
 <p class="muted">Thank you! Your order reference is</p>
 <div class="refbox"><b id="ref"></b><button class="copy" id="copyref" type="button">Copy</button></div>
-<p class="muted">Payment is pending verification. Keep your M-Pesa message and use the tracking page to check progress.</p>
+<p class="muted" id="success-message">Payment is pending verification. Keep your M-Pesa message and use the tracking page to check progress.</p>
 <a id="track" class="btn" href="/track.html">Track this order</a>
 <button id="done" class="btn ghost" type="button">Return to shop</button>
 </section>
@@ -361,6 +381,13 @@ function fillCounties(){
 }
 fillCounties();
 function method(){return document.querySelector('input[name=method]:checked').value}
+function paymentMethod(){return document.querySelector('input[name=payment]:checked').value}
+function paintPayment(){
+ const till=paymentMethod()==='till';
+ $('pay-till').classList.toggle('hidden',!till);
+ $('pay-stk').classList.toggle('hidden',till);
+ $('btnlabel').textContent=till?'Place order':'Place order & pay';
+}
 function sub(){return clean.reduce((s,i)=>s+Number(i.price||0)*Number(i.qty),0)}
 function fee(){const r=method()==='delivery'?rowOf($('county').value):null;return r?Number(r.fee):0}
 function total(){return sub()+fee()}
@@ -397,9 +424,11 @@ function paint(){
  progress();
 }
 document.querySelectorAll('input[name=method]').forEach(x=>x.addEventListener('change',paint));
+document.querySelectorAll('input[name=payment]').forEach(x=>x.addEventListener('change',paintPayment));
 $('county').addEventListener('change',paint);
 ['name','phone','address'].forEach(id=>$(id).addEventListener('input',progress));
 paint();
+paintPayment();
 
 /* Prefer Neon delivery fees; use the mirrored Supabase table if Neon is unavailable. */
 (async function loadFees(){
@@ -454,10 +483,11 @@ async function startStk(orderRef,ph,amount){
  $('stk-state').textContent=data.customerMessage||'Payment prompt sent. Check your phone.';
  return data.checkoutRequestId;
 }
-function finishPaid(orderRef){
+function finishOrder(orderRef,paid){
  try{localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff')}catch{}
  $('form').classList.add('hidden');$('ref').textContent=orderRef;
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
+ $('success-message').textContent=paid?'Safaricom has confirmed your M-Pesa payment. Your order is now marked as paid.':'Your order has been received. Payment is pending verification by Stermont. Keep your M-Pesa confirmation SMS and use the tracking page to check progress.';
  $('success').classList.remove('hidden');
  document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
  window.scrollTo({top:0,behavior:'smooth'});
@@ -472,7 +502,7 @@ async function pollStk(orderRef,checkoutId){
    const u=STK_API+'/status?ref='+encodeURIComponent(orderRef)+'&checkout_id='+encodeURIComponent(checkoutId);
    const response=await timedFetch(u,{headers:{Accept:'application/json'}},10000);
    const data=await response.json().catch(()=>({}));
-   if(response.ok&&data.status==='SUCCESS'&&data.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishPaid(orderRef);return}
+   if(response.ok&&data.status==='SUCCESS'&&data.pay_verified===true){$('stk-state').textContent='Payment confirmed.';finishOrder(orderRef,true);return}
    if(response.ok&&['FAILED','CANCELLED','TIMEOUT'].includes(data.status)){
     pendingOrder.checkoutId=null;
     const message=data.status==='CANCELLED'?'You cancelled the M-PESA request.':'The M-PESA request '+data.status.toLowerCase()+'.';
@@ -494,23 +524,30 @@ $('form').addEventListener('submit',async e=>{
  const btn=$('submit');
  if(pendingOrder&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(!clean.length){fail('Your cart is empty. Return to the shop.');return}
- const name=$('name').value.trim(),ph=phone(),county=$('county').value,delivery=method()==='delivery',amount=Math.round(total());
+ const name=$('name').value.trim(),ph=phone(),county=$('county').value,delivery=method()==='delivery',amount=Math.round(total()),payMode=paymentMethod();
+ const tillCode=$('till-code').value.trim().toUpperCase().replace(/\s+/g,'');
  if(name.length<2||!/^\+254[17]\d{8}$/.test(ph)){fail('Enter your full name and a valid Kenyan phone number.',name.length<2?$('name'):$('phone'));return}
  if(delivery&&(!county||!$('address').value.trim())){fail('Enter your county and delivery address.',!county?$('county'):$('address'));return}
  if(delivery&&!rowOf(county)){fail('Choose your county from the list so the delivery fee can be added.',$('county'));return}
  if(!Number.isSafeInteger(amount)||amount<1){fail('Your order total is invalid. Please refresh your cart.');return}
+ if(payMode==='till'&&!pendingOrder&&!/^[A-Z0-9]{8,20}$/.test(tillCode)){fail('Enter the M-Pesa transaction code from your Safaricom confirmation SMS.',$('till-code'));return}
  btn.disabled=true;setBtn('Preparing secure checkout…',true);
  try{
   if(!pendingOrder){
    const orderRef=ref();
-   const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
+   const payload={p_ref:orderRef,p_customer_name:name,p_phone:ph,p_email:$('email').value.trim()||null,p_method:method(),p_county:delivery?county:null,p_address:delivery?$('address').value.trim():null,p_notes:$('notes').value.trim()||null,p_items:clean.map(i=>({product_id:i.rowId,qty:Number(i.qty)})),p_pay_code:payMode==='till'?tillCode:'STK_PENDING',p_pay_amount:amount,p_voucher_code:null};
    const response=await supabaseFetch('rpc/create_guest_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},20000);
    const order=await rpcData(response,'Supabase checkout');
    if(!order.ok)throw new Error(order.reason||'We could not create your order.');
    if(Number(order.subtotal)!==amount)throw new Error('The server total differs from the checkout total. Please refresh and try again.');
-   pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null};
+   pendingOrder={ref:order.ref||orderRef,phone:ph,amount,payload,order,checkoutId:null,paymentMode:payMode};
    window.STM_ORDER_DATA_SOURCE='supabase';
-   track('order_submitted',{currency:'KES',value:amount,transaction_id:pendingOrder.ref,items:clean.map(i=>({item_id:String(i.rowId||i.id),item_name:i.name,quantity:Number(i.qty),price:Number(i.price)}))});
+   track('order_submitted',{currency:'KES',value:amount,transaction_id:pendingOrder.ref,payment_type:payMode,items:clean.map(i=>({item_id:String(i.rowId||i.id),item_name:i.name,quantity:Number(i.qty),price:Number(i.price)}))});
+  }
+  if(pendingOrder.paymentMode==='till'){
+   setBtn('Order submitted',true);
+   finishOrder(pendingOrder.ref,false);
+   return;
   }
   setBtn('Sending M-PESA prompt…',true);
   const checkoutId=await startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount);
