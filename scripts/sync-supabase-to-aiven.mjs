@@ -219,6 +219,13 @@ async function reconcileAivenWrites(client) {
   }
   return { pending: pending.rowCount, reconciled };
 }
+async function assertAivenPromoted(client) {
+  const result = await client.query("SELECT subname FROM pg_subscription WHERE subenabled = true");
+  if (result.rows.length) {
+    throw new Error("Aiven is still an active Neon logical subscriber; refusing independent Supabase writes until the subscription is disabled during a controlled promotion.");
+  }
+}
+
 async function main() {
   if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
@@ -226,6 +233,7 @@ async function main() {
   const summary = { source: "supabase", target: "aiven:stermont_replica", tables: {}, failback: null };
   try {
     await client.connect();
+    await assertAivenPromoted(client);
     summary.failback = await reconcileAivenWrites(client);
     const jsonbColumns = await getJsonbColumns(client, TABLES.map(x => x.table));
     for (const spec of TABLES) {
@@ -255,7 +263,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, stable, same, upsertBatch, pushOutboxRow, reconcileAivenWrites, TABLES };
+export { replicaUrl, stable, same, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
