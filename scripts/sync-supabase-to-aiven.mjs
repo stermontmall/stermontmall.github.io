@@ -228,6 +228,27 @@ async function upsertBatch(client, spec, rows, jsonbColumns, identityColumns = n
   }
   return changed;
 }
+async function remapOrderNotificationForeignKeys(client, rows) {
+  if (!rows.length) return rows;
+  const refs = [...new Set(rows.map(row => row.order_ref).filter(Boolean))];
+  if (refs.length !== new Set(rows.map(row => row.order_ref)).size) {
+    throw new Error("order_notifications contains a row without order_ref; refusing to guess its parent order");
+  }
+  const result = await client.query(
+    "SELECT id,ref FROM public.orders WHERE ref=ANY($1::text[])",
+    [refs]
+  );
+  const idsByRef = new Map(result.rows.map(row => [row.ref, row.id]));
+  const missing = refs.filter(ref => !idsByRef.has(ref));
+  if (missing.length) {
+    throw new Error("Cannot sync order_notifications: Aiven is missing parent orders for order_ref(s): " + missing.slice(0, 10).join(", "));
+  }
+  // orders are keyed by ref in the mirror and their primary keys are immutable.
+  // Rebind notification FKs to the actual Aiven order UUID instead of assuming
+  // the source UUID matches a pre-existing replica row.
+  return rows.map(row => ({ ...row, order_id: idsByRef.get(row.order_ref) }));
+}
+
 async function getSupabaseRow(kind, key) {
   const spec = kind === "orders"
     ? { table: "orders", key: "ref" }
@@ -344,7 +365,8 @@ async function main() {
     const identityColumns = await getIdentityColumns(client, tableNames);
     for (const spec of TABLES) {
       const watermark = await getWatermark(client, spec.table);
-      const rows = await fetchRows(spec, watermark);
+      let rows = await fetchRows(spec, watermark);
+      if (spec.table === "order_notifications") rows = await remapOrderNotificationForeignKeys(client, rows);
       const changed = await upsertBatch(client, spec, rows, jsonbColumns, identityColumns);
       const latest = rows.reduce((max, row) => {
         const value = row[spec.watermark];
@@ -379,7 +401,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, connectionConfig, stable, same, parseCountRange, getIdentityColumns, upsertBatch, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
+export { replicaUrl, connectionConfig, stable, same, parseCountRange, getIdentityColumns, upsertBatch, remapOrderNotificationForeignKeys, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {
