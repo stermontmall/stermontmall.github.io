@@ -66,3 +66,21 @@ execFileSync("npx", ["wrangler", "deploy", "--config", "wrangler.deploy.jsonc"],
   stdio: "inherit",
   env: { ...process.env, CLOUDFLARE_API_TOKEN: apiToken, CLOUDFLARE_ACCOUNT_ID: accountId }
 });
+
+const healthUrl = "https://stermont-prisma-gateway.stermontarcade.workers.dev/health";
+let lastStatus = "not attempted";
+for (let attempt = 1; attempt <= 12; attempt++) {
+  try {
+    const response = await fetch(healthUrl, { signal: AbortSignal.timeout(8000) });
+    const payload = await response.json();
+    if (response.ok && payload.ok === true) {
+      process.stdout.write("Prisma gateway health check passed.\n");
+      process.exit(0);
+    }
+    lastStatus = "HTTP " + response.status;
+  } catch (error) {
+    lastStatus = error?.name || "connection error";
+  }
+  await new Promise(resolve => setTimeout(resolve, 5000));
+}
+throw new Error("Prisma gateway health check failed after deployment: " + lastStatus);
