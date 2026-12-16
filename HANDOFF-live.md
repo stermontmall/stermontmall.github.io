@@ -1386,3 +1386,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - A cap is a tradeoff: if the slot exceeds the configured limit, PostgreSQL may remove WAL needed by the subscriber, invalidating the slot and requiring replica resynchronization/reinitialization. It protects disk at the expense of replication continuity. No cap was changed in this audit.
 - Neon reports the current parameter as -1 with source `default`; this SQL inspection does not establish that Neon exposes it as a user-configurable setting. Do not claim it is adjustable on Neon without provider confirmation.
 - The six-hour monitor uses warning at 256 MiB and critical failure at 512 MiB retained WAL. It does not replace a server-side WAL cap.
+
+**Supabase failover/reconciliation audit (2026-12-16):**
+- Supabase project `wuuufrmsngawrmgxzlfm` has active cron jobs: `failover-orders-push` every 5 minutes, `failover-order-edits-push` every 5 minutes, `failover-actions-push` every 5 minutes, and daily `failover-catalog-pull`.
+- Latest recorded run for each job succeeded; no failures were recorded in the preceding 24 hours.
+- Live queue counts: pending orders 0; pending order edits 0; pending order events 0; pending failover outbox actions 0; failed outbox actions 0; pending admin audit rows 0.
+- Existing functions `push_order_edits_to_neon(true)` and `push_failover_actions_to_neon(true)` support dry-run SQL generation. `push_orders_to_neon()` has no dry-run mode. It uses `ON CONFLICT DO NOTHING` and marks a duplicate as synced with `neon_sync_error`; any non-null error requires explicit order/payment conflict reconciliation.
+- Added `docs/AIVEN-FAILOVER-FAILBACK-RUNBOOK.md` with a ten-step operational procedure, queue preflight, dry-run instructions, sequence-advance plan and recovery safeguards. This is a runbook, not proof of a completed outage simulation.
