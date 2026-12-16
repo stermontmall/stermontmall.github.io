@@ -130,6 +130,7 @@ jobs:
 
       - name: Wait for initial table synchronization
         env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
