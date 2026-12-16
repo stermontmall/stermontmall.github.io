@@ -95,7 +95,9 @@ async function supabaseRequest(path, options = {}) {
 }
 
 function parseCountRange(value) {
-  const total = Number(String(value || "").split("/").pop());
+  const match = String(value || "").match(/\\/(\\d+)$/);
+  if (!match) throw new Error("Supabase did not return an exact row count");
+  const total = Number(match[1]);
   if (!Number.isSafeInteger(total) || total < 0) throw new Error("Supabase did not return an exact row count");
   return total;
 }
