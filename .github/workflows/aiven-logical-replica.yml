@@ -51,7 +51,6 @@ jobs:
       - name: Validate Neon source and isolated target
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-          AIVEN_REPLICA_DATABASE_URL: ${{ env.AIVEN_REPLICA_DATABASE_URL }}
         shell: bash
         run: |
           set -euo pipefail
@@ -138,9 +137,10 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 180); do
-            pending="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "
-              SELECT count(*) FROM pg_subscription_rel WHERE srsubstate <> 'r'")"
-            if [[ "$pending" = "0" ]]; then
+            expected="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_publication_tables WHERE pubname='stermont_aiven_replica_pub'")"
+            total="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel")"
+            pending="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel WHERE srsubstate <> 'r'")"
+            if [[ "$expected" -gt 0 && "$total" = "$expected" && "$pending" = "0" ]]; then
               echo "All subscribed tables report ready."
               break
             fi
