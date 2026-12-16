@@ -16,6 +16,8 @@ on:
       - 'aiven-payment-gateway/**'
       - 'workers/mpesa-till/**'
       - '.github/workflows/aiven-failover.yml'
+  schedule:
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       action:
@@ -66,7 +68,7 @@ jobs:
           npx --yes wrangler@4.56.0 deploy --dry-run --outdir=/tmp/mpesa-till-dry-run --config workers/mpesa-till/wrangler.jsonc
 
   sync:
-    if: github.event_name == 'workflow_dispatch' && inputs.action == 'sync'
+    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'sync') || github.event_name == 'schedule'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 20
