@@ -25,6 +25,7 @@ assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigge
 assert.ok(script.includes("p_pay_code:payMode==='till'?tillCode:'STK_PENDING'"), 'Till checkout must submit the customer M-Pesa transaction code while STK checkout creates an unpaid pending order');
 assert.ok(html.includes('name="payment" value="till"') && html.includes('name="payment" value="stk"'), 'checkout must present exactly the Till and Daraja STK payment choices');
 assert.ok(html.includes('id="phone"') && html.includes('id="till-code"'), 'checkout must collect the customer phone number and, for Till, the M-Pesa transaction code');
+assert.ok(html.includes('M-Pesa phone number'), 'the phone field must be clearly labelled for the STK payment prompt');
 assert.ok(script.includes("if(pendingOrder.paymentMode==='till')") && script.includes("finishOrder(pendingOrder.ref,false)"), 'Till orders must remain pending verification and must not trigger an STK charge');
 assert.ok(script.includes("finishOrder(orderRef,true)"), 'Daraja orders must only complete as paid after verified STK status');
 assert.ok(script.includes("STK_API+'/stk-push'"), 'checkout must request a Daraja STK prompt');
