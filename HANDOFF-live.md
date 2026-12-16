@@ -1,3 +1,10 @@
+## 2026-12-16 — Prisma third-tier storefront reads wired (pending deployment)
+
+- Updated source `mobile-shell/app.js`: read fallback order is now Neon → Supabase → Prisma gateway for both single-request reads and the paginated full catalogue. The Prisma source marker is set only after a successful response. Existing Neon/Supabase behaviour is retained.
+- Gateway deployment now performs a live `/health` check. Catalogue sync runs on merge/push of its source/workflow, every 15 minutes, repository dispatch and manual execution.
+- Worker URL configured in the storefront source: `https://stermont-prisma-gateway.stermontarcade.workers.dev/rest/v1/`. This is not live until the deployment and initial catalogue-sync workflows pass.
+- No checkout/order/payment/admin writes are routed to Prisma. Existing Neon → Supabase write fallback remains unchanged. No generated pages or product-pages workflow changed.
+
 ## 2026-12-16 — Hyperdrive deployment automation added
 
 - Added `prisma-gateway/scripts/deploy-worker.mjs` and `.github/workflows/prisma-gateway-deploy.yml`. On merge to main, CI reads the protected Prisma standby URL and Cloudflare API token, creates the named Hyperdrive if absent, writes its generated ID only into an ephemeral CI Wrangler config, and deploys the Worker.
