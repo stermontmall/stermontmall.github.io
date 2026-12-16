@@ -13,7 +13,7 @@ const TABLES = [
   { table: "products", key: ["id"], watermark: "updated_at" },
   { table: "product_variants", key: ["id"], watermark: "updated_at" },
   { table: "orders", key: ["ref"], watermark: "updated_at", protectOutbox: true },
-  { table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true },
+  { table: "order_events", key: ["id"], watermark: "created_at", appendOnly: true, overrideIdentity: true },
   { table: "mpesa_stk_requests", key: ["checkout_request_id"], watermark: "updated_at", protectOutbox: true }
 ];
 
@@ -135,7 +135,7 @@ async function upsertBatch(client, spec, rows, jsonbColumns) {
       }
       conflict = "ON CONFLICT (" + key + ") DO UPDATE SET " + set + where;
     }
-    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ") VALUES " +
+    const sql = "INSERT INTO public." + quoteIdent(spec.table) + " AS target (" + names.join(",") + ")" + (spec.overrideIdentity ? " OVERRIDING SYSTEM VALUE" : "") + " VALUES " +
       tuples.join(",") + " " + conflict;
     await client.query("BEGIN");
     try {
@@ -249,7 +249,7 @@ async function main() {
       if (latest) await saveWatermark(client, spec.table, latest.toISOString());
       summary.tables[spec.table] = { fetched: rows.length, insertedOrUpdated: changed, watermark: latest?.toISOString() || watermark };
     }
-    await client.query("SELECT setval('public.order_events_id_seq',COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
+    await client.query("SELECT setval(pg_get_serial_sequence('public.order_events','id'),COALESCE((SELECT max(id) FROM public.order_events),0)+1,false)");
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
       ["supabase_to_aiven_failover", JSON.stringify(summary)]);
     process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
