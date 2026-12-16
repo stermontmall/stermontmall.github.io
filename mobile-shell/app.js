@@ -566,16 +566,6 @@ function showTab(tab) {
 function goTab(tab) {
   closeAllThen(() => {
     const cur = store.get().tab;
-    if (tab === 'home') {
-      // Home always returns to the storefront landing view, not a previous category or search.
-      store.set({ q: '', chip: 'all', sub: '', filters: { sort: 'rec', min: 0, max: 0, disc: false } });
-      const search = $('#search'); if (search) search.value = '';
-      history.replaceState({ tab: 'home', stack: [] }, '', '/');
-      showTab('home');
-      refreshGrid();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
     if (tab === cur) return window.scrollTo({ top: 0, behavior: 'smooth' });
     const st = { tab, stack: [] };
     // leaving Home adds one history entry so Back returns to Home; other tab hops replace
