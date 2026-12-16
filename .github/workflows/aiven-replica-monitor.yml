@@ -1,0 +1,79 @@
+name: Monitor Aiven logical replica
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aiven-logical-replica-monitor
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Check Neon slot, Aiven subscription, disk and exclusions
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEON_DATABASE_URL"
+          test -n "$AIVEN_DATABASE_URL"
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit
+          neon = urlsplit(os.environ["NEON_DATABASE_URL"])
+          host = (neon.hostname or "").lower()
+          if not host or "-pooler." in host or host.endswith("-pooler"):
+              raise SystemExit("FAIL: NEON_DATABASE_URL must use the direct Neon endpoint.")
+          aiven = urlsplit(os.environ["AIVEN_DATABASE_URL"])
+          if aiven.scheme not in ("postgres", "postgresql") or aiven.path.strip("/") != "defaultdb":
+              raise SystemExit("FAIL: AIVEN_DATABASE_URL must identify defaultdb; replica URL is derived safely.")
+          target = urlunsplit((aiven.scheme, aiven.netloc, "/stermont_replica", aiven.query, aiven.fragment))
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              env.write("AIVEN_REPLICA_DATABASE_URL=" + target + "\n")
+          print("PASS: Neon direct endpoint hostname and Aiven target configuration validated without exposing credentials.")
+          PY
+
+          slot="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT active::text || '|' || COALESCE(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)::bigint, -1)::text FROM pg_replication_slots WHERE slot_name='stermont_aiven_replica_slot'")"
+          IFS='|' read -r active wal_bytes <<< "$slot"
+          test "$active" = "true"
+          if (( wal_bytes < 0 )); then echo "FAIL: slot restart_lsn is NULL" >&2; exit 1; fi
+          if (( wal_bytes >= 536870912 )); then echo "CRITICAL: retained WAL is at least 512 MiB ($wal_bytes bytes)" >&2; exit 1; fi
+          if (( wal_bytes >= 268435456 )); then echo "WARNING: retained WAL is at least 256 MiB ($wal_bytes bytes)" >&2; fi
+          echo "PASS: Neon logical slot active; retained WAL bytes=$wal_bytes"
+
+          test "$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT current_database()')" = "stermont_replica"
+          subscription="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT subenabled::text FROM pg_subscription WHERE subname='stermont_neon_to_aiven'")"
+          test "$subscription" = "true"
+          readiness="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*)::text || '|' || count(*) FILTER (WHERE srsubstate='r')::text FROM pg_subscription_rel")"
+          IFS='|' read -r total ready <<< "$readiness"
+          test "$total" = "40"
+          test "$ready" = "40"
+          worker="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_stat_subscription WHERE subname='stermont_neon_to_aiven' AND pid IS NOT NULL AND latest_end_lsn IS NOT NULL")"
+          test "$worker" = "1"
+          echo "PASS: Aiven subscription enabled; 40/40 relations ready; apply worker has a PID and latest_end_lsn."
+
+          replica_bytes="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT pg_database_size(current_database())')"
+          default_bytes="$(psql "$AIVEN_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc 'SELECT pg_database_size(current_database())')"
+          combined=$((replica_bytes + default_bytes))
+          echo "Aiven defaultdb bytes=$default_bytes; stermont_replica bytes=$replica_bytes; combined bytes=$combined"
+          if (( combined >= 943718400 )); then echo "CRITICAL: combined Aiven database size is at least 900 MiB" >&2; exit 1; fi
+          if (( combined >= 838860800 )); then echo "WARNING: combined Aiven database size is at least 800 MiB" >&2; fi
+
+          backups="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_tables WHERE schemaname='public' AND tablename IN ('product_phone_repair_backup','product_variant_repair_backup_20261211','publishing_rules_phone_repair_backup_20261211')")"
+          test "$backups" = "0"
+          echo "PASS: no excluded repair-backup definitions exist in stermont_replica."
