@@ -58,11 +58,10 @@ jobs:
           test "$target_exists" = "f"
 
           cleanup() {
-            set +e
-            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER PUBLICATION stermont_aiven_replica_pub DROP TABLE public.$probe" >/dev/null 2>&1
-            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER SUBSCRIPTION stermont_neon_to_aiven REFRESH PUBLICATION WITH (copy_data = false)" >/dev/null 2>&1
-            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1
-            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1
+            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER PUBLICATION stermont_aiven_replica_pub DROP TABLE public.$probe" >/dev/null 2>&1 || true
+            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "ALTER SUBSCRIPTION stermont_neon_to_aiven REFRESH PUBLICATION WITH (copy_data = false)" >/dev/null 2>&1 || true
+            psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1 || true
+            psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -c "DROP TABLE IF EXISTS public.$probe" >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
 
@@ -107,4 +106,14 @@ jobs:
           done
           echo "SOURCE DELETE remaining rows: $(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$probe")"
           echo "AIVEN DELETE remaining rows: $(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM public.$probe")"
-          echo "PASS: INSERT, UPDATE and DELETE replicated; EXIT trap removes probe table and publication membership."
+          cleanup
+          trap - EXIT
+          source_artifacts="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='$probe'")"
+          target_artifacts="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='$probe'")"
+          pub_artifacts="$(psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_publication_tables WHERE pubname='stermont_aiven_replica_pub' AND tablename='$probe'")"
+          sub_artifacts="$(psql "$AIVEN_REPLICA_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM pg_subscription_rel r JOIN pg_class c ON c.oid=r.srrelid WHERE c.relname='$probe'")"
+          test "$source_artifacts" = "0"
+          test "$target_artifacts" = "0"
+          test "$pub_artifacts" = "0"
+          test "$sub_artifacts" = "0"
+          echo "PASS: INSERT, UPDATE and DELETE replicated; source, destination, publication and subscription probe artifacts are all zero."
