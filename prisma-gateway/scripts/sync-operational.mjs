@@ -26,10 +26,66 @@ const TABLES = {
   order_events: {
     columns: ["id","order_id","order_ref","stage","note","public_visible","actor_email","created_at"],
     key: ["id"], order: "created_at,id"
+  },
+  sales: {
+    columns: ["id","order_ref","product_id","product_code","product_name","qty","unit_price","line_total","sold_at"],
+    key: ["id"], order: "id", identityAlways: true
+  },
+  stock_restocks: {
+    columns: ["id","product_id","qty","supplier","created_at","created_by","restocked_on","unit_cost"],
+    key: ["id"], order: "id", identityAlways: true
+  },
+  loss_logs: {
+    columns: ["id","product_id","reason","qty","note","created_at","created_by"],
+    key: ["id"], order: "id", identityAlways: true
+  },
+  expenses: {
+    columns: ["id","spent_on","category","amount","note","created_by","created_at"],
+    key: ["id"], order: "id", identityAlways: true
+  },
+  payment_settings: {
+    columns: ["key","value"],
+    key: ["key"], order: "key"
+  },
+  mpesa_payments: {
+    columns: ["id","created_at","updated_at","order_ref","phone","amount","checkout_request_id","merchant_request_id","status","result_code","result_desc","mpesa_receipt","paid_amount","paid_at","raw"],
+    key: ["id"], order: "created_at,id"
+  },
+  mpesa_c2b_payments: {
+    columns: ["id","created_at","trans_id","trans_time","amount","bill_ref","msisdn","payer_name","short_code","env"],
+    key: ["id"], order: "created_at,id", identityAlways: true
+  },
+  order_notifications: {
+    columns: ["id","order_id","order_ref","status","recipient_type","recipient_email","seller_id","success","error","sent_at"],
+    key: ["id"], order: "sent_at,id"
+  },
+  admin_profiles: {
+    columns: ["user_id","email","role","active","created_at","updated_at"],
+    key: ["user_id"], order: "user_id"
+  },
+  admin_audit_log: {
+    columns: ["id","actor_email","action","entity_type","entity_id","details","created_at"],
+    key: ["id"], order: "id"
+  },
+  client_quotations: {
+    columns: ["id","ref","created_at","updated_at","created_by","status","client_name","client_company","client_phone","client_email","client_pin","client_address","items","discount_type","discount_value","vat_rate","vat_inclusive","delivery_fee","deposit_percent","valid_days","valid_until","payment_terms","delivery_terms","notes","terms","subtotal","discount_amount","vat_amount","total","sent_at","accepted_at","anonymous"],
+    key: ["id"], order: "created_at,id"
+  },
+  service_quotes: {
+    columns: ["id","ref","created_at","user_id","service_id","service_name","customer_name","phone","email","county","location","property_type","preferred_date","preferred_slot","details","status","quote_amount","staff_notes","handled_by","handled_at"],
+    key: ["id"], order: "created_at,id"
+  },
+  messages: {
+    columns: ["id","name","phone","email","body","reply","replied_by","replied_at","status","created_at"],
+    key: ["id"], order: "created_at,id", identityAlways: true
+  },
+  reviews: {
+    columns: ["id","user_id","order_ref","product_name","rating","body","reviewer","status","created_at"],
+    key: ["id"], order: "created_at,id"
   }
 };
 
-const JSON_COLUMNS = { orders: new Set(["items"]) };
+const JSON_COLUMNS = { orders: new Set(["items"]), admin_audit_log: new Set(["details"]), client_quotations: new Set(["items"]), mpesa_payments: new Set(["raw"]) };
 
 function stable(value) {
   if (value instanceof Date) return value.toISOString();
@@ -81,7 +137,7 @@ async function upsertRows(client, table, rows, spec) {
     const action = mutable.length
       ? "DO UPDATE SET " + mutable.map(column => column + "=EXCLUDED." + column).join(", ")
       : "DO NOTHING";
-    const identityOverride = table === "order_events" ? " OVERRIDING SYSTEM VALUE" : "";
+    const identityOverride = table === "order_events" || spec.identityAlways ? " OVERRIDING SYSTEM VALUE" : "";
     await client.query("INSERT INTO public." + table + " (" + columns.join(",") + ")" + identityOverride + " VALUES " +
       tuples.join(",") + " ON CONFLICT (" + conflict + ") " + action, values);
   }
@@ -125,7 +181,9 @@ async function main() {
     await target.query("BEGIN");
     try {
       const triggerTables = ["orders","vouchers"];
-      await target.query("LOCK TABLE public.sellers,public.product_variants,public.delivery_fees,public.vouchers,public.orders,public.order_events,public.prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE");
+      const syncLock = await target.query("SELECT pg_try_advisory_xact_lock(hashtext($1)) AS locked", ["stermont:prisma:operational-sync"]);
+      if (!syncLock.rows[0]?.locked) throw new Error("another operational sync is already running");
+      await target.query("LOCK TABLE " + Object.keys(TABLES).map(table => "public." + table).concat(["public.prisma_failover_outbox"]).join(",") + " IN SHARE ROW EXCLUSIVE MODE");
       const pending = (await target.query("SELECT order_ref,payload FROM public.prisma_failover_outbox WHERE reconciled_at IS NULL ORDER BY id")).rows;
       const pendingRefs = new Set(pending.map(row => row.order_ref));
       const pendingVouchers = new Set(pending.map(row => row.payload?.voucher_code).filter(Boolean));
@@ -148,6 +206,12 @@ async function main() {
       await upsertRows(target, "vouchers", rows.vouchers, TABLES.vouchers);
       await upsertRows(target, "orders", rows.orders, TABLES.orders);
       await upsertRows(target, "order_events", rows.order_events, TABLES.order_events);
+      for (const table of ["sales","stock_restocks","loss_logs","expenses","payment_settings","mpesa_payments","mpesa_c2b_payments","order_notifications","admin_profiles","admin_audit_log","client_quotations","service_quotes","messages","reviews"]) {
+        await upsertRows(target, table, rows[table], TABLES[table]);
+      }
+      for (const table of ["order_events","sales","stock_restocks","loss_logs","expenses","mpesa_c2b_payments","admin_audit_log","messages","reviews"]) {
+        await target.query("SELECT setval(pg_get_serial_sequence('public." + table + "','id'),COALESCE(max(id),1),count(*)>0) FROM public." + table);
+      }
 
       const sellerIds = sourceRows.sellers.map(row => row.id);
       const counties = sourceRows.delivery_fees.map(row => row.county);
@@ -168,8 +232,8 @@ async function main() {
       );
       if (triggerCheck.rows[0].count !== 0) throw new Error("One or more operational user triggers remain disabled");
 
-      const keyColumn = { sellers:"id", product_variants:"id", delivery_fees:"county", vouchers:"id", orders:"ref", order_events:"id" };
-      const keyType = { sellers:"uuid[]", product_variants:"uuid[]", delivery_fees:"text[]", vouchers:"uuid[]", orders:"text[]", order_events:"bigint[]" };
+      const keyColumn = Object.fromEntries(Object.entries(TABLES).map(([table,spec]) => [table,spec.key[0]]));
+      const keyType = { sellers:"uuid[]", product_variants:"uuid[]", delivery_fees:"text[]", vouchers:"uuid[]", orders:"text[]", order_events:"bigint[]", sales:"bigint[]", stock_restocks:"bigint[]", loss_logs:"bigint[]", expenses:"bigint[]", payment_settings:"text[]", mpesa_payments:"uuid[]", mpesa_c2b_payments:"bigint[]", order_notifications:"uuid[]", admin_profiles:"text[]", admin_audit_log:"bigint[]", client_quotations:"uuid[]", service_quotes:"uuid[]", messages:"bigint[]", reviews:"bigint[]" };
       const verified = {};
       for (const [table, spec] of Object.entries(TABLES)) {
         const keys = rows[table].map(row => row[keyColumn[table]]);

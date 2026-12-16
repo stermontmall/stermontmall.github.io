@@ -17,11 +17,21 @@ assert.match(worker, /await client\.query\("COMMIT"\)/, "order and outbox must c
 assert.match(worker, /await client\.query\("ROLLBACK"\)/, "outbox failure must roll back the order");
 
 assert.match(sync, /assertCheckoutFunctions/ , "Prisma must have matching checkout and tracking routines before failover");
+for (const table of ["sales","stock_restocks","loss_logs","expenses","payment_settings","mpesa_payments","mpesa_c2b_payments","order_notifications","admin_profiles","admin_audit_log","client_quotations","service_quotes","messages","reviews"]) {
+  assert.match(sync, new RegExp("\\b" + table + ": \\{"), "operational sync must include " + table);
+}
+assert.match(sync, /spec\.identityAlways \? " OVERRIDING SYSTEM VALUE"/, "identity-always records must preserve source IDs during replication");
+assert.match(sync, /setval\(pg_get_serial_sequence/, "replicated identity/serial values must advance target sequences");
+assert.match(sync, /admin_audit_log: new Set\(\["details"\]\)/, "admin audit JSON must be serialized as JSONB");
+assert.match(sync, /client_quotations: new Set\(\["items"\]\)/, "quotation items JSON must be serialized as JSONB");
+assert.match(sync, /mpesa_payments: new Set\(\["raw"\]\)/, "M-Pesa raw callback JSON must be serialized as JSONB");
 assert.match(sync, /JSON.stringify\(row\[column\]\)/, "JSONB arrays such as orders.items must be encoded as JSON, not PostgreSQL array literals");
 assert.match(sync, /CREATE TABLE IF NOT EXISTS public\.prisma_failover_outbox/, "operational sync must provision the outbox table");
 assert.match(sync, /OVERRIDING SYSTEM VALUE/, "identity-always order-event IDs must be imported explicitly");
 assert.match(sync, /SHARE ROW EXCLUSIVE MODE/, "sync must serialize against concurrent checkout writes");
-assert.match(sync, /prisma_failover_outbox IN SHARE ROW EXCLUSIVE MODE/, "sync must lock the outbox before reading pending orders");
+assert.match(sync, /pg_try_advisory_xact_lock/, "operational sync must use a transaction-scoped advisory lock");
+assert.match(sync, /another operational sync is already running/, "operational sync must fail closed when its advisory lock is held");
+assert.match(sync, /\.concat\(\["public\.prisma_failover_outbox"\]\)/, "dynamic table lock must include the outbox before reading pending orders");
 assert.match(sync, /orders: sourceRows\.orders\.filter\(row => !pendingRefs\.has\(row\.ref\)\)/, "Neon refresh must not overwrite pending Prisma orders");
 assert.match(sync, /vouchers: sourceRows\.vouchers\.filter\(row => !pendingVouchers\.has\(row\.code\)\)/, "Neon refresh must not overwrite voucher usage for pending Prisma orders");
 
