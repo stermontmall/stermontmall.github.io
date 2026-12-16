@@ -25,25 +25,33 @@
 const API='https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
 const AUTH='https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
 const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
+const PRISMA_API='https://stermont-prisma-gateway.stermontarcade.workers.dev/';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1d3Vmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 let tok='',tokExp=0;
 function timedFetch(url,options={},timeoutMs=10000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);return fetch(url,{...options,signal:controller.signal}).finally(()=>clearTimeout(timer))}
 async function token(){if(tok&&Date.now()<tokExp-30000)return tok;const r=await timedFetch(AUTH+'/token/anonymous',{credentials:'include'},10000);if(!r.ok)throw new Error('Neon Auth HTTP '+r.status);const j=await r.json().catch(()=>null);if(!j||typeof j.token!=='string'||!j.token)throw new Error('Neon Auth returned no anonymous token');tok=j.token;const e=Number(j.expires_at);tokExp=e?(e<1e12?e*1000:e):Date.now()+300000;return tok}
 const $=id=>document.getElementById(id);
 async function trackFromSupabase(ref,phone){const r=await timedFetch(SUPABASE_API+'rpc/track_order',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ref:ref,p_phone:phone})},12000);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'Supabase tracking HTTP '+r.status);return d}
+async function trackFromPrisma(ref,phone){const r=await timedFetch(PRISMA_API+'rpc/track_order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_ref:ref,p_phone:phone})},12000);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'Prisma tracking HTTP '+r.status);return d}
 async function lookupOrder(ref,phone){
- let neonError=null;
+ let successes=0,failures=[];
  try{
   const jwt=await token();
   const r=await timedFetch(API+'rpc/track_order',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+jwt},body:JSON.stringify({p_ref:ref,p_phone:phone})},12000);
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.message||'Neon tracking HTTP '+r.status);
-  if(d&&d.ok&&d.found)return d;
- }catch(error){neonError=error;console.warn('Neon order tracking unavailable; trying Supabase.',error)}
- const backup=await trackFromSupabase(ref,phone);
- if(backup&&backup.ok&&backup.found)return backup;
- if(neonError&&(!backup||!backup.ok))throw new Error('Order tracking is temporarily unavailable from both databases. Please try again shortly.');
- throw new Error((backup&&backup.reason)||'We could not find an order with those details.');
+  successes++;if(d&&d.ok&&d.found){window.STM_ORDER_DATA_SOURCE='neon';return d}
+ }catch(error){failures.push(error);console.warn('Neon order tracking unavailable; trying Supabase.',error)}
+ try{
+  const backup=await trackFromSupabase(ref,phone);
+  successes++;if(backup&&backup.ok&&backup.found){window.STM_ORDER_DATA_SOURCE='supabase';return backup}
+ }catch(error){failures.push(error);console.warn('Supabase order tracking unavailable; trying Prisma.',error)}
+ try{
+  const standby=await trackFromPrisma(ref,phone);
+  successes++;if(standby&&standby.ok&&standby.found){window.STM_ORDER_DATA_SOURCE='prisma';return standby}
+ }catch(error){failures.push(error);console.warn('Prisma order tracking unavailable.',error)}
+ if(successes<3)throw new Error('Order tracking is temporarily unavailable from one or more databases. Please try again shortly.');
+ throw new Error('We could not find an order with those details.');
 }const params=new URLSearchParams(location.search);$('ref').value=params.get('ref')||'';
 function lines(rows){return rows.map(([k,v])=>{const el=document.createElement('div');el.className='line';const a=document.createElement('span'),z=document.createElement('b');a.textContent=k;z.textContent=v;el.append(a,z);return el})}
 function labels(pick){return{pending:'Awaiting payment verification',confirmed:'Order confirmed',packed:pick?'Ready for collection':'Packed',dispatched:'Out for delivery',delivered:pick?'Collected':'Delivered',declined:'Payment not verified'}}
