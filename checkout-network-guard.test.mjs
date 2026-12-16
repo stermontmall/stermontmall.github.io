@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import mpesaWorker from './workers/mpesa-till/worker.js';
 
 const html = readFileSync('checkout.html', 'utf8');
 const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
@@ -80,4 +81,35 @@ assert.ok(syncScript.includes("Range-Unit': 'items'"), 'order UUID mapping must 
 const eventMigration = readFileSync('supabase/migrations/2026-12-14-order-event-mirror.sql', 'utf8');
 assert.ok(eventMigration.includes('UNIQUE INDEX IF NOT EXISTS order_events_mirror_unique'), 'Supabase order-event mirror must have an idempotency key');
 
-console.log('OK: STK checkout creates orders in Supabase, uses Daraja push/status polling, and preserves bounded delivery-fee failover and tracking.');
+const corsEnv = { ALLOWED_ORIGIN: 'https://stermontarcade.co.ke', CALLBACK_SECRET: 'test-secret' };
+async function workerRequest(path, method = 'GET', origin = 'https://stermontarcade.co.ke', extra = {}) {
+  return mpesaWorker.fetch(new Request('https://mpesa-till.stermontarcade.workers.dev' + path, {
+    method,
+    headers: { Origin: origin, ...extra }
+  }), corsEnv);
+}
+const preflight = await workerRequest('/stk-push', 'OPTIONS', 'https://stermontarcade.co.ke', {
+  'Access-Control-Request-Method': 'POST',
+  'Access-Control-Request-Headers': 'content-type,authorization'
+});
+assert.equal(preflight.status, 204, 'allowed STK preflight must succeed');
+assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'https://stermontarcade.co.ke');
+assert.equal(preflight.headers.get('Access-Control-Allow-Methods'), 'GET, POST, OPTIONS');
+assert.equal(preflight.headers.get('Access-Control-Allow-Headers'), 'Content-Type, Authorization');
+const wwwPreflight = await workerRequest('/stk-push', 'OPTIONS', 'https://www.stermontarcade.co.ke');
+assert.equal(wwwPreflight.status, 204, 'www storefront origin must be allowed');
+for (const [path, method, expected] of [
+  ['/status', 'GET', 400],
+  ['/callback?secret=wrong', 'POST', 403],
+  ['/not-a-route', 'GET', 404],
+  ['/stk-push', 'POST', 503]
+]) {
+  const response = await workerRequest(path, method);
+  assert.equal(response.status, expected, path + ' must preserve its real HTTP status');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://stermontarcade.co.ke', path + ' error response must retain CORS');
+}
+const denied = await workerRequest('/status', 'GET', 'https://attacker.example');
+assert.equal(denied.status, 403, 'unapproved origins must be rejected');
+assert.equal(denied.headers.get('Access-Control-Allow-Origin'), null, 'unapproved origins must not receive CORS permission');
+
+console.log('OK: STK checkout creates orders in Supabase, uses Daraja push/status polling, preserves bounded failover, and returns CORS on allowed-origin errors.');
