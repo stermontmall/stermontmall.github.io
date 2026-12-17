@@ -8,16 +8,16 @@ CRITICAL EXECUTION MANDATE (NO STOPPING / NO QUESTIONS):
 
 1. SOURCE OF TRUTH
 - Neon project: "restless-shape-79120240" | Database: "stermont" | Schema: "public" | Table: "public.products"
-- Never use Supabase to publish products.
+- Supabase project "stermont-fallback" (wuuufrmsngawrmgxzlfm), table public.products, is also a valid publishing target when the owner asks to publish on Supabase or when Neon is unreachable or over quota. The ENTIRE Version 8 workflow applies there too: see section 18.
 
 2. AUTONOMOUS PRODUCT DISCOVERY (TARGET: 30-40 PRODUCTS PER RUN)
 - Discover top-selling, in-stock products in the requested category from established Kenyan websites ranking on Google Kenya: Agropests, AgriGuard Agrovet, ProCapital, Jumia Kenya, Kilimall, Cheap Deals, Mkulima Young, and major Kenyan agrovet/hardware distributors.
-- One pack size = one separate product record.
+- One product = one listing with ALL its pack sizes (section 19). Each pack size is a row of that listing, never a separate unrelated product.
 - Save commercial demand evidence in attributes.demand_note.
 
 3. FAST DUPLICATE CHECK
 - Check Neon public.products, GitHub sitemap-products.xml, and GitHub product-names.json.
-- Skip exact duplicates or identical pack sizes; never delete existing records.
+- Skip exact duplicates or identical pack sizes; never delete existing records. If the product already exists, add only its missing pack sizes to the same listing (section 19).
 
 4. VERIFIED COST, COMPETITIVE CHECK & OWNER PRICING STRATEGY
 - Find the lowest verified, current, in-stock Kenyan supplier/distributor acquisition cost for the exact brand and pack size. Record baseline_cost (COGS), source_url, source_website and date_researched. Do not confuse competitor retail selling price with our COGS.
@@ -48,7 +48,7 @@ CRITICAL EXECUTION MANDATE (NO STOPPING / NO QUESTIONS):
 
 5. VERSION 8 IMAGEKIT PHOTO PIPELINE
 - All web image formats (JPG, JPEG, PNG, WebP, AVIF) are accepted and auto-converted to .jpg by our GitHub sharp uploader; however, any source URL blocked by anti-bot protection (returning HTML instead of an image) is rejected and must immediately be replaced with an alternate working product image URL.
-- Source genuine, clear product photos matching the exact brand, product, and pack size from reliable manufacturers, distributors, or trusted Kenyan e-commerce sites (Jumia, Kilimall, Agropests, AgriGuard, ProCapital, etc.).
+- One photo of any genuine pack size of the exact brand, product and formulation represents every pack of the listing (section 19). Source genuine, clear product photos from reliable manufacturers, distributors, or trusted Kenyan e-commerce sites (Jumia, Kilimall, Agropests, AgriGuard, ProCapital, etc.).
 - Accept genuine JPG, JPEG, PNG, WebP and AVIF source images. Non-JPEG source URLs are allowed; do not reject a source merely because its URL extension or source format is not .jpg. The uploader validates source dimensions and ensures the normalized JPEG output is at least 200 x 200 pixels.
 - AUTOMATIC MIME VALIDATION + JPEG NORMALIZATION: The GitHub Action .github/workflows/upload-product-photos.yml installs sharp and runs scripts/upload-product-photos-to-imagekit.mjs. The uploader downloads each candidate with a browser User-Agent and Accept: image/*, checks the HTTP response and image/* Content-Type (rejecting text/html and other non-image responses), decodes/validates the actual image bytes with sharp, and converts every supported valid raster source (JPG, JPEG, PNG, WebP, AVIF) to a standard .jpg JPEG binary before uploading to ImageKit. It verifies the uploaded ImageKit browser_url returns HTTP 200 and image/jpeg. Never reject a valid image only because the source is not JPEG; never manually convert files. If a source is blocked, returns HTML, is corrupt, or fails the minimum image checks, automatically try another image candidate/vendor URL.
 - This conversion is automatic in the GitHub uploader; operators must not perform manual format conversion.
@@ -154,6 +154,27 @@ This is a non-blocking presentation and indexing layer. It MUST NOT restrict dis
 
 17. AUTOMATIC FAILOVER AND SNAPSHOT SYNC AFTER PUBLISHING (2026-12-15)
 - The catalog-changed event sent in step 13 now also starts two more GitHub workflows, so no extra command is needed: "Sync Neon catalogue to Supabase failover" copies the catalogue to the Supabase fallback database (stermont-fallback), so the shop keeps working if Neon is down or over quota; "Refresh catalog snapshot" rebuilds catalog-snapshot.json, which the shop loads first.
-- The copy is one way, from Neon to Supabase. Section 1 still applies: never use Supabase to publish products.
+- The copy is one way, from Neon to Supabase. Section 18 explains how to publish on Supabase directly when the owner asks.
 - After sending the event, wait for both runs, confirm they succeeded, and add one line for each to the final report with the run link. If a run fails or does not start, do not stop the batch or hold activation: say so in the report and start it by hand with gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/supabase-failover-sync.yml/dispatches -f ref=main (or catalog-snapshot.yml in place of supabase-failover-sync.yml).
 - Price or stock edits made outside this workflow, for example in the admin app, do not send catalog-changed. After large edits, start the same two workflows by hand.
+
+
+18. PUBLISHING ON SUPABASE (VERSION 8 — 2026-12-17)
+- When the owner asks to publish on Supabase, or Neon is unreachable or over quota, apply every step of this Version 8 workflow to Supabase project "stermont-fallback" (wuuufrmsngawrmgxzlfm), table public.products, exactly as it applies to Neon: discovery, duplicate check (Supabase products, sitemap-products.xml, product-names.json), verified COGS, competitive check, owner pricing rules (section 4), ImageKit photo queue (sections 5 and 12), SEO and content standard (sections 6, 14, 15, 16), category mapping (section 7), regulatory screening (section 8), live publication, post-publish audit and instant indexing (section 13).
+- Supabase has NO triggers on public.products. Set slug, name, category_id, description, price (owner pricing rule), cost (baseline COGS), unit, SEO fields, keywords, alt_text and attributes explicitly in the INSERT. Do not rely on trigger-generated values.
+- Insert with stock = 1000 and active = false, then in a separate UPDATE set active = true, low_at = 50 for exactly the inserted IDs. Then re-read and verify active=true, stock=1000, low_at=50, non-empty images (verified ImageKit browser_url), and the saved price against the owner pricing band. Do not change cost or stock while pricing.
+- Leave product_code NULL on Supabase-only publishes unless the owner gives one; never invent a code, because Neon assigns permanent codes and a clash would break the sync.
+- Write one admin_audit_log entry per published product in Supabase, with the actor, the product id and details noting target=supabase.
+- After publishing, send the catalog-changed event (section 13) and wait for the build, failover sync and snapshot runs (section 17). The Neon to Supabase sync is one way and may overwrite Supabase-only products, so when Neon is available again, copy each Supabase-only product into Neon and verify it there. Say so in the final report.
+- Final report: Product | Product code | Baseline cost | Selling price | Live ImageKit URL | Target (Supabase or Neon) | Status, plus summary counts and the indexing, failover and snapshot run links.
+
+
+19. ALL PACK SIZES IN ONE PRODUCT (VERSION 8 — 2026-12-17)
+- This section applies to Neon, Supabase and any other database used for publishing. It overrides any earlier line about one pack size per product or a photo per pack size.
+- For every product, search Google (and Kenyan supplier, distributor and manufacturer pages) for ALL pack sizes of the exact brand and formulation that are available. A request that names one size (for example 50 ml) still means every available size (for example 50 ml up to 1 litre). Record the source URL for each size in attributes.
+- Publish all sizes as ONE product: every pack row has the same base name, the same category, the same description and the same variant_group (a unique value for this product only), with its own variant_label and unit (for example "50 ml", "1 litre"). No two rows of a group may have the same size. Never put different brands, formulations or strengths in one group.
+- The shop shows the group as one product with a pack-size selector. The description lists every available pack size.
+- Price, COGS, SKU facts, meta title and meta description stay correct for each size. Apply the section 4 pricing rule to each pack from its own verified COGS. Never estimate one size's cost from another.
+- If a size exists but no verified cost can be found after trying other suppliers, do not invent one and do not publish that row: list the size in attributes.unpriced_pack_sizes and in the final report.
+- Photo: queue ONE photo per product, using any genuine pack size, and store the same verified ImageKit browser_url on every pack row. alt_text names the product without claiming a specific size.
+- Final report: one line per product showing all pack sizes, each with its price, and any size left unpublished and why.

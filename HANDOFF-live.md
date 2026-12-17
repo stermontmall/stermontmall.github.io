@@ -1,3 +1,10 @@
+## 2026-12-17 (Africa/Nairobi) — Version 8 section 19: all pack sizes in one product
+
+- Done: PUBLISHING_RULES.md and Supabase `publishing_rules.publish_products` hold sections 18 and 19 (branch `wip-v8-all-pack-sizes`). Supabase backup: `archive.publishing_rules_v8_backup_20261217`. The Neon to Supabase sync now keeps a newer Supabase rule.
+- Blocked: Neon returns HTTP 402 (quota exceeded), so the live Neon rule (and Aiven, which replicates Neon) is NOT updated.
+- Next, when Neon answers: back up the Neon row to `archive.publishing_rules_v8_backup_20261217`, then set `content` to the text of `PUBLISHING_RULES.md` with `updated_at = now()`.
+- Not changed: generated /p/ pages still exist per pack unless the group is in SINGLE_LISTING_VARIANT_GROUPS (generate-products.mjs); the shop already shows a group as one product.
+
 ## 2026-12-16 — Aiven disaster-recovery audit and hardening (current architecture)
 
 **Current architecture decision:** Neon is the primary PostgreSQL database; Supabase remains the existing application fallback for its configured Auth, REST, Storage, Edge Functions and checkout/catalogue services; Aiven `stermont_replica` is a tertiary logical-replication standby. retired third-party database is excluded from the active target architecture. Older historical notes below that describe retired third-party database are retained as history only and do not authorize adding retired third-party database to the current implementation.

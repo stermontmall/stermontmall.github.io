@@ -121,6 +121,14 @@ async function pendingFailoverActionKeys() {
   return pending;
 }
 
+// A rule edited on Supabase while Neon was unavailable must not be replaced by Neon's older copy.
+async function newerRules(rows) {
+  const response = await fetch(supabaseUrl + '/rest/v1/publishing_rules?select=key,updated_at', { headers });
+  if (!response.ok) throw new Error('Could not read Supabase publishing rules HTTP ' + response.status);
+  const current = new Map((await response.json()).map(r => [r.key, Date.parse(r.updated_at)]));
+  return rows.filter(r => !current.has(r.key) || new Date(r.updated_at).getTime() > current.get(r.key));
+}
+
 await client.connect();
 try {
   // Tiny query (a few hundred bytes): row counts and newest change time for every mirrored table.
@@ -325,7 +333,7 @@ try {
     products: await upsert('products', 'id', products),
     productVariants: await upsert('product_variants', 'product_id,sku', productVariants),
     deliveryFees: await upsert('delivery_fees', 'county', deliveryFees),
-    publishingRules: await upsert('publishing_rules', 'key', publishingRules),
+    publishingRules: await upsert('publishing_rules', 'key', await newerRules(publishingRules)),
     orders: 0,
     orderEvents: 0
   };
