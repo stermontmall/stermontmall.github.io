@@ -1,3 +1,4 @@
+// V8 rebuild requested 2026-12-17: sync corrected Belt 480 SC price, Bayer brand and FAQ copy from Supabase; include Bayer in verified brand detection.
 // V8 rebuild requested after activating STM-002896 Baraki 500g and STM-002897 Rodilon Wax Blocks 10kg on 2026-12-15.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002856–STM-002875 on 2026-12-14.
 // V8 catalogue rebuild requested after publishing agrochemical and pest-control batch STM-002836–STM-002855 on 2026-12-14.
@@ -73,7 +74,7 @@ const BRAND = 'Stermont Arcade';
 // Hand-written, model-specific buying guidance. Only add entries after checking the live catalogue description.
 const PRODUCT_CONTENT = existsSync('product-content.json') ? JSON.parse(readFileSync('product-content.json', 'utf8')) : {};
 // Real product brand for Google. Add more brands here any time; if none matches, the store name is used.
-const BRANDS = ['Alagzi', 'Kungu Nil', 'Greenlife', 'Zagro', 'Alonze', 'Pentagon', 'Absolute', 'Abasi', 'Hisense', 'Samsung', 'LG', 'Tecno', 'Infinix', 'Itel', 'Oppo', 'Xiaomi', 'Redmi', 'Apple', 'Nokia', 'Sony', 'JBL', 'TCL', 'Syinix', 'Vitron', 'Ramtons', 'Von', 'Mika', 'Nunix', 'Sayona', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'Philips', 'Bruhm', 'Rockstar', 'Snake', 'Fumakilla', 'Moskill', 'Mos-Kill', 'Resolve', 'Vaultex', 'Safety Boy', 'CP'];
+const BRANDS = ['Bayer', 'Alagzi', 'Kungu Nil', 'Greenlife', 'Zagro', 'Alonze', 'Pentagon', 'Absolute', 'Abasi', 'Hisense', 'Samsung', 'LG', 'Tecno', 'Infinix', 'Itel', 'Oppo', 'Xiaomi', 'Redmi', 'Apple', 'Nokia', 'Sony', 'JBL', 'TCL', 'Syinix', 'Vitron', 'Ramtons', 'Von', 'Mika', 'Nunix', 'Sayona', 'HP', 'Dell', 'Lenovo', 'Asus', 'Acer', 'Philips', 'Bruhm', 'Rockstar', 'Snake', 'Fumakilla', 'Moskill', 'Mos-Kill', 'Resolve', 'Vaultex', 'Safety Boy', 'CP'];
 // Product brand must be the verified manufacturer/brand, never the supplier or the retailer. Unknown brands are explicitly unbranded.
 const brandOf = (name, attributes = {}) => { const explicit = String(attributes?.product_brand || '').trim(); if (explicit) return explicit; const n = ` ${String(name).toLowerCase()} `; const hit = BRANDS.filter(b => n.includes(` ${b.toLowerCase()} `)).sort((a, b) => b.length - a.length)[0]; return hit || 'Unbranded'; };
 const RETURNS = { '@type': 'MerchantReturnPolicy', applicableCountry: 'KE', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 2, url: 'https://stermontarcade.co.ke/returns.html' };
