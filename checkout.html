@@ -512,8 +512,8 @@ const customAmount=$('custom-till-amount');
 const customAmountError=$('custom-till-error');
 function validCustomTillAmount(){
  const raw=customAmount.value.trim(),value=Number(raw);
- if(raw===''||!Number.isSafeInteger(value)||value<5){
-  customAmountError.textContent='Enter a whole-number amount of at least KSh 5.';
+ if(raw===''||!Number.isSafeInteger(value)||value<5||value>250000){
+  customAmountError.textContent='Enter a whole-number amount from KSh 5 to KSh 250,000.';
   customAmount.setAttribute('aria-invalid','true');
   return null;
  }
