@@ -273,7 +273,7 @@ export default {
         // Protected, read-only probe: forces the primary-unavailable branch but never creates
         // an order, writes payment state, or calls Daraja. Reuses the existing private Aiven RPC token.
         const expected = String(env.AIVEN_RPC_TOKEN || "");
-        const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+        const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
         if (!expected || supplied.length !== expected.length || supplied !== expected) {
           return json({ error: "Not found" }, 404, origin);
         }
