@@ -216,7 +216,7 @@ test("non-availability Supabase errors do not fail over and cannot trigger dupli
   try {
     const res = await worker.fetch(request("/order", "POST", { p_ref: "STM-INVALID" }), env);
     assert.equal(aivenCalls.length, 0);
-    assert.equal(res.status, 503);
+    assert.equal(res.status, 400);
   } finally { restoreFetch(); }
 });
 
