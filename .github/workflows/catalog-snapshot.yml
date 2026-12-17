@@ -2,7 +2,7 @@
 # The mobile shell falls back to this file when a live database is unavailable, so it must hold the complete current catalogue.
 # Runs once a night (03:40 Nairobi time), right after every product publish (repository_dispatch event catalog-changed, sent by Version 8 step 13), or on demand. It commits only when the data changed, and the script refuses to
 # write a snapshot that has far fewer products than expected (see scripts/refresh-catalog-snapshot.mjs).
-# Uses Supabase first, Neon second, and Aiven as the final read-only fallback.
+# Uses Supabase first and Aiven second as the read-only standby; Neon is not in the active catalogue path.
 name: Refresh catalog snapshot
 
 on:
@@ -32,30 +32,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Install optional Neon fallback driver
-        run: npm install --no-save @neondatabase/serverless
-
-      - name: Probe Neon catalogue (non-blocking while quota is exhausted)
-        env:
-          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-        run: |
-          if [ -z "$NEON_DATABASE_URL" ]; then
-            echo "::warning::NEON_DATABASE_URL is not configured; Neon remains an unverified fallback."
-            exit 0
-          fi
-          node --input-type=module <<'NODE'
-          import { neon } from '@neondatabase/serverless';
-          try {
-            const db = neon(process.env.NEON_DATABASE_URL);
-            const rows = await db`SELECT count(*)::int AS total FROM public.storefront_products WHERE stock > 0`;
-            const belt = await db`SELECT slug, price, stock FROM public.storefront_products WHERE slug = 'belt-480-sc-insecticide-50ml'`;
-            if (Number(rows[0]?.total) < 500 || !belt.length) throw new Error('Neon catalogue is incomplete or Belt 480 SC is missing');
-            console.log('Neon catalogue reachable: ' + rows[0].total + ' in-stock products; Belt 480 SC present.');
-          } catch (error) {
-            console.warn('Neon probe unavailable; continue with Supabase/Aiven failover: ' + error.message);
-          }
-          NODE
-
       - name: Verify Aiven read fallback and Belt listing
         run: |
           url='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/storefront_products?select=slug,price,stock&id=eq.ec2f0f93-39b3-4276-a443-3a28e4003c67'
@@ -65,10 +41,9 @@ jobs:
           echo "$body" | grep -Fq '2300'
           echo "Aiven read gateway is serving Belt 480 SC at KSh 2,300."
 
-      - name: Rebuild catalog-snapshot.json from active provider (Supabase, Neon, then Aiven)
+      - name: Rebuild catalog-snapshot.json from active provider (Supabase, then Aiven)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node scripts/refresh-catalog-snapshot.mjs
       - name: Commit if changed
         run: |
