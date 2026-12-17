@@ -133,7 +133,7 @@ jobs:
           node scripts/sync-supabase-to-aiven.mjs
 
   deploy:
-    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER'
     needs: [validate, sync]
     runs-on: ubuntu-latest
     timeout-minutes: 30
