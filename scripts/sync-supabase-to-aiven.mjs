@@ -10,7 +10,7 @@ const BATCH_SIZE = 50;
 const TABLES = [
   { table: "categories", key: ["id"], watermark: "updated_at" },
   { table: "delivery_fees", key: ["county"], watermark: "updated_at" },
-  { table: "products", key: ["id"], watermark: "updated_at" },
+  { table: "products", key: ["id"], watermark: "updated_at", immutableColumns: ["product_code"] },
   { table: "product_variants", key: ["id"], watermark: "updated_at" },
   { table: "product_slug_redirects", key: ["old_slug"], watermark: "created_at" },
   { table: "blog_posts", key: ["slug"], watermark: "synced_at" },
