@@ -313,10 +313,22 @@ async function fetchProducts({ cat = 'all', sub = '', q = '', sort = 'rec', min 
   else if (sort === 'high') r.sort((a, b) => b.price - a.price);
   else if (sort === 'disc') r.sort((a, b) => discOf(b) - discOf(a));
   else {
+    // Search relevance must outrank merchandising order: "belt" should show "Belt 480 SC" before
+    // "Grinbelt Vermin Powder", which only contains the query as an incidental substring.
+    const relevance = p => {
+      if (!words.length) return 0;
+      const name = String(p.name || '').toLowerCase().trim();
+      const phrase = words.join(' ');
+      if (name === phrase) return 0;
+      if (name.startsWith(phrase + ' ') || name.startsWith(phrase)) return 1;
+      const tokens = name.split(/[^a-z0-9]+/).filter(Boolean);
+      if (words.every(w => tokens.some(t => t.startsWith(w)))) return 2;
+      return 3;
+    };
     // Stable homepage recommendation order: owner-priority departments first, with featured listings first inside each department.
     // This is a merchandising order, not a claim about verified sales volume.
     const priority = { 'pest-control-fumigation': 0, agrovet: 1, appliances: 2, 'home-kitchen': 2, 'phones-accessories': 3, 'tv-audio-video': 3 };
-    r.sort((a, b) => (priority[a.cat] ?? 99) - (priority[b.cat] ?? 99) || b.featured - a.featured);
+    r.sort((a, b) => (words.length ? relevance(a) - relevance(b) : 0) || (priority[a.cat] ?? 99) - (priority[b.cat] ?? 99) || b.featured - a.featured);
   }
   return { items: r.slice((page - 1) * size, page * size), hasMore: r.length > page * size };
 }
