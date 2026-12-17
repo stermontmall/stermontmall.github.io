@@ -1365,8 +1365,13 @@ $('#checkout').addEventListener('click', () => {
     toast('Your cart is empty. Add an item before checkout.');
     return;
   }
-  try { localStorage.setItem('stm_handoff', JSON.stringify(handoff)); }
-  catch { toast('Could not start checkout. Please allow site storage and try again.'); return; }
+  try {
+    localStorage.setItem('stm_handoff', JSON.stringify(handoff));
+    localStorage.setItem('stm_handoff_at', String(Date.now()));
+  } catch {
+    try { localStorage.removeItem('stm_handoff'); localStorage.removeItem('stm_handoff_at'); } catch {}
+    toast('Could not start checkout. Please allow site storage and try again.'); return;
+  }
   openCheckout();   // the shell cart stays until the order is finished (checkout.html clears it) so a cancelled checkout loses nothing
 });
 /* The checkout opens in a full-screen layer INSIDE the shell (same-origin frame), so the customer never leaves the shell and no page redirect happens.
