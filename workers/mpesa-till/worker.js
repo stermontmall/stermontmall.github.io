@@ -334,6 +334,27 @@ export default {
         return json({ ...result.data, source: result.source }, 200, origin);
       }
 
+      if (url.pathname === "/custom-order" && request.method === "POST") {
+        if (rpcConfigMissing(env) || !env.SUPABASE_RPC_TOKEN) return json({ error: "Custom payment service is not fully configured" }, 503, origin);
+        const body = await request.json(), amount = Number(body.amount);
+        const ref = String(body.ref || "").trim(), customerName = String(body.customerName || "").trim();
+        const phone = normalizePhone(body.phone), email = String(body.email || "").trim() || null;
+        const notes = String(body.description || "").trim() || null;
+        if (!/^[A-Za-z0-9_-]{3,30}$/.test(ref) || customerName.length < 2 || customerName.length > 120 ||
+            !phone || !Number.isSafeInteger(amount) || amount < 5 || amount > 250000 ||
+            (email && (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) ||
+            (notes && notes.length > 160)) {
+          return json({ ok: false, error: "Enter a valid name, Kenyan phone number and whole KES amount from 5 to 250,000." }, 400, origin);
+        }
+        const result = await rpcWithFailover(env, "create_custom_payment_order", {
+          p_token: env.SUPABASE_RPC_TOKEN, p_ref: ref, p_customer_name: customerName,
+          p_phone: phone, p_email: email, p_notes: notes, p_amount: amount
+        });
+        if (!result.data || typeof result.data.ok !== "boolean") return json({ error: "Custom payment service returned an invalid response" }, 502, origin);
+        if (!result.data.ok) return json(result.data, 409, origin);
+        return json({ ...result.data, source: result.source }, 200, origin);
+      }
+
       if (url.pathname === '/stk-push' && request.method === 'POST') {
         if (paymentConfigMissing(env)) return json({ error: "Payment service is not fully configured" }, 503, origin);
         const body = await request.json();
@@ -341,8 +362,8 @@ export default {
         const phoneNumber = normalizePhone(body.phone);
         const amount = Number(body.amount);
         if (!/^[A-Za-z0-9_-]{3,30}$/.test(orderRef) || !phoneNumber ||
-            !Number.isSafeInteger(amount) || amount < 1) {
-          return json({ error: "Valid order reference, Kenyan phone and whole KES amount are required" }, 400, origin);
+            !Number.isSafeInteger(amount) || amount < 5 || amount > 250000) {
+          return json({ error: "Valid order reference, Kenyan phone and whole KES amount from 5 to 250,000 are required" }, 400, origin);
         }
         const token = env.SUPABASE_RPC_TOKEN;
         const authorization = await rpcWithFailover(env, "mpesa_worker_authorize", {

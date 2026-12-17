@@ -131,6 +131,33 @@ test("checkout order creation does not fail over when Supabase RPC returns 404",
   } finally { restoreFetch(); }
 });
 
+test("custom payment order is created through Supabase and rejects amounts below KSh 5", async () => {
+  const { env, aivenCalls } = envFor(async () => { throw new Error("Aiven must not be called while Supabase is available"); });
+  let rpcBody;
+  installFetch(async (url, options={}) => {
+    if (String(url).includes("/rest/v1/rpc/create_custom_payment_order")) {
+      rpcBody = JSON.parse(options.body);
+      return new Response(JSON.stringify({ ok: true, ref: rpcBody.p_ref, subtotal: rpcBody.p_amount, items: [] }), { status: 200 });
+    }
+    throw new Error("Unexpected fetch " + url);
+  });
+  try {
+    const res = await worker.fetch(request("/custom-order", "POST", {
+      ref: "STM-CUSTOM-5", customerName: "Test Customer", phone: "0712345678", amount: 5, description: "Unlisted item"
+    }), env);
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(data.ok, true);
+    assert.equal(rpcBody.p_amount, 5);
+    assert.equal(rpcBody.p_token, "synthetic-test-worker-token");
+    assert.deepEqual(aivenCalls, []);
+    const low = await worker.fetch(request("/custom-order", "POST", {
+      ref: "STM-CUSTOM-4", customerName: "Test Customer", phone: "0712345678", amount: 4
+    }), env);
+    assert.equal(low.status, 400);
+  } finally { restoreFetch(); }
+});
+
 test("STK Push authorizes and records on Aiven when Supabase is unavailable, with only one mocked Daraja request", async () => {
   const { env, DB, aivenCalls } = envFor(async name => {
     if (name === "mpesa_worker_authorize") return { ok: true };
