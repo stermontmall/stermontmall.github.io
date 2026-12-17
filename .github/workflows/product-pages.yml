@@ -7,11 +7,11 @@
 # V8 catalogue rebuild requested after publishing STM-002230 Termiguard 200 SL 1L.
 # V8 rebuild requested after classifying STM-002229 under the Bird Control subcategory.
 # V8 catalogue rebuild requested after publishing STM-002229 (bird spikes) on 2026-11-25.
-# Manual rebuild request: publish newly activated Neon product pages.
+# Manual rebuild request: publish newly activated Supabase product pages.
 # V8 rebuild request 2026-11-25: include newly activated STM-002255 through STM-002262 and corrected Mende Mo Fire SEO metadata.
 # Stermont Arcade - rebuilds every product page, category page and the product sitemap automatically.
 # Runs: once a day at 07:00 UTC (10:00 Nairobi), when generate-products.mjs changes, on a repository_dispatch event of type catalog-changed (instant rebuild), and whenever you tap "Run workflow" in the Actions tab.
-# Why once a day (changed 2026-12-14): the old every-30-minutes schedule pulled the whole catalogue from Neon 48 times a day and used 80% of the 5 GB free monthly network transfer by 2026-12-14. Trade-off: a product activated or repriced in the admin app is not on its static page until the next build, unless a catalog-changed dispatch or a manual run starts one. 404.html opens such links in the shop meanwhile, and check-product-pages.mjs fails the run if an active product is still missing a page.
+# Why once a day: avoid unnecessary full-catalogue rebuilds. Version 8 catalog-changed dispatches and manual runs still rebuild immediately. Supabase is the static-page source; the separate Aiven workflow maintains its standby copy.
 # Safety: catalogue-count-guard.mjs stops the build when the live catalogue is almost empty (for example while products are hidden during a database quota pause), because the build deletes every old page before it writes the new ones.
 name: Build product pages
 
@@ -118,21 +118,6 @@ jobs:
         with:
           node-version: 20
 
-      - name: Apply non-blocking Neon product content timestamp migration
-        continue-on-error: true
-        env:
-          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-        run: |
-          if [ -z "$NEON_DATABASE_URL" ]; then
-            echo "::warning::NEON_DATABASE_URL is not configured; product pages still build, but legacy created_at timestamps remain in use."
-            exit 0
-          fi
-          if ! command -v psql >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client
-          fi
-          psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/2026-12-01-product-content-lastmod-v8.sql
-
       - name: Test parent category hub aggregation
         run: node category-hubs.test.mjs
 
@@ -195,7 +180,7 @@ jobs:
       - name: Test homepage server-rendered product cards
         run: node home-grid-ssr.test.mjs
 
-      - name: Fetch historical product slugs and reviews from Neon (not the retired Supabase project)
+      - name: Fetch historical product slugs and reviews from the active Supabase catalogue
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node neon-extras.mjs "$RUNNER_TEMP"
@@ -273,12 +258,16 @@ jobs:
           STM_CHECK_ROOT_DOCUMENT_ORDER: '1'
         run: node seo-document-order.test.mjs
 
-      - name: Speed - connect to the shop database early (preconnect)
+      - name: Speed - preconnect to active catalogue and read fallback
         run: |
-          # Remove the obsolete Supabase hint and ensure the live Neon REST endpoint is preconnected.
+          # Remove retired database hints; keep the active Supabase primary and Aiven read-only fallback warm.
           sed -i '/<link rel="preconnect" href="https:\/\/oewvtbnmyombbtggamor\.supabase\.co" crossorigin>/d' index.html
-          if ! grep -q 'rel="preconnect" href="https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech"' index.html; then
-            sed -i '0,/<meta charset="UTF-8">/s##&\n  <link rel="preconnect" href="https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech" crossorigin>#' index.html
+          sed -i '/<link rel="preconnect" href="https:\/\/ep-dry-butterfly-bhytt90y\.apirest\.c-10\.eu-central-1\.aws\.neon\.tech" crossorigin>/d' index.html
+          if ! grep -q 'rel="preconnect" href="https://wuuufrmsngawrmgxzlfm.supabase.co"' index.html; then
+            sed -i '0,/<meta charset="UTF-8">/s##&\n  <link rel="preconnect" href="https://wuuufrmsngawrmgxzlfm.supabase.co" crossorigin>#' index.html
+          fi
+          if ! grep -q 'rel="preconnect" href="https://stermont-aiven-read-gateway.stermontarcade.workers.dev"' index.html; then
+            sed -i '0,/<meta charset="UTF-8">/s##&\n  <link rel="preconnect" href="https://stermont-aiven-read-gateway.stermontarcade.workers.dev" crossorigin>#' index.html
           fi
 
       - name: Warn about broken or placeholder links before saving (link-check.mjs)
