@@ -102,6 +102,7 @@ textarea{min-height:88px;resize:vertical}
 #pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
 
 /* Custom Till payment for off-catalogue purchases. */
+.custom-till-separate{margin:24px 0 0;padding:20px;border-top:3px solid #e8def5}
 .custom-till{margin:0 0 18px;padding:18px;border:1px solid #d9d0ed;border-radius:20px;background:linear-gradient(145deg,#f8f5ff,#fff 75%);box-shadow:0 10px 26px #3510640b}
 .custom-till h2{margin:0 0 5px;color:#351064;font-size:18px;font-weight:900}
 .custom-till-intro{margin:0 0 14px;color:#665b78;font-size:13px;line-height:1.5}
@@ -266,28 +267,7 @@ textarea{min-height:88px;resize:vertical}
 </div>
 </section>
 
-<section class="custom-till" aria-labelledby="custom-till-title">
- <h2 id="custom-till-title">Pay any amount</h2>
- <p class="custom-till-intro">Buying something that isn't listed in our shop? Enter the amount agreed with Stermont and pay directly to our M-PESA Buy Goods Till.</p>
- <div class="custom-till-fields">
-  <div class="custom-till-field">
-   <label for="custom-till-amount">Amount to pay (KES) · Minimum KSh 5</label>
-   <input id="custom-till-amount" type="number" inputmode="numeric" min="5" max="250000" step="1" value="5" placeholder="Enter amount" aria-describedby="custom-till-error">
-  </div>
-  <button id="copy-custom-amount" class="custom-till-copy" type="button">Copy amount</button>
- </div>
- <div class="custom-till-preview"><span>Amount you will enter in M-PESA</span><strong id="custom-till-preview">KSh 5</strong></div>
- <div class="custom-till-actions">
-  <button id="copy-custom-till" class="custom-till-copy secondary" type="button">Copy Till 7404546</button>
- </div>
- <p id="custom-till-error" class="custom-till-error" role="alert" aria-live="polite"></p>
- <p class="custom-till-note">Manual payment: in M-PESA choose Lipa na M-PESA → Buy Goods and Services, enter Till <b>7404546</b>, then enter the amount above. This does not change your shopping-cart total.</p>
- <div class="field" style="margin-top:14px"><label for="custom-payment-description">What are you paying for? (optional)</label><input id="custom-payment-description" maxlength="160" placeholder="e.g. Special order, service or unlisted product"></div>
- <div class="field" style="margin-top:12px"><label for="custom-payment-phone">Phone number to receive the M-PESA STK prompt</label><input id="custom-payment-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX or 2547XXXXXXXX" aria-describedby="custom-payment-phone-hint"><span class="hint" id="custom-payment-phone-hint">Required when you choose Send M-PESA prompt. The STK request will be sent to this number. Optional for manual Till payments; add it if you want us to identify or follow up on your payment.</span></div>
- <div class="custom-till-actions"><button id="custom-stk-push" class="custom-till-copy" type="button">Send M-PESA prompt for this amount</button></div>
- <p class="custom-till-note">Confirm the amount and phone number before approving the M-PESA prompt. Minimum KSh 5; maximum KSh 250,000 per prompt.</p>
- <p id="custom-stk-state" class="custom-till-error" role="status" aria-live="polite"></p>
-</section>
+
 
 <div class="layout">
 <aside class="summary"><section class="card">
@@ -385,6 +365,29 @@ textarea{min-height:88px;resize:vertical}
 <button id="done" class="btn ghost" type="button">Return to shop</button>
 </section>
 </div>
+<section class="custom-till custom-till-separate" aria-labelledby="custom-till-title">
+ <h2 id="custom-till-title">Pay any amount</h2>
+ <p class="custom-till-intro">Buying something that isn't listed in our shop? Enter the amount agreed with Stermont and pay directly to our M-PESA Buy Goods Till.</p>
+ <div class="custom-till-fields">
+  <div class="custom-till-field">
+   <label for="custom-till-amount">Amount to pay (KES) · Minimum KSh 5</label>
+   <input id="custom-till-amount" type="number" inputmode="numeric" min="5" max="250000" step="1" value="5" placeholder="Enter amount" aria-describedby="custom-till-error">
+  </div>
+  <button id="copy-custom-amount" class="custom-till-copy" type="button">Copy amount</button>
+ </div>
+ <div class="custom-till-preview"><span>Amount you will enter in M-PESA</span><strong id="custom-till-preview">KSh 5</strong></div>
+ <div class="custom-till-actions">
+  <button id="copy-custom-till" class="custom-till-copy secondary" type="button">Copy Till 7404546</button>
+ </div>
+ <p id="custom-till-error" class="custom-till-error" role="alert" aria-live="polite"></p>
+ <p class="custom-till-note">Manual payment: in M-PESA choose Lipa na M-PESA → Buy Goods and Services, enter Till <b>7404546</b>, then enter the amount above. This does not change your shopping-cart total.</p>
+ <div class="field" style="margin-top:14px"><label for="custom-payment-description">What are you paying for? (optional)</label><input id="custom-payment-description" maxlength="160" placeholder="e.g. Special order, service or unlisted product"></div>
+ <div class="field" style="margin-top:12px"><label for="custom-payment-phone">Phone number to receive the M-PESA STK prompt</label><input id="custom-payment-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX or 2547XXXXXXXX" aria-describedby="custom-payment-phone-hint"><span class="hint" id="custom-payment-phone-hint">Required when you choose Send M-PESA prompt. The STK request will be sent to this number. Optional for manual Till payments; add it if you want us to identify or follow up on your payment.</span></div>
+ <div class="custom-till-actions"><button id="custom-stk-push" class="custom-till-copy" type="button">Send M-PESA prompt for this amount</button></div>
+ <p class="custom-till-note">Confirm the amount and phone number before approving the M-PESA prompt. Minimum KSh 5; maximum KSh 250,000 per prompt.</p>
+ <p id="custom-stk-state" class="custom-till-error" role="status" aria-live="polite"></p>
+</section>
+
 </main>
 
 <script src="/order-emails.js" defer></script>
