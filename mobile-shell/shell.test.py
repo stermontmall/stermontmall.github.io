@@ -15,7 +15,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{port}/'
 
 
-# ---- Neon storefront fixture: the shell's public catalogue requests are answered locally for deterministic browser tests ----
+# ---- Supabase-primary / Aiven-fallback storefront fixtures for deterministic browser tests ----
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 OK, BROKEN = 'https://img.test/ok.png', 'https://img.test/broken.jpg'
 CATS_FIX = [
@@ -48,7 +48,8 @@ ROWS += [row('nav-20ml', 24, 'Navigator 100SC Insecticide 20ml', 1150, 1150, gro
 ROWS += [row('incomplete-a', 24, 'Incomplete Pack Test A', 500, 500, group='incomplete-pack-test', unit='100ml'), row('incomplete-b', 24, 'Incomplete Pack Test B', 600, 600, group='incomplete-pack-test')]
 ROWS += [row('home-soldout', 24, 'Gone Item', 100, 120, stock=0)]
 NAMES_FIX = {'home-0': 'Heavy-Duty Hot Plate Pro'}   # product-names.json heading; every other product falls back to its database name
-FAIL = [False]
+FAIL = [False]  # Supabase primary outage switch
+FAIL_AIVEN = [False]  # Aiven read-gateway outage switch
 # Products the Deals badge should count: in stock, lowest size has an old price above its price. 19 = hot plate, Garden Hose Connector Set (one folded product),
 # 4 garden hose sprays (outdoor-3 has no old price), the powder, 8 phones, Garden Gloves, 3 kitchen items; the sold-out item and Watering Can do not count.
 DEALS_EXPECTED = 19
@@ -73,10 +74,8 @@ def run_node(fn, html, slug):
     import subprocess
     js = "import('./seo-shell-redirect.mjs').then(m=>process.stdout.write(m.%s(process.argv[1],process.argv[2])))" % fn
     return subprocess.run(['node', '-e', js, html, slug], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-def on_neon(route):
-    # The production storefront now reads from Neon's PostgREST-compatible Data API.
-    # Mock both the anonymous-auth token and the catalogue endpoints so this test
-    # remains deterministic and does not silently fall back to the production snapshot.
+def on_supabase(route, simulate_failure=True):
+    # Mock Supabase's PostgREST API so the test exercises the configured primary path.
     origin = URL.rstrip('/')
     if route.request.method == 'OPTIONS':
         return route.fulfill(status=204, headers={
@@ -87,8 +86,8 @@ def on_neon(route):
             'vary': 'Origin'
         })
     url = route.request.url
-    if FAIL[0]:
-        return route.fulfill(status=402, content_type='application/json', body='{"message":"simulated Neon outage"}', headers={
+    if FAIL[0] and simulate_failure:
+        return route.fulfill(status=402, content_type='application/json', body='{"message":"simulated Supabase outage"}', headers={
             'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
         })
     if '/categories?' in url:
@@ -136,10 +135,13 @@ def mock_network(ctx):
         page = run_node('inject', page, slug)
         rt.fulfill(status=200, content_type='text/html', body=page)
     ctx.route('**/p/*.html*', serve_product_page)
-    ctx.route('**/ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth/token/anonymous', lambda r: r.fulfill(
-        status=200, content_type='application/json', body=json.dumps({'token': 'test-anonymous-token', 'expires_at': int(time.time()) + 3600}),
-        headers={'access-control-allow-origin': URL.rstrip('/'), 'access-control-allow-credentials': 'true', 'vary': 'Origin'}))
-    ctx.route('**/ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/**', on_neon)
+    ctx.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    def on_aiven(route):
+        if FAIL_AIVEN[0]:
+            return route.fulfill(status=503, content_type='application/json', body='{"error":"simulated Aiven outage"}',
+                                 headers={'access-control-allow-origin': URL.rstrip('/'), 'vary': 'Origin'})
+        return on_supabase(route, False)
+    ctx.route('**/stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/**', on_aiven)
     ctx.route('**/rest/v1/rpc/get_store_catalog*', on_rest)  # legacy fixture compatibility
     ctx.route('**/rest/v1/products*', on_rest)
     ctx.route('**/rest/v1/categories*', on_rest)
@@ -149,7 +151,7 @@ def mock_network(ctx):
     ctx.route('**/product-names.json*', lambda r: serve(r, NAMES_FIX))
     # Snapshot-first is the production path, so the shell asks for /catalog-snapshot.json before any database.
     # The default test network refuses the repository's real 990-product snapshot, so the shell falls back to the
-    # mocked Neon fixtures above and every fixture-based assertion keeps its deterministic data.
+    # mocked Supabase/Aiven fixtures above and every fixture-based assertion keeps its deterministic data.
     # Tests that exercise the real snapshot add their own page-level route (see the snapshot-first test below).
     ctx.route('**/catalog-snapshot.json*', lambda r: r.fulfill(status=503, body='simulated snapshot outage'))
     # ImageKit Web Proxy wraps the original source URL; emulate successful and missing upstream photos.
@@ -218,7 +220,7 @@ with sync_playwright() as p:
     pg.on('response', lambda r: script_404s.append(r.url) if r.status == 404 and r.request.resource_type == 'script' else None)
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' and not m.text.startswith('Failed to load resource:') else None)
     pg.add_init_script("window.__sawSkeleton = false; new MutationObserver(() => { if (document.querySelector('#grid .card[aria-hidden=\"true\"]')) window.__sawSkeleton = true; }).observe(document, { childList: true, subtree: true });")
-    # Park the snapshot request, not the Neon request: snapshot-first is now the production path.
+    # Park the snapshot request: snapshot-first is the production path.
     # Returning a controlled 503 exercises the database fallback while preserving a deterministic
     # pre-hydration window for the SSR-card assertion. The fixture data remains isolated from the
     # repository's real 990-product snapshot.
@@ -242,9 +244,9 @@ with sync_playwright() as p:
             'page_errors': errors,
             'failed_requests': failed_requests,
             'empty_text': pg.locator('#grid-empty').inner_text() if pg.locator('#grid-empty').count() else None,
-            'neon_requests': [u for u in failed_requests if 'neon' in u.lower()],
+            'supabase_requests': [u for u in failed_requests if 'supabase.co/rest/v1' in u.lower()],
         }, default=str), flush=True)
-        raise AssertionError('Neon catalogue fixture did not hydrate live product cards')
+        raise AssertionError('Supabase/Aiven catalogue fixtures did not hydrate live product cards')
     check('live catalogue replaces SSR fallback cards after hydration', pg.locator('#grid .ssr-product-card').count() == 0)
     check('skeleton cards were shown while loading', pg.evaluate('window.__sawSkeleton'))
     n = pg.locator('#grid .card[data-id]').count()
@@ -446,11 +448,12 @@ with sync_playwright() as p:
     check('reload while sheet open lands clean', pg.locator('#sheet-quickbuy.open').count() == 0)
     check('deals badge stays cleared after reload (nothing new since the visit to Deals)', pg.locator('#bottom-nav [data-badge="deals"]').is_hidden())
 
-    # Neon unavailable: the grid offers a retry instead of hanging on skeletons, and recovers
+    # Supabase and Aiven unavailable: the grid offers a retry instead of hanging on skeletons, and recovers
     FAIL[0] = True
+    FAIL_AIVEN[0] = True
     p2 = ctx.new_page()
     # The previous page intentionally populated the catalogue prefetch cache. Remove it so
-    # this scenario exercises a real Neon outage instead of replaying cached products.
+    # this scenario exercises real database outages instead of replaying cached products.
     p2.add_init_script("localStorage.removeItem('shell.catalogPrefetch.v1')")
     p2_errors = []; p2.on('pageerror', lambda e: p2_errors.append(str(e)))
     p2.goto(URL)
@@ -461,40 +464,27 @@ with sync_playwright() as p:
         raise
     check('network failure shows a retry link, no stuck skeletons', 'Could not load products' in p2.locator('#grid-empty').inner_text() and p2.locator('#grid-empty a[href="/"]').count() == 1 and p2.locator('#grid .card[aria-hidden="true"]').count() == 0)
     FAIL[0] = False
+    FAIL_AIVEN[0] = False
     p2.locator('[data-retry]').click(); p2.wait_for_selector('#grid .card[data-id]')
     check('retry loads the first paginated product batch', p2.locator('#grid .card[data-id]').count() >= 8 and p2.locator('#grid-empty').is_hidden())
     p2.close()
 
-    # Neon outage: the same storefront requests must load from the independent Supabase mirror.
-    ctx_supabase = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True)
-    mock_network(ctx_supabase)
-    def on_supabase(route):
-        origin = URL.rstrip('/')
-        if route.request.method == 'OPTIONS':
-            return route.fulfill(status=204, headers={
-                'access-control-allow-origin': origin,
-                'access-control-allow-credentials': 'true',
-                'access-control-allow-methods': 'GET, OPTIONS',
-                'access-control-allow-headers': 'apikey, Authorization, Content-Type',
-                'vary': 'Origin'
-            })
-        body = CATS_FIX if '/categories?' in route.request.url else ROWS
-        return route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers={
-            'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true', 'vary': 'Origin'
-        })
-    ctx_supabase.route('**/wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/**', on_supabase)
+    # Supabase quota outage: the same storefront requests must load from the Aiven read-only gateway.
+    ctx_aiven = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True)
+    mock_network(ctx_aiven)
     FAIL[0] = True
-    p_supabase = ctx_supabase.new_page()
-    p_supabase.goto(URL)
-    p_supabase.wait_for_selector('#grid .card[data-id]', timeout=20000)
-    check('Neon outage loads the storefront from Supabase',
-          p_supabase.locator('#grid .card[data-id]').count() >= 8
-          and p_supabase.evaluate("window.STM_DATA_SOURCE === 'supabase'"))
+    FAIL_AIVEN[0] = False
+    p_aiven = ctx_aiven.new_page()
+    p_aiven.goto(URL)
+    p_aiven.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    check('Supabase outage loads the storefront from Aiven',
+          p_aiven.locator('#grid .card[data-id]').count() >= 8
+          and p_aiven.evaluate("window.STM_DATA_SOURCE === 'aiven'"))
     FAIL[0] = False
-    ctx_supabase.close()
+    ctx_aiven.close()
 
-    # Snapshot-first: the shop hydrates from the real same-site catalogue snapshot without needing Neon or Supabase,
-    # even when Neon Auth never answers and Supabase is unavailable. This page opts back in to the real snapshot file
+    # Snapshot-first: the shop hydrates from the real same-site catalogue snapshot without needing Supabase or Aiven,
+    # even when Supabase and Aiven are unavailable. This page opts back in to the real snapshot file
     # (a page-level route wins over the context route that normally refuses it).
     p_timeout = ctx.new_page()
     p_timeout.add_init_script("""(() => {
@@ -511,7 +501,7 @@ with sync_playwright() as p:
     p_timeout.route('**/catalog-snapshot.json*', lambda r: r.continue_())
     p_timeout.goto(URL)
     p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
-    check('snapshot-first: the shop loads from the static catalogue snapshot while Neon Auth stalls and Supabase is unavailable',
+    check('snapshot-first: the shop loads from the static catalogue snapshot while Supabase is unavailable and Supabase is unavailable',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
           and p_timeout.evaluate("window.STM_DATA_SOURCE === 'snapshot'"))
     p_timeout.close()
@@ -893,9 +883,9 @@ with sync_playwright() as p:
     check('a fresh visit still starts on For you', p16.locator('#grid-title').inner_text() == 'Recommended for you')
     c16.close()
 
-    # Published SEO product pages are the read-only fallback when Neon REST is restricted.
+    # Published SEO product pages are the read-only fallback when database reads are restricted.
     c17 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True, service_workers='block'); mock_network(c17)
-    FAIL[0] = True  # simulate the Neon 402 quota restriction for every REST request
+    FAIL[0] = True  # simulate the Supabase 402 quota restriction for every REST request
     fallback_html = '''<!doctype html><html><head><meta name="stm-id" content="static-fallback"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Static Fallback Sprayer","image":["https://img.test/ok.png"],"sku":"STM-TEST-402","offers":{"@type":"Offer","priceCurrency":"KES","price":1234,"availability":"https://schema.org/InStock"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"http://test/"},{"@type":"ListItem","position":2,"name":"Garden Tools","item":"http://test/c/garden-tools.html"},{"@type":"ListItem","position":3,"name":"Static Fallback Sprayer","item":"http://test/p/static-fallback.html"}]}</script></head><body><div class="product-description"><section class="pd-sec"><h3>Product Overview &amp; Key Benefits</h3><p>Published description survives a database outage.</p></section></div></body></html>'''
     # Legacy ?product links remain on the customer shell route; the document canonical stays /p/.
     # Make this outage fixture a generated SEO page too, so its shell-route-loader hydrates the full app.
@@ -903,7 +893,7 @@ with sync_playwright() as p:
     p17 = c17.new_page(); e17 = []; p17.on('pageerror', lambda e: e17.append(str(e)))
     p17.route('**/p/static-fallback.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=fallback_html))
     p17.goto(f'{BASE}/p/static-fallback.html'); p17.wait_for_selector('#page-product.open', timeout=15000); p17.wait_for_function("document.querySelector('#pp-desc')?.textContent.includes('Published description survives')", timeout=5000)
-    check('product deep link opens from the published SEO page when Neon REST returns 402', p17.locator('#pp-name').inner_text() == 'Static Fallback Sprayer' and p17.locator('#pp-price').inner_text() == 'KSh 1,234', p17.locator('#pp-name').inner_text())
+    check('product deep link opens from the published SEO page when Supabase REST returns 402', p17.locator('#pp-name').inner_text() == 'Static Fallback Sprayer' and p17.locator('#pp-price').inner_text() == 'KSh 1,234', p17.locator('#pp-name').inner_text())
     check('static fallback retains product code and full published description', 'STM-TEST-402' in p17.locator('#pp-meta').inner_text() and 'Published description survives a database outage.' in p17.locator('#pp-desc').inner_text())
     check('static product fallback has no JavaScript errors', not e17, e17[:3])
     FAIL[0] = False
@@ -934,7 +924,7 @@ with sync_playwright() as p:
     c18.route('**/p/home-1.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=card_html))
     p18 = c18.new_page(); e18 = []; p18.on('pageerror', lambda e: e18.append(str(e)))
     p18.goto(URL); p18.wait_for_selector('#grid .card[data-id="home-1"]')
-    FAIL[0] = True  # Neon REST now returns 402 for the details request
+    FAIL[0] = True  # Supabase REST now returns 402 for the details request
     p18.locator('#grid .card[data-id="home-1"]').click(); p18.wait_for_selector('#page-product.open', timeout=15000)
     p18.wait_for_function("document.querySelector('#pp-desc')?.textContent.includes('Card description comes from the published page.')", timeout=8000)
     check('tapping a card shows its description from the published page when Neon REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
@@ -947,7 +937,7 @@ with sync_playwright() as p:
     check('checkout creates its pending order through the Supabase-first Aiven failover Worker before requesting the M-PESA STK prompt',
           "STK_API+'/order'" in co and "startStk(pendingOrder.ref,pendingOrder.phone,pendingOrder.amount)" in co and "window.STM_ORDER_DATA_SOURCE=order.source||'supabase'" in co)
     tracking_html = open(os.path.join(ROOT, 'track.html'), encoding='utf-8').read()
-    check('order tracking can read both Neon orders and Supabase failover orders',
+    check('order tracking can read legacy Neon orders and Supabase orders',
           'async function lookupOrder(ref,phone)' in tracking_html and 'trackFromSupabase(ref,phone)' in tracking_html)
     check('no console/page errors or unexpected failed requests', not errors and not failed_requests, {'console_or_page_errors': errors[:3], 'script_404s': script_404s[:5], 'failed_requests': failed_requests[:5]})
     b.close()
