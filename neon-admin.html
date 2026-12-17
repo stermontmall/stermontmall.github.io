@@ -20,7 +20,7 @@
 <div class="wide"><label>ImageKit photo URL</label><input name="image" type="url" placeholder="https://ik.imagekit.io/..."><div class="muted">Use the exact product/pack photo hosted on ImageKit. Unverified images must not be published.</div></div>
 <div class="wide"><label>Product description / buyer guide</label><textarea name="description" placeholder="Use the approved seven-section structure with verified facts."></textarea><div class="muted" id="wordcount">0 words</div></div>
 <div><label>SEO meta title</label><input name="meta_title"></div><div><label>SEO meta description</label><input name="meta_description" maxlength="160"></div><div class="wide"><label>Image alt text</label><input name="alt_text"></div>
-<div class="wide row"><button id="save" type="submit">Save product draft in Neon</button><span class="muted">Four-tier pricing rule applied automatically; stock 1,000 and low-stock alert 20.</span></div>
+<div class="wide row"><button id="save" type="submit">Save product draft in Neon</button><span class="muted">Version 8 owner pricing bands applied automatically; legacy four-tier fallback only for unconfigured cost bands. Stock default 1,000; reorder threshold 50.</span></div>
 </form></section>
 <section class="card"><h2>Products in Neon</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Photos</th></tr></thead><tbody id="products"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div></section>
 <section class="card"><h2>Categories</h2><form id="categoryform" class="row"><input name="name" required placeholder="New category name" style="flex:1;min-width:180px"><input name="slug" placeholder="slug (optional)" style="flex:1;min-width:140px"><button>Add category</button></form></section>
@@ -43,7 +43,40 @@ async function token(){let t=null,msg="";try{const r=await auth.token();t=r.data
 async function data(path,opts={}){const jwt=await token();const r=await fetch(DATA+"/"+path,{...opts,headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json",Prefer:"return=representation",...(opts.headers||{})}});const body=await r.json().catch(()=>null);if(!r.ok)throw new Error(body?.message||body?.hint||body?.details||("Data API returned HTTP "+r.status));return body}
 window.STMAdmin={ready:()=>token(),api:async(path,opts={})=>{const jwt=await token();const rawPath=String(path||"");const p=rawPath.indexOf("/rest/v1/")===0?rawPath.slice(8):rawPath;return fetch(DATA+(p.startsWith("/")?p:"/"+p),{method:opts.method||"GET",body:opts.body?JSON.stringify(opts.body):undefined,headers:{Authorization:"Bearer "+jwt,"Content-Type":"application/json",...(opts.headers||{})}})},money:n=>"KSh "+Number(n||0).toLocaleString("en-KE"),fmt:v=>v?new Date(v).toLocaleDateString("en-KE"):"",email:()=>Promise.reject(new Error("Use the quotation email action when email delivery is configured."))};
 function slugify(s){return String(s).normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,110)}
-function price(cost){const c=Number(cost);const multiplier=c<20000?1.30:c<=39999?1.25:c<=60000?1.20:1.175;return Math.max(200,Math.round(Math.max(c*multiplier,c*1.15)/50)*50)}
+function price(cost){
+  const c=Number(cost);
+  if(!Number.isFinite(c)||c<=0)throw new Error("Enter a valid verified supplier cost.");
+  // Owner-approved Version 8 fixed-price bands.
+  if(c<100)return 450;
+  if(c<=200)return 499;
+  if(c<=300)return 999;
+  if(c>=301&&c<=399)return legacyPrice(c);
+  if(c>=400&&c<=600)return 1300;
+  if(c>600&&c<=800)return 1500;
+  if(c>=801&&c<=999)return legacyPrice(c);
+  if(c>=1000&&c<=1200)return 2200;
+  if(c>1200&&c<=1500)return 2500;
+  if(c>1500&&c<2000)return 2999;
+  const addOn=c>=2000&&c<=5000?1350:
+    c>5000&&c<=8000?2250:
+    c>8000&&c<=12000?3500:
+    c>12000&&c<=20000?4500:
+    c>20000&&c<=30000?6000:
+    c>30000&&c<=50000?8500:
+    c>50000&&c<=80000?12500:
+    c>80000&&c<=100000?16500:null;
+  if(addOn===null)return legacyPrice(c);
+  return roundUpStorePrice(c+addOn);
+}
+function legacyPrice(c){
+  const multiplier=c<20000?1.30:c<=39999?1.25:c<=60000?1.20:1.175;
+  return Math.max(200,Math.round(Math.max(c*multiplier,c*1.15)/50)*50);
+}
+function roundUpStorePrice(value){
+  const base=Math.floor(value/100)*100;
+  const candidates=[base,base+50,base+99,base+100].filter(n=>n>=value);
+  return Math.min(...candidates);
+}
 async function load(){const [cats,prods]=await Promise.all([data("categories?select=id,name,slug,sort_order&order=sort_order.asc"),data("products?select=id,name,slug,price,stock,active,images,product_code,created_at&order=created_at.desc&limit=200")]);$("#category").innerHTML='<option value="">Choose category</option>'+cats.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");$("#products").innerHTML=prods.length?prods.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.slug)+'</span><br><span class="muted">'+esc(p.product_code||"No code")+'</span></td><td>KSh '+Number(p.price).toLocaleString("en-KE")+'</td><td>'+p.stock+'</td><td><span class="pill '+(p.active?"live":"draft")+'">'+(p.active?"Live":"Draft")+'</span></td><td>'+((p.images||[]).length)+' photo(s)</td></tr>').join(""):'<tr><td colspan="5" class="muted">No products yet. Add your first draft.</td></tr>'}
 async function loadRules(){const box=$("#rules");try{const rows=await data("publishing_rules?select=key,version,title,content,updated_at&order=key.asc");box.textContent="";if(!rows||!rows.length){box.textContent="No publishing rules were returned.";return}rows.sort((a,b)=>(b.key==="publish_products")-(a.key==="publish_products"));rows.forEach(r=>{const d=document.createElement("details");if(r.key==="publish_products")d.open=true;const s=document.createElement("summary");s.textContent=(r.title||r.key)+" · key "+r.key+" · version "+r.version;const p=document.createElement("pre");p.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.55 ui-monospace,monospace;max-height:70vh;overflow:auto;background:#f8f7fc;border:1px solid #e7e1f1;border-radius:10px;padding:.8rem";p.textContent=String(r.content||"The rule text is empty.");d.append(s,p);box.append(d)})}catch(e){box.textContent="Could not load the publishing rules: "+e.message}}
 async function start(){const r=await auth.getSession();const u=r.data?.user;if(!u){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");return}sessionUser=u;try{const profile=await data("admin_profiles?select=role,active&user_id=eq."+encodeURIComponent(u.id));if(!profile?.length||!profile[0].active||!["owner","admin","editor"].includes(profile[0].role)){$("#login").classList.remove("hidden");$("#userid").textContent="Your account is not yet approved as a store administrator. Your Neon user ID is: "+u.id+" — send this ID to the owner to approve access.";$("#userid").classList.remove("hidden");return}$("#who").textContent=u.email||u.name||"Admin";$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#logout").classList.remove("hidden");await load();loadRules();if(window.STMQuotations&&!window.__qtMounted){window.STMQuotations.mount($("#quotation-tool"));window.__qtMounted=true}}catch(e){$("#login").classList.remove("hidden");notice($("#loginmsg"),e.message)}}
@@ -51,7 +84,7 @@ $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=n
 $("#signup").onclick=async()=>{const f=new FormData($("#loginform"));const email=f.get("email"),password=f.get("password");if(!email||!password){notice($("#loginmsg"),"Enter an email and a strong password first.");return}try{const r=await auth.signUp.email({email,password,name:email.split("@")[0]});if(r.error)throw new Error(r.error.message||"Account creation failed");notice($("#loginmsg"),"Account created. Your user ID will appear here if administrator approval is still needed.",true);await start()}catch(e){notice($("#loginmsg"),e.message)}};
 $("#logout").onclick=async()=>{await auth.signOut();location.reload()};
 $("#refresh").onclick=()=>Promise.all([load(),loadRules()]).then(()=>notice($("#notice"),"Catalogue refreshed.",true)).catch(e=>notice($("#notice"),e.message));
-$("#productform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get("name")).trim(),cost=Number(f.get("cost")),image=String(f.get("image")||"").trim();if(image&&!/^https:\/\/ik\.imagekit\.io\//i.test(image)){notice($("#notice"),"Product photo must be a HTTPS ImageKit URL.");return}const slug=String(f.get("slug")||"").trim()||slugify(name);const code=String(f.get("product_code")||"").trim()||("STM-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+crypto.randomUUID().slice(0,8).toUpperCase());const body={name,slug,category_id:f.get("category_id")||null,cost,price:price(cost),stock:1000,low_at:20,active:false,images:image?[image]:[],unit:f.get("unit"),product_code:code,variant_group:f.get("variant_group")||null,variant_label:f.get("variant_label")||null,description:f.get("description"),meta_title:f.get("meta_title"),meta_description:f.get("meta_description"),alt_text:f.get("alt_text")};$("#save").disabled=true;try{const rows=await data("products",{method:"POST",body:JSON.stringify(body)});await data("admin_audit_log",{method:"POST",body:JSON.stringify({actor_email:sessionUser.email,action:"product.draft.create",entity_type:"product",entity_id:rows?.[0]?.id||null,details:{slug,product_code:code,price:body.price}})}).catch(()=>{});notice($("#notice"),"Saved to Neon as a draft. Calculated retail price: KSh "+body.price.toLocaleString("en-KE")+". Not published.",true);e.currentTarget.reset();$("#wordcount").textContent="0 words";await load()}catch(err){notice($("#notice"),err.message)}finally{$("#save").disabled=false}});
+$("#productform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get("name")).trim(),cost=Number(f.get("cost")),image=String(f.get("image")||"").trim();if(image&&!/^https:\/\/ik\.imagekit\.io\//i.test(image)){notice($("#notice"),"Product photo must be a HTTPS ImageKit URL.");return}const slug=String(f.get("slug")||"").trim()||slugify(name);const code=String(f.get("product_code")||"").trim()||("STM-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+crypto.randomUUID().slice(0,8).toUpperCase());const body={name,slug,category_id:f.get("category_id")||null,cost,price:price(cost),stock:1000,low_at:50,active:false,images:image?[image]:[],unit:f.get("unit"),product_code:code,variant_group:f.get("variant_group")||null,variant_label:f.get("variant_label")||null,description:f.get("description"),meta_title:f.get("meta_title"),meta_description:f.get("meta_description"),alt_text:f.get("alt_text")};$("#save").disabled=true;try{const rows=await data("products",{method:"POST",body:JSON.stringify(body)});await data("admin_audit_log",{method:"POST",body:JSON.stringify({actor_email:sessionUser.email,action:"product.draft.create",entity_type:"product",entity_id:rows?.[0]?.id||null,details:{slug,product_code:code,price:body.price}})}).catch(()=>{});notice($("#notice"),"Saved to Neon as a draft. Calculated retail price: KSh "+body.price.toLocaleString("en-KE")+". Not published.",true);e.currentTarget.reset();$("#wordcount").textContent="0 words";await load()}catch(err){notice($("#notice"),err.message)}finally{$("#save").disabled=false}});
 $("#categoryform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get("name")).trim(),slug=String(f.get("slug")||"").trim()||slugify(name);try{await data("categories",{method:"POST",body:JSON.stringify({name,slug})});e.currentTarget.reset();await load();notice($("#notice"),"Category added to Neon.",true)}catch(err){notice($("#notice"),err.message)}});
 start().catch(e=>notice($("#loginmsg"),e.message));
 </script><script src="/analytics.js" defer></script></body></html>
