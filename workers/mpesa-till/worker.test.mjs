@@ -113,6 +113,26 @@ test("checkout order creation falls back to Aiven on Supabase quota response", a
   } finally { restoreFetch(); }
 });
 
+test("checkout order creation falls back to Aiven when Supabase RPC returns 404", async () => {
+  const { env, aivenCalls } = envFor(async (name) => {
+    assert.equal(name, "create_guest_order");
+    return { ok: true, ref: "STM-FAILOVER-404", subtotal: 5 };
+  });
+  installFetch(async () => new Response(JSON.stringify({ message: "RPC function not found" }), { status: 404 }));
+  try {
+    const res = await worker.fetch(request("/order", "POST", {
+      p_ref: "STM-FAILOVER-404", p_customer_name: "Test Customer", p_phone: "0712345678",
+      p_method: "pickup", p_items: [{ product_id: "test-product", qty: 1 }],
+      p_pay_code: "STK_PENDING", p_pay_amount: 5
+    }), env);
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(data.source, "aiven");
+    assert.equal(data.ref, "STM-FAILOVER-404");
+    assert.deepEqual(aivenCalls, ["create_guest_order"]);
+  } finally { restoreFetch(); }
+});
+
 test("STK Push authorizes and records on Aiven when Supabase is unavailable, with only one mocked Daraja request", async () => {
   const { env, DB, aivenCalls } = envFor(async name => {
     if (name === "mpesa_worker_authorize") return { ok: true };
