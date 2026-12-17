@@ -18,6 +18,8 @@ on:
       - '.github/workflows/aiven-failover.yml'
   schedule:
     - cron: '*/30 * * * *'
+  repository_dispatch:
+    types: [catalog-changed]
   workflow_dispatch:
     inputs:
       action:
@@ -68,7 +70,7 @@ jobs:
           npx --yes wrangler@4.56.0 deploy --dry-run --outdir=/tmp/mpesa-till-dry-run --config workers/mpesa-till/wrangler.jsonc
 
   sync:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.action == 'sync' || inputs.action == 'deploy')) || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: (github.event_name == 'workflow_dispatch' && (inputs.action == 'sync' || inputs.action == 'deploy')) || github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
