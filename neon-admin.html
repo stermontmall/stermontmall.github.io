@@ -46,18 +46,17 @@ function slugify(s){return String(s).normalize("NFKD").toLowerCase().replace(/[^
 function price(cost){
   const c=Number(cost);
   if(!Number.isFinite(c)||c<=0)throw new Error("Enter a valid verified supplier cost.");
-  // Owner-approved Version 8 fixed-price bands.
   if(c<100)return 450;
   if(c<=200)return 499;
   if(c<=300)return 999;
-  if(c>=301&&c<=399)return legacyPrice(c);
+  if(c>=301&&c<=399)return price4tier(c);
   if(c>=400&&c<=600)return 1300;
   if(c>600&&c<=800)return 1500;
-  if(c>=801&&c<=999)return legacyPrice(c);
+  if(c>=801&&c<=999)return price4tier(c);
   if(c>=1000&&c<=1200)return 2200;
   if(c>1200&&c<=1500)return 2500;
   if(c>1500&&c<2000)return 2999;
-  const addOn=c>=2000&&c<=5000?1350:
+  const profit=c>=2000&&c<=5000?1350:
     c>5000&&c<=8000?2250:
     c>8000&&c<=12000?3500:
     c>12000&&c<=20000?4500:
@@ -65,17 +64,12 @@ function price(cost){
     c>30000&&c<=50000?8500:
     c>50000&&c<=80000?12500:
     c>80000&&c<=100000?16500:null;
-  if(addOn===null)return legacyPrice(c);
-  return roundUpStorePrice(c+addOn);
+  if(profit!==null)return c+profit;
+  return price4tier(c);
 }
-function legacyPrice(c){
-  const multiplier=c<20000?1.30:c<=39999?1.25:c<=60000?1.20:1.175;
-  return Math.max(200,Math.round(Math.max(c*multiplier,c*1.15)/50)*50);
-}
-function roundUpStorePrice(value){
-  const base=Math.floor(value/100)*100;
-  const candidates=[base,base+50,base+99,base+100].filter(n=>n>=value);
-  return Math.min(...candidates);
+function price4tier(c){
+  const multiplier=c<20000?1.30:c<40000?1.25:c<=60000?1.20:1.175;
+  return Math.max(Math.round(Math.max(c*multiplier,c*1.15)/50)*50,200);
 }
 async function load(){const [cats,prods]=await Promise.all([data("categories?select=id,name,slug,sort_order&order=sort_order.asc"),data("products?select=id,name,slug,price,stock,active,images,product_code,created_at&order=created_at.desc&limit=200")]);$("#category").innerHTML='<option value="">Choose category</option>'+cats.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");$("#products").innerHTML=prods.length?prods.map(p=>'<tr><td><b>'+esc(p.name)+'</b><br><span class="muted">'+esc(p.slug)+'</span><br><span class="muted">'+esc(p.product_code||"No code")+'</span></td><td>KSh '+Number(p.price).toLocaleString("en-KE")+'</td><td>'+p.stock+'</td><td><span class="pill '+(p.active?"live":"draft")+'">'+(p.active?"Live":"Draft")+'</span></td><td>'+((p.images||[]).length)+' photo(s)</td></tr>').join(""):'<tr><td colspan="5" class="muted">No products yet. Add your first draft.</td></tr>'}
 async function loadRules(){const box=$("#rules");try{const rows=await data("publishing_rules?select=key,version,title,content,updated_at&order=key.asc");box.textContent="";if(!rows||!rows.length){box.textContent="No publishing rules were returned.";return}rows.sort((a,b)=>(b.key==="publish_products")-(a.key==="publish_products"));rows.forEach(r=>{const d=document.createElement("details");if(r.key==="publish_products")d.open=true;const s=document.createElement("summary");s.textContent=(r.title||r.key)+" · key "+r.key+" · version "+r.version;const p=document.createElement("pre");p.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.55 ui-monospace,monospace;max-height:70vh;overflow:auto;background:#f8f7fc;border:1px solid #e7e1f1;border-radius:10px;padding:.8rem";p.textContent=String(r.content||"The rule text is empty.");d.append(s,p);box.append(d)})}catch(e){box.textContent="Could not load the publishing rules: "+e.message}}
