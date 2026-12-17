@@ -41,6 +41,7 @@ ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
 ROWS += [row('garden-1', 71, 'Watering Can', 1200, 1200), row('garden-2', 71, 'Garden Gloves', 800, 900)]
 ROWS += [row('home-1', 24, 'Air Fryer 5L', 6500, 7800), row('home-2', 24, 'Kettle 1.8L', 1800, 2100), row('home-3', 24, 'Blender', 3200, 3900)]
+ROWS += [row('grinbelt-test', 24, 'Grinbelt Vermin Powder 100g', 999, 999), row('belt-test', 24, 'Belt 480 SC Insecticide 50ml', 2300, 2300)]
 ROWS += [row('wipe-nipnap', 24, 'Nipnap Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet'), row('wipe-softcare', 24, 'Softcare Baby Wipes 80pcs', 750, 750, group='Baby wipes', unit='80pcs packet')]
 ROWS += [row('storm-20g', 24, 'Storm Secure Block 20g', 750, 750, group='storm-flocoumafen', unit='20g block'), row('storm-3kg-a', 24, 'Storm Wax Block Bait Rodenticide 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg'), row('storm-3kg-b', 24, 'Storm Wax Block Rodenticide Bait 3kg', 11700, 11700, group='storm-flocoumafen', unit='3kg pack of 20g wax blocks')]
 ROWS += [row('zinc-250-a', 24, 'Zincbomate 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-250-b', 24, 'Zincbomate Foliar Fertilizer 250ml', 1999, 1999, group='zincbomate', unit='250ml'), row('zinc-500', 24, 'Zincbomate Foliar Fertilizer 500ml', 2199, 2199, group='zincbomate', unit='500ml')]
@@ -429,6 +430,11 @@ with sync_playwright() as p:
     check('header expands when scrolling up', not pg.evaluate("document.querySelector('#appbar').classList.contains('is-compact')"))
     check('search stays pinned inside the sticky app bar', pg.evaluate("(() => { const bar = document.querySelector('#appbar').getBoundingClientRect(), search = document.querySelector('#search').getBoundingClientRect(); return bar.top <= 1 && search.top >= bar.top && search.top < 100 && search.bottom <= bar.bottom; })()"))
 
+    # Search ranking: exact/prefix product-name matches must precede incidental substring matches.
+    pg.fill('#search', 'belt'); pg.keyboard.press('Enter'); pg.wait_for_timeout(700)
+    belt_ids = pg.locator('#grid .card[data-id]').evaluate_all("(els) => els.map(e => e.getAttribute('data-id'))")
+    check('search ranks Belt 480 SC ahead of Grinbelt substring match', belt_ids[:2] == ['belt-test', 'grinbelt-test'], belt_ids)
+    pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
     # search
     pg.fill('#search', 'air fryer'); pg.keyboard.press('Enter'); pg.wait_for_timeout(800)
     t = pg.locator('#grid-title').inner_text()
