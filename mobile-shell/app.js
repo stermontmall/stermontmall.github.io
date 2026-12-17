@@ -1016,7 +1016,7 @@ function renderProductDescription(target, source) {
   }
   cards.forEach(c => root.appendChild(c));
   const till = el('aside', null, 'stm-till-banner'); till.setAttribute('aria-label', 'Pay Stermont Arcade with M-Pesa Buy Goods Till');
-  till.innerHTML = '<div class="stm-till-banner__brand">LIPA NA M-PESA</div><div class="stm-till-banner__label">BUY GOODS · TILL NUMBER</div><div class="stm-till-banner__number">0748888230</div><p class="stm-till-banner__hint">Pay securely with M-Pesa · Stermont Arcade</p>';
+  till.innerHTML = '<div class="stm-till-banner__brand">LIPA NA M-PESA</div><div class="stm-till-banner__label">BUY GOODS · TILL NUMBER</div><div class="stm-till-banner__number">7404546</div><p class="stm-till-banner__hint">STERMONT ARCADE · Pay securely with M-Pesa</p>';
   root.appendChild(till);
 }
 /* @render-end */
