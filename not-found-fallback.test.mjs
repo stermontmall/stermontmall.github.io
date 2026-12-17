@@ -1,20 +1,22 @@
-// Tests that legacy .htm product URLs are upgraded, while missing .html routes remain real 404s.
+// Tests missing product/category routes always recover into the live mobile shell.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const html = readFileSync('404.html', 'utf8');
-const m = html.match(/<script>[\s\S]*?Legacy \.htm product URLs[\s\S]*?<\/script>/);
-assert.ok(m, '404.html must contain the legacy .htm URL upgrader');
+const m = html.match(/<script>[\s\S]*?Missing product\/category documents[\s\S]*?<\/script>/);
+assert.ok(m, '404.html must contain the missing product/category fallback');
 const code = m[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
-assert.ok(html.indexOf('Legacy .htm product URLs') < html.indexOf('</head>'), 'script must run in head');
+assert.ok(html.indexOf('Missing product/category documents') < html.indexOf('</head>'), 'fallback must run in head');
 assert.ok(/<meta name="robots" content="noindex">/.test(html), '404 page must stay noindex');
 const run = pathname => { let to = null; vm.runInNewContext(code, { location: { pathname, search: '?ref=share', hash: '#pack', replace: u => { to = u; } } }); return to; };
 const cases = [
-  ['/p/alto-100-sl-fungicide-250ml.htm', '/p/alto-100-sl-fungicide-250ml.html?ref=share#pack'],
-  ['/p/Some-Slug-2.HTM', '/p/Some-Slug-2.html?ref=share#pack'],
-  ['/p/agrimec-018ec-insecticide-100ml.html', null], ['/c/crop-insecticides.html', null],
-  ['/p/Some-Slug-2.html', null], ['/p/', null], ['/p/x/y.html', null], ['/blog/missing.html', null],
-  ['/random.html', null], ['/p/..%2f..%2fevil.html', null], ['/p/a b.html', null], ['/p/<script>.html', null], ['/p/evil.html?x=1', null]
+  ['/p/belt-480-sc-insecticide-50ml.html', '/?product=belt-480-sc-insecticide-50ml?ref=share#pack'],
+  ['/p/alto-100-sl-fungicide-250ml.htm', null],
+  ['/p/Some-Slug-2.HTML', '/?product=Some-Slug-2?ref=share#pack'],
+  ['/c/crop-insecticides.html', '/?cat=crop-insecticides?ref=share#pack'],
+  ['/c/Some-Category.htm', null],
+  ['/p/', null], ['/p/x/y.html', null], ['/blog/missing.html', null],
+  ['/random.html', null], ['/p/..%2f..%2fevil.html', null], ['/p/a b.html', null], ['/p/<script>.html', null]
 ];
 for (const [path, want] of cases) assert.equal(run(path), want, path + ' -> ' + want);
-console.log('OK: ' + cases.length + ' 404 fallback cases');
+console.log('OK: ' + cases.length + ' missing-route fallback cases');
