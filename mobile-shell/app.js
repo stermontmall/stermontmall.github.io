@@ -1351,8 +1351,21 @@ $('#cart-list').addEventListener('click', e => {
 /* Checkout: the shop's own checkout (M-Pesa, delivery fees, order e-mails) lives on /checkout.html. The cart lines are handed over
    under `stm_handoff`; that page adds them through its STM.add once its product cards exist, then opens its cart. */
 $('#checkout').addEventListener('click', () => {
-  const cart = store.get().cart; if (!cart.length) return;
-  try { localStorage.setItem('stm_handoff', JSON.stringify(cart.map(i => ({ rowId: i.rowId, qty: i.qty, price: i.price, name: i.name, size: i.size })))); }
+  const cart = store.get().cart || [];
+  if (!cart.length) {
+    // Never let an earlier checkout handoff resurrect products after the cart was emptied.
+    try { localStorage.removeItem('stm_handoff'); } catch {}
+    toast('Your cart is empty. Add an item before checkout.');
+    return;
+  }
+  const handoff = cart.filter(i => i && typeof i.rowId === 'string' && Number(i.qty) > 0)
+    .map(i => ({ rowId: i.rowId, qty: Number(i.qty), price: Number(i.price) || 0, name: String(i.name || ''), size: String(i.size || '') }));
+  if (!handoff.length) {
+    try { localStorage.removeItem('stm_handoff'); } catch {}
+    toast('Your cart is empty. Add an item before checkout.');
+    return;
+  }
+  try { localStorage.setItem('stm_handoff', JSON.stringify(handoff)); }
   catch { toast('Could not start checkout. Please allow site storage and try again.'); return; }
   openCheckout();   // the shell cart stays until the order is finished (checkout.html clears it) so a cancelled checkout loses nothing
 });
