@@ -178,3 +178,12 @@ This is a non-blocking presentation and indexing layer. It MUST NOT restrict dis
 - If a size exists but no verified cost can be found after trying other suppliers, do not invent one and do not publish that row: list the size in attributes.unpriced_pack_sizes and in the final report.
 - Photo: queue ONE photo per product, using any genuine pack size, and store the same verified ImageKit browser_url on every pack row. alt_text names the product without claiming a specific size.
 - Final report: one line per product showing all pack sizes, each with its price, and any size left unpublished and why.
+
+
+20. CARS FOR SALE PRICING (VERSION 8 — 2026-12-17)
+- This rule applies only to products assigned to the Cars for Sale category ID `c1739dd5-19a5-45c0-80ea-3676258b746a` (or a verified child category under Cars for Sale). It overrides every general Version 8 fixed-price and cost-plus band in section 4 for those vehicle listings only.
+- Calculate total vehicle cost from verified acquisition/landed costs, including purchase price, import duty and taxes, shipping, clearing, transport, inspection, repairs and other direct costs incurred to make the vehicle sale-ready. Record the components and source evidence in product attributes; never treat a retail competitor price as COGS.
+- Set the target gross profit margin to exactly 10% of the final selling price: `selling_price = total_vehicle_cost / 0.90`. Round the result upward to the next whole Kenyan shilling so rounding never reduces the margin below 10%. Gross profit is `selling_price - total_vehicle_cost`; verify `(gross_profit / selling_price) * 100 >= 10` after saving.
+- Apply this rule in the separate post-insert price UPDATE and verify the saved price for every Cars listing on both Neon and Supabase. Never change COGS while pricing. If the total vehicle cost is not verified, do not invent it or calculate a final selling price.
+- This is a gross margin before VAT, financing, advertising, discounts, payment fees, overheads and any other costs not included in the recorded total vehicle cost. Do not describe it as net profit.
+- Do not apply this rule to agrochemicals, pest-control products, general merchandise or any other category. Their existing Version 8 pricing bands remain unchanged.
