@@ -10,11 +10,11 @@ assert.ok(html.indexOf('Missing product/category documents') < html.indexOf('</h
 assert.ok(/<meta name="robots" content="noindex">/.test(html), '404 page must stay noindex');
 const run = pathname => { let to = null; vm.runInNewContext(code, { location: { pathname, search: '?ref=share', hash: '#pack', replace: u => { to = u; } } }); return to; };
 const cases = [
-  ['/p/belt-480-sc-insecticide-50ml.html', '/?product=belt-480-sc-insecticide-50ml?ref=share#pack'],
-  ['/p/alto-100-sl-fungicide-250ml.htm', null],
-  ['/p/Some-Slug-2.HTML', '/?product=Some-Slug-2?ref=share#pack'],
-  ['/c/crop-insecticides.html', '/?cat=crop-insecticides?ref=share#pack'],
-  ['/c/Some-Category.htm', null],
+  ['/p/belt-480-sc-insecticide-50ml.html', '/?product=belt-480-sc-insecticide-50ml&ref=share#pack'],
+  ['/p/alto-100-sl-fungicide-250ml.htm', '/?product=alto-100-sl-fungicide-250ml&ref=share#pack'],
+  ['/p/Some-Slug-2.HTML', '/?product=Some-Slug-2&ref=share#pack'],
+  ['/c/crop-insecticides.html', '/?cat=crop-insecticides&ref=share#pack'],
+  ['/c/Some-Category.htm', '/?cat=Some-Category&ref=share#pack'],
   ['/p/', null], ['/p/x/y.html', null], ['/blog/missing.html', null],
   ['/random.html', null], ['/p/..%2f..%2fevil.html', null], ['/p/a b.html', null], ['/p/<script>.html', null]
 ];
