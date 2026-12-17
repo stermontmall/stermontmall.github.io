@@ -1,11 +1,11 @@
 // Shared M-Pesa Till banner used by the homepage and generated product descriptions.
-export const MPESA_TILL = '0748888230';
+export const MPESA_TILL = '7404546';
 export function mpesaTillBanner({ compact = false } = {}) {
   return `<aside class="stm-till-banner${compact ? ' stm-till-banner--compact' : ''}" aria-label="Pay Stermont Arcade with M-Pesa Buy Goods Till">
     <div class="stm-till-banner__brand"><span class="stm-till-banner__mark" aria-hidden="true">M</span><span>LIPA NA M-PESA</span></div>
     <div class="stm-till-banner__label">BUY GOODS · TILL NUMBER</div>
     <div class="stm-till-banner__number" aria-label="Till number ${MPESA_TILL}">${MPESA_TILL}</div>
-    <p class="stm-till-banner__hint">Pay securely with M-Pesa · Stermont Arcade</p>
+    <p class="stm-till-banner__hint">STERMONT ARCADE · Pay securely with M-Pesa</p>
   </aside>`;
 }
 export const mpesaTillBannerCss = `
