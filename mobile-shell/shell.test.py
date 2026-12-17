@@ -491,7 +491,7 @@ with sync_playwright() as p:
         const realFetch = window.fetch.bind(window);
         window.fetch = (input, init) => {
             const url = String(input);
-            if (url.includes('/token/anonymous')) return new Promise(() => {});
+            if (url.includes('stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/')) return Promise.reject(new TypeError('Simulated Aiven outage'));
             if (url.includes('wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/')) {
                 return Promise.reject(new TypeError('Simulated Supabase outage'));
             }
