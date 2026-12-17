@@ -1,0 +1,9 @@
+{
+  "name": "mpesa-till",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "mpesa-payments", "database_id": "e8590ba6-82b8-4692-b97a-c61b10835e97" }]
+}
