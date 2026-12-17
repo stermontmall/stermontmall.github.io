@@ -8,7 +8,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m
 const script = inlineScripts.find(source => source.includes("STK_API+'/order'"));
 
 assert.ok(script, 'checkout must contain its order submission script');
-assert.ok(script.includes("$('back').addEventListener('click',()=>{location.assign('/')})"), 'checkout home button must always return directly to the storefront instead of relying on browser history');
+assert.ok(script.includes("window.parent.postMessage({stmCheckout:'closed'},location.origin)") && script.includes("else{location.assign('/')}"), 'checkout Home closes the embedded shell or returns standalone visits to the storefront');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
@@ -59,7 +59,7 @@ assert.ok(workerSource.includes('"Access-Control-Allow-Headers": "Content-Type, 
 assert.ok(workerSource.includes('"Access-Control-Allow-Methods": "GET, POST, OPTIONS"'), 'Worker must advertise supported CORS methods');
 assert.ok(workerSource.includes('"https://stermontarcade.co.ke", "https://www.stermontarcade.co.ke"'), 'Worker must allow both canonical and www storefront origins');
 assert.ok(workerSource.includes('return preflight(origin)'), 'Worker must answer allowed OPTIONS requests with a dedicated preflight response');
-assert.ok(workerSource.includes('return json({ error: "Payment service temporarily unavailable" }, 503, origin)'), 'Worker catch-all errors must retain CORS headers');
+assert.ok(workerSource.includes('}, status, origin);'), 'Worker upstream error responses must retain CORS headers and safe status classification');
 assert.ok(workerSource.includes('mpesa_callback_audit') && workerSource.includes('INSERT OR IGNORE INTO mpesa_callback_audit'), 'D1 must append raw callback audit records before database processing');
 assert.ok(workerSource.includes('mpesa_callback_queue') && workerSource.includes('replayQueuedCallbacks'), 'D1 must retain and retry callbacks that cannot be committed during an outage');
 assert.ok(workerSource.includes('AIVEN_PAYMENT') && workerSource.includes('create_guest_order'), 'the Worker must route checkout creation through the private Aiven fallback');
