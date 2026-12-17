@@ -8,6 +8,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m
 const script = inlineScripts.find(source => source.includes("STK_API+'/order'"));
 
 assert.ok(script, 'checkout must contain its order submission script');
+assert.ok(script.includes("$('back').addEventListener('click',()=>{location.assign('/')})"), 'checkout home button must always return directly to the storefront instead of relying on browser history');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
