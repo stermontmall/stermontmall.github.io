@@ -68,8 +68,8 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 @media(max-width:520px){.checkout-choice{grid-template-columns:1fr}.checkout-choice-card{padding:14px}}
 /* layout */
 .layout{display:grid;gap:16px;margin-top:16px}
-/* Special payments are independent of cart orders; hide the cart summary when selected. */
-body:has(#special-payment:target) #shopping-checkout .summary{display:none!important}
+/* Special payments are independent of cart orders; hide the cart summary in this mode. */
+body.special-payment-mode #shopping-checkout .summary{display:none!important}
 .summary{min-width:0}
 #form{min-width:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;margin:0 0 14px;box-shadow:0 12px 32px #3510640e}
@@ -739,6 +739,20 @@ $('form').addEventListener('submit',async e=>{
  }finally{btn.disabled=false}
 });
 $('done').addEventListener('click',()=>{if(window.parent!==window){try{parent.postMessage({stmCheckout:'closed'},location.origin)}catch{}}else location.href='/'});
+})();
+</script><script>
+(function(){
+  function syncCheckoutMode(){
+    document.body.classList.toggle('special-payment-mode', window.location.hash === '#special-payment');
+  }
+  syncCheckoutMode();
+  window.addEventListener('hashchange', syncCheckoutMode);
+  document.querySelector('a[href="#special-payment"]')?.addEventListener('click', function(){
+    document.body.classList.add('special-payment-mode');
+  });
+  document.querySelector('a[href="#shopping-checkout"]')?.addEventListener('click', function(){
+    document.body.classList.remove('special-payment-mode');
+  });
 })();
 </script><style>
 /* Checkout must never inject or display floating WhatsApp controls over the sticky payment bar. */
