@@ -94,8 +94,13 @@ async function aivenRpc(env, name, args) {
   }
   return data;
 }
-async function rpcWithFailover(env, name, args) {
+async function rpcWithFailover(env, name, args, options = {}) {
   try {
+    if (options.forcePrimaryUnavailable) {
+      const error = new Error("Controlled failover probe: primary provider bypassed");
+      error.status = 503;
+      throw error;
+    }
     return { data: await supabaseRpc(env, name, args), source: "supabase" };
   } catch (error) {
     if (!providerUnavailable(error)) throw error;
@@ -264,6 +269,29 @@ export default {
     if (!corsAllowed(request, env)) return json({ error: "Origin not allowed" }, 403, "");
 
     try {
+      if (url.pathname === "/__ops/failover-probe" && request.method === "GET") {
+        // Protected, read-only probe: forces the primary-unavailable branch but never creates
+        // an order, writes payment state, or calls Daraja. Reuses the existing private Aiven RPC token.
+        const expected = String(env.AIVEN_RPC_TOKEN || "");
+        const supplied = String(request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+        if (!expected || supplied.length !== expected.length || supplied !== expected) {
+          return json({ error: "Not found" }, 404, origin);
+        }
+        const result = await rpcWithFailover(env, "mpesa_worker_authorize", {
+          p_token: env.SUPABASE_RPC_TOKEN || "",
+          p_order_ref: "STM-FAILOVER-PROBE-NO-ORDER",
+          p_phone: "254700000000",
+          p_amount: 1
+        }, { forcePrimaryUnavailable: true });
+        return json({
+          ok: result.source === "aiven",
+          source: result.source,
+          probe: "read-only-mpesa-authorization",
+          databaseResponded: Boolean(result.data && typeof result.data.ok === "boolean"),
+          expectedOutcome: "unknown synthetic order is rejected; no order or payment is created"
+        }, result.source === "aiven" && result.data && typeof result.data.ok === "boolean" ? 200 : 503, origin);
+      }
+
       if (url.pathname === "/health/aiven" && request.method === "GET") {
         if (!env.AIVEN_PAYMENT || typeof env.AIVEN_PAYMENT.fetch !== "function") {
           return json({ ok: false, service: "mpesa-till", aiven: "unbound" }, 503, origin);

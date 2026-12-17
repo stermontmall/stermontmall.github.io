@@ -221,3 +221,31 @@ test("non-availability Supabase errors do not fail over and cannot trigger dupli
     assert.equal(res.status, 503);
   } finally { restoreFetch(); }
 });
+
+
+test("protected failover probe rejects unauthenticated requests", async () => {
+  const { env, aivenCalls } = envFor(async () => ({ ok: false, reason: "Order not found" }));
+  const res = await worker.fetch(new Request("https://mpesa-till.stermontarcade.workers.dev/__ops/failover-probe"), env);
+  assert.equal(res.status, 404);
+  assert.deepEqual(aivenCalls, []);
+});
+
+test("protected failover probe forces read-only authorization through Aiven without touching primary or Daraja", async () => {
+  const { env, aivenCalls } = envFor(async name => {
+    assert.equal(name, "mpesa_worker_authorize");
+    return { ok: false, reason: "Order not found" };
+  });
+  env.AIVEN_RPC_TOKEN = "synthetic-aiven-worker-token";
+  installFetch(async () => { throw new Error("Primary must not be contacted during forced probe"); });
+  try {
+    const res = await worker.fetch(new Request("https://mpesa-till.stermontarcade.workers.dev/__ops/failover-probe", {
+      headers: { Authorization: "Bearer synthetic-aiven-worker-token" }
+    }), env);
+    const data = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(data.ok, true);
+    assert.equal(data.source, "aiven");
+    assert.equal(data.databaseResponded, true);
+    assert.deepEqual(aivenCalls, ["mpesa_worker_authorize"]);
+  } finally { restoreFetch(); }
+});

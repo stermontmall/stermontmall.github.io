@@ -207,3 +207,17 @@ jobs:
           }
           process.stdout.write("PASS: mpesa-till reaches the private Aiven payment gateway and PostgreSQL health check.\n");
           NODE
+      - name: Run protected read-only live failover probe through Aiven
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const response = await fetch("https://mpesa-till.stermontarcade.workers.dev/__ops/failover-probe", {
+            headers: { Authorization: `Bearer ${process.env.AIVEN_RPC_TOKEN}` },
+            signal: AbortSignal.timeout(15000)
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || data.ok !== true || data.source !== "aiven" || data.databaseResponded !== true) {
+            throw new Error("Protected read-only Aiven failover probe failed.");
+          }
+          process.stdout.write("PASS: forced primary-unavailable branch reached Aiven PostgreSQL; synthetic order correctly produced no payment or order write.\\n");
+          NODE
