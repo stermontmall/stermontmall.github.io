@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { executeRpc, handleRequest } from "../src/index.js";
+import { executeRpc, handleRequest, safeSqlState } from "../src/index.js";
 
 class FakeClient {
   constructor() { this.calls = []; }
@@ -48,4 +48,11 @@ test("unknown RPCs are rejected before connecting to PostgreSQL", async () => {
   }), {});
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error, "RPC is not allowed");
+});
+
+
+test("SQLSTATE diagnostics expose only a validated five-character code", () => {
+  assert.equal(safeSqlState({ code: "42501", message: "sensitive SQL and arguments" }), "42501");
+  assert.equal(safeSqlState({ code: "XX", message: "sensitive SQL and arguments" }), null);
+  assert.equal(safeSqlState({ message: "password=must-never-leak" }), null);
 });
