@@ -56,7 +56,25 @@
   function payments(force) {
     if (!force && cache.p && Date.now() - cache.at < 20000) return cache.p;
     cache.at = Date.now();
-    cache.p = get('/rest/v1/mpesa_c2b_payments?select=*&order=created_at.desc&limit=500').catch(function (e) { cache.at = 0; throw e; });
+    var c2b = get('/rest/v1/mpesa_c2b_payments?select=*&order=created_at.desc&limit=500');
+    var stk = get('/rest/v1/mpesa_stk_requests?select=order_ref,phone,amount,status,result_code,result_desc,mpesa_receipt_number,created_at,updated_at&status=eq.SUCCESS&order=updated_at.desc&limit=500');
+    cache.p = Promise.all([c2b, stk]).then(function (sets) {
+      var rows = sets[0] || [], seen = {};
+      rows.forEach(function (p) { if (p.trans_id) seen[up(p.trans_id)] = true; });
+      (sets[1] || []).forEach(function (p) {
+        var receipt = up(p.mpesa_receipt_number);
+        if (!receipt || seen[receipt]) return;
+        seen[receipt] = true;
+        rows.push({
+          trans_id: receipt, amount: Number(p.amount || 0), bill_ref: p.order_ref || '',
+          msisdn: p.phone || '', payer_name: '', short_code: '', env: 'production',
+          created_at: p.updated_at || p.created_at, payment_source: 'Daraja STK Push',
+          result_desc: p.result_desc || ''
+        });
+      });
+      rows.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      return rows;
+    }).catch(function (e) { cache.at = 0; cache.p = null; throw e; });
     return cache.p;
   }
   function claimedCodes() {
@@ -290,7 +308,7 @@
   var MS = { f: 'unmatched' };
   function mpesa(root) {
     root.textContent = ''; var wrap = h('div'); root.appendChild(wrap);
-    wrap.appendChild(h('p', 'si-note', 'Every payment Safaricom reports to your Paybill. Match them to orders here, then approve as usual. Nothing is marked paid automatically.'));
+    wrap.appendChild(h('p', 'si-note', 'Payments received through your M-Pesa Till/Paybill and Daraja STK Push. Match them to orders here, then approve as usual. Nothing is marked paid automatically.'));
     var chips = h('div', 'si-chips'); wrap.appendChild(chips);
     var body = h('div'); wrap.appendChild(body);
     body.appendChild(h('div', 'empty', 'Loading payments...'));
@@ -324,7 +342,7 @@
         top.appendChild(h('span', 'si-pill ' + (o ? 'g' : 'o'), o ? 'Matched · ' + o.ref : 'Needs matching')); c.appendChild(top);
         var t = h('div', 'tot'); t.appendChild(h('span', null, 'Amount')); t.appendChild(h('span', null, money(p.amount))); c.appendChild(t);
         function meta(k, v) { if (!v) return; var m = h('div', 'meta'); m.appendChild(h('b', null, k + ': ')); m.appendChild(D.createTextNode(v)); c.appendChild(m); }
-        meta('Paid by', p.payer_name); meta('Account / reference', p.bill_ref); meta('Phone', p.msisdn && /^\d{9,}$/.test(p.msisdn) ? p.msisdn : (p.msisdn ? 'hidden by Safaricom' : ''));
+        meta('Payment channel', p.payment_source || 'M-Pesa Till / Paybill'); meta('Paid by', p.payer_name); meta('Account / reference', p.bill_ref); meta('Phone', p.msisdn && /^\d{9,}$/.test(p.msisdn) ? p.msisdn : (p.msisdn ? 'hidden by Safaricom' : ''));
         if (p.env === 'sandbox') { var tp = h('div', 'meta si-warn', 'Test payment (sandbox). Not real money.'); c.appendChild(tp); }
         if (o) {
           var due = Number(o.subtotal || 0), got = Number(p.amount || 0);
