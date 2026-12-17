@@ -151,9 +151,7 @@
 
     function save(after) {
       if (busy) return Promise.resolve(null);
-      var k = Q().calc(S);
-      if (!S.anonymous && String(S.client_name).trim().length < 2) { msg('Add the client name first, or tick "Client not disclosed".'); return Promise.resolve(null); }
-      if (!k.items.length) { msg('Add at least one item with a name first.'); return Promise.resolve(null); }
+      try { Q().validate(S); } catch (e) { msg(e.message); return Promise.resolve(null); }
       busy = true; msg('');
       var p = payload(S), call = S.id ? req('/rest/v1/client_quotations?id=eq.' + S.id, 'PATCH', p, 'return=representation') : req('/rest/v1/client_quotations', 'POST', p, 'return=representation');
       return call.then(function (r) {
@@ -166,9 +164,14 @@
     function doPdf(q) { return Q().pdf(q).catch(function (e) { msg(e.message); }); }
     function doEmail(q) {
       return Q().email(q).then(function () {
+        if (q.status === 'draft' && q.id) {
+          return req('/rest/v1/client_quotations?id=eq.' + q.id, 'PATCH', { status: 'sent', sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }, 'return=minimal')
+            .then(function () { msg('Quotation emailed to ' + q.client_email + ' and marked as sent.', true); return loadList(); })
+            .catch(function (e) { msg('Email was sent to ' + q.client_email + ', but the quotation status could not be updated. Refresh the saved quotation before retrying. ' + e.message); });
+        }
         msg('Quotation emailed to ' + q.client_email + '.', true);
-        if (q.status === 'draft' && q.id) return req('/rest/v1/client_quotations?id=eq.' + q.id, 'PATCH', { status: 'sent', sent_at: new Date().toISOString(), updated_at: new Date().toISOString() }, 'return=minimal').then(loadList);
-      }).catch(function (e) { msg('Not emailed: ' + e.message); });
+        return loadList();
+      }).catch(function (e) { msg('Email was not sent: ' + e.message); });
     }
     function waLink(q) { var ph = waPhone(q.client_phone); return 'https://wa.me/' + ph + '?text=' + encodeURIComponent(Q().text(q)); }
 
