@@ -68,6 +68,8 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 @media(max-width:520px){.checkout-choice{grid-template-columns:1fr}.checkout-choice-card{padding:14px}}
 /* layout */
 .layout{display:grid;gap:16px;margin-top:16px}
+/* Special payments are independent of cart orders; hide the cart summary when selected. */
+body:has(#special-payment:target) #shopping-checkout .summary{display:none!important}
 .summary{min-width:0}
 #form{min-width:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;margin:0 0 14px;box-shadow:0 12px 32px #3510640e}
