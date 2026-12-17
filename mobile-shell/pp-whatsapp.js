@@ -18,8 +18,8 @@
     var st = document.createElement('style');
     st.textContent =
       '.pp-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;height:44px;margin:0 0 12px;border-radius:9999px;background:#0f7a37;color:#fff!important;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-      '.pp-wa-airtel{margin-bottom:8px}.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-      '.pp-wa-sm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 12px;padding:6px 12px;border-radius:9999px;background:#0f7a37;color:#fff!important;font:600 12px system-ui,sans-serif;text-decoration:none}' +
+      '.pp-wa-airtel{margin-bottom:8px;background:#2563eb}.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+      '.pp-wa-sm{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0 12px;padding:6px 12px;border-radius:9999px;background:#0f7a37;color:#fff!important;font:600 12px system-ui,sans-serif;text-decoration:none}.pp-wa-sm-airtel{background:#2563eb}' +
       '.pp-wa:focus-visible,.pp-wa-round:focus-visible,.pp-wa-sm:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
     document.head.appendChild(st);
 
@@ -52,7 +52,7 @@
     var qbDesc = $('#qb-desc');
     if (qbDesc && qbDesc.parentNode) {
       qbBtn = mk('pp-wa-sm', ICON(16) + '<span>WhatsApp – Safaricom</span>', 'WhatsApp – Safaricom');
-      qbBtnAirtel = mk('pp-wa-sm', ICON(16) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel');
+      qbBtnAirtel = mk('pp-wa-sm pp-wa-sm-airtel', ICON(16) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel');
       qbCallAirtel = document.createElement('a'); qbCallAirtel.className = 'pp-wa-sm'; qbCallAirtel.href = 'tel:+254789514060'; qbCallAirtel.textContent = 'Call – Airtel';
       qbDesc.parentNode.insertBefore(qbBtn, qbDesc.nextSibling);
       qbDesc.parentNode.insertBefore(qbBtnAirtel, qbBtn.nextSibling);
