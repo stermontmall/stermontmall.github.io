@@ -1,5 +1,5 @@
 const SUPABASE_RPC = "/rest/v1/rpc/";
-const AVAILABILITY_CODES = new Set([402, 408, 429]);
+const AVAILABILITY_CODES = new Set([402, 408, 429, 502, 503, 504]);
 const corsHeaders = origin => ({
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -38,7 +38,11 @@ async function timedFetch(url, options = {}, timeoutMs = 12000) {
 }
 function providerUnavailable(error) {
   const status = Number(error?.status);
-  return !Number.isFinite(status) || status === 404 || AVAILABILITY_CODES.has(status) || status >= 500;
+  const sqlState = String(error?.code || "");
+  return AVAILABILITY_CODES.has(status) ||
+    error?.availabilityFailure === true ||
+    sqlState.startsWith("08") ||
+    ["53100", "53300", "53400", "57P01", "57P02", "57P03"].includes(sqlState);
 }
 async function mpesaToken(env) {
   const basic = btoa(env.CONSUMER_KEY + ":" + env.CONSUMER_SECRET);
@@ -52,19 +56,28 @@ async function mpesaToken(env) {
 async function supabaseRpc(env, name, args) {
   const root = String(env.SUPABASE_URL || "").replace(/\/$/, "");
   if (!root || !env.SUPABASE_ANON_KEY) throw new TypeError("Supabase is not configured");
-  const r = await timedFetch(root + SUPABASE_RPC + name, {
-    method: "POST",
-    headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + env.SUPABASE_ANON_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(args)
-  }, 12000);
+  let r;
+  try {
+    r = await timedFetch(root + SUPABASE_RPC + name, {
+      method: "POST",
+      headers: {
+        apikey: env.SUPABASE_ANON_KEY,
+        Authorization: "Bearer " + env.SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(args)
+    }, 12000);
+  } catch (error) {
+    // Only failures thrown by the network fetch itself are availability signals.
+    // Configuration/programming TypeErrors outside fetch must never trigger failover.
+    if (error?.name === "AbortError" || error instanceof TypeError) error.availabilityFailure = true;
+    throw error;
+  }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) {
     const error = new Error(data.message || data.msg || "Supabase RPC failed (" + r.status + ")");
     error.status = r.status;
+    if (/^[0-9A-Z]{5}$/.test(String(data.code || ""))) error.code = data.code;
     throw error;
   }
   return data;
@@ -499,8 +512,15 @@ export default {
         }
       }
       return json({ error: "Not found" }, 404, origin);
-    } catch {
-      return json({ error: "Payment service temporarily unavailable" }, 503, origin);
+    } catch (error) {
+      const upstreamStatus = Number(error?.status);
+      const status = [400, 401, 403, 404].includes(upstreamStatus) ? upstreamStatus : 503;
+      return json({
+        error: status === 400 ? "Primary database rejected the request" :
+          status === 401 || status === 403 ? "Primary database authorization failed" :
+          status === 404 ? "Primary database RPC was not found" :
+          "Payment service temporarily unavailable"
+      }, status, origin);
     }
   },
   async scheduled(_event, env, ctx) {

@@ -337,7 +337,7 @@ async function rpcData(response,label){
  if(!response.ok){const error=new Error(data.message||data.reason||(label+' HTTP '+response.status));error.status=response.status;throw error;}
  return data;
 }
-function providerUnavailable(error){return !error||!Number.isFinite(error.status)||error.status===402||error.status===408||error.status===429||error.status>=500}
+function providerUnavailable(error){const status=Number(error&&error.status),sqlState=String(error&&error.code||'');return [402,408,429,502,503,504].includes(status)||!!(error&&(error.name==='AbortError'||error instanceof TypeError))||sqlState.startsWith('08')||['53100','53300','53400','57P01','57P02','57P03'].includes(sqlState)}
 function timedFetch(url,options,timeoutMs){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),timeoutMs);
@@ -426,7 +426,7 @@ paintPayment();
   let r;
   try{
    r=await supabaseFetch(path,{headers:{Accept:'application/json'}},10000);
-   if(!r.ok)throw Object.assign(new Error('Supabase delivery-fees HTTP '+r.status),{status:r.status});
+   if(!r.ok){const body=await r.clone().json().catch(()=>({}));const error=Object.assign(new Error(body.message||'Supabase delivery-fees HTTP '+r.status),{status:r.status});if(/^[0-9A-Z]{5}$/.test(String(body.code||'')))error.code=body.code;throw error;}
   }catch(supabaseError){
    if(!providerUnavailable(supabaseError))throw supabaseError;
    console.warn('Supabase delivery-fees unavailable; trying read-only Aiven standby.',supabaseError);
@@ -449,7 +449,7 @@ async function copy(btn,v){
  setTimeout(()=>{btn.textContent=old;btn.classList.remove('on')},1600);
 }
 
-$('back').addEventListener('click',()=>{location.assign('/')});
+$('back').addEventListener('click',()=>{if(window.parent!==window){try{window.parent.postMessage({stmCheckout:'closed'},location.origin)}catch(e){location.assign('/')}}else{location.assign('/')}});
 function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(5);crypto.getRandomValues(b);const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(2,14);return 'STM-'+stamp+'-'+Array.from(b,x=>a[x%a.length]).join('')}
  const orderFingerprint=JSON.stringify(clean.map(i=>[i.rowId,Number(i.qty),Number(i.price)]));
  function checkoutOrderRef(){try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}

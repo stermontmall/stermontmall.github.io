@@ -1,6 +1,6 @@
 /* Stermont Arcade mobile shell prototype.
-   Vanilla JS, no framework. Data is live: products + categories come from Neon (section 1).
-   Sections: 1 data (Neon)  2 store + badges  3 history-backed overlays  4 tabs  5 header scroll
+   Vanilla JS, no framework. Data is live: products + categories come from live database (section 1).
+   Sections: 1 data (live database)  2 store + badges  3 history-backed overlays  4 tabs  5 header scroll
              6 grid + skeletons  7 categories  8 filters  9 quick buy  10 cart  11 wiring */
 (() => {
 'use strict';
@@ -42,14 +42,10 @@ const ls = {
   set(k, v) { try { localStorage.setItem('shell.' + k, JSON.stringify(v)); } catch {} }
 };
 
-/* ---------- 1. Data: live Neon catalog ----------
-   One fetch of every active product row + the category tree (small: ~225 rows). Pack sizes of one product are separate
-   rows that share `variant_group`; they are folded into ONE card with a `sizes` list, each size carrying its own price.
-   Names come from /product-names.json (the heading each product page shows, rebuilt with the site); if that file is
-   missing the plain database name is used. Filtering, sorting and paging then run in memory, so every filter is instant. */
-const NEON = 'https://ep-dry-butterfly-bhytt90y.apirest.c-10.eu-central-1.aws.neon.tech/stermont/rest/v1/';
-const NEON_AUTH = 'https://ep-dry-butterfly-bhytt90y.neonauth.c-10.eu-central-1.aws.neon.tech/stermont/auth';
-// Bound external storefront requests so a stalled browser connection cannot block the local catalogue fallback.
+/* ---------- 1. Data: Supabase primary, Aiven read-only fallback ----------
+   The published same-origin catalogue snapshot is used first by loadCatalog().
+   If a live API read is needed, Supabase is the only primary database and the
+   read-only Aiven gateway is used only for genuine availability failures. */
 const STOREFRONT_REQUEST_TIMEOUT_MS = 6000;
 async function fetchWithTimeout(url, options = {}, label = 'storefront request') {
   const controller = new AbortController();
@@ -57,7 +53,9 @@ async function fetchWithTimeout(url, options = {}, label = 'storefront request')
   const timeout = new Promise((_, reject) => {
     timeoutId = setTimeout(() => {
       controller.abort();
-      reject(new Error(label + ' timed out after ' + STOREFRONT_REQUEST_TIMEOUT_MS + 'ms'));
+      const error = new Error(label + ' timed out after ' + STOREFRONT_REQUEST_TIMEOUT_MS + 'ms');
+      error.availabilityFailure = true;
+      reject(error);
     }, STOREFRONT_REQUEST_TIMEOUT_MS);
   });
   try {
@@ -65,34 +63,28 @@ async function fetchWithTimeout(url, options = {}, label = 'storefront request')
       fetch(url, { ...options, signal: controller.signal }),
       timeout
     ]);
+  } catch (error) {
+    if (error?.name === 'AbortError' || error instanceof TypeError) error.availabilityFailure = true;
+    throw error;
   } finally {
     clearTimeout(timeoutId);
   }
 }
-// The Data API is configured with Neon Auth. Public storefront reads must carry a short-lived
-// anonymous JWT; a bare fetch is not enough even though the anonymous role has SELECT grants.
-let anonymousTokenPromise = null;
-let anonymousToken = '';
-let anonymousTokenExpiresAt = 0;
-async function getStorefrontToken() {
-  if (anonymousToken && Date.now() < anonymousTokenExpiresAt - 30000) return anonymousToken;
-  if (!anonymousTokenPromise) {
-    anonymousTokenPromise = fetchWithTimeout(NEON_AUTH + '/token/anonymous', { credentials: 'include' }, 'Neon Auth')
-      .then(async response => {
-        if (!response.ok) throw new Error('Neon Auth HTTP ' + response.status + ' while requesting storefront access');
-        const payload = await response.json();
-        if (!payload || typeof payload.token !== 'string' || !payload.token) throw new Error('Neon Auth returned no anonymous token');
-        anonymousToken = payload.token;
-        anonymousTokenExpiresAt = Number(payload.expires_at) * 1000 || Date.now() + 10 * 60 * 1000;
-        return anonymousToken;
-      })
-      .catch(error => { anonymousToken = ''; anonymousTokenExpiresAt = 0; throw error; })
-      .finally(() => { anonymousTokenPromise = null; });
-  }
-  return anonymousTokenPromise;
+function providerUnavailable(error) {
+  const status = Number(error && error.status);
+  const sqlState = String(error && error.code || '');
+  return [402, 408, 429, 502, 503, 504].includes(status) ||
+    !!(error && error.availabilityFailure === true) ||
+    sqlState.startsWith('08') ||
+    ['53100', '53300', '53400', '57P01', '57P02', '57P03'].includes(sqlState);
 }
-// Supabase is the independent database failover. Its public anon key is safe to ship in
-// browser code; RLS limits these requests to active storefront rows. Never use a service-role key here.
+async function httpFailure(response, source) {
+  const payload = await response.clone().json().catch(() => ({}));
+  const error = new Error(payload.message || payload.msg || source + ' HTTP ' + response.status);
+  error.status = response.status;
+  if (/^[0-9A-Z]{5}$/.test(String(payload.code || ''))) error.code = payload.code;
+  return error;
+}
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 const AIVEN_READ_GATEWAY = 'https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/';
@@ -100,72 +92,41 @@ async function aivenStorefrontFetch(path) {
   return fetchWithTimeout(AIVEN_READ_GATEWAY + String(path), {}, 'Aiven read-only replica');
 }
 async function supabaseStorefrontFetch(path) {
-  // Neon and Supabase expose the same safe, active-only storefront_products view.
-  // Supabase deliberately does not grant browser access to the underlying products table.
-  const fallbackPath = String(path);
-  return fetchWithTimeout(SUPABASE_REST + fallbackPath, {
+  return fetchWithTimeout(SUPABASE_REST + String(path), {
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: 'Bearer ' + SUPABASE_ANON_KEY
     }
-  }, 'Supabase fallback Data API');
-}
-async function neonStorefrontFetch(path) {
-  const token = await getStorefrontToken();
-  const response = await fetchWithTimeout(NEON + path, { headers: { Authorization: 'Bearer ' + token } }, 'Neon Data API');
-  if (!response.ok) throw new Error('Neon HTTP ' + response.status);
-  window.STM_DATA_SOURCE = 'neon';
-  return response;
+  }, 'Supabase primary Data API');
 }
 async function storefrontFetch(path) {
   try {
-    return await neonStorefrontFetch(path);
-  } catch (neonError) {
-    console.warn('Neon unavailable; trying Supabase database failover:', neonError);
-    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    try {
-      const response = await supabaseStorefrontFetch(path);
-      if (!response.ok) throw new Error('Supabase HTTP ' + response.status);
-      window.STM_DATA_SOURCE = 'supabase';
-      return response;
-    } catch (supabaseError) {
-      console.warn('Supabase unavailable; trying read-only Aiven replica:', supabaseError);
-      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const response = await aivenStorefrontFetch(path);
-      if (!response.ok) throw new Error('Aiven HTTP ' + response.status);
-      window.STM_DATA_SOURCE = 'aiven';
-      return response;
-    }
+    const response = await supabaseStorefrontFetch(path);
+    if (!response.ok) throw await httpFailure(response, 'Supabase');
+    window.STM_DATA_SOURCE = 'supabase';
+    return response;
+  } catch (supabaseError) {
+    if (!providerUnavailable(supabaseError)) throw supabaseError;
+    console.warn('Supabase primary unavailable; trying read-only Aiven replica:', supabaseError);
+    window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
+    const response = await aivenStorefrontFetch(path);
+    if (!response.ok) throw new Error('Aiven HTTP ' + response.status);
+    window.STM_DATA_SOURCE = 'aiven';
+    return response;
   }
 }
 async function requestJson(fetcher, path, source) {
   const response = await fetcher(path);
-  if (!response.ok) throw new Error(source + ' HTTP ' + response.status + ' for ' + path);
+  if (!response.ok) {
+    const error = new Error(source + ' HTTP ' + response.status + ' for ' + path);
+    error.status = response.status;
+    throw error;
+  }
   const data = await response.json();
   if (Array.isArray(data) && data.length === 0) throw new Error(source + ' returned no rows for ' + path);
   return data;
 }
-const api = async path => {
-  try {
-    const data = await requestJson(neonStorefrontFetch, path, 'Neon');
-    window.STM_DATA_SOURCE = 'neon';
-    return data;
-  } catch (neonError) {
-    console.warn('Neon unavailable; trying Supabase standby:', neonError);
-    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    try {
-      const data = await requestJson(supabaseStorefrontFetch, path, 'Supabase standby');
-      window.STM_DATA_SOURCE = 'supabase';
-      return data;
-    } catch (supabaseError) {
-      console.warn('Supabase unavailable; trying read-only Aiven replica:', supabaseError);
-      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const data = await requestJson(aivenStorefrontFetch, path, 'Aiven read-only replica');
-      window.STM_DATA_SOURCE = 'aiven';
-      return data;
-    }
-  }
-};
+const api = async path => requestJson(storefrontFetch, path, 'Storefront');
 const CAT_Q = 'categories?select=id,name,slug,parent_id,sort_order,is_promo&active=eq.true&order=sort_order.asc,name.asc';
 const byOrder = (a, b) => (a.sort_order - b.sort_order) || String(a.name).localeCompare(String(b.name));
 // Columns the product-link fast path (quickDeepLink, section 9b) reads from public.products. They match what buildCatalog needs; `cost` is never read.
@@ -178,7 +139,7 @@ async function apiAllFrom(fetcher, path, pageSize, source) {
   const all = [];
   for (let offset = 0; ; offset += pageSize) {
     const response = await fetcher(path + (path.includes('?') ? '&' : '?') + 'limit=' + pageSize + '&offset=' + offset);
-    if (!response.ok) throw new Error(source + ' HTTP ' + response.status + ' while loading catalogue page ' + (offset / pageSize + 1));
+    if (!response.ok) throw await httpFailure(response, source + ' catalogue page ' + (offset / pageSize + 1));
     const batch = await response.json();
     if (!Array.isArray(batch)) throw new Error(source + ' returned an invalid catalogue page');
     all.push(...batch);
@@ -189,25 +150,22 @@ async function apiAllFrom(fetcher, path, pageSize, source) {
 }
 async function apiAll(path, pageSize = 1000) {
   try {
-    const rows = await apiAllFrom(neonStorefrontFetch, path, pageSize, 'Neon');
-    window.STM_DATA_SOURCE = 'neon';
+    const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase');
+    window.STM_DATA_SOURCE = 'supabase';
     return rows;
-  } catch (neonError) {
-    console.warn('Neon catalogue unavailable or incomplete; trying Supabase standby:', neonError);
-    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    try {
-      const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
-      window.STM_DATA_SOURCE = 'supabase';
-      return rows;
-    } catch (supabaseError) {
-      console.warn('Supabase catalogue unavailable or incomplete; trying read-only Aiven replica:', supabaseError);
-      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const rows = await apiAllFrom(aivenStorefrontFetch, path, pageSize, 'Aiven read-only replica');
-      window.STM_DATA_SOURCE = 'aiven';
-      return rows;
-    }
+  } catch (supabaseError) {
+    if (!providerUnavailable(supabaseError)) throw supabaseError;
+    console.warn('Supabase catalogue unavailable; trying read-only Aiven replica:', supabaseError);
+    window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
+    const rows = await apiAllFrom(aivenStorefrontFetch, path, pageSize, 'Aiven read-only replica');
+    window.STM_DATA_SOURCE = 'aiven';
+    return rows;
   }
 }
+
+
+// Columns the product-link fast path (quickDeepLink, section 9b) reads from public.products. They match what buildCatalog needs; `cost` is never read.
+// The catalogue RPC returns images[1] as cover_image, so the fast path asks for `images` and withCover() takes the first photo from it.
 const ICONS = { 'pest-control-fumigation': '🪳', agrovet: '🌱', 'phones-accessories': '📱', 'tv-audio-video': '📺', appliances: '🍳', 'home-kitchen': '🏠',
   fashion: '👗', shoes: '👟', bags: '👜', 'watches-jewellery': '⌚', 'computers-accessories': '💻', 'health-beauty': '💄', automotive: '🚗', 'stermont-cars-for-sale': '🚗', 'baby-products': '🧸', others: '🛍️' };
 const BGS = ['#ede9fe', '#fce7f3', '#dcfce7', '#fef3c7', '#e0f2fe', '#ffe4e6', '#f1f5f9'];
@@ -298,8 +256,8 @@ function loadCatalog() {
   if (!catalogP) {
     const names = fetchWithTimeout('/product-names.json', { cache: 'no-cache' }, 'product names').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     // The published same-origin snapshot is the normal public catalogue source. This avoids making
-    // every shop visit download all product rows from Neon (or Supabase during failover).
-    // Neon remains the recovery source only when the static snapshot is missing or invalid.
+    // every shop visit download all product rows from live database (or Supabase during failover).
+    // live database remains the recovery source only when the static snapshot is missing or invalid.
     const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot')
       .then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
       .then(d => {
@@ -344,7 +302,7 @@ const thumb = (p, eager = false) => {
   return `<img ${source} alt="${esc(productName)} product photo" width="320" height="320" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
 };
 
-/* Resolves {items, hasMore}; rejects when Neon cannot be reached (the grid shows a retry link). */
+/* Resolves {items, hasMore}; rejects when live database cannot be reached (the grid shows a retry link). */
 // Keep the first mobile product batch small; infinite scroll fetches more only as the shopper approaches the list end.
 async function fetchProducts({ cat = 'all', sub = '', q = '', sort = 'rec', min = 0, max = 0, disc = false, page = 1, size = 8 }) {
   await loadCatalog();
@@ -1040,8 +998,8 @@ function renderProductDescription(target, source) {
 }
 /* @render-end */
 const details = new Map(); // Cache product-detail requests by variant row ID; renderDetails() and renderPP() share this cache.
-const staticDetails = new Map(); // Read-only details parsed from the published SEO page when the public Neon read path is unavailable.
-/* Read-only description fallback for opening a product from a card when the public Neon read path is unavailable. The card's slug has a generated
+const staticDetails = new Map(); // Read-only details parsed from the published SEO page when the public live database read path is unavailable.
+/* Read-only description fallback for opening a product from a card when the public live database read path is unavailable. The card's slug has a generated
    /p/<slug>.html page on GitHub Pages with the full buyer guide in .product-description > .pd-sec blocks; read the text from there. Nothing is written
    or redirected. Returns null (the normal "Could not load the details" + retry) when the page is missing or has no description. */
 async function staticDetailsFor(rowId) {
@@ -1204,7 +1162,7 @@ function uncoverDeep(wait) { setTimeout(() => document.documentElement.classList
    still runs, so the behaviour is never worse than before. To undo: delete this function and the call to it in section 11. */
 async function openStaticProductFallback(slug) {
   // Published /p/ pages are generated from the catalogue and remain available on GitHub Pages
-  // if the public Neon read path is unavailable. Treat them as read-only;
+  // if the public live database read path is unavailable. Treat them as read-only;
   // this fetch hydrates the in-app view without redirecting or modifying the canonical SEO document.
   const early = window.__stmDeepFetch; window.__stmDeepFetch = null;   // started by the inline script in index.html; a response body can be read once
   const response = await ((early && early.slug === slug && early.response) || fetch('/p/' + encodeURIComponent(slug) + '.html', { cache: 'no-cache' }));
@@ -1265,7 +1223,7 @@ async function openStaticProductFallback(slug) {
 }
 async function quickDeepLink(slug) {
   if (!/^[A-Za-z0-9._%~-]+$/.test(slug)) return;
-  // V7.2 / cache v53: render the already-published, same-origin product document first. Waiting for Neon Auth,
+  // V7.2 / cache v53: render the already-published, same-origin product document first. Waiting for live database Auth,
   // category metadata and a live product lookup made a shared product link appear to hang on
   // slow mobile connections. The complete catalogue still loads in parallel and refreshDeep()
   // enriches this view when it is ready.
@@ -1273,7 +1231,7 @@ async function quickDeepLink(slug) {
     await openStaticProductFallback(slug);
     return;
   } catch (staticError) {
-    // A not-yet-generated page can still be opened from the live one-row Neon lookup below.
+    // A not-yet-generated page can still be opened from the live one-row live database lookup below.
   }
   try {
     const [cats, rows0] = await Promise.all([

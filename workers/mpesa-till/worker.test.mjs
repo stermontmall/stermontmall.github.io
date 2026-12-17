@@ -113,10 +113,9 @@ test("checkout order creation falls back to Aiven on Supabase quota response", a
   } finally { restoreFetch(); }
 });
 
-test("checkout order creation falls back to Aiven when Supabase RPC returns 404", async () => {
-  const { env, aivenCalls } = envFor(async (name) => {
-    assert.equal(name, "create_guest_order");
-    return { ok: true, ref: "STM-FAILOVER-404", subtotal: 5 };
+test("checkout order creation does not fail over when Supabase RPC returns 404", async () => {
+  const { env, aivenCalls } = envFor(async () => {
+    throw new Error("Aiven must not be called for a missing Supabase RPC");
   });
   installFetch(async () => new Response(JSON.stringify({ message: "RPC function not found" }), { status: 404 }));
   try {
@@ -126,10 +125,9 @@ test("checkout order creation falls back to Aiven when Supabase RPC returns 404"
       p_pay_code: "STK_PENDING", p_pay_amount: 5
     }), env);
     const data = await res.json();
-    assert.equal(res.status, 200);
-    assert.equal(data.source, "aiven");
-    assert.equal(data.ref, "STM-FAILOVER-404");
-    assert.deepEqual(aivenCalls, ["create_guest_order"]);
+    assert.equal(res.status, 404);
+    assert.match(data.error, /RPC was not found/);
+    assert.deepEqual(aivenCalls, []);
   } finally { restoreFetch(); }
 });
 
@@ -218,7 +216,19 @@ test("non-availability Supabase errors do not fail over and cannot trigger dupli
   try {
     const res = await worker.fetch(request("/order", "POST", { p_ref: "STM-INVALID" }), env);
     assert.equal(aivenCalls.length, 0);
+    assert.equal(res.status, 400);
+  } finally { restoreFetch(); }
+});
+
+test("Supabase HTTP 500 application errors do not trigger Aiven failover", async () => {
+  const { env, aivenCalls } = envFor(async () => {
+    throw new Error("Aiven must not be called for an application HTTP 500");
+  });
+  installFetch(async () => new Response(JSON.stringify({ message: "database function raised an application exception" }), { status: 500 }));
+  try {
+    const res = await worker.fetch(request("/order", "POST", { p_ref: "STM-APP-500" }), env);
     assert.equal(res.status, 503);
+    assert.deepEqual(aivenCalls, []);
   } finally { restoreFetch(); }
 });
 

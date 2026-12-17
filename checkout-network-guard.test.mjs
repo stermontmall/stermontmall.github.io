@@ -8,7 +8,7 @@ const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m
 const script = inlineScripts.find(source => source.includes("STK_API+'/order'"));
 
 assert.ok(script, 'checkout must contain its order submission script');
-assert.ok(script.includes("$('back').addEventListener('click',()=>{location.assign('/')})"), 'checkout home button must always return directly to the storefront instead of relying on browser history');
+assert.ok(script.includes("window.parent.postMessage({stmCheckout:'closed'},location.origin)") && script.includes("else{location.assign('/')}"), 'checkout Home closes the embedded shell or returns standalone visits to the storefront');
 new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
@@ -27,7 +27,8 @@ assert.ok(script.includes("window.STM_ORDER_DATA_SOURCE=order.source||'supabase'
 assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads must use read-only Aiven after Supabase is unavailable');
 assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
-assert.match(script, /error\.status===402/, 'Supabase quota HTTP 402 must trigger read-only Aiven fee fallback');
+assert.match(script, /\[402,408,429,502,503,504\]\.includes\(status\)/, 'only genuine Supabase quota and availability statuses must trigger read-only Aiven fee fallback');
+assert.ok(script.includes("sqlState.startsWith('08')") && script.includes("body.code"), 'checkout recognizes PostgreSQL connection/resource SQLSTATEs from Supabase errors');
 assert.ok(script.includes("p_pay_code:payMode==='till'?tillCode:'STK_PENDING'"), 'Till checkout must submit the customer M-Pesa transaction code while STK checkout creates an unpaid pending order');
 assert.ok(html.includes('name="payment" value="till"') && html.includes('name="payment" value="stk"'), 'checkout must present exactly the Till and Daraja STK payment choices');
 assert.ok(html.includes('id="phone"') && html.includes('id="till-code"'), 'checkout must collect the customer phone number and, for Till, the M-Pesa transaction code');
@@ -59,7 +60,7 @@ assert.ok(workerSource.includes('"Access-Control-Allow-Headers": "Content-Type, 
 assert.ok(workerSource.includes('"Access-Control-Allow-Methods": "GET, POST, OPTIONS"'), 'Worker must advertise supported CORS methods');
 assert.ok(workerSource.includes('"https://stermontarcade.co.ke", "https://www.stermontarcade.co.ke"'), 'Worker must allow both canonical and www storefront origins');
 assert.ok(workerSource.includes('return preflight(origin)'), 'Worker must answer allowed OPTIONS requests with a dedicated preflight response');
-assert.ok(workerSource.includes('return json({ error: "Payment service temporarily unavailable" }, 503, origin)'), 'Worker catch-all errors must retain CORS headers');
+assert.ok(workerSource.includes('}, status, origin);'), 'Worker upstream error responses must retain CORS headers and safe status classification');
 assert.ok(workerSource.includes('mpesa_callback_audit') && workerSource.includes('INSERT OR IGNORE INTO mpesa_callback_audit'), 'D1 must append raw callback audit records before database processing');
 assert.ok(workerSource.includes('mpesa_callback_queue') && workerSource.includes('replayQueuedCallbacks'), 'D1 must retain and retry callbacks that cannot be committed during an outage');
 assert.ok(workerSource.includes('AIVEN_PAYMENT') && workerSource.includes('create_guest_order'), 'the Worker must route checkout creation through the private Aiven fallback');
