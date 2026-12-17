@@ -921,7 +921,7 @@ for (const p of pageProducts) {
 </div></div>
 ${sizeBox}
 ${variantCrawlLinks}
-${`<div class="box product-description"><h2 style="margin-top:0">About ${esc(p.name)}</h2>${productDescriptionHtml(productDescription)}</div>`}
+${`<div class="box product-description"><h2 style="margin-top:0">About ${esc(p.name)}</h2>${productDescriptionHtml(productDescription)}<img src="/assets/lipa-na-mpesa-till.svg" alt="Pay with Lipa na M-PESA: Buy Goods Till Number 7404546, STERMONT ARCADE" width="1200" height="520" loading="lazy" decoding="async" style="display:block;width:100%;max-width:640px;height:auto;margin:1rem auto 0;border-radius:14px;border:1px solid #cdebd7"></div>`}
 ${productContentHtml(p)}
 ${seoBoxes}
 

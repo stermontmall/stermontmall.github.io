@@ -1,3 +1,11 @@
+## 2026-12-17 18:10 (Africa/Nairobi) — Lipa na M-PESA Till banner (branch `wip-till-banner`)
+
+- Done: new `assets/lipa-na-mpesa-till.svg` (text-only, no Safaricom logo; Buy Goods Till 7404546, STERMONT ARCADE, same number as checkout.html). Shown on the home screen (index.html, under the pills row), in the shell product description (end of renderProductDescription in mobile-shell/app.js, app.js `?v=71`) and on generated product pages (generate-products.mjs, after the About box).
+- Tests: description.test.mjs, checkout-network-guard.test.mjs, no-classic-hop.test.mjs pass. description-headings.test.mjs already failed on main before this change. shell.test.py could not run here (no browser session).
+- Not verified: not viewed in a browser on the live site. /p/ pages pick up the banner only after the Build product pages workflow runs after merge.
+- Noted: receipt.js still lists Paybill 714777 while checkout uses Till 7404546; owner to confirm which is current.
+- Next: owner reviews and merges the branch to main; then dispatch `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`.
+
 ## 2026-12-17 15:35 (Africa/Nairobi) — owner saw "Page not found"
 
 - Screenshot shows the 404 page; address not visible. Widened 404.html fallback (no .html, trailing punctuation, /product/). not-found-fallback.test.mjs passes.

@@ -1009,6 +1009,8 @@ function renderProductDescription(target, source) {
     root.appendChild(nav);
   }
   cards.forEach(c => root.appendChild(c));
+  const pay = document.createElement('img'); pay.src = '/assets/lipa-na-mpesa-till.svg'; pay.alt = 'Pay with Lipa na M-PESA: Buy Goods Till Number 7404546, STERMONT ARCADE'; pay.width = 1200; pay.height = 520; pay.loading = 'lazy'; pay.decoding = 'async';
+  pay.style.cssText = 'display:block;width:100%;height:auto;margin:14px 0 4px;border-radius:14px;border:1px solid #cdebd7'; root.appendChild(pay);
 }
 /* @render-end */
 const details = new Map(); // Cache product-detail requests by variant row ID; renderDetails() and renderPP() share this cache.

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Pay with Lipa na M-PESA</title>
+  <desc id="d">Buy Goods Till Number 7404546, STERMONT ARCADE</desc>
+  <rect width="1200" height="520" fill="#ffffff"/>
+  <rect width="1200" height="230" fill="#57ad4f"/>
+  <text x="600" y="145" font-size="72" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1">PAY WITH LIPA NA M-PESA</text>
+  <text x="600" y="320" font-size="62" font-weight="800" fill="#57ad4f" text-anchor="middle" letter-spacing="3">BUY GOODS TILL NUMBER</text>
+  <g fill="none" stroke="#57ad4f" stroke-width="5"><rect x="225" y="345" width="90" height="105" rx="4"/><rect x="335" y="345" width="90" height="105" rx="4"/><rect x="445" y="345" width="90" height="105" rx="4"/><rect x="555" y="345" width="90" height="105" rx="4"/><rect x="665" y="345" width="90" height="105" rx="4"/><rect x="775" y="345" width="90" height="105" rx="4"/><rect x="885" y="345" width="90" height="105" rx="4"/></g>
+  <g font-size="78" font-weight="800" fill="#173b2a" text-anchor="middle"><text x="270" y="425">7</text><text x="380" y="425">4</text><text x="490" y="425">0</text><text x="600" y="425">4</text><text x="710" y="425">5</text><text x="820" y="425">4</text><text x="930" y="425">6</text></g>
+  <text x="600" y="490" font-size="30" font-weight="700" fill="#57ad4f" text-anchor="middle" letter-spacing="2">STERMONT ARCADE</text>
+</svg>
