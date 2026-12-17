@@ -38,7 +38,7 @@ async function timedFetch(url, options = {}, timeoutMs = 12000) {
 }
 function providerUnavailable(error) {
   const status = Number(error?.status);
-  return !Number.isFinite(status) || AVAILABILITY_CODES.has(status) || status >= 500;
+  return !Number.isFinite(status) || status === 404 || AVAILABILITY_CODES.has(status) || status >= 500;
 }
 async function mpesaToken(env) {
   const basic = btoa(env.CONSUMER_KEY + ":" + env.CONSUMER_SECRET);
