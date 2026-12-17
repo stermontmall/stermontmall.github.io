@@ -134,6 +134,16 @@ jobs:
           test -n "$SUPABASE_SERVICE_ROLE_KEY"
           node scripts/sync-supabase-to-aiven.mjs
 
+      - name: Verify Aiven storefront fallback after sync
+        run: |
+          set -euo pipefail
+          url='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/storefront_products?select=slug,price,stock&id=eq.ec2f0f93-39b3-4276-a443-3a28e4003c67'
+          body="$(curl --silent --show-error --fail-with-body "$url")"
+          echo "$body"
+          echo "$body" | grep -Fq 'belt-480-sc-insecticide-50ml'
+          echo "$body" | grep -Fq '2300'
+          echo "PASS: Aiven standby serves Belt 480 SC at KSh 2,300 after synchronization."
+
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER'
     needs: [validate, sync]
