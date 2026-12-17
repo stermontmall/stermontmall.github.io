@@ -7,6 +7,11 @@ const RPC_SQL = Object.freeze({
     write: "order",
     sql: "SELECT public.create_guest_order($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12) AS data"
   },
+  create_custom_payment_order: {
+    count: 7,
+    write: "custom_order",
+    sql: "SELECT $1::text AS p_token,$2::text AS p_ref,$3::text AS p_name,$4::text AS p_phone,$5::text AS p_email,$6::text AS p_notes,$7::integer AS p_amount"
+  },
   mpesa_worker_authorize: {
     count: 4,
     sql: "SELECT public.mpesa_worker_authorize($1,$2,$3,$4) AS data"
@@ -43,6 +48,7 @@ function argsFor(name, input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("RPC arguments must be an object");
   const keys = {
     create_guest_order: ["p_ref","p_customer_name","p_phone","p_email","p_method","p_county","p_address","p_notes","p_items","p_pay_code","p_pay_amount","p_voucher_code"],
+    create_custom_payment_order: ["p_token","p_ref","p_customer_name","p_phone","p_email","p_notes","p_amount"],
     mpesa_worker_authorize: ["p_token","p_order_ref","p_phone","p_amount"],
     mpesa_stk_record_start: ["p_token","p_order_ref","p_phone","p_amount","p_checkout_request_id","p_merchant_request_id"],
     mpesa_stk_callback_worker: ["p_token","p_checkout_request_id","p_result_code","p_result_desc","p_receipt","p_paid_amount","p_raw_callback"],
@@ -73,7 +79,51 @@ export async function executeRpc(client, name, input) {
   await client.query("BEGIN");
   try {
     const result = await client.query(spec.sql, args);
-    const data = result.rows?.[0]?.data ?? { ok: false, reason: "No database result" };
+    let data = result.rows?.[0]?.data ?? { ok: false, reason: "No database result" };
+
+    if (spec.write === "custom_order") {
+      const ref = String(input.p_ref || "").trim(), name = String(input.p_customer_name || "").trim();
+      let phone = String(input.p_phone || "").replace(/\D/g, "");
+      if (phone.startsWith("0")) phone = "254" + phone.slice(1);
+      else if (/^[17]\d{8}$/.test(phone)) phone = "254" + phone;
+      const amount = Number(input.p_amount), email = input.p_email ? String(input.p_email).trim().toLowerCase() : null;
+      const notes = input.p_notes ? String(input.p_notes).trim() : null;
+      if (!/^[A-Za-z0-9_-]{3,30}$/.test(ref) || name.length < 2 || name.length > 120 ||
+          !/^254[17]\d{8}$/.test(phone) || !Number.isSafeInteger(amount) || amount < 5 || amount > 250000 ||
+          (email && email.length > 200) || (notes && notes.length > 160)) {
+        data = { ok: false, reason: "Invalid custom payment details." };
+      } else {
+        const existing = await client.query("SELECT ref,phone,subtotal,items FROM public.orders WHERE upper(ref)=upper($1) LIMIT 1", [ref]);
+        let order = existing.rows?.[0];
+        if (order && !(Array.isArray(order.items) && order.items[0]?.custom_payment === true &&
+            order.phone === phone && Number(order.subtotal) === amount)) {
+          data = { ok: false, reason: "That payment reference is already in use." };
+        } else {
+          if (!order) {
+            const items = [{ name: notes || "Custom payment (unlisted item)", qty: 1, price: amount, total: amount, custom_payment: true }];
+            const inserted = await client.query(
+              "INSERT INTO public.orders(ref,user_id,customer_name,phone,email,method,county,address,notes,items,subtotal,status,stage,pay_code,pay_amount,pay_verified,voucher_code,discount) VALUES($1,NULL,$2,$3,$4,'pickup',NULL,NULL,$5,$6::jsonb,$7,'pending','pending',NULL,$7,false,NULL,0) RETURNING ref,phone,subtotal,items",
+              [ref,name,phone,email,notes,JSON.stringify(items),amount]
+            );
+            order = inserted.rows?.[0];
+          }
+          const authorization = await client.query(
+            "SELECT public.mpesa_worker_authorize($1,$2,$3,$4) AS data",
+            [input.p_token,ref,phone,amount]
+          );
+          const auth = authorization.rows?.[0]?.data;
+          if (!auth?.ok) {
+            await client.query("ROLLBACK");
+            return auth || { ok: false, reason: "Custom payment authorization failed." };
+          }
+          data = { ok: true, ref: order.ref, subtotal: Number(order.subtotal), items: order.items, existing: Boolean(existing.rows?.[0]) };
+        }
+      }
+    }
+    if (spec.write === "custom_order" && data.ok === true) {
+      const order = await client.query("SELECT to_jsonb(o) AS payload FROM public.orders o WHERE upper(o.ref)=upper($1)", [data.ref]);
+      await appendOutbox(client, "orders", data.ref, order.rows?.[0]?.payload);
+    }
 
     if (spec.write === "order" && data.ok === true) {
       const order = await client.query("SELECT to_jsonb(o) AS payload FROM public.orders o WHERE o.ref=$1", [input.p_ref]);
