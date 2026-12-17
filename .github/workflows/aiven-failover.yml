@@ -133,7 +133,7 @@ jobs:
           node scripts/sync-supabase-to-aiven.mjs
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER'
+    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: [validate, sync]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -183,15 +183,6 @@ jobs:
           TOKEN_HASH="$(printf '%s' "$AIVEN_RPC_TOKEN" | sha256sum | cut -d' ' -f1)"
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -v token_hash="$TOKEN_HASH" \
             -c "INSERT INTO private.mpesa_worker_auth(singleton,token_sha256) VALUES (true, '$TOKEN_HASH') ON CONFLICT (singleton) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,updated_at=now()"
-      - name: Sync Supabase data and reconcile any Aiven failover outbox rows
-        env:
-          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          AIVEN_DATABASE_URL: ${{ secrets.AIVEN_DATABASE_URL }}
-        run: |
-          set -euo pipefail
-          test -n "$SUPABASE_SERVICE_ROLE_KEY"
-          node scripts/sync-supabase-to-aiven.mjs
       - name: Deploy private Aiven payment gateway and attach it to M-Pesa Worker
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
