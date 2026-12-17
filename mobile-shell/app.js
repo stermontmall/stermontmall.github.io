@@ -226,8 +226,10 @@ function buildCatalog(rows, cats, names) {
   });
   const out = [];
   groups.forEach((rs, key) => {
-    const live = rs.filter(r => r.stock > 0);
-    if (!live.length) return;                                   // sold out everywhere: not shown in the shell
+    // Vehicle listings are enquiry/sourcing adverts: keep them visible in the Cars category even when stock is 0.
+    // Zero stock remains excluded everywhere else so ordinary sold-out products stay hidden.
+    const live = rs.filter(r => Number(r.stock) > 0 || byId.get(r.category_id)?.slug === 'stermont-cars-for-sale');
+    if (!live.length) return;
     const sizes = live.map(r => ({ rowId: r.id, slug: r.slug, label: packLabel(r) || 'Single item', price: Number(r.price), old: Number(r.old_price) > Number(r.price) ? Number(r.old_price) : 0 }))
       .sort((a, b) => {
         const x = packSizeKey(a.label), y = packSizeKey(b.label);
