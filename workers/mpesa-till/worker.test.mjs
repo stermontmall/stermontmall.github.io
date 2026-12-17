@@ -220,6 +220,18 @@ test("non-availability Supabase errors do not fail over and cannot trigger dupli
   } finally { restoreFetch(); }
 });
 
+test("Supabase HTTP 500 application errors do not trigger Aiven failover", async () => {
+  const { env, aivenCalls } = envFor(async () => {
+    throw new Error("Aiven must not be called for an application HTTP 500");
+  });
+  installFetch(async () => new Response(JSON.stringify({ message: "database function raised an application exception" }), { status: 500 }));
+  try {
+    const res = await worker.fetch(request("/order", "POST", { p_ref: "STM-APP-500" }), env);
+    assert.equal(res.status, 503);
+    assert.deepEqual(aivenCalls, []);
+  } finally { restoreFetch(); }
+});
+
 
 test("protected failover probe rejects unauthenticated requests", async () => {
   const { env, aivenCalls } = envFor(async () => ({ ok: false, reason: "Order not found" }));
