@@ -597,6 +597,12 @@ with sync_playwright() as p:
     check('closing the checkout returns to the shell without a page change', p4.url == BASE + '/', p4.url)
     p4.wait_for_selector('#view-cart', state='visible')
     check('cancelled checkout: the shell cart still has its items', json.loads(p4.evaluate("localStorage.getItem('shell.cart')") or '[]') != [])
+    # The visible header Back/Home control must close the iframe through the shell message bridge.
+    p4.locator('#checkout').click(); p4.wait_for_selector('#checkout-frame', timeout=8000)
+    p4.frame_locator('#checkout-frame').locator('#back').click()
+    p4.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
+    check('checkout header Back/Home closes the embedded frame and returns to the shell', p4.url == BASE + '/' and p4.locator('#bottom-nav').count() == 1, p4.url)
+    check('header Back/Home preserves the cancelled shell cart', len(json.loads(p4.evaluate("localStorage.getItem('shell.cart')") or '[]')) == 2)
     c4.close()
 
     # a finished order (empty shop cart) clears the shell cart when the checkout is closed
@@ -927,7 +933,7 @@ with sync_playwright() as p:
     FAIL[0] = True  # Supabase REST now returns 402 for the details request
     p18.locator('#grid .card[data-id="home-1"]').click(); p18.wait_for_selector('#page-product.open', timeout=15000)
     p18.wait_for_function("document.querySelector('#pp-desc')?.textContent.includes('Card description comes from the published page.')", timeout=8000)
-    check('tapping a card shows its description from the published page when Neon REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
+    check('tapping a card shows its description from the published page when Supabase REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
     check('card-tap fallback marks the product in stock and shows no load error', 'In stock' in p18.locator('#pp-meta').inner_text() and 'Could not load' not in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-meta').inner_text())
     check('card-tap description fallback has no JavaScript errors', not e18, e18[:3])
     FAIL[0] = False
