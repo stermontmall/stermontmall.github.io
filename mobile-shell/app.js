@@ -959,9 +959,15 @@ details.pc-q p{margin:0 0 12px;padding-right:6px}
 function renderProductDescription(target, source) {
   const root = $(target); if (!root) return;
   root.replaceChildren();
-  if (!document.getElementById('pc-style')) { const st = document.createElement('style'); st.id = 'pc-style'; st.textContent = PC_CSS; document.head.appendChild(st); }
+  if (!document.getElementById('pc-style')) { const st = document.createElement('style'); st.id = 'pc-style'; st.textContent = PC_CSS + `
+.stm-till-banner{box-sizing:border-box;display:block;width:100%;margin:14px 0;padding:12px;overflow:hidden;border:1px solid #d9ead6;border-radius:14px;background:linear-gradient(135deg,#f5fff2 0%,#fff 58%,#eaf8e8 100%);box-shadow:0 4px 14px rgba(20,95,37,.08);color:#174b23;text-align:center}
+.stm-till-banner__brand{display:flex;align-items:center;justify-content:center;gap:8px;margin:-12px -12px 10px;padding:10px;color:#fff;background:linear-gradient(110deg,#168b35,#54b34d);font-size:18px;font-weight:900;letter-spacing:.08em}
+.stm-till-banner__label{font-size:11px;font-weight:800;letter-spacing:.12em;color:#378b3d}
+.stm-till-banner__number{display:inline-block;margin:6px auto 3px;padding:5px 12px;border:2px solid #56a94d;border-radius:9px;background:#fff;color:#26883a;font-size:clamp(25px,6vw,34px);font-weight:900;letter-spacing:.13em;font-variant-numeric:tabular-nums}
+.stm-till-banner__hint{margin:3px 0 0;color:#53715a;font-size:11px;font-weight:600}
+`; document.head.appendChild(st); }
   const sections = splitProductDescription(source);
-  if (!sections.length) { root.textContent = 'Product information will be updated shortly.'; return; }
+  if (!sections.length) { root.textContent = 'Product information will be updated shortly.'; }
   const uid = String(target).replace(/[^a-z0-9]/gi, '') + '-s';
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const cards = [];
@@ -1009,6 +1015,9 @@ function renderProductDescription(target, source) {
     root.appendChild(nav);
   }
   cards.forEach(c => root.appendChild(c));
+  const till = el('aside', null, 'stm-till-banner'); till.setAttribute('aria-label', 'Pay Stermont Arcade with M-Pesa Buy Goods Till');
+  till.innerHTML = '<div class="stm-till-banner__brand">LIPA NA M-PESA</div><div class="stm-till-banner__label">BUY GOODS · TILL NUMBER</div><div class="stm-till-banner__number">0748888230</div><p class="stm-till-banner__hint">Pay securely with M-Pesa · Stermont Arcade</p>';
+  root.appendChild(till);
 }
 /* @render-end */
 const details = new Map(); // Cache product-detail requests by variant row ID; renderDetails() and renderPP() share this cache.
