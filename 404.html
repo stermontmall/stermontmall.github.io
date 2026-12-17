@@ -6,8 +6,14 @@
 <meta name="theme-color" content="#7c3aed">
 <meta name="robots" content="noindex">
 <title>Page not found | Stermont Arcade</title>
-<script>/* Legacy .htm product URLs retain a safe extension upgrade. Missing .html pages remain real 404s. */
-(function(){try{var m=location.pathname.match(/^\/p\/([a-z0-9][a-z0-9-]*)\.htm$/i);if(m)location.replace('/p/'+m[1]+'.html'+(location.search||'')+(location.hash||''));}catch(e){}})();</script>
+<script>/* Missing product/category documents fall back to the live mobile shell.
+   This keeps shared links working while static SEO pages are being rebuilt or if a page is absent. */
+(function(){try{
+  var p=location.pathname.match(/^\/p\/([a-z0-9][a-z0-9-]*)\.html?$/i);
+  if(p){location.replace('/?product='+encodeURIComponent(p[1])+(location.search||'')+(location.hash||''));return;}
+  var c=location.pathname.match(/^\/c\/([a-z0-9][a-z0-9-]*)\.html?$/i);
+  if(c){location.replace('/?cat='+encodeURIComponent(c[1])+(location.search||'')+(location.hash||''));return;}
+}catch(e){}})();</script>
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/pages.css">
 <meta name="description" content="The page you are looking for does not exist. Search Stermont Arcade or browse popular shopping categories across Kenya.">
