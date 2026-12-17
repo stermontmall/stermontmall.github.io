@@ -1,5 +1,5 @@
 # Stermont Arcade - keeps catalog-snapshot.json fresh.
-# The mobile shell falls back to this file when Neon is unreachable or over quota, so it has to hold the whole current catalogue.
+# The mobile shell falls back to this file when a live database is unavailable, so it must hold the complete current catalogue.
 # Runs once a night (03:40 Nairobi time), right after every product publish (repository_dispatch event catalog-changed, sent by Version 8 step 13), or on demand. It commits only when the data changed, and the script refuses to
 # write a snapshot that has far fewer products than expected (see scripts/refresh-catalog-snapshot.mjs).
 # Uses Supabase first, Neon second, and Aiven as the final read-only fallback.
