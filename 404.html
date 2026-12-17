@@ -9,9 +9,10 @@
 <script>/* Missing product/category documents fall back to the live mobile shell.
    This keeps shared links working while static SEO pages are being rebuilt or if a page is absent. */
 (function(){try{
-  var p=location.pathname.match(/^\/p\/([a-z0-9][a-z0-9-]*)\.html?$/i);
+  var tail='(?:\\.html?)?(?:[\\/.,;:!)\\]*_~\'"]|%20|%22|%27|%29|%2A|%2C|%5D|%E2%80%A6)*$';
+  var p=location.pathname.match(new RegExp('^\\/(?:p|products?)\\/([a-z0-9][a-z0-9-]*)'+tail,'i'));
   if(p){location.replace('/?product='+encodeURIComponent(p[1])+(location.search ? '&'+location.search.slice(1) : '')+(location.hash||''));return;}
-  var c=location.pathname.match(/^\/c\/([a-z0-9][a-z0-9-]*)\.html?$/i);
+  var c=location.pathname.match(new RegExp('^\\/(?:c|category)\\/([a-z0-9][a-z0-9-]*)'+tail,'i'));
   if(c){location.replace('/?cat='+encodeURIComponent(c[1])+(location.search ? '&'+location.search.slice(1) : '')+(location.hash||''));return;}
 }catch(e){}})();</script>
 <link rel="icon" href="/favicon.png">

@@ -15,6 +15,8 @@ const cases = [
   ['/p/Some-Slug-2.HTML', '/?product=Some-Slug-2&ref=share#pack'],
   ['/c/crop-insecticides.html', '/?cat=crop-insecticides&ref=share#pack'],
   ['/c/Some-Category.htm', '/?cat=Some-Category&ref=share#pack'],
+  ...['/p/abc-1', '/p/abc-1/', '/p/abc-1.html/', '/p/abc-1.html.', '/p/abc-1.html)', '/p/abc-1.html*', '/p/abc-1.html%29', '/product/abc-1', '/products/abc-1.html'].map(u => [u, '/?product=abc-1&ref=share#pack']),
+  ['/c/seeds/', '/?cat=seeds&ref=share#pack'],
   ['/p/', null], ['/p/x/y.html', null], ['/blog/missing.html', null],
   ['/random.html', null], ['/p/..%2f..%2fevil.html', null], ['/p/a b.html', null], ['/p/<script>.html', null]
 ];
