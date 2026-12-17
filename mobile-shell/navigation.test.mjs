@@ -90,6 +90,10 @@ assert.ok(liveReadBlock.indexOf('apiAllFrom(supabaseStorefrontFetch') < liveRead
   'full catalogue reads try Supabase before Aiven');
 assert.match(source, /\[402, 408, 429, 502, 503, 504\]\.includes\(status\)/,
   'storefront failover is limited to quota, timeout, throttling and gateway/service availability statuses');
+assert.match(source, /async function httpFailure\(response, source\)/,
+  'storefront HTTP errors preserve PostgreSQL SQLSTATEs for availability classification');
+assert.match(source, /sqlState\.startsWith\('08'\)/,
+  'storefront can fail over on PostgreSQL connection SQLSTATEs');
 const checkoutSource = readFileSync(new URL('../checkout.html', import.meta.url), 'utf8');
 assert.match(checkoutSource, /window\.parent\.postMessage\(\{stmCheckout:'closed'\},location\.origin\)/,
   'checkout Back control asks the mobile shell to close the embedded checkout');
