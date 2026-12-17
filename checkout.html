@@ -283,8 +283,9 @@ textarea{min-height:88px;resize:vertical}
  <p id="custom-till-error" class="custom-till-error" role="alert" aria-live="polite"></p>
  <p class="custom-till-note">Manual payment: in M-PESA choose Lipa na M-PESA → Buy Goods and Services, enter Till <b>7404546</b>, then enter the amount above. This does not change your shopping-cart total.</p>
  <div class="field" style="margin-top:14px"><label for="custom-payment-description">What are you paying for? (optional)</label><input id="custom-payment-description" maxlength="160" placeholder="e.g. Special order, service or unlisted product"></div>
+ <div class="field" style="margin-top:12px"><label for="custom-payment-phone">M-PESA phone number</label><input id="custom-payment-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" aria-describedby="custom-payment-phone-hint"><span class="hint" id="custom-payment-phone-hint">For STK Push, the prompt goes to this number. For manual Till payments, enter it if you want us to identify or follow up on your payment.</span></div>
  <div class="custom-till-actions"><button id="custom-stk-push" class="custom-till-copy" type="button">Send M-PESA prompt for this amount</button></div>
- <p class="custom-till-note">For STK Push, enter your name and M-PESA phone number in Customer details below. Confirm the amount before entering your M-PESA PIN. Minimum KSh 5; maximum KSh 250,000 per prompt.</p>
+ <p class="custom-till-note">Confirm the amount and phone number before approving the M-PESA prompt. Minimum KSh 5; maximum KSh 250,000 per prompt.</p>
  <p id="custom-stk-state" class="custom-till-error" role="status" aria-live="polite"></p>
 </section>
 
@@ -508,6 +509,11 @@ paintPayment();
  }catch(error){console.warn('Keeping local 47-county delivery-fees fallback.',error)}
 })();
 
+const customPaymentPhone=$('custom-payment-phone');
+function customPhone(){
+ const d=customPaymentPhone.value.replace(/\D/g,'');
+ return d.length===9?'+254'+d:d.length===10&&d.startsWith('0')?'+254'+d.slice(1):d.length===12&&d.startsWith('254')?'+'+d:customPaymentPhone.value.trim();
+}
 const customAmount=$('custom-till-amount');
 const customAmountError=$('custom-till-error');
 function validCustomTillAmount(){
@@ -539,8 +545,8 @@ $('custom-stk-push').addEventListener('click',async()=>{
  const state=$('custom-stk-state'),button=$('custom-stk-push'),amount=validCustomTillAmount();
  state.textContent='';
  if(amount===null){customAmount.focus();return}
- const customerName=$('name').value.trim(),ph=phone();
- if(customerName.length<2||!/^\+254[17]\d{8}$/.test(ph)){state.textContent='Enter your full name and a valid Kenyan M-PESA phone number in Customer details below.';$('name').focus();return}
+ const customerName=$('name').value.trim(),ph=customPhone();
+ if(customerName.length<2||!/^\+254[17]\d{8}$/.test(ph)){state.textContent='Enter your full name under Customer details and a valid M-PESA phone number in this special-payment section.';if(customerName.length<2)$('name').focus();else customPaymentPhone.focus();return}
  if(pendingOrder?.customPayment&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(pendingOrder?.customPayment&&sessionStorage.getItem(customStkPushAttemptKey)==='1'&&!pendingOrder.checkoutId){state.textContent='The previous prompt status is uncertain. Please contact Stermont before requesting another prompt.';return}
  const customRef=sessionStorage.getItem('stm.checkout.custom-ref')||ref();
@@ -584,7 +590,7 @@ function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
 let pendingOrder=(()=>{try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.order')||'null');return saved&&(saved.ref===checkoutRef||saved.customPayment===true)?saved:null}catch{return null}})();
- if(pendingOrder?.customPayment){customAmount.value=String(pendingOrder.amount);paintCustomTillAmount();customAmount.disabled=!!pendingOrder.checkoutId;}
+ if(pendingOrder?.customPayment){customAmount.value=String(pendingOrder.amount);customPaymentPhone.value=pendingOrder.phone||'';paintCustomTillAmount();customAmount.disabled=!!pendingOrder.checkoutId;customPaymentPhone.disabled=!!pendingOrder.checkoutId;}
 let orderCreationAttempted=sessionStorage.getItem(orderCreateAttemptKey)==='1';
 const reference=checkoutRef;
 let pollBusy=false;
@@ -596,7 +602,7 @@ async function startStk(orderRef,ph,amount,attemptKey=stkPushAttemptKey){
  const data=await response.json().catch(()=>({}));
  if(!response.ok||!data.ok){const error=new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');error.status=response.status;if(response.status===400||response.status===409)sessionStorage.removeItem(attemptKey);throw error;}
  pendingOrder.checkoutId=data.checkoutRequestId;
- if(pendingOrder.customPayment){customAmount.disabled=true;$('custom-payment-description').disabled=true;$('custom-stk-state').textContent='Payment prompt sent. Check your phone.';}
+ if(pendingOrder.customPayment){customAmount.disabled=true;customPaymentPhone.disabled=true;$('custom-payment-description').disabled=true;$('custom-stk-state').textContent='Payment prompt sent to '+pendingOrder.phone+'. Check that phone.';}
  sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:pendingOrder.checkoutId,customPayment:!!pendingOrder.customPayment}));
  $('stk-state').textContent=data.customerMessage||'Payment prompt sent. Check your phone.';
  return data.checkoutRequestId;
