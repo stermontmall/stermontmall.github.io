@@ -82,7 +82,7 @@ def on_supabase(route, simulate_failure=True):
             'access-control-allow-origin': origin,
             'access-control-allow-credentials': 'true',
             'access-control-allow-methods': 'GET, OPTIONS',
-            'access-control-allow-headers': 'Authorization, Content-Type',
+            'access-control-allow-headers': 'apikey, Authorization, Content-Type',
             'vary': 'Origin'
         })
     url = route.request.url
