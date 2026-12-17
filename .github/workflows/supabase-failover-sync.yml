@@ -1,8 +1,9 @@
-# Daily mirror (03:00 Nairobi) keeps an independent storefront database ready if Neon reaches quota.
-# Daily, not hourly, to save Neon compute (owner decision 2026-12-15). It also runs right after every product publish: the Version 8 publishing
-# workflow sends a repository_dispatch event of type catalog-changed (step 13), which starts this sync. Run it manually after large price edits.
-# SUPABASE_SERVICE_ROLE_KEY must be stored as a GitHub Actions secret; it is never used by the browser.
-name: Sync Neon catalogue to Supabase failover
+# This is the legacy Neon -> Supabase mirror. Supabase is currently the active
+# database because Neon has exhausted its quota. Keep this workflow inert until
+# Neon is confirmed healthy and the owner deliberately re-enables it by setting
+# the repository Actions variable ENABLE_NEON_TO_SUPABASE_SYNC=true.
+# Do not edit .github/workflows/product-pages.yml as part of this safeguard.
+name: Paused — legacy Neon to Supabase mirror
 
 on:
   schedule:
@@ -25,6 +26,9 @@ concurrency:
 
 jobs:
   sync:
+    # Fail closed: normal scheduled/publish/manual triggers cannot overwrite
+    # the active Supabase database with stale data from quota-constrained Neon.
+    if: ${{ vars.ENABLE_NEON_TO_SUPABASE_SYNC == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
