@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1100" width="1400" height="1100" role="img" aria-label="Stermont Arcade, Buy Goods Till Number 7404546">
+  <rect width="1400" height="1100" fill="#ffffff"/>
+  <path d="M0 0 H1400 V400 Q700 480 0 400 Z" fill="#0a9a1a"/>
+  <path d="M0 400 Q700 480 1400 400 V425 Q700 505 0 425 Z" fill="#e8281e"/>
+  <text x="700" y="190" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="130" fill="#ffffff">STERMONT</text>
+  <text x="700" y="330" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="130" fill="#ffffff">ARCADE</text>
+  <text x="700" y="620" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="100" fill="#0a9a1a">BUY GOODS TILL NUMBER</text>
+  <g transform="translate(29,0)"><g fill="#ffffff" stroke="#0a9a1a" stroke-width="8">
+    <rect x="95" y="680" width="150" height="190"/>
+    <rect x="262" y="680" width="150" height="190"/>
+    <rect x="429" y="680" width="150" height="190"/>
+    <rect x="596" y="680" width="150" height="190"/>
+    <rect x="763" y="680" width="150" height="190"/>
+    <rect x="930" y="680" width="150" height="190"/>
+    <rect x="1097" y="680" width="150" height="190"/>
+  </g></g>
+  <g transform="translate(29,0)" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="130" fill="#0a9a1a" text-anchor="middle">
+    <text x="170" y="820">7</text>
+    <text x="337" y="820">4</text>
+    <text x="504" y="820">0</text>
+    <text x="671" y="820">4</text>
+    <text x="838" y="820">5</text>
+    <text x="1005" y="820">4</text>
+    <text x="1172" y="820">6</text>
+  </g>
+  <rect x="50" y="985" width="250" height="8" rx="4" fill="#e8281e"/>
+  <rect x="1100" y="985" width="250" height="8" rx="4" fill="#e8281e"/>
+  <text x="700" y="1005" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="52" fill="#0a9a1a">Simple • Transparent • Honest</text>
+</svg>
