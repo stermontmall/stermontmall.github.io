@@ -527,7 +527,7 @@ function paintCustomTillAmount(){
  $('copy-custom-amount').disabled=value===null;
   $('custom-stk-push').disabled=value===null;
 }
-customAmount.addEventListener('input',()=>{sessionStorage.removeItem('stm.checkout.custom-ref');paintCustomTillAmount()});
+customAmount.addEventListener('input',()=>{if(pendingOrder?.customPayment&&!pendingOrder.checkoutId){pendingOrder=null;sessionStorage.removeItem('stm.checkout.order');sessionStorage.removeItem('stm.checkout.custom-ref');sessionStorage.removeItem(customStkPushAttemptKey)}paintCustomTillAmount()});
 $('copy-custom-amount').addEventListener('click',()=>{
  const value=validCustomTillAmount();
  if(value!==null)copy($('copy-custom-amount'),String(value));
@@ -584,6 +584,7 @@ function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
 let pendingOrder=(()=>{try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.order')||'null');return saved&&(saved.ref===checkoutRef||saved.customPayment===true)?saved:null}catch{return null}})();
+ if(pendingOrder?.customPayment){customAmount.value=String(pendingOrder.amount);paintCustomTillAmount();customAmount.disabled=!!pendingOrder.checkoutId;}
 let orderCreationAttempted=sessionStorage.getItem(orderCreateAttemptKey)==='1';
 const reference=checkoutRef;
 let pollBusy=false;
@@ -595,6 +596,7 @@ async function startStk(orderRef,ph,amount,attemptKey=stkPushAttemptKey){
  const data=await response.json().catch(()=>({}));
  if(!response.ok||!data.ok){const error=new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');error.status=response.status;if(response.status===400||response.status===409)sessionStorage.removeItem(attemptKey);throw error;}
  pendingOrder.checkoutId=data.checkoutRequestId;
+ if(pendingOrder.customPayment){customAmount.disabled=true;$('custom-payment-description').disabled=true;$('custom-stk-state').textContent='Payment prompt sent. Check your phone.';}
  sessionStorage.setItem('stm.checkout.order',JSON.stringify({ref:pendingOrder.ref,phone:pendingOrder.phone,amount:pendingOrder.amount,paymentMode:pendingOrder.paymentMode,checkoutId:pendingOrder.checkoutId,customPayment:!!pendingOrder.customPayment}));
  $('stk-state').textContent=data.customerMessage||'Payment prompt sent. Check your phone.';
  return data.checkoutRequestId;
@@ -603,6 +605,7 @@ function finishOrder(orderRef,paid){
  const custom=!!pendingOrder?.customPayment;
  try{if(!custom){localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff');sessionStorage.removeItem('stm.checkout.pending');sessionStorage.removeItem(orderCreateAttemptKey);sessionStorage.removeItem(stkPushAttemptKey)}else{sessionStorage.removeItem('stm.checkout.custom-ref');sessionStorage.removeItem(customStkPushAttemptKey)}sessionStorage.removeItem('stm.checkout.order')}catch{}
  $('form').classList.add('hidden');$('ref').textContent=orderRef;
+ if(custom)$('success').querySelector('h2').textContent='Payment received';
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
  $('success-message').textContent=custom?(paid?'Safaricom has confirmed your custom payment. Keep the M-PESA confirmation SMS for your records.':'Your custom payment request has been recorded and is pending verification.'):(paid?'Safaricom has confirmed your M-Pesa payment. Your order is now marked as paid.':'Your order has been received. Payment is pending verification by Stermont. Keep your M-Pesa confirmation SMS and use the tracking page to check progress.');
  $('success').classList.remove('hidden');
@@ -613,6 +616,7 @@ function finishOrder(orderRef,paid){
 async function pollStk(orderRef,checkoutId){
  if(pollBusy)return;pollBusy=true;setBtn('Waiting for M-PESA…',true);
  $('stk-state').textContent='Waiting for Safaricom confirmation. Approve the prompt on your phone.';
+ if(pendingOrder?.customPayment)$('custom-stk-state').textContent='Waiting for Safaricom confirmation. Approve the prompt on your phone.';
  try{
   for(let i=0;i<30;i++){
    await sleep(3000);
