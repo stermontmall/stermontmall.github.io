@@ -58,7 +58,7 @@ jobs:
 
       - name: Verify Aiven read fallback and Belt listing
         run: |
-          url='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/storefront_products?select=slug,price,stock&slug=eq.belt-480-sc-insecticide-50ml'
+          url='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/storefront_products?select=slug,price,stock&id=eq.ec2f0f93-39b3-4276-a443-3a28e4003c67'
           body="$(curl --silent --show-error --fail-with-body "$url")"
           echo "$body"
           echo "$body" | grep -Fq 'belt-480-sc-insecticide-50ml'
