@@ -141,10 +141,10 @@ def mock_network(ctx):
             return route.fulfill(status=503, content_type='application/json', body='{"error":"simulated Aiven outage"}',
                                  headers={'access-control-allow-origin': URL.rstrip('/'), 'vary': 'Origin'})
         return on_supabase(route, False)
-    ctx.route('**/stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/**', on_aiven)
     ctx.route('**/rest/v1/rpc/get_store_catalog*', on_rest)  # legacy fixture compatibility
     ctx.route('**/rest/v1/products*', on_rest)
     ctx.route('**/rest/v1/categories*', on_rest)
+    ctx.route('**/stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/**', on_aiven)
     for host in ('https://www.googletagmanager.com/**', 'https://cdn.jsdelivr.net/**', 'https://www.google-analytics.com/**', 'https://*.google-analytics.com/**'):
         ctx.route(host, lambda r: r.fulfill(status=200, content_type='application/javascript', body=''))   # analytics.js loads these in production; the sandbox has no internet
     ctx.route('**/rest/v1/stock*', lambda r: serve(r, []))
