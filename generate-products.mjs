@@ -449,7 +449,7 @@ async function getHistoricalSlugs() {
   });
 }
 const fileOf = path => `.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m));
-const categoryPath = slug => slug === 'stermont-cars-for-sale' ? '/cars-for-sale.html' : slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
+const categoryPath = slug => slug === 'mens-fashion' ? '/fashion.html' : '/c/' + encodeURIComponent(slug) + '.html';
 const rawByCat = {};
 products.forEach(p => { const s = p.categories?.slug; if (s) { const category = rawByCat[s] || { name: p.categories.name, description: p.categories.description, meta_title: p.categories.meta_title, meta_description: p.categories.meta_description, items: [] }; category.items.push(p); rawByCat[s] = category; } });
 const byCat = applyCategoryHubs(rawByCat);
@@ -965,7 +965,7 @@ ${categoryFaqHtml}
   if (path !== oldPath) {
     // These two old /c/ category URLs are intentionally retired to the main shop homepage.
     // Keep their distinct root-level destination pages available, but do not leave duplicate legacy category URLs indexed.
-    const legacyDestination = ['stermont-cars-for-sale', 'mens-fashion'].includes(slug) ? '/' : path;
+    const legacyDestination = slug === 'mens-fashion' ? '/' : path;
     const destination = `${SITE}${legacyDestination}`;
     writeFileSync(`.${oldPath}`, `<!doctype html><html lang="en-KE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Category moved | ${BRAND}</title><link rel="canonical" href="${destination}"><meta name="robots" content="noindex, follow"><meta http-equiv="refresh" content="0; url=${legacyDestination}"></head><body><p>This category has moved. <a href="${legacyDestination}">Continue to Stermont Arcade</a>.</p><script>window.location.replace(${JSON.stringify(legacyDestination)})</script></body></html>`);
   }
