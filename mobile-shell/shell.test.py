@@ -475,8 +475,22 @@ with sync_playwright() as p:
     FAIL[0] = True
     FAIL_AIVEN[0] = False
     p_aiven = ctx_aiven.new_page()
+    aiven_failed = []
+    aiven_errors = []
+    p_aiven.on('requestfailed', lambda req: aiven_failed.append(req.url + ' [' + str(req.failure) + ']'))
+    p_aiven.on('pageerror', lambda error: aiven_errors.append(str(error)))
     p_aiven.goto(URL)
-    p_aiven.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    try:
+        p_aiven.wait_for_selector('#grid .card[data-id]', timeout=20000)
+    except Exception:
+        print('AIVEN FALLBACK DIAGNOSTIC ' + json.dumps({
+            'last_error': p_aiven.evaluate('window.STM_LAST_ERROR || null'),
+            'data_source': p_aiven.evaluate('window.STM_DATA_SOURCE || null'),
+            'supabase_error': p_aiven.evaluate('window.STM_SUPABASE_ERROR || null'),
+            'failed_requests': aiven_failed,
+            'page_errors': aiven_errors
+        }, default=str), flush=True)
+        raise
     check('Supabase outage loads the storefront from Aiven',
           p_aiven.locator('#grid .card[data-id]').count() >= 8
           and p_aiven.evaluate("window.STM_DATA_SOURCE === 'aiven'"))
