@@ -69,7 +69,7 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 /* layout */
 .layout{display:grid;gap:16px;margin-top:16px}
 /* Special payments are independent of cart orders; hide the cart summary in this mode. */
-body.special-payment-mode #shopping-checkout .summary{display:none!important}
+body.special-payment-mode #shopping-checkout{display:none!important}
 .summary{min-width:0}
 #form{min-width:0}
 .card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;margin:0 0 14px;box-shadow:0 12px 32px #3510640e}
@@ -404,7 +404,8 @@ textarea{min-height:88px;resize:vertical}
  </div>
  <p id="custom-till-error" class="custom-till-error" role="alert" aria-live="polite"></p>
  <p class="custom-till-note">Manual payment: in M-PESA choose Lipa na M-PESA → Buy Goods and Services, enter Till <b>7404546</b>, then enter the amount above. This does not change your shopping-cart total.</p>
- <div class="field" style="margin-top:14px"><label for="custom-payment-description">What are you paying for? (optional)</label><input id="custom-payment-description" maxlength="160" placeholder="e.g. Special order, service or unlisted product"></div>
+ <div class="field" style="margin-top:14px"><label for="custom-payment-name">Your full name</label><input id="custom-payment-name" maxlength="120" autocomplete="name" placeholder="Enter your full name" required></div>
+  <div class="field" style="margin-top:14px"><label for="custom-payment-description">What are you paying for? (optional)</label><input id="custom-payment-description" maxlength="160" placeholder="e.g. Special order, service or unlisted product"></div>
  <div class="field" style="margin-top:12px"><label for="custom-payment-phone">Phone number to receive the M-PESA STK prompt</label><input id="custom-payment-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX or 2547XXXXXXXX" aria-describedby="custom-payment-phone-hint"><span class="hint" id="custom-payment-phone-hint">Required when you choose Send M-PESA prompt. The STK request will be sent to this number. Optional for manual Till payments; add it if you want us to identify or follow up on your payment.</span></div>
  <div class="custom-till-actions"><button id="custom-stk-push" class="custom-till-copy" type="button">Send M-PESA prompt for this amount</button></div>
  <p class="custom-till-note">Confirm the amount and phone number before approving the M-PESA prompt. Minimum KSh 5; maximum KSh 250,000 per prompt.</p>
@@ -571,8 +572,8 @@ $('custom-stk-push').addEventListener('click',async()=>{
  const state=$('custom-stk-state'),button=$('custom-stk-push'),amount=validCustomTillAmount();
  state.textContent='';
  if(amount===null){customAmount.focus();return}
- const customerName=$('name').value.trim(),ph=customPhone();
- if(customerName.length<2||!/^\+254[17]\d{8}$/.test(ph)){state.textContent='Enter your full name under Customer details and a valid M-PESA phone number in this special-payment section.';if(customerName.length<2)$('name').focus();else customPaymentPhone.focus();return}
+ const customerName=$('custom-payment-name').value.trim(),ph=customPhone();
+ if(customerName.length<2||!/^\+254[17]\d{8}$/.test(ph)){state.textContent='Enter your full name under Customer details and a valid M-PESA phone number in this special-payment section.';if(customerName.length<2)$('custom-payment-name').focus();else customPaymentPhone.focus();return}
  if(pendingOrder?.customPayment&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(pendingOrder?.customPayment&&sessionStorage.getItem(customStkPushAttemptKey)==='1'&&!pendingOrder.checkoutId){state.textContent='The previous prompt status is uncertain. Please contact Stermont before requesting another prompt.';return}
  const customRef=sessionStorage.getItem('stm.checkout.custom-ref')||ref();
