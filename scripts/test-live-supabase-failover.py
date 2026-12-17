@@ -89,7 +89,7 @@ with sync_playwright() as p:
                      if "wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/rpc/create_guest_order" in request.url else None)
     checkout_page.add_init_script("""localStorage.setItem('stm_handoff', JSON.stringify([
       {rowId:'00000000-0000-0000-0000-000000000000',name:'Failover test item',price:1000,qty:1,size:''}
-    ]));""")
+    ])); localStorage.setItem('stm_handoff_at', String(Date.now()));""")
     checkout_response = checkout_page.goto("https://stermontarcade.co.ke/checkout.html", wait_until="domcontentloaded", timeout=60000)
     assert checkout_response is not None and checkout_response.status == 200, "Live checkout page did not load"
     checkout_page.locator("#name").fill("Failover Test")
