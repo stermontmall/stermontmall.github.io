@@ -1,7 +1,6 @@
-// Stermont Arcade - refresh catalog-snapshot.json from the active Supabase catalogue.
-// The mobile shell reads this same-origin snapshot first; it must be refreshed from the same
-// active catalogue used by Version 8 publishing, not a quota-blocked/stale Neon copy.
-// Supabase is primary. Neon is an optional fallback only when Supabase credentials are absent.
+// Stermont Arcade - refresh catalog-snapshot.json from the active provider.
+// Provider order: Supabase primary, Neon secondary, Aiven final read-only fallback.
+// Validate catalogue volume and Belt 480 SC before accepting any provider snapshot.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
