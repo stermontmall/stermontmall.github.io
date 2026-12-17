@@ -69,6 +69,20 @@ test("forward order sync uses timestamp guard and protects pending Aiven failove
   assert.equal(insert.values[2], '[{"product_id":"p1","qty":1}]');
 });
 
+test("product replication preserves permanent product_code values on Aiven conflicts", async () => {
+  const client = new FakeClient();
+  const productSpec = TABLES.find(spec => spec.table === "products");
+  assert.deepEqual(productSpec.immutableColumns, ["product_code"]);
+  await upsertBatch(client, productSpec, [{
+    id: "product-1", slug: "belt-480-sc-insecticide-50ml",
+    product_code: null, updated_at: "2026-12-17T12:00:00Z", price: 2300
+  }], new Set());
+  const insert = client.calls.find(x => x.sql.startsWith('INSERT INTO public."products"'));
+  assert.ok(insert);
+  assert.doesNotMatch(insert.sql, /DO UPDATE SET[^;]*"product_code"=EXCLUDED\."product_code"/);
+  assert.match(insert.sql, /"price"=EXCLUDED\."price"/);
+});
+
 test("order replication never rewrites the primary key referenced by order_events", async () => {
   const client = new FakeClient();
   const orderSpec = TABLES.find(spec => spec.table === "orders");
