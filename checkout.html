@@ -101,6 +101,25 @@ textarea{min-height:88px;resize:vertical}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 #pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
 
+/* Custom Till payment for off-catalogue purchases. */
+.custom-till{margin:0 0 18px;padding:18px;border:1px solid #d9d0ed;border-radius:20px;background:linear-gradient(145deg,#f8f5ff,#fff 75%);box-shadow:0 10px 26px #3510640b}
+.custom-till h2{margin:0 0 5px;color:#351064;font-size:18px;font-weight:900}
+.custom-till-intro{margin:0 0 14px;color:#665b78;font-size:13px;line-height:1.5}
+.custom-till-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.custom-till-field{display:grid;gap:6px;min-width:0}
+.custom-till-field label{font-size:12px;font-weight:850;color:#49336a}
+.custom-till-field input{width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1.5px solid #d8cbed;border-radius:12px;background:#fff;color:#26183a;font:800 20px ui-monospace,"SF Mono",Menlo,Consolas,monospace;outline:none}
+.custom-till-field input:focus{border-color:#6a35bb;box-shadow:0 0 0 3px #6a35bb1c}
+.custom-till-copy{min-height:48px;padding:11px 14px;border:0;border-radius:12px;background:#351064;color:#fff;font:850 13px inherit;cursor:pointer;white-space:nowrap}
+.custom-till-copy:disabled{opacity:.45;cursor:not-allowed}
+.custom-till-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid #e5ddf1;border-radius:13px;background:#fff}
+.custom-till-preview span{color:#766a87;font-size:12px;font-weight:750}
+.custom-till-preview strong{color:#351064;font-size:21px;font-weight:950;font-variant-numeric:tabular-nums}
+.custom-till-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.custom-till-actions .custom-till-copy.secondary{background:#087a3a}
+.custom-till-note{margin:12px 0 0;color:#71677e;font-size:11px;line-height:1.55}
+.custom-till-error{min-height:16px;margin:7px 0 0;color:#b42318;font-size:12px}
+@media(max-width:390px){.custom-till{padding:14px}.custom-till-fields{grid-template-columns:1fr}.custom-till-fields .custom-till-copy{width:100%}}
 /* Compact, accessible Buy Goods panel. */
 .till-quickpay{margin:14px 0 16px;padding:18px;border:1px solid #cfe8d7;border-radius:20px;background:linear-gradient(145deg,#f5fcf7,#fff 72%);box-shadow:0 10px 26px #087a3a0d}
 .till-quickpay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -245,6 +264,24 @@ textarea{min-height:88px;resize:vertical}
 <div class="step" data-step="1"><span class="num">2</span><span>Delivery</span></div>
 <div class="step" data-step="2"><span class="num">3</span><span>Payment</span></div>
 </div>
+</section>
+
+<section class="custom-till" aria-labelledby="custom-till-title">
+ <h2 id="custom-till-title">Pay any amount</h2>
+ <p class="custom-till-intro">Buying something that isn't listed in our shop? Enter the amount agreed with Stermont and pay directly to our M-PESA Buy Goods Till.</p>
+ <div class="custom-till-fields">
+  <div class="custom-till-field">
+   <label for="custom-till-amount">Amount to pay (KES) · Minimum KSh 5</label>
+   <input id="custom-till-amount" type="number" inputmode="numeric" min="5" step="1" value="5" placeholder="Enter amount" aria-describedby="custom-till-error">
+  </div>
+  <button id="copy-custom-amount" class="custom-till-copy" type="button">Copy amount</button>
+ </div>
+ <div class="custom-till-preview"><span>Amount you will enter in M-PESA</span><strong id="custom-till-preview">KSh 5</strong></div>
+ <div class="custom-till-actions">
+  <button id="copy-custom-till" class="custom-till-copy secondary" type="button">Copy Till 7404546</button>
+ </div>
+ <p id="custom-till-error" class="custom-till-error" role="alert" aria-live="polite"></p>
+ <p class="custom-till-note">In M-PESA select Lipa na M-PESA → Buy Goods and Services, enter Till <b>7404546</b>, then enter the amount above. This is a manual Till payment and does not create a product order or change your shopping-cart total. Send your payment confirmation and purchase details to Stermont for matching.</p>
 </section>
 
 <div class="layout">
@@ -466,6 +503,32 @@ paintPayment();
   else console.warn('Ignoring incomplete live delivery-fees list; keeping the 47-county local fallback.');
  }catch(error){console.warn('Keeping local 47-county delivery-fees fallback.',error)}
 })();
+
+const customAmount=$('custom-till-amount');
+const customAmountError=$('custom-till-error');
+function validCustomTillAmount(){
+ const raw=customAmount.value.trim(),value=Number(raw);
+ if(raw===''||!Number.isSafeInteger(value)||value<5){
+  customAmountError.textContent='Enter a whole-number amount of at least KSh 5.';
+  customAmount.setAttribute('aria-invalid','true');
+  return null;
+ }
+ customAmountError.textContent='';
+ customAmount.removeAttribute('aria-invalid');
+ return value;
+}
+function paintCustomTillAmount(){
+ const value=validCustomTillAmount();
+ $('custom-till-preview').textContent=value===null?'Enter a valid amount':money(value);
+ $('copy-custom-amount').disabled=value===null;
+}
+customAmount.addEventListener('input',paintCustomTillAmount);
+$('copy-custom-amount').addEventListener('click',()=>{
+ const value=validCustomTillAmount();
+ if(value!==null)copy($('copy-custom-amount'),String(value));
+});
+$('copy-custom-till').addEventListener('click',()=>copy($('copy-custom-till'),'7404546'));
+paintCustomTillAmount();
 
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b,b.dataset.copy)));
 $('copyref').addEventListener('click',()=>copy($('copyref'),$('ref').textContent));
