@@ -1,10 +1,11 @@
 // Stermont Arcade - refresh catalog-snapshot.json from the active provider.
-// Provider order: Supabase primary, Aiven secondary read-only standby. Neon is retired from the active catalogue path.
+// Provider order: Neon primary, Supabase first fallback, Aiven final read-only fallback.
 // Validate catalogue volume and Belt 480 SC before accepting any provider snapshot.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const NEON_URL = process.env.NEON_DATABASE_URL;
 const AIVEN_READ_GATEWAY = 'https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/';
 const MIN_PRODUCTS = Number(process.env.MIN_PRODUCTS) || 500;
 const MIN_CATEGORIES = Number(process.env.MIN_CATEGORIES) || 20;
@@ -30,6 +31,17 @@ async function readSupabase(path, label) {
     if (batch.length < 1000) break;
   }
   return rows;
+}
+
+async function fromNeon() {
+  if (!NEON_URL) throw new Error('NEON_DATABASE_URL is not set');
+  const { neon } = await import('@neondatabase/serverless');
+  const db = neon(NEON_URL);
+  const [products, categories] = await Promise.all([
+    db`SELECT id, slug, name, category_id, price, old_price, stock, featured, images, unit, variant_group, variant_label FROM public.storefront_products ORDER BY id ASC`,
+    db`SELECT id, name, slug, parent_id, sort_order, is_promo FROM public.categories WHERE active = true ORDER BY sort_order ASC, name ASC`
+  ]);
+  return { products, categories, source: 'Neon primary' };
 }
 
 async function fromSupabase() {
@@ -66,7 +78,7 @@ async function fromAiven() {
   return { products, categories, source: 'Aiven fallback' };
 }
 
-const providers = [fromSupabase, fromAiven];
+const providers = [fromNeon, fromSupabase, fromAiven];
 const failures = [];
 let data;
 for (const load of providers) {
