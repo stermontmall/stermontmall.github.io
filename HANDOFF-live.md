@@ -1,3 +1,8 @@
+## 2026-12-17 15:30 (Africa/Nairobi) — product page build
+
+- Done: owner approved editing product-pages.yml; passed `SUPABASE_SERVICE_ROLE_KEY` to the audit, neon-extras and generate steps.
+- Next: confirm the Build product pages run succeeds and p/belt-480-sc-insecticide-50ml.html exists.
+
 ## 2026-12-17 15:15 (Africa/Nairobi) — product links
 
 - Done: 404.html category fallback now joins an existing query with `&` (not-found-fallback.test.mjs passes).

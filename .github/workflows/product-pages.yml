@@ -163,6 +163,8 @@ jobs:
         run: node catalogue-count-guard.mjs
 
       - name: Audit active catalogue before page generation
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node seo-catalog-guard.mjs
 
       - name: Test allowlisted ordinary-product meta descriptions
@@ -193,12 +195,16 @@ jobs:
         run: node home-grid-ssr.test.mjs
 
       - name: Fetch historical product slugs and reviews from Neon (not the retired Supabase project)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node neon-extras.mjs "$RUNNER_TEMP"
 
       - name: Test legacy product URL redirects and rebuild trigger
         run: node old-url-redirects.test.mjs
 
       - name: Build pages and sitemap from the live catalog
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node generate-products.mjs
 
       - name: Kenya SEO titles, descriptions and price guides (seo-kenya.mjs)
