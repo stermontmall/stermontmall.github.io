@@ -90,6 +90,7 @@ async function aivenRpc(env, name, args) {
   if (!r.ok) {
     const error = new Error(data.error || "Aiven RPC failed (" + r.status + ")");
     error.status = r.status;
+    error.code = /^[0-9A-Z]{5}$/.test(String(data.code || "")) ? data.code : null;
     throw error;
   }
   return data;
@@ -277,19 +278,28 @@ export default {
         if (!expected || supplied.length !== expected.length || supplied !== expected) {
           return json({ error: "Not found" }, 404, origin);
         }
-        const result = await rpcWithFailover(env, "mpesa_worker_authorize", {
-          p_token: env.SUPABASE_RPC_TOKEN || "",
-          p_order_ref: "STM-FAILOVER-PROBE-NO-ORDER",
-          p_phone: "254700000000",
-          p_amount: 1
-        }, { forcePrimaryUnavailable: true });
-        return json({
-          ok: result.source === "aiven",
-          source: result.source,
-          probe: "read-only-mpesa-authorization",
-          databaseResponded: Boolean(result.data && typeof result.data.ok === "boolean"),
-          expectedOutcome: "unknown synthetic order is rejected; no order or payment is created"
-        }, result.source === "aiven" && result.data && typeof result.data.ok === "boolean" ? 200 : 503, origin);
+        try {
+          const result = await rpcWithFailover(env, "mpesa_worker_authorize", {
+            p_order_ref: "STM-FAILOVER-PROBE-NO-ORDER",
+            p_phone: "254700000000",
+            p_amount: 1
+          }, { forcePrimaryUnavailable: true });
+          return json({
+            ok: result.source === "aiven",
+            source: result.source,
+            probe: "read-only-mpesa-authorization",
+            databaseResponded: Boolean(result.data && typeof result.data.ok === "boolean"),
+            expectedOutcome: "unknown synthetic order is rejected; no order or payment is created"
+          }, result.source === "aiven" && result.data && typeof result.data.ok === "boolean" ? 200 : 503, origin);
+        } catch (error) {
+          return json({
+            ok: false,
+            source: "aiven",
+            probe: "read-only-mpesa-authorization",
+            databaseResponded: false,
+            aivenSqlState: /^[0-9A-Z]{5}$/.test(String(error?.code || "")) ? error.code : null
+          }, 503, origin);
+        }
       }
 
       if (url.pathname === "/health/aiven" && request.method === "GET") {
