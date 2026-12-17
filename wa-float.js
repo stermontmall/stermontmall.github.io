@@ -58,7 +58,7 @@
     document.body.appendChild(a);
   });
   var s = document.createElement('style');
-  s.textContent = '#wa-float,#wa-float-2{box-sizing:border-box;position:fixed;right:16px;z-index:9999;display:flex;align-items:center;justify-content:center;gap:9px;width:56px;height:56px;border-radius:28px;background:#0f7a37;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.3);font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:transform .15s}' +
+  s.textContent = '#wa-float,#wa-float-2{box-sizing:border-box;position:fixed;right:16px;z-index:9999;display:flex;align-items:center;justify-content:center;gap:9px;width:56px;height:56px;border-radius:28px;color:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.3);font:700 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;transition:transform .15s}#wa-float{background:#16a34a}#wa-float-2{background:#2563eb}' +
     '#wa-float{bottom:calc(16px + env(safe-area-inset-bottom,0px))}' +
     '#wa-float-2{bottom:calc(84px + env(safe-area-inset-bottom,0px))}' +
     '#wa-float .wa-t,#wa-float-2 .wa-t{display:none}' +
