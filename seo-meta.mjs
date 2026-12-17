@@ -232,6 +232,15 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
   return fitting || clip(fallbacks[0], DESC_MAX);
 }
 
+// Keep a price stated in a product search snippet aligned with the live offer price.
+// For shared pack pages the caller passes the lowest available variant price.
+export function syncMetaPrice(description, price) {
+  const amount = Number(price);
+  if (!Number.isFinite(amount) || amount <= 0) return String(description || '');
+  const formatted = Math.round(amount).toLocaleString('en-KE');
+  return String(description || '').replace(/KSh\s*[0-9,]+/gi, 'KSh ' + formatted);
+}
+
 // Category meta title.
 //   "Shop Top & Reliable <Category> Online in Kenya – M-Pesa & Delivery"
 export function catTitle(catName) {

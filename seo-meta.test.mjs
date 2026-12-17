@@ -1,6 +1,6 @@
 // Run: node seo-meta.test.mjs   (no dependencies)
 import assert from 'node:assert/strict';
-import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, TITLE_MAX, DESC_MIN, DESC_MAX } from './seo-meta.mjs';
+import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, syncMetaPrice, TITLE_MAX, DESC_MIN, DESC_MAX } from './seo-meta.mjs';
 
 const names = [
   'Bazooka 18EC Insecticide (1L)', 'Bazooka 18EC', 'Duduthrin 1.75EC Insecticide 1 Litre', 'Roundup Turbo 500ml',
@@ -151,6 +151,13 @@ for (const nm of catalogNames) {
 }
 // names with no lead word still get one (unchanged behaviour)
 for (const nm of ['Bazooka 18EC', 'Samsung Galaxy A15 128GB', 'Odour Control Spray', 'Professionals Choice Kit']) { assert.ok(!hasLeadWord(nm), `false positive: ${nm}`); n++; }
+// Product snippets must never advertise a stale price after the catalogue price changes.
+assert.equal(syncMetaPrice('MOP 60 fertilizer in Kenya at KSh 6,550. Order online.', 5550), 'MOP 60 fertilizer in Kenya at KSh 5,550. Order online.');
+assert.equal(syncMetaPrice('From KSh 2,999; nationwide delivery.', 1500), 'From KSh 1,500; nationwide delivery.');
+assert.equal(syncMetaPrice('Check current price in Kenya.', 1500), 'Check current price in Kenya.');
+assert.equal(syncMetaPrice('Price unavailable.', 0), 'Price unavailable.');
+n += 4;
+
 console.log('example PDP :', pdpTitle('Bazooka 18EC Insecticide (1L)', { catSlug: 'crop-insecticides' }));
 console.log('example desc:', pdpDescription('Bazooka 18EC', { catSlug: 'crop-insecticides' }));
 console.log('example cat :', catTitle('Crop Insecticides'));
