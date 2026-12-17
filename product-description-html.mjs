@@ -6,6 +6,7 @@
 // Descriptions without labels render exactly as before (overview + details paragraphs); no heading is ever guessed from ordinary words.
 
 import { createRequire } from 'node:module';
+import { mpesaTillBanner } from './mpesa-till-banner.mjs';
 const productLinks = createRequire(import.meta.url)('./product-links.js');
 const shellProductLink = productLinks.shellProductLink || productLinks;
 const crawlProductLink = productLinks.crawlProductLink;
@@ -235,7 +236,7 @@ export function productDescriptionHtml(source) {
   raw = splitInlineMarkdownHeadings(raw);
   // Convert legacy HTML anchors before paragraph/sentence splitting so dots in .html URLs stay intact.
   raw = rawInternalAnchorsToMarkdown(raw);
-  if (!raw) return '<p>Product information will be updated shortly.</p>';
+  if (!raw) return '<p>Product information will be updated shortly.</p>' + mpesaTillBanner({ compact: true });
 
   const authoredLineHits = findHeadingLines(raw);
   const hits = [];
@@ -260,7 +261,7 @@ export function productDescriptionHtml(source) {
   // Without an explicit HTML/Markdown heading or standalone authored heading line,
   // keep all copy in one overview section. Sentence punctuation (including decimals) is never a section boundary.
   if (!hits.length) {
-    return '<section class="product-description-section"><h3>Product overview</h3>' + renderBody(raw, 'Product overview') + '</section>';
+    return '<section class="product-description-section"><h3>Product overview</h3>' + renderBody(raw, 'Product overview') + '</section>' + mpesaTillBanner({ compact: true });
   }
 
   // Text before the first label is the overview; the text after each label belongs to THAT label's heading.
@@ -297,5 +298,5 @@ export function productDescriptionHtml(source) {
   });
   return merged.map(x =>
     '<section class="product-description-section"><h3>' + esc(x.heading) + '</h3>' + (x.subs || []).map(t => '<h4>' + esc(t) + '</h4>').join('') + renderBody(x.body.trim(), x.heading) + '</section>'
-  ).join('');
+  ).join('') + mpesaTillBanner({ compact: true });
 }
