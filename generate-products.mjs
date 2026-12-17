@@ -1491,3 +1491,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger: publish PCPB-registered Herbikill 200 SL 1L and Galigan 240 EC 1L with verified ImageKit photos (2026-12-13).
 
 // V8 catalogue rebuild requested after publishing verified agrochemical and pest-control batch STM-002876–STM-002895 on 2026-12-14.
+
+// 2026-12-17: rebuild after publishing the active Toyota and Mercedes vehicle listings so their canonical /p/ pages and Cars for Sale links are generated from the current Supabase catalogue.
