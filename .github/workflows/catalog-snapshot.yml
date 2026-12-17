@@ -34,6 +34,37 @@ jobs:
           node-version: 20
       - name: Install optional Neon fallback driver
         run: npm install --no-save @neondatabase/serverless
+
+      - name: Probe Neon catalogue (non-blocking while quota is exhausted)
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          if [ -z "$NEON_DATABASE_URL" ]; then
+            echo "::warning::NEON_DATABASE_URL is not configured; Neon remains an unverified fallback."
+            exit 0
+          fi
+          node --input-type=module <<'NODE'
+          import { neon } from '@neondatabase/serverless';
+          try {
+            const db = neon(process.env.NEON_DATABASE_URL);
+            const rows = await db`SELECT count(*)::int AS total FROM public.storefront_products WHERE stock > 0`;
+            const belt = await db`SELECT slug, price, stock FROM public.storefront_products WHERE slug = 'belt-480-sc-insecticide-50ml'`;
+            if (Number(rows[0]?.total) < 500 || !belt.length) throw new Error('Neon catalogue is incomplete or Belt 480 SC is missing');
+            console.log('Neon catalogue reachable: ' + rows[0].total + ' in-stock products; Belt 480 SC present.');
+          } catch (error) {
+            console.warn('Neon probe unavailable; continue with Supabase/Aiven failover: ' + error.message);
+          }
+          NODE
+
+      - name: Verify Aiven read fallback and Belt listing
+        run: |
+          url='https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/storefront_products?select=slug,price,stock&slug=eq.belt-480-sc-insecticide-50ml'
+          body="$(curl --silent --show-error --fail-with-body "$url")"
+          echo "$body"
+          echo "$body" | grep -Fq 'belt-480-sc-insecticide-50ml'
+          echo "$body" | grep -Fq '2300'
+          echo "Aiven read gateway is serving Belt 480 SC at KSh 2,300."
+
       - name: Rebuild catalog-snapshot.json from active provider (Supabase, Neon, then Aiven)
         env:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
