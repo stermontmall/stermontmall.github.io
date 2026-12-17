@@ -2,7 +2,7 @@
 # The mobile shell falls back to this file when Neon is unreachable or over quota, so it has to hold the whole current catalogue.
 # Runs once a night (03:40 Nairobi time), right after every product publish (repository_dispatch event catalog-changed, sent by Version 8 step 13), or on demand. It commits only when the data changed, and the script refuses to
 # write a snapshot that has far fewer products than expected (see scripts/refresh-catalog-snapshot.mjs).
-# Needs the NEON_DATABASE_URL secret (same one the other workflows use).
+# Uses the active Supabase catalogue first; Neon is a fallback only.
 name: Refresh catalog snapshot
 
 on:
