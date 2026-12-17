@@ -4,17 +4,17 @@ Status: Operational runbook draft. Aiven sections updated 2026-12-17 from the re
 
 ## Architecture boundaries
 
-- Neon: authoritative primary PostgreSQL database.
-- Supabase: configured application fallback for storefront catalogue reads, guest orders, Auth, REST, Storage and Edge Functions. Its existing failover outbox, order flags and scheduled reconciliation functions push accepted fallback writes back to Neon.
-- Aiven stermont_replica: standby behind Supabase. It is not a full Supabase replacement (no Auth or Storage route is documented here).
+- Supabase: current application primary for the payment Worker RPC path and the source database for the Aiven sync workflow. Supabase also provides the configured Auth, REST, Storage and Edge Functions used by the application.
+- Aiven `stermont_replica`: secondary standby populated from Supabase. The current Worker tries Supabase first and falls back to Aiven only for classified provider-unavailable responses. Aiven is not a full Supabase replacement (no Auth or Storage route is implemented here).
+- Neon: a previous database in this architecture. Do not assume it is currently authoritative, reachable, or part of the active Aiven sync path. The current Aiven workflow does not copy Neon into Aiven.
   - `stermont-aiven-read-gateway`: read-only storefront and delivery-fee fallback.
   - `stermont-aiven-payment-gateway`: private service bound to `mpesa-till`. It CAN write guest orders and M-Pesa STK/callback records, and logs them in `public.aiven_failover_outbox`.
 - M-Pesa Paybill/till reference remains 0748888230. Never initiate a second payment or generate a new order reference just because a request timed out.
 
 ## Before relying on Aiven
 
-- `.github/workflows/aiven-failover.yml` syncs Supabase and Aiven every 30 minutes and reconciles Aiven writes back to Supabase.
-- That workflow stops if Aiven still has an enabled Neon logical subscription. Check the latest run succeeded. If it failed for this reason, plan a controlled promotion (disable replication) before expecting fresh data or safe writes.
+- `.github/workflows/aiven-failover.yml` schedules Supabase-to-Aiven synchronization every 30 minutes and reconciles supported Aiven outbox writes back to Supabase.
+- Before syncing, the workflow checks `pg_subscription` on the Aiven target database and stops if any subscription there is enabled. This check does not inspect Neon source-side replication slots or prove that Neon replication is healthy. Do not enable or disable replication as an improvised recovery step. Check the exact latest workflow run and its sync result before relying on Aiven.
 - Data written after the last successful sync may be missing on Aiven.
 
 ## Ten-step failover and failback procedure
@@ -49,11 +49,11 @@ Catalogue and delivery-fee reads go through the read gateway. Guest orders and M
 
 After Supabase recovers, run the sync workflow and confirm `aiven_failover_outbox` has no unreconciled rows before reconciling to Neon.
 
-### 5. Confirm Neon recovery before reconciliation
+### 5. Confirm the intended primary is healthy before reconciliation
 
-Verify the Neon direct endpoint is reachable, the expected database and branch are selected, the primary schema is healthy, and the quota/429/timeout condition has cleared. Keep the write circuit breaker closed while doing these checks.
+The current Worker and sync code use Supabase as the primary application database and Aiven as the secondary. Verify Supabase is reachable and healthy before reconciling Aiven outbox writes back to it. Do not switch the reconciliation target to Neon unless a separately reviewed migration/failback plan explicitly changes the active architecture.
 
-Check the primary order references and payment transaction identifiers for conflicts before replaying any pending fallback records. An existing order with the same reference is not automatically equivalent to the fallback copy.
+Check order references and payment transaction identifiers for conflicts before replaying any pending fallback records. An existing order with the same reference is not automatically equivalent to the fallback copy.
 
 ### 6. Dry-run order edits and failover outbox actions
 
@@ -97,7 +97,7 @@ Re-run the read-only queue summary from step 6. Require zero pending orders, edi
 
 ### 9. Reconcile Neon sequences before reopening writes
 
-After all data replay is complete, generate a sequence-advance plan on Neon. The following query is a dry-run generator: it prints one setval statement per owned public sequence; it does not execute them.
+After all data replay is complete, generate a sequence-advance plan only for the explicitly approved reconciliation target. In the current Supabase-primary design, this sequence-repair step is not an automatic Neon operation. Do not run the following Neon-specific generator unless a separately approved Neon failback plan makes Neon the target.
 
     SELECT format(
       'SELECT setval(%L, GREATEST(COALESCE((SELECT max(%I) FROM %I.%I), 1), COALESCE((SELECT last_value FROM pg_sequences WHERE schemaname=%L AND sequencename=%L), 1)), (SELECT max(%I) FROM %I.%I) IS NOT NULL OR (SELECT last_value FROM pg_sequences WHERE schemaname=%L AND sequencename=%L) IS NOT NULL);',
@@ -117,17 +117,11 @@ After all data replay is complete, generate a sequence-advance plan on Neon. The
 
 Review the generated statements and their table/column targets. Only then execute the reviewed statements on Neon. setval is not transactional and cannot be rolled back by a SQL transaction; never run the generated statements as part of a speculative transaction. The expression preserves the greater of the existing sequence value and the table's maximum key, preventing sequence reuse after replay.
 
-### 10. Verify, then reopen primary writes
+### 10. Verify, then return traffic to the intended primary
 
-Verify order/payment uniqueness, zero pending fallback queues, sequence positions, and that Neon is again authoritative.
+Verify order/payment uniqueness, zero unreconciled Aiven outbox rows, and that the Supabase copies match the Aiven fallback writes. The current implementation does not establish or manage a Neon-to-Aiven logical subscription. Do not run `ALTER SUBSCRIPTION`, enable/disable a subscription, drop a replication slot, or rebuild a publication based on this runbook. If a separate Neon logical replication configuration is later introduced, inspect its source slot/publication and target subscription with a dedicated reviewed procedure first.
 
-If Neon-to-Aiven logical replication is still in use (Aiven never promoted), confirm the slot is active and all 40 expected relations are ready. Only if publication membership changed, refresh the subscription:
-
-    ALTER SUBSCRIPTION stermont_neon_to_aiven REFRESH PUBLICATION;
-
-If Aiven was promoted, do not re-enable replication without a controlled reinitialization plan, since it can overwrite or conflict with Aiven writes. Do not drop/recreate or rename stermont_aiven_replica_pub, stermont_aiven_replica_slot or the subscription as a routine recovery step. If the slot has been invalidated because required WAL was discarded, stop and reinitialize the replica in a controlled way.
-
-After every check passes, close the fallback write circuit, reopen Neon writes, and continue monitoring.
+After every check passes, route traffic back to Supabase through the existing Worker path and continue monitoring. A future Neon restoration is a separate change requiring its own verified data-parity and rollback plan.
 
 ## Rollback and safety validation
 
