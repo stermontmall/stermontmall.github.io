@@ -182,7 +182,7 @@ jobs:
           echo "AIVEN_RPC_TOKEN=$AIVEN_RPC_TOKEN" >> "$GITHUB_ENV"
           TOKEN_HASH="$(printf '%s' "$AIVEN_RPC_TOKEN" | sha256sum | cut -d' ' -f1)"
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -v token_hash="$TOKEN_HASH" \
-            -c "INSERT INTO private.mpesa_worker_auth(singleton,token_sha256) VALUES (true, :'token_hash') ON CONFLICT (singleton) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,updated_at=now()"
+            -c "INSERT INTO private.mpesa_worker_auth(singleton,token_sha256) VALUES (true, '$TOKEN_HASH') ON CONFLICT (singleton) DO UPDATE SET token_sha256=EXCLUDED.token_sha256,updated_at=now()"
       - name: Sync Supabase data and reconcile any Aiven failover outbox rows
         env:
           SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
