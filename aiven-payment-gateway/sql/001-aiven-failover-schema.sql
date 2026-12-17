@@ -17,6 +17,11 @@ ALTER TABLE public.admin_audit_log
   ADD COLUMN IF NOT EXISTS failover_pending boolean NOT NULL DEFAULT true,
   ADD COLUMN IF NOT EXISTS source_event_id bigint;
 
+-- Match the Supabase source: system-generated audit rows may have no actor email.
+-- Preserve NULL rather than inventing an identity during one-way replication.
+ALTER TABLE public.admin_audit_log
+  ALTER COLUMN actor_email DROP NOT NULL;
+
 CREATE TABLE IF NOT EXISTS public.mpesa_stk_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   order_ref text NOT NULL REFERENCES public.orders(ref) ON UPDATE CASCADE ON DELETE RESTRICT,
