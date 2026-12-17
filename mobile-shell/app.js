@@ -167,44 +167,6 @@ const CAT_Q = 'categories?select=id,name,slug,parent_id,sort_order,is_promo&acti
 const byOrder = (a, b) => (a.sort_order - b.sort_order) || String(a.name).localeCompare(String(b.name));
 // Columns the product-link fast path (quickDeepLink, section 9b) reads from public.products. They match what buildCatalog needs; `cost` is never read.
 // The catalogue RPC returns images[1] as cover_image, so the fast path asks for `images` and withCover() takes the first photo from it.
-const PRODUCT_COLS = 'id,slug,name,category_id,price,old_price,stock,featured,images,unit,variant_group,variant_label';
-const withCover = r => ({ ...r, cover_image: Array.isArray(r.images) && r.images.length ? r.images[0] : r.cover_image });
-// PostgREST caps a response at 1,000 rows. Page the public catalogue RPC so new listings
-// remain visible after the shop grows beyond that cap.
-async function apiAllFrom(fetcher, path, pageSize, source) {
-  const all = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const response = await fetcher(path + (path.includes('?') ? '&' : '?') + 'limit=' + pageSize + '&offset=' + offset);
-    if (!response.ok) throw new Error(source + ' HTTP ' + response.status + ' while loading catalogue page ' + (offset / pageSize + 1));
-    const batch = await response.json();
-    if (!Array.isArray(batch)) throw new Error(source + ' returned an invalid catalogue page');
-    all.push(...batch);
-    if (batch.length < pageSize) break;
-  }
-  if (!all.length) throw new Error(source + ' returned an empty catalogue');
-  return all;
-}
-async function apiAll(path, pageSize = 1000) {
-  try {
-    const rows = await apiAllFrom(neonStorefrontFetch, path, pageSize, 'Neon');
-    window.STM_DATA_SOURCE = 'neon';
-    return rows;
-  } catch (neonError) {
-    console.warn('Neon catalogue unavailable or incomplete; trying Supabase standby:', neonError);
-    window.STM_NEON_ERROR = String(neonError && neonError.message || neonError);
-    try {
-      const rows = await apiAllFrom(supabaseStorefrontFetch, path, pageSize, 'Supabase standby');
-      window.STM_DATA_SOURCE = 'supabase';
-      return rows;
-    } catch (supabaseError) {
-      console.warn('Supabase catalogue unavailable or incomplete; trying read-only Aiven replica:', supabaseError);
-      window.STM_SUPABASE_ERROR = String(supabaseError && supabaseError.message || supabaseError);
-      const rows = await apiAllFrom(aivenStorefrontFetch, path, pageSize, 'Aiven read-only replica');
-      window.STM_DATA_SOURCE = 'aiven';
-      return rows;
-    }
-  }
-}
 const ICONS = { 'pest-control-fumigation': '🪳', agrovet: '🌱', 'phones-accessories': '📱', 'tv-audio-video': '📺', appliances: '🍳', 'home-kitchen': '🏠',
   fashion: '👗', shoes: '👟', bags: '👜', 'watches-jewellery': '⌚', 'computers-accessories': '💻', 'health-beauty': '💄', automotive: '🚗', 'stermont-cars-for-sale': '🚗', 'baby-products': '🧸', others: '🛍️' };
 const BGS = ['#ede9fe', '#fce7f3', '#dcfce7', '#fef3c7', '#e0f2fe', '#ffe4e6', '#f1f5f9'];
