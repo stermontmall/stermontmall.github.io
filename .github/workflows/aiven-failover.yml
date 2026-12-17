@@ -133,7 +133,7 @@ jobs:
           node scripts/sync-supabase-to-aiven.mjs
 
   deploy:
-    if: (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER') || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'deploy' && inputs.confirm == 'DEPLOY_STERMONT_AIVEN_FAILOVER'
     needs: [validate, sync]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -217,6 +217,14 @@ jobs:
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok || data.ok !== true || data.source !== "aiven" || data.databaseResponded !== true) {
+            const diagnostic = {
+              httpStatus: response.status,
+              ok: data.ok === true,
+              source: data.source === "aiven" ? "aiven" : "unverified",
+              databaseResponded: data.databaseResponded === true,
+              aivenSqlState: /^[0-9A-Z]{5}$/.test(String(data.aivenSqlState || "")) ? data.aivenSqlState : null
+            };
+            process.stderr.write("Protected Aiven probe diagnostic: " + JSON.stringify(diagnostic) + "\\n");
             throw new Error("Protected read-only Aiven failover probe failed.");
           }
           process.stdout.write("PASS: forced primary-unavailable branch reached Aiven PostgreSQL; synthetic order correctly produced no payment or order write.\\n");
