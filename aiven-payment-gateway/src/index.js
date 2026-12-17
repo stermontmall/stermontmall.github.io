@@ -147,9 +147,11 @@ export async function handleRequest(request, env) {
     await client.connect();
     const data = await executeRpc(client, name, input);
     return response(data, 200);
-  } catch {
-    // Do not expose SQL, connection strings, order payloads or provider credentials.
-    return response({ error: "Aiven payment database temporarily unavailable" }, 503);
+  } catch (error) {
+    // Keep diagnostics in the private Worker logs; never expose SQL, connection strings,
+    // order payloads, tokens or provider credentials to callers.
+    console.error("Aiven RPC failure", { rpc: name, code: String(error?.code || "unknown"), name: String(error?.name || "Error") });
+    return response({ error: "Aiven payment database temporarily unavailable", code: String(error?.code || "unknown") }, 503);
   } finally {
     try { await client.end(); } catch {}
   }
