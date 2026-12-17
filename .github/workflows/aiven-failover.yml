@@ -113,6 +113,9 @@ jobs:
           set -euo pipefail
           psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
             --file=aiven-payment-gateway/sql/001-aiven-failover-schema.sql
+          # Match the Supabase source: audit entries can legitimately have no actor email.
+          psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 \
+            -c "ALTER TABLE public.admin_audit_log ALTER COLUMN actor_email DROP NOT NULL"
           schema_ready="$(psql "$AIVEN_REPLICA_DATABASE_URL" --set ON_ERROR_STOP=1 -Atc "SELECT (to_regclass('public.mpesa_stk_requests') IS NOT NULL AND to_regclass('public.failover_outbox') IS NOT NULL AND to_regclass('public.sync_log') IS NOT NULL AND to_regclass('public.aiven_sync_state') IS NOT NULL AND to_regclass('public.aiven_failover_outbox') IS NOT NULL)::int")"
           test "$schema_ready" = "1" || { echo "Aiven failover schema verification failed"; exit 1; }
       - name: Run rollback-only product duplicate-guard regression tests
