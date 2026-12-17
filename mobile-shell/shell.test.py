@@ -501,7 +501,7 @@ with sync_playwright() as p:
     p_timeout.route('**/catalog-snapshot.json*', lambda r: r.continue_())
     p_timeout.goto(URL)
     p_timeout.wait_for_selector('#grid .card[data-id]', timeout=20000)
-    check('snapshot-first: the shop loads from the static catalogue snapshot while Supabase is unavailable and Supabase is unavailable',
+    check('snapshot-first: the shop loads from the static catalogue snapshot while Supabase and Aiven are unavailable',
           p_timeout.locator('#grid .card[data-id]').count() >= 8
           and p_timeout.evaluate("window.STM_DATA_SOURCE === 'snapshot'"))
     p_timeout.close()
@@ -930,13 +930,15 @@ with sync_playwright() as p:
     c18.route('**/p/home-1.html*', lambda rt: rt.fulfill(status=200, content_type='text/html', body=card_html))
     p18 = c18.new_page(); e18 = []; p18.on('pageerror', lambda e: e18.append(str(e)))
     p18.goto(URL); p18.wait_for_selector('#grid .card[data-id="home-1"]')
-    FAIL[0] = True  # Supabase REST now returns 402 for the details request
+    FAIL[0] = True  # Supabase REST returns 402 for the details request
+    FAIL_AIVEN[0] = True  # force the published-page fallback when the read replica is also unavailable
     p18.locator('#grid .card[data-id="home-1"]').click(); p18.wait_for_selector('#page-product.open', timeout=15000)
     p18.wait_for_function("document.querySelector('#pp-desc')?.textContent.includes('Card description comes from the published page.')", timeout=8000)
     check('tapping a card shows its description from the published page when Supabase REST returns 402', 'Card description comes from the published page.' in p18.locator('#pp-desc').inner_text() and 'Second line item' in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-desc').inner_text()[:80])
     check('card-tap fallback marks the product in stock and shows no load error', 'In stock' in p18.locator('#pp-meta').inner_text() and 'Could not load' not in p18.locator('#pp-desc').inner_text(), p18.locator('#pp-meta').inner_text())
     check('card-tap description fallback has no JavaScript errors', not e18, e18[:3])
     FAIL[0] = False
+    FAIL_AIVEN[0] = False
     c18.close()
 
     co = open(os.path.join(ROOT, 'checkout.html'), encoding='utf-8').read()
