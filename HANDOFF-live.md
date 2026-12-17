@@ -1,3 +1,9 @@
+## 2026-12-17 15:15 (Africa/Nairobi) — product links
+
+- Done: 404.html category fallback now joins an existing query with `&` (not-found-fallback.test.mjs passes).
+- Found: Build product pages fails because product-pages.yml does not pass `SUPABASE_SERVICE_ROLE_KEY` to the catalogue audit, neon-extras and generate steps. So newer products (e.g. belt-480-sc-insecticide-50ml) have no /p/ page or sitemap entry.
+- Blocked: owner rule forbids editing product-pages.yml; needs owner approval. No change made to it.
+
 ## 2026-12-17 (Africa/Nairobi) — Version 8 section 19: all pack sizes in one product
 
 - Done: PUBLISHING_RULES.md and Supabase `publishing_rules.publish_products` hold sections 18 and 19 (branch `wip-v8-all-pack-sizes`). Supabase backup: `archive.publishing_rules_v8_backup_20261217`. The Neon to Supabase sync now keeps a newer Supabase rule.

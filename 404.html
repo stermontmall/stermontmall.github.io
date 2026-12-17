@@ -12,7 +12,7 @@
   var p=location.pathname.match(/^\/p\/([a-z0-9][a-z0-9-]*)\.html?$/i);
   if(p){location.replace('/?product='+encodeURIComponent(p[1])+(location.search ? '&'+location.search.slice(1) : '')+(location.hash||''));return;}
   var c=location.pathname.match(/^\/c\/([a-z0-9][a-z0-9-]*)\.html?$/i);
-  if(c){location.replace('/?cat='+encodeURIComponent(c[1])+(location.search||'')+(location.hash||''));return;}
+  if(c){location.replace('/?cat='+encodeURIComponent(c[1])+(location.search ? '&'+location.search.slice(1) : '')+(location.hash||''));return;}
 }catch(e){}})();</script>
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/pages.css">
