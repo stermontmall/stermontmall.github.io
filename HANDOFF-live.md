@@ -1,3 +1,8 @@
+## 2026-12-17 15:35 (Africa/Nairobi) — owner saw "Page not found"
+
+- Screenshot shows the 404 page; address not visible. Widened 404.html fallback (no .html, trailing punctuation, /product/). not-found-fallback.test.mjs passes.
+- Next: get the exact address from the owner.
+
 ## 2026-12-17 15:40 (Africa/Nairobi) — product links finished
 
 - Done: product page build succeeds again (all 993 active products have pages); 16 old addresses now forward to their relisted product pages; link-check 0 problems.
