@@ -78,6 +78,13 @@ function providerUnavailable(error) {
     sqlState.startsWith('08') ||
     ['53100', '53300', '53400', '57P01', '57P02', '57P03'].includes(sqlState);
 }
+async function httpFailure(response, source) {
+  const payload = await response.clone().json().catch(() => ({}));
+  const error = new Error(payload.message || payload.msg || source + ' HTTP ' + response.status);
+  error.status = response.status;
+  if (/^[0-9A-Z]{5}$/.test(String(payload.code || ''))) error.code = payload.code;
+  return error;
+}
 const SUPABASE_REST = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 const AIVEN_READ_GATEWAY = 'https://stermont-aiven-read-gateway.stermontarcade.workers.dev/rest/v1/';
@@ -95,11 +102,7 @@ async function supabaseStorefrontFetch(path) {
 async function storefrontFetch(path) {
   try {
     const response = await supabaseStorefrontFetch(path);
-    if (!response.ok) {
-      const error = new Error('Supabase HTTP ' + response.status);
-      error.status = response.status;
-      throw error;
-    }
+    if (!response.ok) throw await httpFailure(response, 'Supabase');
     window.STM_DATA_SOURCE = 'supabase';
     return response;
   } catch (supabaseError) {
@@ -136,11 +139,7 @@ async function apiAllFrom(fetcher, path, pageSize, source) {
   const all = [];
   for (let offset = 0; ; offset += pageSize) {
     const response = await fetcher(path + (path.includes('?') ? '&' : '?') + 'limit=' + pageSize + '&offset=' + offset);
-    if (!response.ok) {
-      const error = new Error(source + ' HTTP ' + response.status + ' while loading catalogue page ' + (offset / pageSize + 1));
-      error.status = response.status;
-      throw error;
-    }
+    if (!response.ok) throw await httpFailure(response, source + ' catalogue page ' + (offset / pageSize + 1));
     const batch = await response.json();
     if (!Array.isArray(batch)) throw new Error(source + ' returned an invalid catalogue page');
     all.push(...batch);
