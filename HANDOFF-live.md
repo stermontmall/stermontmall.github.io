@@ -1,3 +1,9 @@
+## 2026-12-17 15:40 (Africa/Nairobi) — product links finished
+
+- Done: product page build succeeds again (all 993 active products have pages); 16 old addresses now forward to their relisted product pages; link-check 0 problems.
+- Not verified: the live site from a browser (no network access from the session).
+- Still open: Neon quota exceeded (live Neon rule not updated).
+
 ## 2026-12-17 15:30 (Africa/Nairobi) — product page build
 
 - Done: owner approved editing product-pages.yml; passed `SUPABASE_SERVICE_ROLE_KEY` to the audit, neon-extras and generate steps.
