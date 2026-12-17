@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Test Neon stock report logic
+        run: node stock-report.test.mjs
+
       - name: Test parent category hub aggregation
         run: node category-hubs.test.mjs
 
