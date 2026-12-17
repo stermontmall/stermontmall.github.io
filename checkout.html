@@ -56,6 +56,16 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 .step.done .num{background:var(--lime);color:var(--purple);font-size:0}
 .step.done .num:after{content:"✓";font-size:13px}
 
+.checkout-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.checkout-choice-card{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 8px 22px #3510640b;transition:transform .15s,border-color .15s}
+.checkout-choice-card:active{transform:scale(.985)}
+.checkout-choice-card.checkout-choice-special{border-color:#bfa0ed;background:linear-gradient(135deg,#fff 0%,#f4edff 100%)}
+.checkout-choice-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:var(--lilac);font-size:21px}
+.checkout-choice-card strong,.checkout-choice-card small{display:block}
+.checkout-choice-card strong{font-size:14px;font-weight:900}
+.checkout-choice-card small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.4}
+.checkout-choice-arrow{margin-left:auto;color:var(--violet);font-size:25px}
+@media(max-width:520px){.checkout-choice{grid-template-columns:1fr}.checkout-choice-card{padding:14px}}
 /* layout */
 .layout{display:grid;gap:16px;margin-top:16px}
 .summary{min-width:0}
@@ -267,9 +277,20 @@ textarea{min-height:88px;resize:vertical}
 </div>
 </section>
 
+<nav class="checkout-choice" aria-label="Choose checkout type">
+ <a class="checkout-choice-card" href="#shopping-checkout">
+  <span class="checkout-choice-icon" aria-hidden="true">🛍️</span>
+  <span><strong>Shop checkout</strong><small>Pay for items in your cart</small></span>
+  <span class="checkout-choice-arrow" aria-hidden="true">›</span>
+ </a>
+ <a class="checkout-choice-card checkout-choice-special" href="#special-payment">
+  <span class="checkout-choice-icon" aria-hidden="true">📲</span>
+  <span><strong>Special payment</strong><small>Pay any agreed amount, no cart needed</small></span>
+  <span class="checkout-choice-arrow" aria-hidden="true">›</span>
+ </a>
+</nav>
 
-
-<div class="layout">
+<div class="layout" id="shopping-checkout">
 <aside class="summary"><section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-bag"/></svg></i>Items ordered</h2>
  <div class="row" aria-live="polite"><span>Order number</span><b id="checkout-order-ref" style="font-family:ui-monospace,monospace;letter-spacing:.06em">—</b></div>
@@ -365,7 +386,7 @@ textarea{min-height:88px;resize:vertical}
 <button id="done" class="btn ghost" type="button">Return to shop</button>
 </section>
 </div>
-<section class="custom-till custom-till-separate" aria-labelledby="custom-till-title">
+<section class="custom-till custom-till-separate" id="special-payment" aria-labelledby="custom-till-title">
  <h2 id="custom-till-title">Pay any amount</h2>
  <p class="custom-till-intro">Buying something that isn't listed in our shop? Enter the amount agreed with Stermont and pay directly to our M-PESA Buy Goods Till.</p>
  <div class="custom-till-fields">
