@@ -743,17 +743,36 @@ $('done').addEventListener('click',()=>{if(window.parent!==window){try{parent.po
 })();
 </script><script>
 (function(){
-  function syncCheckoutMode(){
-    document.body.classList.toggle('special-payment-mode', window.location.hash === '#special-payment');
-  }
-  syncCheckoutMode();
-  window.addEventListener('hashchange', syncCheckoutMode);
-  document.querySelector('a[href="#special-payment"]')?.addEventListener('click', function(){
+  const shoppingCheckout=document.getElementById('shopping-checkout');
+  function showSpecialPayment(){
     document.body.classList.add('special-payment-mode');
-  });
-  document.querySelector('a[href="#shopping-checkout"]')?.addEventListener('click', function(){
+    if(shoppingCheckout){
+      shoppingCheckout.hidden=true;
+      shoppingCheckout.style.setProperty('display','none','important');
+      shoppingCheckout.setAttribute('aria-hidden','true');
+    }
+  }
+  function showShopCheckout(){
     document.body.classList.remove('special-payment-mode');
-  });
+    if(shoppingCheckout){
+      shoppingCheckout.hidden=false;
+      shoppingCheckout.style.removeProperty('display');
+      shoppingCheckout.removeAttribute('aria-hidden');
+    }
+  }
+  function syncCheckoutMode(){
+    if(window.location.hash==='#special-payment') showSpecialPayment();
+    else if(window.location.hash==='#shopping-checkout') showShopCheckout();
+  }
+  document.addEventListener('click',function(event){
+    const special=event.target.closest('a[href="#special-payment"]');
+    const shop=event.target.closest('a[href="#shopping-checkout"]');
+    if(special) showSpecialPayment();
+    else if(shop) showShopCheckout();
+  },true);
+  window.addEventListener('hashchange',syncCheckoutMode);
+  window.addEventListener('pageshow',syncCheckoutMode);
+  syncCheckoutMode();
 })();
 </script><style>
 /* Checkout must never inject or display floating WhatsApp controls over the sticky payment bar. */
