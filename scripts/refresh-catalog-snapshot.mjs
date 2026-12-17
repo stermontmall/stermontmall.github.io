@@ -102,6 +102,20 @@ if (!data) {
   process.exit(1);
 }
 const { products, categories, source } = data;
+// A fresh-looking snapshot is not acceptable if active products are missing category links,
+// or if the Cars for Sale department has silently lost its vehicle listings. The mobile shop
+// reads this file first, so preserve the last good snapshot rather than publish a partial one.
+const categoryIds = new Set(categories.map(c => c.id));
+const uncategorized = products.filter(p => !p.category_id || !categoryIds.has(p.category_id));
+if (uncategorized.length) {
+  throw new Error(`Refusing to publish snapshot: ${uncategorized.length} active products have no valid active category.`);
+}
+const carsCategory = categories.find(c => c.slug === 'stermont-cars-for-sale');
+if (!carsCategory) throw new Error('Refusing to publish snapshot: Cars for Sale category is missing.');
+const cars = products.filter(p => p.category_id === carsCategory.id);
+if (cars.length < 10) {
+  throw new Error(`Refusing to publish snapshot: expected at least 10 Cars for Sale listings, found ${cars.length}.`);
+}
 const num = v => (v === null || v === undefined ? v : Number(v));
 const out = {
   products: products.map(r => ({ ...r, price: num(r.price), old_price: num(r.old_price), stock: num(r.stock) })),
