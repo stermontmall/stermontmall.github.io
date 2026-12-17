@@ -1129,3 +1129,5 @@ new-toyota-corolla-cross-kenya|https://www.toyotakenya.ke/en/range/toyota-kenya/
 new-toyota-urban-cruiser-kenya|https://cfaomobility.co.ke/cfao-mobility-brands/toyota/urban-cruiser/
 new-toyota-land-cruiser-300-kenya|https://www.toyotakenya.ke/en/range/toyota-kenya/land-cruiser-300
 new-toyota-starlet-kenya|https://www.toyotakenya.ke/en/range/toyota-kenya/starlet
+new-toyota-hilux-2-8-double-cab-automatic-mid-2026-cfao|https://cfaomobility.co.ke/cfao-mobility-brands/toyota/toyota-hilux/
+new-toyota-hilux-2-8-double-cab-automatic-high-2026-cfao|https://cfaomobility.co.ke/cfao-mobility-brands/toyota/toyota-hilux/
