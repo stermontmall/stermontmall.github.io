@@ -43,7 +43,7 @@ jobs:
             exit 0
           fi
           git fetch origin main
-          changed="$(git diff --name-only "$SOURCE_SHA"..origin/main | grep -E '^(p/|c/|guides/|blog/|services/|index.html$|catalog-snapshot.json$|product-names.json$)' || true)"
+          changed="$(git diff --name-only "$SOURCE_SHA"..origin/main | grep -E '^(p/|c/|guides/|blog/|services/|index.html$|catalog-snapshot.json$|product-names.json$|\.github/workflows/cloudflare-purge-static-cache.yml$)' || true)"
           if [ -n "$changed" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
             printf '%s\n' "$changed"
