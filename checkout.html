@@ -656,7 +656,7 @@ async function startStk(orderRef,ph,amount,attemptKey=stkPushAttemptKey){
 }
 function finishOrder(orderRef,paid){
  const custom=!!pendingOrder?.customPayment;
- try{if(!custom){localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff');sessionStorage.removeItem('stm.checkout.pending');sessionStorage.removeItem(orderCreateAttemptKey);sessionStorage.removeItem(stkPushAttemptKey)}else{sessionStorage.removeItem('stm.checkout.custom-ref');sessionStorage.removeItem(customStkPushAttemptKey)}sessionStorage.removeItem('stm.checkout.order')}catch{}
+ try{if(!custom){localStorage.setItem('shell.cart','[]');localStorage.setItem('stm_cart','{}');localStorage.removeItem('stm_handoff');localStorage.removeItem('stm_handoff_at');sessionStorage.removeItem('stm.checkout.handoff');sessionStorage.removeItem('stm.checkout.handoff_at');sessionStorage.removeItem('stm.checkout.pending');sessionStorage.removeItem(orderCreateAttemptKey);sessionStorage.removeItem(stkPushAttemptKey)}else{sessionStorage.removeItem('stm.checkout.custom-ref');sessionStorage.removeItem(customStkPushAttemptKey)}sessionStorage.removeItem('stm.checkout.order')}catch{}
  $('form').classList.add('hidden');$('ref').textContent=orderRef;
  if(custom)$('success').querySelector('h2').textContent='Payment received';
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
