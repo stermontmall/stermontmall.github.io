@@ -27,6 +27,11 @@ const RPC_SQL = Object.freeze({
   }
 });
 
+export function safeSqlState(error) {
+  const code = String(error?.code || "");
+  return /^[0-9A-Z]{5}$/.test(code) ? code : null;
+}
+
 function response(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -147,9 +152,9 @@ export async function handleRequest(request, env) {
     await client.connect();
     const data = await executeRpc(client, name, input);
     return response(data, 200);
-  } catch {
-    // Do not expose SQL, connection strings, order payloads or provider credentials.
-    return response({ error: "Aiven payment database temporarily unavailable" }, 503);
+  } catch (error) {
+    // Expose only a validated PostgreSQL SQLSTATE for protected diagnostics. Never return raw errors.
+    return response({ error: "Aiven payment database temporarily unavailable", code: safeSqlState(error) }, 503);
   } finally {
     try { await client.end(); } catch {}
   }
