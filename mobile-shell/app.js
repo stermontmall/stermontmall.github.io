@@ -1,6 +1,6 @@
 /* Stermont Arcade mobile shell prototype.
-   Vanilla JS, no framework. Data is live: products + categories come from Neon (section 1).
-   Sections: 1 data (Neon)  2 store + badges  3 history-backed overlays  4 tabs  5 header scroll
+   Vanilla JS, no framework. Data is live: products + categories come from live database (section 1).
+   Sections: 1 data (live database)  2 store + badges  3 history-backed overlays  4 tabs  5 header scroll
              6 grid + skeletons  7 categories  8 filters  9 quick buy  10 cart  11 wiring */
 (() => {
 'use strict';
@@ -257,8 +257,8 @@ function loadCatalog() {
   if (!catalogP) {
     const names = fetchWithTimeout('/product-names.json', { cache: 'no-cache' }, 'product names').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     // The published same-origin snapshot is the normal public catalogue source. This avoids making
-    // every shop visit download all product rows from Neon (or Supabase during failover).
-    // Neon remains the recovery source only when the static snapshot is missing or invalid.
+    // every shop visit download all product rows from live database (or Supabase during failover).
+    // live database remains the recovery source only when the static snapshot is missing or invalid.
     const snap = () => fetchWithTimeout('/catalog-snapshot.json', { cache: 'no-cache' }, 'catalogue snapshot')
       .then(r => { if (!r.ok) throw new Error('snapshot HTTP ' + r.status); return r.json(); })
       .then(d => {
@@ -303,7 +303,7 @@ const thumb = (p, eager = false) => {
   return `<img ${source} alt="${esc(productName)} product photo" width="320" height="320" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
 };
 
-/* Resolves {items, hasMore}; rejects when Neon cannot be reached (the grid shows a retry link). */
+/* Resolves {items, hasMore}; rejects when live database cannot be reached (the grid shows a retry link). */
 // Keep the first mobile product batch small; infinite scroll fetches more only as the shopper approaches the list end.
 async function fetchProducts({ cat = 'all', sub = '', q = '', sort = 'rec', min = 0, max = 0, disc = false, page = 1, size = 8 }) {
   await loadCatalog();
@@ -999,8 +999,8 @@ function renderProductDescription(target, source) {
 }
 /* @render-end */
 const details = new Map(); // Cache product-detail requests by variant row ID; renderDetails() and renderPP() share this cache.
-const staticDetails = new Map(); // Read-only details parsed from the published SEO page when the public Neon read path is unavailable.
-/* Read-only description fallback for opening a product from a card when the public Neon read path is unavailable. The card's slug has a generated
+const staticDetails = new Map(); // Read-only details parsed from the published SEO page when the public live database read path is unavailable.
+/* Read-only description fallback for opening a product from a card when the public live database read path is unavailable. The card's slug has a generated
    /p/<slug>.html page on GitHub Pages with the full buyer guide in .product-description > .pd-sec blocks; read the text from there. Nothing is written
    or redirected. Returns null (the normal "Could not load the details" + retry) when the page is missing or has no description. */
 async function staticDetailsFor(rowId) {
@@ -1163,7 +1163,7 @@ function uncoverDeep(wait) { setTimeout(() => document.documentElement.classList
    still runs, so the behaviour is never worse than before. To undo: delete this function and the call to it in section 11. */
 async function openStaticProductFallback(slug) {
   // Published /p/ pages are generated from the catalogue and remain available on GitHub Pages
-  // if the public Neon read path is unavailable. Treat them as read-only;
+  // if the public live database read path is unavailable. Treat them as read-only;
   // this fetch hydrates the in-app view without redirecting or modifying the canonical SEO document.
   const early = window.__stmDeepFetch; window.__stmDeepFetch = null;   // started by the inline script in index.html; a response body can be read once
   const response = await ((early && early.slug === slug && early.response) || fetch('/p/' + encodeURIComponent(slug) + '.html', { cache: 'no-cache' }));
@@ -1224,7 +1224,7 @@ async function openStaticProductFallback(slug) {
 }
 async function quickDeepLink(slug) {
   if (!/^[A-Za-z0-9._%~-]+$/.test(slug)) return;
-  // V7.2 / cache v53: render the already-published, same-origin product document first. Waiting for Neon Auth,
+  // V7.2 / cache v53: render the already-published, same-origin product document first. Waiting for live database Auth,
   // category metadata and a live product lookup made a shared product link appear to hang on
   // slow mobile connections. The complete catalogue still loads in parallel and refreshDeep()
   // enriches this view when it is ready.
@@ -1232,7 +1232,7 @@ async function quickDeepLink(slug) {
     await openStaticProductFallback(slug);
     return;
   } catch (staticError) {
-    // A not-yet-generated page can still be opened from the live one-row Neon lookup below.
+    // A not-yet-generated page can still be opened from the live one-row live database lookup below.
   }
   try {
     const [cats, rows0] = await Promise.all([
