@@ -28,6 +28,7 @@ assert.ok(script.includes("aivenReadFetch('rest/v1/'+path"), 'delivery-fee reads
 assert.doesNotMatch(script, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
 assert.ok(script.includes('function providerUnavailable(error)'), 'Aiven fee fallback must only be attempted for provider/network availability failures');
 assert.match(script, /\[402,408,429,502,503,504\]\.includes\(status\)/, 'only genuine Supabase quota and availability statuses must trigger read-only Aiven fee fallback');
+assert.ok(script.includes("sqlState.startsWith('08')") && script.includes("body.code"), 'checkout recognizes PostgreSQL connection/resource SQLSTATEs from Supabase errors');
 assert.ok(script.includes("p_pay_code:payMode==='till'?tillCode:'STK_PENDING'"), 'Till checkout must submit the customer M-Pesa transaction code while STK checkout creates an unpaid pending order');
 assert.ok(html.includes('name="payment" value="till"') && html.includes('name="payment" value="stk"'), 'checkout must present exactly the Till and Daraja STK payment choices');
 assert.ok(html.includes('id="phone"') && html.includes('id="till-code"'), 'checkout must collect the customer phone number and, for Till, the M-Pesa transaction code');
