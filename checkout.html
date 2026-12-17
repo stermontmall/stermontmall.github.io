@@ -101,6 +101,9 @@ textarea{min-height:88px;resize:vertical}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 #pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
 
+.stm-checkout-till{width:100%;max-width:300px;margin:12px auto 16px;overflow:hidden;border:1px solid #d9eadf;border-radius:8px;background:#fff}
+.stm-checkout-till img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+@media(min-width:700px){.stm-checkout-till{max-width:340px}}
 /* payment */
 /* Safaricom M-PESA Buy Goods till presentation */
 .pay.till{background:#fff;color:#173b2a;border:1px solid #b9e3c8;box-shadow:0 14px 30px #087a3a16}
@@ -272,6 +275,9 @@ textarea{min-height:88px;resize:vertical}
 <div class="seg payment-options" role="radiogroup" aria-label="Payment method">
 <label><input type="radio" name="payment" value="till"><svg class="ic"><use href="#i-store"/></svg><span>Pay using Till<small>Pay in M-Pesa, then enter code</small></span></label>
 <label><input type="radio" name="payment" value="stk" checked><svg class="ic"><use href="#i-wallet"/></svg><span>M-Pesa prompt<small>Get a payment prompt on your phone</small></span></label>
+</div>
+<div class="stm-checkout-till" aria-label="Stermont Arcade M-Pesa Buy Goods Till banner">
+ <img src="/assets/stermont-mpesa-till-banner.png" alt="STERMONT ARCADE — BUY GOODS TILL NUMBER 7404546 — Simple • Transparent • Honest" width="1536" height="1207" loading="lazy" decoding="async">
 </div>
 <div id="pay-till" class="pay till hidden">
 <span class="pay-label">M-PESA · BUY GOODS</span>
