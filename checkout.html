@@ -449,8 +449,28 @@ const FALLBACK=[['Nairobi',300,'Nairobi & surroundings','Same or next day'],['Ki
 let table=FALLBACK.map(r=>({county:r[0],fee:r[1],region:r[2],eta:r[3]}));
 const $=id=>document.getElementById(id), money=n=>'KSh '+Number(n).toLocaleString('en-KE');
 const rowOf=c=>table.find(x=>x.county===c)||null;
-let cart=[];
-try{cart=JSON.parse(localStorage.getItem('stm_handoff')||'[]')}catch{}
+// Accept cart lines only from a recent, explicit shop checkout handoff.
+// Consume the localStorage handoff once, then retain the verified snapshot in this tab
+// so a checkout refresh works without allowing yesterday's abandoned cart to reappear.
+const HANDOFF_KEY='stm_handoff', HANDOFF_AT='stm_handoff_at', SESSION_HANDOFF='stm.checkout.handoff', SESSION_HANDOFF_AT='stm.checkout.handoff_at';
+const HANDOFF_TTL=5*60*1000;
+let cart=[], handoffAt=0;
+try{
+ const saved=Number(sessionStorage.getItem(SESSION_HANDOFF_AT)||0);
+ if(saved&&Date.now()-saved>=0&&Date.now()-saved<=HANDOFF_TTL){
+  cart=JSON.parse(sessionStorage.getItem(SESSION_HANDOFF)||'[]'); handoffAt=saved;
+ }else{
+  sessionStorage.removeItem(SESSION_HANDOFF);sessionStorage.removeItem(SESSION_HANDOFF_AT);
+  const stamp=Number(localStorage.getItem(HANDOFF_AT)||0);
+  const raw=localStorage.getItem(HANDOFF_KEY);
+  localStorage.removeItem(HANDOFF_KEY);localStorage.removeItem(HANDOFF_AT);
+  if(raw&&stamp&&Date.now()-stamp>=0&&Date.now()-stamp<=HANDOFF_TTL){
+   cart=JSON.parse(raw);handoffAt=stamp;
+   sessionStorage.setItem(SESSION_HANDOFF,JSON.stringify(cart));
+   sessionStorage.setItem(SESSION_HANDOFF_AT,String(stamp));
+  }
+ }
+}catch{cart=[];handoffAt=0;try{localStorage.removeItem(HANDOFF_KEY);localStorage.removeItem(HANDOFF_AT);sessionStorage.removeItem(SESSION_HANDOFF);sessionStorage.removeItem(SESSION_HANDOFF_AT)}catch{}}
 const clean=cart.filter(x=>x&&typeof x.rowId==='string'&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0).slice(0,59);
 function fillCounties(){
  const sel=$('county'),keep=sel.value;
