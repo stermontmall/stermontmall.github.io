@@ -254,6 +254,9 @@ export function catDescription(catName, catSlug) {
   const c = String(catName || '').replace(/\s+/g, ' ').trim();
   if (['cars-for-sale', 'stermont-cars-for-sale'].includes(catSlug)) return 'Explore brand-new cars for sale in Kenya. Compare model details, indicative prices and photos; confirm availability and the final supplier quote before payment.';
   if (catSlug === 'motorcycle-spare-parts') return 'Shop motorcycle spare parts in Kenya for Bajaj Boxer and other listed models. Check model, engine variant and part fitment before ordering.';
+  // High-impression pest categories: use the snippet to name the products shoppers can buy and the checkout/delivery benefit.
+  if (catSlug === 'rodent-control') return 'Shop rat and mouse control in Kenya: traps, bait stations and supplies. Compare prices, pay by M-Pesa and get delivery nationwide.';
+  if (catSlug === 'mosquito-fly-control') return 'Shop mosquito and fly control in Kenya: insect traps and supplies. Compare prices, pay by M-Pesa and get delivery nationwide.';
   const registrationNote = ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(catSlug)
     ? ' Check each product label and PCPB registration.'
     : '';
