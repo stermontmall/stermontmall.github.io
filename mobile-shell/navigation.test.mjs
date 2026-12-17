@@ -78,4 +78,22 @@ assert.match(source, /const TAB_DEEP = CART_DEEP\.length \? 'cart'/, 'a shared c
 assert.match(source, /const loadFullCatalog = \(\) => loadCatalog\(\)\.then\(\(\) => \{[\s\S]*?applySharedCart\(CART_DEEP\)/, 'shared lines are added once the catalog is loaded');
 assert.match(source, /quickDeepLink\(DEEP\)\.finally\(\(\) => setTimeout\(loadFullCatalog, 1500\)\)/, 'direct product pages open before the full catalogue is fetched');
 assert.match(source, /if \(!DEEP\) refreshGrid\(\)/, 'the Home grid does not trigger an early full catalogue load on a direct product route');
-console.log('OK: mobile shell tab persistence, reload restoration and deep-link precedence');
+
+/* Failover and embedded checkout regressions: live storefront reads must not depend on Neon,
+   and the checkout header Back control must close the shell iframe rather than navigate inside it. */
+assert.doesNotMatch(source, /ep-dry-butterfly|neonauth|neonStorefrontFetch|STM_NEON_ERROR/i,
+  'the active storefront read path does not depend on Neon');
+assert.match(source, /const api = async path => requestJson\(storefrontFetch, path, 'Storefront'\)/,
+  'single-row storefront API reads use the shared Supabase-primary fallback client');
+const liveReadBlock = source.slice(source.indexOf('async function apiAll('), source.indexOf('const ICONS ='));
+assert.ok(liveReadBlock.indexOf('apiAllFrom(supabaseStorefrontFetch') < liveReadBlock.indexOf('apiAllFrom(aivenStorefrontFetch'),
+  'full catalogue reads try Supabase before Aiven');
+assert.match(source, /\[402, 408, 429, 502, 503, 504\]\.includes\(status\)/,
+  'storefront failover is limited to quota, timeout, throttling and gateway/service availability statuses');
+const checkoutSource = readFileSync(new URL('../checkout.html', import.meta.url), 'utf8');
+assert.match(checkoutSource, /window\.parent\.postMessage\(\{stmCheckout:'closed'\},location\.origin\)/,
+  'checkout Back control asks the mobile shell to close the embedded checkout');
+assert.doesNotMatch(checkoutSource, /\$\('back'\)\.addEventListener\('click',\(\)=>\{location\.assign\('\/'\)\}\)/,
+  'checkout Back control no longer navigates only the iframe to Home');
+
+console.log('OK: mobile shell navigation, Supabase-to-Aiven routing and checkout iframe close');
