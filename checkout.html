@@ -101,9 +101,21 @@ textarea{min-height:88px;resize:vertical}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 #pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
 
-.stm-checkout-till{width:100%;max-width:300px;margin:12px auto 16px;overflow:hidden;border:1px solid #d9eadf;border-radius:8px;background:#fff}
-.stm-checkout-till img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
-@media(min-width:700px){.stm-checkout-till{max-width:340px}}
+/* Compact, accessible Buy Goods panel. */
+.till-quickpay{margin:14px 0 16px;padding:18px;border:1px solid #cfe8d7;border-radius:20px;background:linear-gradient(145deg,#f5fcf7,#fff 72%);box-shadow:0 10px 26px #087a3a0d}
+.till-quickpay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.till-quickpay-brand{display:flex;align-items:center;gap:10px;color:#075c2b;font-size:14px;font-weight:900}
+.till-quickpay-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#079447;color:#fff;font-size:18px;font-weight:950}
+.till-quickpay-badge{padding:5px 9px;border-radius:99px;background:#e5f6ea;color:#087a3a;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.till-quickpay-copyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #d4eadb;border-radius:15px;background:#fff}
+.till-quickpay-number{display:grid;gap:3px;min-width:0}
+.till-quickpay-number small{color:#65816d;font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+.till-quickpay-number strong{color:#075c2b;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(25px,7vw,32px);font-weight:950;letter-spacing:.16em;line-height:1.15}
+.till-quickpay .copy{flex:none;background:#087a3a;color:#fff;padding:11px 14px;border-radius:12px;font-size:13px}
+.till-quickpay .copy.on{background:#c7f51b;color:#173b2a}
+.till-quickpay-help{margin:11px 1px 0;color:#557360;font-size:12px;line-height:1.55}
+.till-quickpay-help b{color:#075c2b}
+@media(max-width:380px){.till-quickpay{padding:14px}.till-quickpay-copyrow{gap:8px}.till-quickpay .copy{padding:10px 11px}}
 /* payment */
 /* Safaricom M-PESA Buy Goods till presentation */
 .pay.till{background:#fff;color:#173b2a;border:1px solid #b9e3c8;box-shadow:0 14px 30px #087a3a16}
@@ -276,8 +288,16 @@ textarea{min-height:88px;resize:vertical}
 <label><input type="radio" name="payment" value="till"><svg class="ic"><use href="#i-store"/></svg><span>Pay using Till<small>Pay in M-Pesa, then enter code</small></span></label>
 <label><input type="radio" name="payment" value="stk" checked><svg class="ic"><use href="#i-wallet"/></svg><span>M-Pesa prompt<small>Get a payment prompt on your phone</small></span></label>
 </div>
-<div class="stm-checkout-till" aria-label="Stermont Arcade M-Pesa Buy Goods Till banner">
- <img src="/assets/stermont-mpesa-till-banner.webp" alt="STERMONT ARCADE — BUY GOODS TILL NUMBER 7404546 — Simple • Transparent • Honest" width="1536" height="1207" loading="lazy" decoding="async">
+<div class="till-quickpay" aria-label="Copy Stermont Arcade M-Pesa Buy Goods Till number">
+ <div class="till-quickpay-head">
+  <div class="till-quickpay-brand"><span class="till-quickpay-mark" aria-hidden="true">M</span><span>Lipa na M-PESA</span></div>
+  <span class="till-quickpay-badge">Buy Goods</span>
+ </div>
+ <div class="till-quickpay-copyrow">
+  <div class="till-quickpay-number"><small>STERMONT ARCADE · Till number</small><strong id="merchant-till">7404546</strong></div>
+  <button class="copy" type="button" data-copy="7404546" aria-label="Copy Till number 7404546">Copy</button>
+ </div>
+ <p class="till-quickpay-help">In M-PESA, choose <b>Lipa na M-PESA → Buy Goods and Services</b>, paste the Till number, then enter the exact order total.</p>
 </div>
 <div id="pay-till" class="pay till hidden">
 <span class="pay-label">M-PESA · BUY GOODS</span>
