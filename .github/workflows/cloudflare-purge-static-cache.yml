@@ -77,53 +77,26 @@ jobs:
           echo "::error::Timed out waiting for GitHub Pages deployment"
           exit 1
 
-      - name: Purge generated product and category pages
-        if: steps.changes.outputs.changed == 'true'
-        env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
-        run: |
-          test -n "$CF_API_TOKEN" || { echo "Missing repository secret CF_API_TOKEN"; exit 1; }
-
-          curl --silent --show-error --fail-with-body \
-            --request POST \
-            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
-            --header "Authorization: Bearer $CF_API_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{"prefixes":["stermontarcade.co.ke/p/","stermontarcade.co.ke/c/","stermontarcade.co.ke/guides/","stermontarcade.co.ke/blog/","stermontarcade.co.ke/services/","www.stermontarcade.co.ke/p/","www.stermontarcade.co.ke/c/","www.stermontarcade.co.ke/guides/","www.stermontarcade.co.ke/blog/","www.stermontarcade.co.ke/services/"]}' \
-            | jq -e '.success == true' >/dev/null
-
-      - name: Purge catalogue JSON snapshots
-        if: steps.changes.outputs.changed == 'true'
-        env:
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_ZONE_ID: ea9e6ac6f3c37ab3d51055ad3b53f4f4
-        run: |
-          curl --silent --show-error --fail-with-body \
-            --request POST \
-            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
-            --header "Authorization: Bearer $CF_API_TOKEN" \
-            --header "Content-Type: application/json" \
-            --data '{"files":["https://stermontarcade.co.ke/","https://stermontarcade.co.ke/index.html","https://stermontarcade.co.ke/catalog-snapshot.json","https://stermontarcade.co.ke/product-names.json","https://www.stermontarcade.co.ke/","https://www.stermontarcade.co.ke/index.html","https://www.stermontarcade.co.ke/catalog-snapshot.json","https://www.stermontarcade.co.ke/product-names.json"]}' \
-            | jq -e '.success == true' >/dev/null
-
-      - name: Warm and verify public edge cache
+      - name: Verify live catalogue and product delivery through Cloudflare
         if: steps.changes.outputs.changed == 'true'
         run: |
-          check_cache() {
+          verify_uncached() {
             url="$1"
+            expected="$2"
             headers="$(mktemp)"
-            status1="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
-            cache1="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
-            status2="$(curl --silent --show-error --fail-with-body -D "$headers" -o /dev/null -w '%{http_code}' "$url")"
-            cache2="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
-            rm -f "$headers"
-            echo "$url: HTTP $status1/$status2; CF-Cache-Status $cache1/$cache2"
-            test "$status1" = "200" && test "$status2" = "200" && test "$cache2" = "HIT"
+            body="$(mktemp)"
+            status="$(curl --silent --show-error --fail-with-body -D "$headers" -o "$body" -w '%{http_code}' "$url")"
+            cache="$(awk 'tolower($1) == "cf-cache-status:" { gsub("\\r", "", $2); print toupper($2) }' "$headers" | tail -n 1)"
+            echo "$url: HTTP $status; CF-Cache-Status ${cache:-missing}"
+            test "$status" = "200"
+            if [ "$cache" = "HIT" ]; then
+              echo "::error::Stale edge HIT is not allowed for product publishing URL: $url"
+              exit 1
+            fi
+            if [ -n "$expected" ]; then grep -Fqi "$expected" "$body"; fi
+            rm -f "$headers" "$body"
           }
 
-          check_cache "https://stermontarcade.co.ke/"
-          check_cache "https://stermontarcade.co.ke/catalog-snapshot.json"
-          check_cache "https://stermontarcade.co.ke/product-names.json"
-          check_cache "https://stermontarcade.co.ke/p/bolt-odourless-insecticide-spray-280ml.html"
-          check_cache "https://stermontarcade.co.ke/c/pest-control-fumigation.html"
+          verify_uncached "https://stermontarcade.co.ke/catalog-snapshot.json" '"slug":"belt-480-sc-insecticide-50ml"'
+          verify_uncached "https://stermontarcade.co.ke/p/belt-480-sc-insecticide-50ml.html" "Belt 480 SC"
+          verify_uncached "https://stermontarcade.co.ke/c/pest-control-fumigation.html" "Pest Control"
