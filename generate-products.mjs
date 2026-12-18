@@ -202,7 +202,7 @@ html{scroll-behavior:smooth}body{margin:0;font:16px/1.6 Inter,ui-sans-serif,syst
 a{color:var(--brand)}header{background:#fff;color:var(--ink);padding:1rem;border-bottom:1px solid var(--line)}header a{color:var(--brand);text-decoration:none;font-weight:850;font-size:1.15rem}
 main{width:min(1160px,100%);margin:0 auto;padding:1.25rem clamp(1rem,3vw,2rem) 2rem}nav.bc{font-size:.82rem;color:var(--muted);margin:.25rem 0 1.2rem}nav.bc a{color:#5b21b6;text-decoration:none;font-weight:650}
 .pg{display:grid;gap:clamp(1.25rem,3vw,2.5rem);align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:clamp(1rem,2.5vw,2rem);box-shadow:0 8px 30px rgba(15,23,42,.055)}@media(min-width:760px){.pg{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
-.pg>div:first-child{min-width:0}.pg>div:first-child>img{width:100%;height:auto;aspect-ratio:1/1;max-height:560px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:18px;padding:.75rem}
+.pg>div:first-child{min-width:0;display:flex;justify-content:center;align-items:flex-start}.pg>div:first-child>img{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:auto;max-height:none;object-fit:contain;object-position:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:.25rem}
 h1{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.2;letter-spacing:-.035em;margin:.15rem 0 .7rem;color:#111827}.pr{font-size:clamp(1.7rem,3vw,2.15rem);font-weight:850;letter-spacing:-.035em;color:var(--brand-dark);margin:.45rem 0}.pr s{font-size:1rem;font-weight:500;color:var(--muted)}
 .ok{color:var(--green);font-weight:750}.no{color:#b91c1c;font-weight:750}.btn{display:block;text-align:center;background:var(--green);color:#fff;text-decoration:none;font-weight:800;padding:.95rem 1rem;border-radius:13px;margin:.8rem 0 .45rem;box-shadow:0 5px 14px rgba(21,128,61,.13);transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(21,128,61,.18)}
 .btn.alt{background:#fff;color:var(--brand-dark);border:1.5px solid #c4b5fd;box-shadow:none}.btn.ask{margin:.2rem 0 1rem;font-size:.96rem;background:#f5f3ff;color:var(--brand-dark);border:1px solid #ddd6fe;box-shadow:none}
@@ -1498,3 +1498,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 
 // Version 8 rebuild requested after Supabase pest-control catalogue activation on 2026-12-18.
 // V8 catalogue rebuild: publish Bugnil 20 EC 25ml and 25x25ml case variants as one listing (2026-12-18).
+// V8 product-image display fix: preserve full source-photo proportions on every generated product page (2026-12-18).
