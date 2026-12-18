@@ -40,6 +40,12 @@ jobs:
       - name: Test unique product codes on pages and in admin
         run: node product-codes.test.mjs
 
+      - name: Test pack-specific variant title, price and SKU selection
+        run: node product-page-design.test.mjs
+
+      - name: Test permanent legacy product URL redirects
+        run: node old-url-redirects.test.mjs
+
       - name: Test shared SEO metadata rules
         run: node seo-meta.test.mjs
 
