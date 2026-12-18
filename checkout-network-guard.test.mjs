@@ -13,6 +13,8 @@ new vm.Script(script, { filename: 'checkout-inline.js' });
 
 assert.ok(script.includes('function timedFetch(url,options,timeoutMs)'), 'checkout must use one bounded fetch helper');
 assert.ok(html.includes('id="checkout-order-ref"'), 'checkout must show the unique order number before payment');
+assert.ok(html.includes('id="checkout-order-row"') && html.includes('order-ref-row[hidden]'), 'the order-reference row must be hidden when the cart is empty');
+assert.ok(script.includes("const checkoutRef=clean.length?checkoutOrderRef():'';") && script.includes("$('checkout-order-row').hidden=!clean.length;"), 'an empty cart must not generate or display an order reference');
 assert.ok(script.includes('function checkoutOrderRef()') && script.includes("sessionStorage.setItem('stm.checkout.pending'"), 'checkout must reuse the same order number after an ambiguous connection failure');
 assert.ok(script.includes("sessionStorage.removeItem('stm.checkout.pending')"), 'a completed order must clear its pending reference so the next order gets a new number');
 assert.ok(script.includes("'We could not confirm whether order '+reference") && script.includes('Do not submit a second order yet.'), 'ambiguous order-creation failures must tell customers to check the order reference before resubmitting');
