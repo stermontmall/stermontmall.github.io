@@ -17,235 +17,7 @@
 <meta name="twitter:description" content="Checkout | Stermont Arcade - Stermont Arcade, online shopping in Kenya with M-Pesa payment and delivery to all 47 counties.">
 <meta name="twitter:image" content="https://stermontarcade.co.ke/stermont-arcade-logo-v2.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://stermontarcade.co.ke/checkout.html#webpage","url":"https://stermontarcade.co.ke/checkout.html","name":"Checkout | Stermont Arcade","description":"Checkout | Stermont Arcade - Stermont Arcade, online shopping in Kenya with M-Pesa payment and delivery to all 47 counties.","inLanguage":"en-KE","isPartOf":{"@type":"WebSite","name":"Stermont Arcade","url":"https://stermontarcade.co.ke/"},"breadcrumb":{"@id":"https://stermontarcade.co.ke/checkout.html#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://stermontarcade.co.ke/checkout.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://stermontarcade.co.ke/"},{"@type":"ListItem","position":2,"name":"Checkout","item":"https://stermontarcade.co.ke/checkout.html"}]}]}</script>
-<style>
-:root{--ink:#1d0f3a;--purple:#351064;--deep:#240a47;--violet:#7028d8;--lilac:#f4edff;--lilac2:#ebdfff;--lime:#c7f51b;--lime-soft:#f1ffcf;--line:#e7dcf6;--muted:#6f6585;--ok:#3f7d0a;--bad:#b42318;color-scheme:light;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at 88% -140px,#e4d0ff 0,transparent 70%) no-repeat;-webkit-font-smoothing:antialiased}
-.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hidden{display:none!important}
-.muted{color:var(--muted);font-size:13px;line-height:1.55}
-
-/* header */
-.top{position:sticky;top:0;z-index:30;background:#faf7ffd9;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid #e9dff7;padding-top:env(safe-area-inset-top)}
-.top-in{max-width:1040px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
-#done{scroll-margin-top:calc(96px + env(safe-area-inset-top,0px))}
-.back{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--purple);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #35106412;transition:transform .15s}
-.back:active{transform:scale(.94)}
-.brand{font-weight:900;letter-spacing:.16em;font-size:15px;color:var(--purple)}
-.brand em{font-style:normal;background:var(--lime);padding:2px 7px;border-radius:6px;margin-left:4px}
-.brand-sub{font-size:11px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
-.secure{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--ok)}
-.secure .ic{width:15px;height:15px}
-
-.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 40px}
-
-/* hero */
-.hero{position:relative;overflow:hidden;color:#fff;padding:28px 22px 22px;border-radius:30px;background:linear-gradient(135deg,#a05af7 0%,#7028d8 48%,#2b0b55 100%);box-shadow:0 22px 44px #4a1a9433}
-.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-.hero:before{width:300px;height:300px;right:-110px;top:-150px;background:radial-gradient(circle,#c7f51b55 0,transparent 68%)}
-.hero:after{width:240px;height:240px;left:-100px;bottom:-140px;border:1px solid #ffffff2a;box-shadow:0 0 0 26px #ffffff0a,0 0 0 56px #ffffff07}
-.eyebrow{position:relative;display:inline-block;font-size:11px;font-weight:900;letter-spacing:.22em;color:var(--purple);background:var(--lime);padding:5px 10px;border-radius:7px;margin-bottom:16px}
-.hero h1{position:relative;margin:0 0 8px;font-size:clamp(28px,6.5vw,40px);line-height:1.05;letter-spacing:-.04em}
-.hero p{position:relative;margin:0 0 20px;color:#eadcff;font-size:14px;max-width:46ch}
-.steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.step{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 11px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff1f;color:#e3d2fb;font-size:12px;font-weight:750;transition:background .25s,color .25s}
-.step .num{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#ffffff26;font-size:12px;font-weight:900;transition:all .25s}
-.step.active{background:#fff;color:var(--purple)}
-.step.active .num{background:var(--lime);color:var(--purple)}
-.step.done{background:#c7f51b24;color:#fff;border-color:#c7f51b66}
-.step.done .num{background:var(--lime);color:var(--purple);font-size:0}
-.step.done .num:after{content:"✓";font-size:13px}
-
-.checkout-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.checkout-choice-card{display:flex;align-items:center;gap:12px;min-width:0;padding:16px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 8px 22px #3510640b;transition:transform .15s,border-color .15s}
-.checkout-choice-card:active{transform:scale(.985)}
-.checkout-choice-card.checkout-choice-special{border-color:#bfa0ed;background:linear-gradient(135deg,#fff 0%,#f4edff 100%)}
-.checkout-choice-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;background:var(--lilac);font-size:21px}
-.checkout-choice-card strong,.checkout-choice-card small{display:block}
-.checkout-choice-card strong{font-size:14px;font-weight:900}
-.checkout-choice-card small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.4}
-.checkout-choice-arrow{margin-left:auto;color:var(--violet);font-size:25px}
-@media(max-width:520px){.checkout-choice{grid-template-columns:1fr}.checkout-choice-card{padding:14px}}
-/* layout */
-.layout{display:grid;gap:16px;margin-top:16px}
-/* Special payments are independent of cart orders; hide the cart summary in this mode. */
-body.special-payment-mode #shopping-checkout{display:none!important}
-.summary{min-width:0}
-#form{min-width:0}
-.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px 20px;margin:0 0 14px;box-shadow:0 12px 32px #3510640e}
-.summary .card{background:var(--lilac);border-color:#e3d3f8;margin:0}
-.h{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:11.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#7a37c9}
-.h i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--lilac2);color:var(--violet)}
-.h .tag{margin-left:auto;letter-spacing:.04em;text-transform:none;font-size:11px;font-weight:800;color:var(--muted);background:#fff;padding:4px 9px;border-radius:99px;border:1px solid var(--line)}
-
-/* items */
-#items{display:grid}
-.item{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:0 0 15px;margin:0 0 15px;border-bottom:1px dashed #d9c8f1}
-.item .info{display:grid;gap:3px;min-width:0}
-.item strong{font-size:15px;font-weight:650;line-height:1.35;color:#2a1650;overflow-wrap:anywhere}
-.item small{font-size:12px;color:var(--muted)}
-.item b{white-space:nowrap;font-size:15px;font-weight:850;color:#24163d}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:#3a2a58;margin:0 0 12px}
-.row b{font-weight:800;color:#24163d}
-.row .free{color:var(--ok)}
-.total{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:16px;border-top:1px solid #dccaf3}
-.total span{font-size:15px;font-weight:850;color:#302342}
-.total b{font-size:30px;font-weight:900;letter-spacing:-.03em;color:#5a1fb5}
-#fee-note{margin:12px 0 0;font-size:12px}
-
-/* form */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
-.field{display:grid;gap:7px;margin:8px 0}
-.field.full{grid-column:1/-1}
-label{font-size:11.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;color:#5c318b}
-.lab{display:flex;align-items:center;justify-content:space-between;gap:8px}
-input:not([type=radio]),select,textarea{width:100%;min-height:52px;padding:13px 14px;border:1.5px solid #e2d6f2;border-radius:15px;font:inherit;font-size:15px;color:#261a3d;background:#fdfbff;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
-input:not([type=radio]):focus,select:focus,textarea:focus{border-color:#8a45e6;box-shadow:0 0 0 4px #8a45e620;background:#fff}
-input::placeholder,textarea::placeholder{color:#a79eb4}
-select{appearance:none;-webkit-appearance:none;background:#fdfbff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237028d8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
-textarea{min-height:88px;resize:vertical}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
-.seg label{display:flex;align-items:center;gap:11px;padding:14px;border:1.5px solid #e2d6f2;border-radius:17px;background:#fff;cursor:pointer;text-transform:none;letter-spacing:0;font-size:14px;color:#2a1650;font-weight:800;transition:all .15s}
-.seg label .ic{width:22px;height:22px;color:var(--violet)}
-.seg label small{display:block;font-size:11px;font-weight:650;color:var(--muted);margin-top:1px}
-.seg label:has(input:checked){border-color:#a9dd1d;background:var(--lime-soft);box-shadow:0 0 0 4px #c7f51b30}
-.seg label:has(input:checked) .ic{color:#4c6d00}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-#pickup-note{margin:6px 0 8px;padding:14px;border:1px solid #d8efaa;background:#f6ffd9;border-radius:15px;color:#435c0d;font-weight:650}
-
-/* Custom Till payment for off-catalogue purchases. */
-.custom-till-separate{margin:24px 0 0;padding:20px;border-top:3px solid #e8def5}
-.custom-till{margin:0 0 18px;padding:18px;border:1px solid #d9d0ed;border-radius:20px;background:linear-gradient(145deg,#f8f5ff,#fff 75%);box-shadow:0 10px 26px #3510640b}
-.custom-till h2{margin:0 0 5px;color:#351064;font-size:18px;font-weight:900}
-.custom-till-intro{margin:0 0 14px;color:#665b78;font-size:13px;line-height:1.5}
-.custom-till-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-.custom-till-field{display:grid;gap:6px;min-width:0}
-.custom-till-field label{font-size:12px;font-weight:850;color:#49336a}
-.custom-till-field input{width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1.5px solid #d8cbed;border-radius:12px;background:#fff;color:#26183a;font:800 20px ui-monospace,"SF Mono",Menlo,Consolas,monospace;outline:none}
-.custom-till-field input:focus{border-color:#6a35bb;box-shadow:0 0 0 3px #6a35bb1c}
-.custom-till-copy{min-height:48px;padding:11px 14px;border:0;border-radius:12px;background:#351064;color:#fff;font:850 13px inherit;cursor:pointer;white-space:nowrap}
-.custom-till-copy:disabled{opacity:.45;cursor:not-allowed}
-.custom-till-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid #e5ddf1;border-radius:13px;background:#fff}
-.custom-till-preview span{color:#766a87;font-size:12px;font-weight:750}
-.custom-till-preview strong{color:#351064;font-size:21px;font-weight:950;font-variant-numeric:tabular-nums}
-.custom-till-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
-.custom-till-actions .custom-till-copy.secondary{background:#087a3a}
-.custom-till-note{margin:12px 0 0;color:#71677e;font-size:11px;line-height:1.55}
-.custom-till-error{min-height:16px;margin:7px 0 0;color:#b42318;font-size:12px}
-@media(max-width:390px){.custom-till{padding:14px}.custom-till-fields{grid-template-columns:1fr}.custom-till-fields .custom-till-copy{width:100%}}
-/* Compact, accessible Buy Goods panel. */
-.till-quickpay{margin:14px 0 16px;padding:18px;border:1px solid #cfe8d7;border-radius:20px;background:linear-gradient(145deg,#f5fcf7,#fff 72%);box-shadow:0 10px 26px #087a3a0d}
-.till-quickpay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-.till-quickpay-brand{display:flex;align-items:center;gap:10px;color:#075c2b;font-size:14px;font-weight:900}
-.till-quickpay-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#079447;color:#fff;font-size:18px;font-weight:950}
-.till-quickpay-badge{padding:5px 9px;border-radius:99px;background:#e5f6ea;color:#087a3a;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.till-quickpay-copyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #d4eadb;border-radius:15px;background:#fff}
-.till-quickpay-number{display:grid;gap:3px;min-width:0}
-.till-quickpay-number small{color:#65816d;font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
-.till-quickpay-number strong{color:#075c2b;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:clamp(25px,7vw,32px);font-weight:950;letter-spacing:.16em;line-height:1.15}
-.till-quickpay .copy{flex:none;background:#087a3a;color:#fff;padding:11px 14px;border-radius:12px;font-size:13px}
-.till-quickpay .copy.on{background:#c7f51b;color:#173b2a}
-.till-quickpay-help{margin:11px 1px 0;color:#557360;font-size:12px;line-height:1.55}
-.till-quickpay-help b{color:#075c2b}
-@media(max-width:380px){.till-quickpay{padding:14px}.till-quickpay-copyrow{gap:8px}.till-quickpay .copy{padding:10px 11px}}
-/* payment */
-/* Safaricom M-PESA Buy Goods till presentation */
-.pay.till{background:#fff;color:#173b2a;border:1px solid #b9e3c8;box-shadow:0 14px 30px #087a3a16}
-.pay.till:after{border-color:#087a3a20;box-shadow:0 0 0 22px #087a3a08,0 0 0 46px #087a3a05}
-.pay.till .pay-label{color:#087a3a;letter-spacing:.12em}
-.pay.till .pay-row{background:#f1faf4;border:1px solid #cdebd7;color:#173b2a}
-.pay.till .pay-row small{color:#48745a}
-.pay.till .pay-row b{color:#075c2b;font-size:clamp(22px,5vw,30px);letter-spacing:.12em}
-.pay.till .copy{background:#087a3a;color:#fff}
-.pay.till .copy.on{background:#c7f51b;color:#173b2a}
-.pay.till .how{color:#315d42}
-.pay.till .how li:before{background:#087a3a;color:#fff}
-.pay.till .how b{color:#075c2b}
-.pay-merchant{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:13px;background:#e8f7ed;color:#075c2b;font-size:13px;font-weight:850}
-.pay-merchant .dot{width:9px;height:9px;flex:none;border-radius:50%;background:#079447;box-shadow:0 0 0 4px #0794471c}
-.pay-note{position:relative;margin:12px 0 0;color:#52715d;font-size:11.5px;line-height:1.5}
-
-.pay{position:relative;overflow:hidden;background:linear-gradient(145deg,#2a0b52,#3c1175 62%,#5319a6);color:#fff;border-radius:24px;padding:20px 18px 18px;box-shadow:0 14px 30px #2a0b5244}
-.pay:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-80px;top:-100px;border:1px solid #ffffff1c;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05;pointer-events:none}
-.pay-label{position:relative;display:block;font-size:11.5px;font-weight:900;letter-spacing:.16em;color:var(--lime);margin-bottom:14px}
-.pay-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:10px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff1c}
-.pay-row small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#cdb7f1;margin-bottom:3px}
-.pay-row b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:21px;letter-spacing:.1em;color:#fff}
-.copy{border:0;border-radius:11px;padding:9px 13px;background:#ffffff1f;color:#fff;font:inherit;font-size:12px;font-weight:850;cursor:pointer;transition:all .15s;white-space:nowrap}
-.copy.on{background:var(--lime);color:var(--purple)}
-.how{position:relative;margin:14px 0 0;padding:0;list-style:none;display:grid;gap:9px;counter-reset:s;font-size:13px;line-height:1.5;color:#eadcff}
-.how li{display:flex;gap:10px;align-items:flex-start;counter-increment:s}
-.how li:before{content:counter(s);display:grid;place-items:center;width:20px;height:20px;flex:none;margin-top:1px;border-radius:50%;background:var(--lime);color:var(--purple);font-size:11px;font-weight:900}
-.how b{color:var(--lime)}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:0;text-transform:none;white-space:nowrap}
-.chip.ok{background:var(--lime);color:var(--purple)}
-.chip.warn{background:#fff1ee;color:var(--bad)}
-.chip.idle{background:#f0e9fa;color:#65409b}
-#paycode{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.hint{font-size:11.5px;color:var(--muted);min-height:16px}
-.hint.ok{color:var(--ok);font-weight:750}
-
-.notice{display:flex;gap:12px;margin:0 0 14px;padding:15px 16px;border:1px solid #f2dfa0;border-radius:19px;background:#fff9e5;color:#705313;font-size:13px;line-height:1.55}
-.notice .ic{margin-top:2px;color:#b8860b}
-.err{color:var(--bad);font-size:13px;font-weight:650;white-space:pre-wrap;padding:0 4px;margin:0 0 10px}
-.err:empty{display:none}
-
-.bar{position:sticky;bottom:0;z-index:25;display:flex;align-items:center;gap:14px;margin:0 -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fffffff2;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.bar-total{display:grid;gap:1px;min-width:0}
-.bar-total small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.bar-total b{font-size:21px;font-weight:900;letter-spacing:-.02em;color:#5a1fb5;white-space:nowrap}
-.btn{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-height:58px;border:0;border-radius:18px;padding:14px 18px;background:var(--lime);color:var(--purple);font:inherit;font-size:16px;font-weight:900;letter-spacing:.01em;box-shadow:0 10px 22px #8bbd1633,inset 0 -3px 0 #a9dd1d;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(1px)}
-.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
-.btn.busy .ic{display:none}
-.btn.busy:before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid #35106433;border-top-color:var(--purple);animation:spin .7s linear infinite}
-.btn.ghost{background:#fff;color:var(--purple);border:1.5px solid var(--line);box-shadow:none;margin-top:10px}
-.help{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 4px;font-size:13px;color:var(--muted)}
-.help a{display:inline-flex;align-items:center;gap:6px;color:#128c4a;font-weight:850;text-decoration:none}
-
-/* success */
-.success{text-align:center;background:linear-gradient(180deg,#f6ffdf,#fff);border-color:#d9efa4;padding:34px 22px 24px}
-.success .badge{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 18px;border-radius:50%;background:var(--lime);color:var(--purple);box-shadow:0 0 0 10px #c7f51b33,0 0 0 22px #c7f51b18;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-.success .badge .ic{width:38px;height:38px;stroke-width:3}
-.success h2{margin:0 0 6px;font-size:26px;letter-spacing:-.03em;color:var(--purple)}
-.refbox{display:inline-flex;align-items:center;gap:10px;margin:14px 0 6px;padding:10px 14px;border-radius:14px;background:#fff;border:1px dashed #b9a2dc}
-.refbox b{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;letter-spacing:.08em;color:var(--purple)}
-.refbox .copy{background:var(--lilac2);color:var(--purple)}
-.refbox .copy.on{background:var(--lime)}
-.success .btn{width:100%;flex:none}
-
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.card,.hero,.pay{animation:rise .5s both}
-.summary .card{animation-delay:.05s}#form .card:nth-of-type(1){animation-delay:.1s}#form .card:nth-of-type(2){animation-delay:.15s}#form .card:nth-of-type(3){animation-delay:.2s}
-
-@media(min-width:940px){
- .wrap{padding-top:22px}
- .hero{padding:36px 36px 28px}
- .layout{grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}
- #form{grid-column:1;grid-row:1}
- .summary{grid-column:2;grid-row:1;position:sticky;top:84px}
- .bar{position:static;margin:0;padding:0;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
- .bar-total{display:none}
- .card{padding:26px 26px}
-}
-@media(max-width:560px){
- .wrap{padding:12px 12px 24px}
- .hero{padding:24px 16px 16px;border-radius:26px}
- .grid{grid-template-columns:1fr}
- .field.full{grid-column:auto}
- .bar{margin:0 -12px;padding-left:12px;padding-right:12px}
- .step{flex-direction:column;align-items:flex-start;gap:6px;font-size:11px}
- .secure span{display:none}
- .secure{padding:8px}
- .card{padding:20px 16px;border-radius:24px}
- .pay-row b{font-size:19px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="/checkout.css">
 </head>
 
 <body>
@@ -399,7 +171,7 @@ textarea{min-height:88px;resize:vertical}
   </div>
   <button id="copy-custom-amount" class="custom-till-copy" type="button">Copy amount</button>
  </div>
- <div class="custom-till-preview"><span>Amount you will enter in M-PESA</span><strong id="custom-till-preview">KSh 5</strong></div>
+ <div class="custom-till-preview"><span>Amount you will enter in M-PESA</span><strong id="custom-till-preview">KSh 5</strong></div>
  <div class="custom-till-actions">
   <button id="copy-custom-till" class="custom-till-copy secondary" type="button">Copy Till 7404546</button>
  </div>
@@ -595,6 +367,7 @@ $('custom-stk-push').addEventListener('click',async()=>{
  if(amount===null){customAmount.focus();return}
  const customerName=$('custom-payment-name').value.trim(),ph=customPhone();
  if(customerName.length<2||!/^\+254[17]\d{8}$/.test(ph)){state.textContent='Enter your full name under Customer details and a valid M-PESA phone number in this special-payment section.';if(customerName.length<2)$('custom-payment-name').focus();else customPaymentPhone.focus();return}
+ if(pendingOrder&&!pendingOrder.customPayment&&pendingOrder.checkoutId){state.textContent='Your shop order payment is still being confirmed. Wait for it to finish before sending another prompt.';return}
  if(pendingOrder?.customPayment&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(pendingOrder?.customPayment&&sessionStorage.getItem(customStkPushAttemptKey)==='1'&&!pendingOrder.checkoutId){state.textContent='The previous prompt status is uncertain. Please contact Stermont before requesting another prompt.';return}
  const customRef=sessionStorage.getItem('stm.checkout.custom-ref')||ref();
@@ -630,11 +403,11 @@ async function copy(btn,v){
 $('back').addEventListener('click',()=>{if(window.parent!==window){try{window.parent.postMessage({stmCheckout:'closed'},location.origin)}catch(e){location.assign('/')}}else{location.assign('/')}});
 function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(5);crypto.getRandomValues(b);const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(2,14);return 'STM-'+stamp+'-'+Array.from(b,x=>a[x%a.length]).join('')}
  const orderFingerprint=JSON.stringify(clean.map(i=>[i.rowId,Number(i.qty),Number(i.price)]));
- function checkoutOrderRef(){try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}
+ function checkoutOrderRef(){if(!clean.length){try{sessionStorage.removeItem('stm.checkout.pending')}catch{}return null}try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}
  const checkoutRef=checkoutOrderRef();
  const orderCreateAttemptKey='stm.checkout.order-attempted:'+checkoutRef;
  const stkPushAttemptKey='stm.checkout.stk-attempted:'+checkoutRef;
- $('checkout-order-ref').textContent=checkoutRef;
+ if(checkoutRef){$('checkout-order-ref').textContent=checkoutRef}else{const refRow=$('checkout-order-ref').closest('.row');if(refRow)refRow.classList.add('hidden')}
 function fail(msg,el){const e=$('error');e.textContent=msg;if(el){try{el.focus({preventScroll:true})}catch{}}e.scrollIntoView({block:'center',behavior:'smooth'})}
 
 let pendingOrder=(()=>{try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.order')||'null');return saved&&(saved.ref===checkoutRef||saved.customPayment===true)?saved:null}catch{return null}})();
@@ -715,6 +488,10 @@ async function pollStk(orderRef,checkoutId){
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();$('error').textContent='';
  const btn=$('submit');
+ if(pendingOrder&&pendingOrder.customPayment){
+  if(pendingOrder.checkoutId){fail('A special payment is still being confirmed. Check it in the Pay any amount section first, or contact Stermont.');return}
+  pendingOrder=null;try{sessionStorage.removeItem('stm.checkout.order')}catch{}
+ }
  if(pendingOrder&&pendingOrder.checkoutId){await pollStk(pendingOrder.ref,pendingOrder.checkoutId);return}
  if(sessionStorage.getItem(stkPushAttemptKey)==='1'){fail('We could not confirm whether Safaricom received the payment request for order '+checkoutRef+'. Do not request another prompt. Contact Stermont with this order number.');setBtn('Payment status uncertain — contact Stermont',false);return}
  if(!pendingOrder&&sessionStorage.getItem(orderCreateAttemptKey)==='1'){fail('We could not confirm whether order '+checkoutRef+' was created. Do not submit again yet. Contact Stermont with this order number.');setBtn('Order status uncertain — contact Stermont',false);return}
