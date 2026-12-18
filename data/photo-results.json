@@ -19531,8 +19531,18 @@
   },
   {
     "name": "kohinor-200sl-1l-v8-20261218",
-    "source": "https://www.adama.com/east-africa/en/our-products/insecticides/kenya/kohinor",
-    "ok": false,
-    "error": "source page HTTP 403"
+    "source": "https://dawnfarmers.com/shop/kohinor-20-sl/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kohinor-200sl-1l-v8-20261218_3YRh6_yXq.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kohinor-200sl-1l-v8-20261218_3YRh6_yXq.jpg",
+    "width": 240,
+    "height": 240,
+    "bytes": 9153,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://dawnfarmers.com/wp-content/uploads/2025/08/1007.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
