@@ -19327,14 +19327,24 @@
   },
   {
     "name": "tuta-lure-pheromone-trap-v8-20261218",
-    "source": "https://agropests.com/products/tutalure",
-    "ok": false,
-    "error": "blocked competitor photo source: agropests.com"
+    "source": "https://kuzaagrochem.com/products/tuta-lure",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tuta-lure-pheromone-trap-v8-20261218_09TvQvFvn.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tuta-lure-pheromone-trap-v8-20261218_09TvQvFvn.jpg",
+    "width": 1024,
+    "height": 1360,
+    "bytes": 86448,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-product-1791194662175-428713139.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   },
   {
     "name": "fcm-lure-trap-organic-v8-20261218",
-    "source": "https://agropests.com/products/fcm-lure-false-codling-moth",
+    "source": "https://imaginecare.co.ke/product/fcm-lure-1pc/",
     "ok": false,
-    "error": "blocked competitor photo source: agropests.com"
+    "error": "source page HTTP 403"
   }
 ]
