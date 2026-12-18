@@ -1497,3 +1497,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // 2026-12-17: rebuild after publishing the active Toyota and Mercedes vehicle listings so their canonical /p/ pages and Cars for Sale links are generated from the current Supabase catalogue.
 
 // Version 8 rebuild requested after Supabase pest-control catalogue activation on 2026-12-18.
+// V8 catalogue rebuild: publish Bugnil 20 EC 25ml and 25x25ml case variants as one listing (2026-12-18).
