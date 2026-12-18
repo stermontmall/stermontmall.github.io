@@ -37,7 +37,9 @@ assert.doesNotMatch(shenkeVisibleCopy, /Pack contains 30 mats\.|30 mats only; no
 const shenkeTitle = shenkePage.match(/<title>([^<]+)<\/title>/i)?.[1] || '';
 assert.doesNotMatch(shenkeTitle, /30 Pieces|60 Pieces|90 Pieces|120 Pieces/i, 'shared Shenke page title must not describe only one pack size');
 assert.match(boltPage, /min-width:768px/);
-assert.match(boltPage, /class="pack-option-title"/);\nassert.match(boltPage, /\.pack-option>\*/);\nassert.doesNotMatch(boltPage, /pack-selected-badge/, 'selected state must not inject a floating badge into the pack card');
+assert.match(boltPage, /class="pack-option-title"/);
+assert.match(boltPage, /\.pack-option>\*/);
+assert.doesNotMatch(boltPage, /pack-selected-badge/, 'selected state must not inject a floating badge into the pack card');
 console.log('seo-generated-rendering: verified Bolt pack labels, price cards and isolated responsive selector.');
 
 
