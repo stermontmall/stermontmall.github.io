@@ -7,8 +7,9 @@ const { Client } = pg;
 const SUPABASE_URL = (process.env.SUPABASE_URL || "https://wuuufrmsngawrmgxzlfm.supabase.co").replace(/\/$/, "");
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const AIVEN_SOURCE_URL = process.env.AIVEN_DATABASE_URL;
-const PAGE_SIZE = 500;
-const BATCH_SIZE = 50;
+// Keep each Aiven write small: product duplicate-guard triggers can make large upserts exceed the read timeout.
+const PAGE_SIZE = 100;
+const BATCH_SIZE = 10;
 
 const TABLES = [
   { table: "categories", key: ["id"], watermark: "updated_at" },
@@ -352,6 +353,7 @@ async function main() {
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
   const client = new Client({ ...connectionConfig(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 120000 });
   const summary = { source: "supabase", target: "aiven:stermont_replica", tables: {}, failback: null };
+  let currentTable = "connection/setup";
   try {
     await client.connect();
     await assertAivenPromoted(client);
@@ -360,10 +362,14 @@ async function main() {
     const jsonbColumns = await getJsonbColumns(client, tableNames);
     const identityColumns = await getIdentityColumns(client, tableNames);
     for (const spec of TABLES) {
+      currentTable = spec.table;
       const watermark = await getWatermark(client, spec.table);
+      console.log("[Aiven sync] " + spec.table + ": fetching after " + (watermark || "initial full sync"));
       let rows = await fetchRows(spec, watermark);
+      console.log("[Aiven sync] " + spec.table + ": fetched " + rows.length + " rows");
       if (spec.table === "order_notifications") rows = await remapOrderNotificationForeignKeys(client, rows);
       const changed = await upsertBatch(client, spec, rows, jsonbColumns, identityColumns);
+      console.log("[Aiven sync] " + spec.table + ": inserted/updated " + changed + " rows");
       const latest = rows.reduce((max, row) => {
         const value = row[spec.watermark];
         if (!value) return max;
@@ -382,17 +388,19 @@ async function main() {
         countsMatch: replicaRows === sourceRows,
         watermark: latest?.toISOString() || watermark
       };
+      console.log("[Aiven sync] " + spec.table + ": source=" + sourceRows + " replica=" + replicaRows);
     }
     summary.sequencesAdvanced = await advanceSequences(client);
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
       ["supabase_to_aiven_failover", JSON.stringify(summary)]);
     process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
   } catch (error) {
+    const detail = currentTable + ": " + String(error?.message || error);
     try {
       await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,false,$2)",
-        ["supabase_to_aiven_failover", String(error?.message || error).slice(0, 1000)]);
+        ["supabase_to_aiven_failover", detail.slice(0, 1000)]);
     } catch {}
-    throw error;
+    throw new Error(detail, { cause: error });
   } finally {
     try { await client.end(); } catch {}
   }
