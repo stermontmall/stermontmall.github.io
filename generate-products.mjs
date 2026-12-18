@@ -55,7 +55,7 @@
 import { writeFileSync, mkdirSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isIndexablePage } from './sitemap-indexable.mjs';
-import { auditProducts } from './seo-catalog-guard.mjs';
+import { auditProducts, verifyImageKitImages } from './seo-catalog-guard.mjs';
 import { LIST as OLD_REDIRECT_LIST, parseRedirects, writeOldRedirects } from './old-url-redirects.mjs';
 const productLinks = createRequire(import.meta.url)('./product-links.js');
 const shellProductLink = productLinks.shellProductLink || productLinks;
@@ -274,6 +274,7 @@ const rows = rawRows;
 const readiness = auditProducts(rows);
 for (const warning of readiness.warnings) console.warn('[index-readiness] ' + warning);
 if (readiness.errors.length) throw new Error('Product indexing readiness failed: ' + readiness.errors.join('; '));
+await verifyImageKitImages(rows);
 console.log('[index-readiness] ' + readiness.count + ' product rows passed structural publishing checks.');
 // Reviews are included only when an explicitly supplied, approved local export exists.
 // No legacy Supabase API is queried; absent verified review data means no rating/review markup.
