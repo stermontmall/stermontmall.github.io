@@ -1,5 +1,5 @@
 // Stermont Arcade - refresh catalog-snapshot.json from the active provider.
-// Provider order: Neon primary, Supabase first fallback, Aiven final read-only fallback.
+// Provider order: Supabase primary, Aiven immediate read-only fallback, Neon recovery-only.
 // Validate catalogue volume and Belt 480 SC before accepting any provider snapshot.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
@@ -78,7 +78,7 @@ async function fromAiven() {
   return { products, categories, source: 'Aiven fallback' };
 }
 
-const providers = [fromNeon, fromSupabase, fromAiven];
+const providers = [fromSupabase, fromAiven, fromNeon];
 const failures = [];
 let data;
 for (const load of providers) {
