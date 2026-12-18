@@ -6,19 +6,19 @@ const admin = fs.readFileSync('neon-admin.html', 'utf8');
 
 assert.match(generator, /id,product_code,created_at/,
   'The public product query must fetch product_code for every generated page');
-assert.match(generator, /sku:\\s*String\\(p\\.product_code \\|\\| ''\\)/,
+assert.match(generator, /sku:\s*String\(p\.product_code \|\| ''\)/,
   'Single-product JSON-LD must never fall back to a database UUID');
-assert.match(generator, /sku:\\s*String\\(v\\.product_code \\|\\| p\\.product_code \\|\\| ''\\)/,
+assert.match(generator, /sku:\s*String\(v\.product_code \|\| p\.product_code \|\| ''\)/,
   'Variant JSON-LD must never fall back to a database UUID');
-assert.match(generator, /titleVariant[\\s\\S]*?comparePackVariants/,
+assert.match(generator, /titleVariant[\s\S]*?comparePackVariants/,
   'The selected default variant must be deterministic and shared by initial title and price');
 assert.match(generator, /data-pack-unit/,
   'Variant unit label must be present and update with the selected pack');
-assert.match(generator, /baseTitle\\+' – '\\+v\\.label/,
+assert.match(generator, /baseTitle\+' – '\+v\.label/,
   'Variant switching must update the H1 title suffix');
 assert.match(generator, /text-decoration:none!important/,
   'Variant option labels must explicitly suppress strikethrough in every state');
-assert.match(generator, /Code: \\$\\{esc\\(v\\.product_code \\|\\| p\\.product_code \\|\\| ''\\)\\}/,
+assert.match(generator, /Code: \$\{esc\(v\.product_code \|\| p\.product_code \|\| ''\)\}/,
   'Each pack-size option must use a human-readable SKU and never a UUID');
 assert.ok(generator.includes('Product code:</b>'),
   'Product pages must visibly display the permanent product code');
