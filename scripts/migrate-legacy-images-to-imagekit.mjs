@@ -19,8 +19,8 @@ const DISCOVERY_PAGES={
  'dimilin-25wp-insecticide-1kg':'https://kilimokona.co.ke/shop/crop-production/insecticides/dimilin-25wp/',
  'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl',
  'moskill-aerosol-insecticide-300ml':'https://kejanicleaning.co.ke/shop/pest-control/moskill-aerosol-insecticide-insecticide-spray-300ml/',
- 'moskill-spira-liquid-vaporizer-refill-35ml':'https://imaginecare.co.ke/product/mos-kill-spira-liquid-refill-35ml/',
- 'tatua-zyrox-fly-bait-granules-20g':'https://imaginecare.co.ke/product/tatua-zyrox-fly-bait-granular-20g/',
+ 'moskill-spira-liquid-vaporizer-refill-35ml':'https://www.naivas.online/mos-kill-spiral-liquid-35ml',
+ 'tatua-zyrox-fly-bait-granules-20g':'https://www.jumia.co.ke/syngenta-tatua-zyrox-fly-bait-326746495.html',
  'fastkill-odourless-aerosol-insecticide-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/',
  'fastkill-odourless-aerosol-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/'
 };
