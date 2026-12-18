@@ -67,7 +67,7 @@ async function discoverImageFromProductPage(p){
  const name=String(p.name||'').toLowerCase().replace(/\b(?:insecticide|herbicide|spray|livestock|stock)\b/g,' ').replace(/\s+/g,' ').trim();
  const pack=String(p.name||'').match(/\b(\d+(?:\.\d+)?\s*(?:ml|l|kg|g))\b/i)?.[1]?.toLowerCase().replace(/\s+/g,'');
  if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
- if(pack&&!plain.replace(/\\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
+ if(pack&&!plain.replace(/\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
  const candidates=[];
  for(const match of html.matchAll(/(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/gi))candidates.push(match[1]);
  for(const match of html.matchAll(/<img\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
