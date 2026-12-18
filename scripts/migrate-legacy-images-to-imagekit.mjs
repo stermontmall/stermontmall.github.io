@@ -69,7 +69,7 @@ async function discoverImageFromProductPage(p){
  if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
  if(pack&&!plain.replace(/\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
  const candidates=[];
- for(const match of html.matchAll(/<meta\\b[^>]*>/gi)){
+ for(const match of html.matchAll(/<meta\b[^>]*>/gi)){
   const tag=match[0],key=tag.match(/(?:property|name)=["']([^"']+)["']/i)?.[1]||'',value=tag.match(/content=["']([^"']+)["']/i)?.[1];
   if(value&&/^(?:og:image|twitter:image)$/i.test(key))candidates.push(value);
  }
@@ -104,7 +104,7 @@ async function migrateProduct(p){
  return {images:next,changed};
 }
 async function main(){
- const products=await rows('products','id,name,slug,product_code,images,active');
+ const products=await rows('products','id,name,slug,product_code,images,active,stock');
  const variants=await rows('product_variants','id,product_id,sku,pack_size,image_url');
  const byId=new Map(products.map(p=>[String(p.id),p])),parentImages=new Map();
  for(const p of products){const result=await migrateProduct(p);if(result?.images?.some(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)))parentImages.set(String(p.id),result.images.find(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)));}
