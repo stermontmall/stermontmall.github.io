@@ -6,7 +6,7 @@ const validDate = value => {
 
 export function buildSitemapRows(entries, syncedAt = new Date().toISOString()) {
   return entries.filter(entry => entry?.url && entry.url.includes('/p/')).map(entry => {
-    const slug = new URL(entry.url).pathname.split('/').filter(Boolean).pop()?.replace(/\\.html$/i, '') || '';
+    const slug = new URL(entry.url).pathname.split('/').filter(Boolean).pop()?.replace(/\.html$/i, '') || '';
     return {
       url: entry.url,
       slug,
@@ -42,7 +42,7 @@ export async function writeSupabaseRows({
   baseUrl, serviceKey, table, rows, conflictColumn = null, fetchImpl = fetch, batchSize = 100
 }) {
   if (!Array.isArray(rows) || rows.length === 0) return 0;
-  const base = baseUrl.replace(/\\/$/, '');
+  const base = baseUrl.replace(/\/$/, '');
   const query = conflictColumn ? '?on_conflict=' + encodeURIComponent(conflictColumn) : '';
   const prefer = conflictColumn ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal';
   for (let offset = 0; offset < rows.length; offset += batchSize) {
