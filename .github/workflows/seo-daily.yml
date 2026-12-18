@@ -56,6 +56,9 @@ jobs:
       # Without this step, generated root-level category pages and current database SEO overrides
       # are absent from the checkout, creating false missing-sitemap and duplicate-metadata alerts.
       - name: Build product and category pages from the live catalogue
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node generate-products.mjs
       - name: Apply Kenya category titles, descriptions and guides
         continue-on-error: true
