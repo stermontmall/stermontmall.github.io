@@ -52,6 +52,13 @@ jobs:
           node seo-safe-category-meta.test.mjs
       - name: Test product description extraction against current and legacy layouts
         run: node seo-description-check.test.mjs
+      # Fetch the same historical URL map and approved reviews used by the production product-page build.
+      # This reads Supabase directly; it must run before generate-products.mjs so the build never falls back to exhausted Neon Auth.
+      - name: Fetch historical product slugs and reviews from the active Supabase catalogue
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node neon-extras.mjs "$RUNNER_TEMP"
       # Build the same catalogue output that customers and Google see before auditing it.
       # Without this step, generated root-level category pages and current database SEO overrides
       # are absent from the checkout, creating false missing-sitemap and duplicate-metadata alerts.
