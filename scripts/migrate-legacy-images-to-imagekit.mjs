@@ -20,6 +20,7 @@ const DISCOVERY_PAGES={
  'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl',
  'moskill-aerosol-insecticide-300ml':'https://kejanicleaning.co.ke/shop/pest-control/moskill-aerosol-insecticide-insecticide-spray-300ml/',
  'moskill-spira-liquid-vaporizer-refill-35ml':'https://www.naivas.online/mos-kill-spiral-liquid-35ml',
+ 'tatua-zyrox-fly-bait-granules-20g':'https://imaginecare.co.ke/product/tatua-zyrox-fly-bait-granular-20g/',
  'tatua-zyrox-fly-bait-granules-20g':'https://www.jumia.co.ke/syngenta-tatua-zyrox-fly-bait-326746495.html',
  'fastkill-odourless-aerosol-insecticide-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/',
  'fastkill-odourless-aerosol-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/'
@@ -35,7 +36,6 @@ const DISCOVERY_IMAGE_URLS={
 const DISCOVERY_IMAGE_URLS_BY_ID={
  '0c47552d-bf16-4cb9-976a-9c07bcb1202c':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicid-dimilin-25-wp-1kg_3.jpg',
  '9b9af075-b7b9-4475-9f34-ba645e5f7df9':'https://imaginecare.co.ke/wp-content/uploads/2023/01/Mos-Kill-Spira-Liquid-Refill.jpg?v=1684475021',
- 'b5914c7b-e842-4455-acc3-4388c0994808':'https://pictures-kenya.jijistatic.com/81779269_NjIwLTgyNy1hMmUxYjhlNjAx.webp',
  'afc8c541-418c-4a30-b5ac-685231f3621b':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp'
 };
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
