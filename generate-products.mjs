@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild requested 2026-12-18 after activating Buffalo 100 OD, Saf T Side 800 EC, Betacyde 25 EC 50 ml, and NeemAzal 1.2EC 5 L from Supabase; generator logic unchanged.
 // Version 8 catalogue rebuild requested 2026-12-18 after publishing the 10-product pest-control batch (21 priced pack rows) from Supabase; source generator logic unchanged.
 // V8 catalogue rebuild requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc (PEST-TUTA-LURE-PHEROMONE-1PC) from Supabase.
 // V8 catalogue rebuild requested 2026-12-18 after verified Supabase product publication (no runtime logic change).
