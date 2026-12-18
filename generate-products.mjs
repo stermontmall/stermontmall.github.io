@@ -867,7 +867,8 @@ for (const p of pageProducts) {
   const h1Raw = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx);
   const h1Base = p.variants?.length ? h1Raw.replace(/\s*(?:[–—-]\s*)?\d+(?:\.\d+)?\s*(?:ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|g|gram(?:s)?|kg|kilogram(?:s)?|pcs?|pieces?|tabs?|tablets?|capsules?|sachets?|packs?)\s*$/i, '').trim() : h1Raw;
   const titleVariant = selectTitleVariant(p, comparePackVariants);
-  const h1 = p.variants?.length && titleVariant?.variant_label ? `${h1Base} – ${titleVariant.variant_label}` : h1Base;
+  // The pack selector already displays the selected size; keep the product heading as the clean family name.
+  const h1 = h1Base;
   const tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;
   // Pack-size aliases must keep their own approved SEO name; copying the group heading
