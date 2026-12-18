@@ -1,3 +1,4 @@
+// Version 8 snapshot refresh requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase primary, Aiven fallback, Neon recovery-only.
 // Stermont Arcade - refresh catalog-snapshot.json from the active provider.
 // Provider order: Supabase primary, Aiven immediate read-only fallback, Neon recovery-only.
 // Validate catalogue volume and Belt 480 SC before accepting any provider snapshot.
