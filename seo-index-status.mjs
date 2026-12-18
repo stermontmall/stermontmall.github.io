@@ -13,8 +13,17 @@
 import { createSign } from 'node:crypto';
 import { readFileSync, existsSync } from 'node:fs';
 import { prioritise } from './seo-index-order.mjs';
+import { buildSitemapRows, buildInspectionRows, buildAuditRow, writeSupabaseRows } from './seo-index-supabase.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
+const supabaseBase = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\\/$/, '');
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseHeaders = supabaseServiceKey ? { apikey: supabaseServiceKey, authorization: 'Bearer ' + supabaseServiceKey, accept: 'application/json' } : null;
+const supabaseGet = async path => {
+  const response = await fetch(supabaseBase + '/rest/v1/' + path, { headers: supabaseHeaders, signal: AbortSignal.timeout(20000) });
+  if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ': ' + (await response.text()).slice(0, 220));
+  return response.json();
+};
 const raw = process.env.GSC_SERVICE_ACCOUNT_JSON, property = process.env.GSC_PROPERTY;
 if (!raw || !property) {
   console.log('# Google indexing status\n\nNot switched on yet. Add the `GSC_SERVICE_ACCOUNT_JSON` and `GSC_PROPERTY` secrets (same ones as the sitemap ping) and run this again.');
@@ -47,6 +56,16 @@ for (const entry of allEntries) if (entry.lastmod) {
   if (!previous || Date.parse(entry.lastmod) > Date.parse(previous)) sitemapLastmod.set(entry.url, entry.lastmod);
 }
 if (!allUrls.length) { console.error('No URLs found in the root, product, category or static sitemaps.'); process.exit(1); }
+if (supabaseServiceKey) {
+  try {
+    const sitemapRows = buildSitemapRows(productEntries, new Date().toISOString());
+    await writeSupabaseRows({ baseUrl: supabaseBase, serviceKey: supabaseServiceKey, table: 'google_product_sitemap_urls', rows: sitemapRows, conflictColumn: 'url' });
+    console.error('Refreshed Supabase product sitemap snapshot (' + sitemapRows.length + ' URLs).');
+  } catch (e) {
+    console.error('Could not refresh Supabase product sitemap snapshot:', e.message);
+    process.exitCode = 1;
+  }
+}
 // Rotate the batch so pages beyond the per-run limit are not starved forever.
 // On GitHub each run takes the next MAX_URLS pages in the list. Run by hand, the batch changes every ROTATE_HOURS.
 const ROTATE_MS = (Number(process.env.ROTATE_HOURS) || 24) * 3600000;
@@ -54,50 +73,28 @@ const ROTATE_MS = (Number(process.env.ROTATE_HOURS) || 24) * 3600000;
 const slot = Number(process.env.GITHUB_RUN_NUMBER) || Math.floor(Date.now() / ROTATE_MS);
 const startIndex = (slot * MAX) % allUrls.length;
 const rotated = Array.from({ length: Math.min(MAX, allUrls.length) }, (_, i) => allUrls[(startIndex + i) % allUrls.length]);
-// With Neon available, pick unchecked and oldest-checked pages instead of the rotating batch (the fallback).
+// Supabase is the primary inspection-history store. Neon remains an optional legacy fallback.
 let urls = rotated;
-if (process.env.NEON_DATABASE_URL) {
+let priorityLoaded = false;
+if (supabaseServiceKey) {
+  try {
+    const saved = await supabaseGet('google_index_inspections?select=url,inspected_at&order=inspected_at.desc&limit=10000');
+    urls = prioritise(allUrls, new Map(saved.map(item => [item.url, item.inspected_at])), MAX, sitemapLastmod);
+    console.error('Supabase indexing queue selected ' + urls.length + ' URLs.');
+    priorityLoaded = true;
+  } catch (e) {
+    console.error('Could not read Supabase indexing queue; trying legacy Neon or rotating batch:', e.message);
+  }
+}
+if (!priorityLoaded && process.env.NEON_DATABASE_URL) {
   try {
     const { neon } = await import('@neondatabase/serverless');
     const db = neon(process.env.NEON_DATABASE_URL);
     const rows = await db`SELECT url, MAX(inspected_at) AS inspected_at FROM public.google_index_inspections GROUP BY url`;
-    // Read the deploy-synchronised Neon product sitemap snapshot as the durable inspection priority queue.
-    // The local sitemap remains the fallback if the snapshot table is not yet available.
-    try {
-      const priorityRows = await db`SELECT url,lastmod FROM public.google_product_sitemap_urls`;
-      for (const item of priorityRows) if (item.lastmod && sitemapLastmod.has(item.url)) sitemapLastmod.set(item.url, item.lastmod);
-    } catch (e) {
-      console.error('Could not read Neon product sitemap priority snapshot; using sitemap XML lastmod:', e.message);
-    }
     urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX, sitemapLastmod);
+    console.error('Legacy Neon indexing queue selected ' + urls.length + ' URLs.');
   } catch (e) {
-    const message = String(e?.message || e);
-    const quotaOrConnection = /\b(402|429)\b|quota|too many connections|connection (?:refused|reset|timeout)|timed? ?out|econn|socket|fetch failed/i.test(message);
-    if (!quotaOrConnection) {
-      console.error('Could not read Neon indexing queue; using the rotating batch:', message);
-    } else {
-      console.warn('Neon quota/connection failure detected; trying Supabase indexing queue:', message);
-      try {
-        const base = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
-        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-        if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured');
-        const headers = { apikey: serviceKey, authorization: 'Bearer ' + serviceKey, accept: 'application/json' };
-        const get = async path => {
-          const response = await fetch(base + '/rest/v1/' + path, { headers, signal: AbortSignal.timeout(20000) });
-          if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ': ' + (await response.text()).slice(0, 220));
-          return response.json();
-        };
-        const [saved, priority] = await Promise.all([
-          get('google_index_inspections?select=url,inspected_at&order=inspected_at.desc&limit=10000'),
-          get('google_product_sitemap_urls?select=url,lastmod&limit=10000')
-        ]);
-        for (const item of priority) if (item.lastmod && sitemapLastmod.has(item.url)) sitemapLastmod.set(item.url, item.lastmod);
-        urls = prioritise(allUrls, new Map(saved.map(item => [item.url, item.inspected_at])), MAX, sitemapLastmod);
-        console.log('Supabase indexing queue fallback selected ' + urls.length + ' URLs.');
-      } catch (fallbackError) {
-        console.error('Supabase indexing queue fallback failed; using the rotating sitemap batch:', fallbackError.message);
-      }
-    }
+    console.error('Could not read legacy Neon indexing queue; using rotating sitemap batch:', String(e?.message || e));
   }
 }
 
@@ -203,6 +200,34 @@ if (errs.length) {
 }
 out.push('_Google decides what to index. This report shows what is blocking each page; it cannot force indexing._');
 console.log(out.join('\n'));
+
+// Persist the live sitemap snapshot and inspection results in Supabase, the active source of truth.
+// The Neon writes below in the workflow are retained only as non-blocking legacy reporting.
+if (supabaseServiceKey) {
+  try {
+    const inspectedAt = new Date().toISOString();
+    const inspectionRows = buildInspectionRows(results, inspectedAt);
+    const savedInspections = await writeSupabaseRows({
+      baseUrl: supabaseBase, serviceKey: supabaseServiceKey, table: 'google_index_inspections',
+      rows: inspectionRows, conflictColumn: 'url'
+    });
+    const auditRow = buildAuditRow({
+      inspectedAt,
+      issueCount: notIndexed.length + errs.length,
+      reportMarkdown: out.join('\n'),
+      metrics: {
+        checked: ok.length, indexed: indexed.length, not_indexed: notIndexed.length,
+        not_checked: unchecked, total_urls: allUrls.length,
+        rate_limited: limited.length, errors: errs.length
+      }
+    });
+    await writeSupabaseRows({ baseUrl: supabaseBase, serviceKey: supabaseServiceKey, table: 'seo_audits', rows: [auditRow] });
+    console.error('Saved ' + savedInspections + ' Google inspections and the audit report to Supabase.');
+  } catch (e) {
+    console.error('Supabase indexing history write failed:', e.message);
+    process.exitCode = 1;
+  }
+}
 // Only fail the job for real problems (more than 1 in 10 checks erroring), not for quota or time limits.
 if (errs.length > Math.max(2, results.length / 10)) process.exitCode = 1;
 
