@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 rebuild requested 2026-12-18 after product duplicate redirects and variant-group normalization; regenerate from Supabase source of truth, never hand-edit generated pages.
 // Version 8 catalogue rebuild requested 2026-12-18 after activating Buffalo 100 OD, Saf T Side 800 EC, Betacyde 25 EC 50 ml, and NeemAzal 1.2EC 5 L from Supabase; generator logic unchanged.
 // Version 8 catalogue rebuild requested 2026-12-18 after publishing the 10-product pest-control batch (21 priced pack rows) from Supabase; source generator logic unchanged.
