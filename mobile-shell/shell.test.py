@@ -662,7 +662,7 @@ with sync_playwright() as p:
     # a price that changed since the customer saw it is never charged: the line is skipped and the customer is told
     c5 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c5)
     p5 = c5.new_page()
-    p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
+    p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); localStorage.setItem('stm_handoff_at', String(Date.now())); }")
     p5.route('**/mpesa-till.stermontarcade.workers.dev/order', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else rt.fulfill(status=409, content_type='application/json', body=json.dumps({'ok': False, 'reason': 'The price for Hot Plate has changed. Please refresh the shop and try again.'}), headers=checkout_cors))
     stk_attempts = []
     p5.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else (stk_attempts.append(rt.request.post_data_json), rt.fulfill(status=200, content_type='application/json', body='{"ok":true,"checkoutRequestId":"unexpected"}', headers=checkout_cors)))
