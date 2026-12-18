@@ -1,6 +1,7 @@
 // Protect the existing Google indexing contract without changing any live URLs or directives.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { buildSitemapRows, buildInspectionRows, buildAuditRow, writeSupabaseRows } from './seo-index-supabase.mjs';
 import './old-url-redirects.test.mjs'; // old product addresses must keep working after each rebuild
 import './seo-document-order.test.mjs'; // product pages must start with a valid HTML5 doctype
 import './category-hubs.test.mjs'; // duplicate category children must not compete with their parent hub
@@ -84,6 +85,40 @@ assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at
 assert.ok(indexStatus.includes("table: 'google_product_sitemap_urls'"), 'Supabase must refresh the product sitemap priority snapshot');
 assert.ok(indexStatus.includes("table: 'google_index_inspections'"), 'Supabase must persist inspected URL results');
 assert.ok(indexStatus.includes("table: 'seo_audits'"), 'Supabase must persist Google indexing audit reports');
+
+const sampleSitemapRows = buildSitemapRows([
+  { url: 'https://stermontarcade.co.ke/p/sample-product.html', lastmod: '2026-12-18' },
+  { url: 'https://stermontarcade.co.ke/c/sample-category.html', lastmod: '2026-12-18' }
+], '2026-12-18T06:00:00.000Z');
+assert.equal(sampleSitemapRows.length, 1, 'only product URLs belong in the Google product sitemap snapshot');
+assert.equal(sampleSitemapRows[0].slug, 'sample-product', 'Supabase sitemap rows must store canonical product slugs');
+
+const sampleInspectionRows = buildInspectionRows([
+  { url: 'https://stermontarcade.co.ke/p/sample-product.html', verdict: 'PASS', state: 'Submitted and indexed', crawled: '2026-12-17' },
+  { url: 'https://stermontarcade.co.ke/p/rate-limited.html', error: '429', rateLimited: true }
+], '2026-12-18T06:00:00.000Z');
+assert.equal(sampleInspectionRows.length, 1, 'rate-limited inspections must not overwrite a previous successful inspection');
+assert.equal(sampleInspectionRows[0].last_crawl, '2026-12-17T00:00:00.000Z');
+
+const sampleAudit = buildAuditRow({ inspectedAt: '2026-12-18T06:00:00.000Z', issueCount: 2, reportMarkdown: '# Index report', metrics: { checked: 75 } });
+assert.equal(sampleAudit.source, 'google_url_inspection');
+assert.equal(sampleAudit.issue_count, 2);
+
+const supabaseWriteCalls = [];
+await writeSupabaseRows({
+  baseUrl: 'https://example.supabase.co/',
+  serviceKey: 'test-key',
+  table: 'google_index_inspections',
+  rows: Array.from({ length: 205 }, (_, i) => ({ url: 'https://example.test/' + i })),
+  conflictColumn: 'url',
+  fetchImpl: async (url, init) => {
+    supabaseWriteCalls.push({ url, init });
+    return { ok: true, status: 201, text: async () => '' };
+  }
+});
+assert.equal(supabaseWriteCalls.length, 3, 'Supabase indexing writes must be split into bounded batches');
+assert.equal(JSON.parse(supabaseWriteCalls[0].init.body).length, 100);
+assert.equal(JSON.parse(supabaseWriteCalls[2].init.body).length, 5);
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
 // Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
