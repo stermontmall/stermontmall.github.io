@@ -19252,5 +19252,11 @@
     "source": "https://www.mercedes-benz.com.ar/content/dam/argentina/passengercars/campaings/cla/banner_CLA.jpg/1747946355384.jpg?im=Crop%2Crect%3D%281066%2C0%2C1707%2C1707%29%3BResize%3D%28828%2C828%29",
     "ok": false,
     "error": "source page HTTP 404"
+  },
+  {
+    "name": "k-othrine-wg-250-20g",
+    "source": "https://agriguardagrovet.co.ke/product/k-othrine-wg-250/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
