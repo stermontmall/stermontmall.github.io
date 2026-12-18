@@ -103,3 +103,5 @@ jobs:
           verify_uncached "https://stermontarcade.co.ke/c/pest-control-fumigation.html" "Pest Control"
           verify_uncached "https://stermontarcade.co.ke/p/duduthrin-1-75-ec-insecticide.html" "This product moved."
           verify_uncached "https://stermontarcade.co.ke/p/duduthrin-1-75ec-1l.html" "Duduthrin 1.75 EC"
+          verify_uncached "https://stermontarcade.co.ke/p/tuta-lure-pheromone-1pc.html" "Tuta Lure Pheromone"
+          verify_uncached "https://stermontarcade.co.ke/c/pest-monitoring-inspection-tools.html" "Pest Monitoring"
