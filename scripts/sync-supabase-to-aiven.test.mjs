@@ -54,6 +54,15 @@ test("timestamps from PostgreSQL and PostgREST compare canonically", () => {
   ), true);
 });
 
+test("replication writes use bounded batches to avoid long-running bulk upserts", async () => {
+  const client = new FakeClient();
+  const rows = Array.from({ length: 21 }, (_, index) => ({ id: "row-" + index, value: index }));
+  await upsertBatch(client, { table: "sync_test", key: ["id"], watermark: null }, rows, new Set());
+  const inserts = client.calls.filter(call => call.sql.startsWith('INSERT INTO public."sync_test"'));
+  assert.equal(inserts.length, 3);
+  assert.deepEqual(inserts.map(call => call.values.length), [20, 20, 2]);
+});
+
 test("forward order sync uses timestamp guard and protects pending Aiven failover writes", async () => {
   const client = new FakeClient();
   await upsertBatch(client, {
