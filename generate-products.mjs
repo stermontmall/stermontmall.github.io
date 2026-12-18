@@ -1,3 +1,4 @@
+// V8 rebuild after consolidating duplicate Bolt Original 400ml pack URL and preserving its legacy canonical (2026-12-18).
 // V8 SEO correction: enforce pack-specific Tajiri 720 WP 1 kg SEO name/title (2026-12-18).
 // Version 8 catalogue rebuild requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 rebuild requested 2026-12-18 after product duplicate redirects and variant-group normalization; regenerate from Supabase source of truth, never hand-edit generated pages.
