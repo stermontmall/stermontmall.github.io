@@ -22,7 +22,7 @@ const duduthrinPacks = [
   { id: '500ml', slug: 'duduthrin-1-75ec-500ml', variant_label: '500 ml', product_code: 'PEST-DUDUTHRIN-1-75EC-500ML', price: 2200 },
   { id: '1l', slug: 'duduthrin-1-75ec-1l', variant_label: '1 litre', product_code: 'PEST-DUDUTHRIN-1-75EC-1LITRE', price: 2999 }
 ];
-const comparePackVariants = (a, b) => Number(a.variant_label.match(/[\\d.]+/)[0]) - Number(b.variant_label.match(/[\\d.]+/)[0]);
+const comparePackVariants = (a, b) => Number(a.variant_label.match(/[\d.]+/)[0]) - Number(b.variant_label.match(/[\d.]+/)[0]);
 for (const pack of duduthrinPacks) {
   const selected = selectTitleVariant({ id: pack.id, slug: pack.slug, variants: duduthrinPacks }, comparePackVariants);
   assert.equal(selected.id, pack.id, `page ${pack.slug} selects its matching pack`);
