@@ -852,7 +852,7 @@ for (const p of pageProducts) {
   const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
   const socialOgImage = socialImageUrl(img[0]);
   const h1Raw = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx);
-  const h1Base = p.variants?.length ? h1Raw.replace(SIZE_END, '').replace(/\s*[–—-]\s*$/, '').trim() : h1Raw;
+  const h1Base = p.variants?.length ? h1Raw.replace(/\s*(?:[–—-]\s*)?\d+(?:\.\d+)?\s*(?:ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|g|gram(?:s)?|kg|kilogram(?:s)?|pcs?|pieces?|tabs?|tablets?|capsules?|sachets?|packs?)\s*$/i, '').trim() : h1Raw;
   const titleVariant = p.variants?.find(v => v.is_default === true || v.attributes?.is_default === true)
     || [...(p.variants || [])].sort(comparePackVariants)[0] || null;
   const h1 = p.variants?.length && titleVariant?.variant_label ? `${h1Base} – ${titleVariant.variant_label}` : h1Base;
