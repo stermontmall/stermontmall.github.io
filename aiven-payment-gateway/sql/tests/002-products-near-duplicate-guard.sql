@@ -61,4 +61,72 @@ BEGIN
 END
 $guard_test$;
 
+
+-- Pack variants in one explicit Version 8 group are distinct sellable sizes,
+-- not duplicate products. A repeated label remains a duplicate pack.
+DO $variant_group_test$
+DECLARE
+  base public.products%ROWTYPE;
+  rejected boolean := false;
+BEGIN
+  SELECT * INTO base
+    FROM public.products
+   WHERE active IS TRUE
+     AND coalesce(variant_group,'') <> ''
+     AND coalesce(variant_label,'') <> ''
+   ORDER BY created_at DESC
+   LIMIT 1;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Regression setup failed: no active product variant exists';
+  END IF;
+
+  -- Same product name and group, but a different pack label: must pass.
+  INSERT INTO products_guard_probe
+  SELECT (
+    jsonb_populate_record(
+      NULL::public.products,
+      to_jsonb(base) || jsonb_build_object(
+        'id', gen_random_uuid(),
+        'product_code', 'GUARD-VARIANT-DISTINCT',
+        'slug', 'guard-variant-distinct-pack',
+        'variant_label', base.variant_label || ' regression pack',
+        'active', true,
+        'attributes', coalesce(base.attributes, '{}'::jsonb)
+          - 'slug_variant_ok' - 'slug_variant_reason'
+      )
+    )
+  ).*;
+
+  -- Same product name, group and pack label with a different slug: must fail.
+  BEGIN
+    INSERT INTO products_guard_probe
+    SELECT (
+      jsonb_populate_record(
+        NULL::public.products,
+        to_jsonb(base) || jsonb_build_object(
+          'id', gen_random_uuid(),
+          'product_code', 'GUARD-VARIANT-SAME-PACK',
+          'slug', 'guard-variant-same-pack',
+          'active', true,
+          'attributes', coalesce(base.attributes, '{}'::jsonb)
+            - 'slug_variant_ok' - 'slug_variant_reason'
+        )
+      )
+    ).*;
+
+    RAISE EXCEPTION 'Regression failed: duplicate pack label was accepted';
+  EXCEPTION WHEN OTHERS THEN
+    IF position('Near-duplicate of existing product slug' IN SQLERRM) = 0 THEN
+      RAISE;
+    END IF;
+    rejected := true;
+  END;
+
+  IF NOT rejected THEN
+    RAISE EXCEPTION 'Regression failed: duplicate pack label was not rejected';
+  END IF;
+END
+$variant_group_test$;
+
 ROLLBACK;
