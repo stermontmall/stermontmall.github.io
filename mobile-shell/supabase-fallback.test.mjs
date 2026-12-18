@@ -27,7 +27,7 @@ assert.doesNotMatch(app, /SUPABASE_SERVICE_ROLE_KEY|service_role/i);
 
 assert.match(index, /mobile-shell\/app\.js\?v=72/);
 assert.match(routeLoader, /mobile-shell\/app\.js\?v=72/);
-assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=72/);
-assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=72/);
+assert.doesNotMatch(index, /mobile-shell\/app\.js\?v=70/);
+assert.doesNotMatch(routeLoader, /mobile-shell\/app\.js\?v=70/);
 
 console.log('Supabase -> Aiven -> published snapshot catalogue fallback guards passed.');
