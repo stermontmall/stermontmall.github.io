@@ -1142,3 +1142,5 @@ horiver-blue-sticky-traps-10-pack-v8-20261218|https://agropests.com/products/hor
 horiver-yellow-rollertrap-100m-v8-20261218|https://agropests.com/products/horiver%20yellow%20rollertrap%20100m
 tuta-lure-pheromone-trap-v8-20261218|https://agropests.com/products/tutalure
 fcm-lure-trap-organic-v8-20261218|https://agropests.com/products/fcm-lure-false-codling-moth
+tuta-lure-pheromone-trap-v8-20261218|https://kuzaagrochem.com/products/tuta-lure
+fcm-lure-trap-organic-v8-20261218|https://imaginecare.co.ke/product/fcm-lure-1pc/
