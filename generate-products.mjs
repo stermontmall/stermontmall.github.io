@@ -1512,3 +1512,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild: publish Bugnil 20 EC 25ml and 25x25ml case variants as one listing (2026-12-18).
 // V8 product-image display fix: preserve full source-photo proportions on every generated product page (2026-12-18).
 // Version 8 rebuild requested after activating Bolt Insecticide Original 280ml and 400ml variants in Supabase (2026-12-18).
+// Version 8 rebuild requested after adding Occasion Star 200SC 25ml, 250ml, 500ml and 1L pack variants to Supabase (2026-12-18).
