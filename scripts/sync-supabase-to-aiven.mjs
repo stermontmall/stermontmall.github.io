@@ -1,3 +1,4 @@
+// Version 8 sync reliability update 2026-12-18: allow 120s for Aiven replica bulk catch-up queries after the prior 30s read timeout.
 // Version 8 Aiven mirror requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase remains source of truth.
 // Version 8 sync run requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc; preserve Supabase as source and Aiven stermont_replica as fallback.
 import pg from "pg";
@@ -349,7 +350,7 @@ async function advanceSequences(client) {
 async function main() {
   if (!SUPABASE_KEY) throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing");
   if (!AIVEN_SOURCE_URL) throw new Error("AIVEN_DATABASE_URL is missing");
-  const client = new Client({ ...connectionConfig(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 30000 });
+  const client = new Client({ ...connectionConfig(AIVEN_SOURCE_URL), connectionTimeoutMillis: 10000, query_timeout: 120000 });
   const summary = { source: "supabase", target: "aiven:stermont_replica", tables: {}, failback: null };
   try {
     await client.connect();
