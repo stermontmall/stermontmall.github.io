@@ -348,8 +348,12 @@ with sync_playwright() as p:
     pg.locator('#qb-buy').click()
     pg.wait_for_function("document.querySelector('#cart-list').textContent.includes('250 ml')", timeout=5000)
     pg.locator('#checkout').click()
-    pg.wait_for_function("localStorage.getItem('stm_handoff') !== null", timeout=5000)
-    handoff = pg.evaluate("JSON.parse(localStorage.getItem('stm_handoff'))")
+    # checkout.html intentionally consumes the one-time localStorage handoff and
+    # snapshots it in this iframe's sessionStorage. Read the consumed snapshot there.
+    checkout_body = pg.frame_locator('#checkout-frame').locator('body')
+    checkout_body.wait_for(state='visible', timeout=10000)
+    handoff_raw = checkout_body.evaluate("() => sessionStorage.getItem('stm.checkout.handoff')")
+    handoff = json.loads(handoff_raw) if handoff_raw else []
     garden_line = next((item for item in handoff if item['rowId'] == 'garden-set-250ml'), None)
     check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity alongside existing cart items', garden_line is not None and garden_line['price'] == 1550 and garden_line['size'] == '250 ml' and garden_line['qty'] == 2, handoff)
     pg.go_back(); pg.wait_for_timeout(350)
