@@ -1494,3 +1494,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild requested after publishing verified agrochemical and pest-control batch STM-002876–STM-002895 on 2026-12-14.
 
 // 2026-12-17: rebuild after publishing the active Toyota and Mercedes vehicle listings so their canonical /p/ pages and Cars for Sale links are generated from the current Supabase catalogue.
+
+// Version 8 rebuild requested after Supabase pest-control catalogue activation on 2026-12-18.
