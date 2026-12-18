@@ -45,7 +45,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Install Neon driver
+      - name: Install Neon driver (optional legacy reporting)
+        continue-on-error: true
         run: npm install --no-save @neondatabase/serverless
       - name: Refresh legacy Neon Google URL Inspection priority queue (non-blocking)
         continue-on-error: true
@@ -104,7 +105,7 @@ jobs:
         run: |
           hour=$(date -u +%H)
           if [ "$EVENT" = "schedule" ] && { [ "$hour" -lt 7 ] || [ "$hour" -ge 10 ]; }; then
-            echo "Not the morning run - report saved to Neon only, no issue opened."
+            echo "Not the morning run - report saved to Supabase; no issue opened."
             exit 0
           fi
           headline=""
