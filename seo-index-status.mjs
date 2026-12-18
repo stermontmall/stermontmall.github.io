@@ -7,6 +7,7 @@
 // so this tool shows you exactly what is blocking each page instead of guessing.
 // Uses the same secrets as seo-google-sitemaps.mjs (GitHub > Settings > Secrets and variables > Actions):
 //   GSC_SERVICE_ACCOUNT_JSON, GSC_PROPERTY. The service account must be added as a user on the property in Search Console.
+//   SUPABASE_SERVICE_ROLE_KEY stores the current sitemap snapshot and inspection history in Supabase.
 // Optional: MAX_URLS (default 75 per run; Google allows about 2000 inspections per day per property),
 //           MAX_MINUTES (default 10; each inspection request also has a 15-second timeout).
 //           ROTATE_HOURS (default 24; how long one batch of URLs stays the same. The workflow sets 3 so every 3-hour run checks a NEW batch).
