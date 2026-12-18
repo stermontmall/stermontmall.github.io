@@ -9,6 +9,8 @@ import './category-hubs.test.mjs'; // duplicate category children must not compe
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+const dailySeoWorkflow = readFileSync('.github/workflows/seo-daily.yml', 'utf8');
+const extras = readFileSync('neon-extras.mjs', 'utf8');
 const splitWorkflow = readFileSync('.github/workflows/seo-split-sitemaps.yml', 'utf8');
 const splitGenerator = readFileSync('seo-split-sitemaps.mjs', 'utf8');
 
@@ -120,9 +122,13 @@ assert.equal(supabaseWriteCalls.length, 3, 'Supabase indexing writes must be spl
 assert.equal(JSON.parse(supabaseWriteCalls[0].init.body).length, 100);
 assert.equal(JSON.parse(supabaseWriteCalls[2].init.body).length, 5);
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
-// Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
+// Both production and daily SEO builds must preload the historical URL map from the active Supabase catalogue.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
-assert.ok(generator.includes('product_slug_redirects?select=old_slug,product_id'));
+assert.ok(generator.includes('process.env.SLUG_REDIRECTS_JSON'), 'the generator must consume the preloaded historical URL map');
+assert.ok(extras.includes('product_slug_redirects?select=old_slug,product_id'), 'the shared extras step must fetch historical slugs from Supabase');
+assert.ok(extras.includes('SUPABASE_SERVICE_ROLE_KEY'), 'the shared extras step must authenticate to Supabase');
+assert.ok(workflow.includes('node neon-extras.mjs "$RUNNER_TEMP"'), 'production product-page builds must preload Supabase history');
+assert.ok(dailySeoWorkflow.includes('node neon-extras.mjs "$RUNNER_TEMP"'), 'daily SEO builds must preload Supabase history');
 assert.ok(!generator.includes('SB}/rest/v1/product_slug_redirects'));
 assert.ok(generator.includes('Old product addresses forward to the current page'), 'old addresses must forward to the current page');
 assert.ok(generator.includes('<title>Redirecting'), 'old addresses must be redirect stubs, never duplicate pages');
