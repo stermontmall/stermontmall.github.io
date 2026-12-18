@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/migrate-legacy-images-to-imagekit.mjs'
       - 'scripts/photo-source-policy.mjs'
+      - '.github/workflows/migrate-legacy-images.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,7 @@ permissions:
 
 concurrency:
   group: stermont-legacy-imagekit-migration
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   migrate:
