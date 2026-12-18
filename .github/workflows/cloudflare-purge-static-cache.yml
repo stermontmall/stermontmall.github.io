@@ -2,6 +2,7 @@ name: Purge Cloudflare static shop cache
 
 on:
   push:
+    branches: [main]
     paths:
       - 'catalog-snapshot.json'
       - 'product-names.json'
