@@ -17,7 +17,12 @@ const ACCEPT='image/webp,image/apng,image/*,*/*;q=0.8';
 const DISCOVERY_PAGES={
  'delete-ec-deltamethrin-stock-spray-100ml':'https://imaginecare.co.ke/product/delete-ec-100ml/',
  'dimilin-25wp-insecticide-1kg':'https://kilimokona.co.ke/shop/crop-production/insecticides/dimilin-25wp/',
- 'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl'
+ 'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl',
+ 'moskill-aerosol-insecticide-300ml':'https://kejanicleaning.co.ke/shop/pest-control/moskill-aerosol-insecticide-insecticide-spray-300ml/',
+ 'moskill-spira-liquid-vaporizer-refill-35ml':'https://imaginecare.co.ke/product/mos-kill-spira-liquid-refill-35ml/',
+ 'tatua-zyrox-fly-bait-granules-20g':'https://imaginecare.co.ke/product/tatua-zyrox-fly-bait-granular-20g/',
+ 'fastkill-odourless-aerosol-insecticide-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/',
+ 'fastkill-odourless-aerosol-180ml':'https://kejanicleaning.co.ke/shop/pest-control/insecticides/fastkill-odourless-aerosol-180ml/'
 };
 // Owner-approved exact product-photo URLs. M-Tolori remains blocked by the shared source policy except for this single exact legacy asset requested for Delete EC 100ml; all other M-Tolori URLs remain blocked.
 const APPROVED_EXACT_PHOTO_URLS=new Set([
@@ -80,10 +85,11 @@ async function discoverImageFromProductPage(p){
  const pageOrigin=new URL(page).origin;
  const response=await request(page,{headers:{'User-Agent':UA,Accept:'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8','Accept-Language':'en-KE,en;q=0.9',Referer:pageOrigin+'/'},redirect:'follow'});
  const html=await response.text();
- const plain=html.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').toLowerCase();
- const name=String(p.name||'').toLowerCase().replace(/\b(?:insecticide|herbicide|spray|livestock|stock)\b/g,' ').replace(/\s+/g,' ').trim();
+ const normalizeWords=value=>String(value||'').toLowerCase().replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,' and ').replace(/[^a-z0-9]+/g,' ').replace(/\bmoskill\b/g,'mos kill').replace(/\s+/g,' ').trim();
+ const plain=normalizeWords(html.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' '));
+ const name=normalizeWords(String(p.name||'').replace(/\b(?:insecticide|herbicide|spray|livestock|stock)\b/gi,' '));
  const pack=String(p.name||'').match(/\b(\d+(?:\.\d+)?\s*(?:ml|l|kg|g))\b/i)?.[1]?.toLowerCase().replace(/\s+/g,'');
- if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
+ const tokens=name.split(' ').filter(Boolean);const identity=tokens.slice(0,2).join(' ');if(identity&&!plain.includes(identity))throw new Error('product discovery page does not identify the exact product: '+identity);
  if(pack&&!plain.replace(/\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
  const candidates=[];
  for(const match of html.matchAll(/<meta\b[^>]*>/gi)){
@@ -112,7 +118,7 @@ async function migrateProduct(p){
  if(!images.length){if(Number(p.stock)>0)stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'in-stock product has no image; needs genuine product-specific source'});return {skip:true};}
  let changed=false;const next=[];
  for(let i=0;i<images.length;i++){const u=images[i].trim();
-  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){next.push(u);stats.already_imagekit_hosted++;continue;}
+  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){const healthy=await fetch(u,{method:'HEAD',headers:{'User-Agent':UA,Accept:'image/*'},signal:AbortSignal.timeout(15000),redirect:'follow'}).then(r=>r.ok).catch(()=>false);if(healthy){next.push(u);stats.already_imagekit_hosted++;continue;}try{const discovered=await discoverImageFromProductPage(p);if(!discovered)throw new Error('no exact-product replacement image source');next.push(discovered);changed=true;stats.migrated++;continue;}catch(e){stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:'existing ImageKit image is broken; '+String(e.message||e)});next.push(u);continue;}}
   try{const fresh=await uploadSource(u,safeName(p.slug||p.name)+(i?'-'+(i+1):''));next.push(fresh);changed=true;stats.migrated++;}
   catch(e){
    try{const discovered=await discoverImageFromProductPage(p);if(discovered){next.push(discovered);changed=true;stats.migrated++;continue;}}
