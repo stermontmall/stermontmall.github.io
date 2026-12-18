@@ -188,3 +188,47 @@ This is a non-blocking presentation and indexing layer. It MUST NOT restrict dis
 - Apply this rule in the separate post-insert price UPDATE and verify the saved price for every Cars listing on both Neon and Supabase. Never change COGS while pricing. If the total vehicle cost is not verified, do not invent it or calculate a final selling price.
 - This is a gross margin before VAT, financing, advertising, discounts, payment fees, overheads and any other costs not included in the recorded total vehicle cost. Do not describe it as net profit.
 - Do not apply this rule to agrochemicals, pest-control products, general merchandise or any other category. Their existing Version 8 pricing bands remain unchanged.
+
+21. AUTONOMOUS RESEARCH-FIRST, ONE-INSTRUCTION PUBLISHING (VERSION 8 — PERMANENT OWNER RULE, 2026-12-18)
+
+PURPOSE
+- A product-category publishing request is authorization to run the complete Version 8 workflow. The assistant/operator must act as an autonomous catalogue researcher and publisher, not as an interviewer or a sequence of manual steps.
+- The expected user experience is one instruction (for example, "Publish pest-control products using Version 8") followed by end-to-end execution and one consolidated completion/blocker report.
+- This section governs the execution style of every Version 8 section. It does not replace or weaken the existing product, pricing, image, compliance, duplicate, database, SEO or deployment requirements.
+
+RESEARCH EVERYTHING ONLINE FIRST
+- Research all discoverable product information online before asking the owner for information: exact product/brand/model/formulation/strength, manufacturer, active ingredient where applicable, every available pack size, specifications, product use, label directions, safety/storage information, genuine product photos, Kenyan availability, supplier/shop identity, current prices, COGS evidence and competing retail prices.
+- Search multiple relevant sources, prioritising official manufacturers, importers, distributors and established Kenyan suppliers/shops. Use marketplaces only when the seller and exact product match can be established.
+- Cross-check important facts against a second independent source where reasonably available. Record source URLs, source names, retrieval/research date, exact pack/formulation match, listed price, stock/availability and confidence/evidence notes in product attributes or the run report.
+- Treat manufacturer labels, official technical documents and regulatory sources as authoritative for technical, safety and approved-use facts. Retail listings may support identity, pack size, availability and price, but do not establish regulatory approval or safe application rates.
+- Never invent facts. If a fact cannot be verified after reasonable alternative searches, omit that fact and continue with the rest of the verified product content.
+
+AUTONOMOUS DECISIONS — DO NOT ASK ROUTINE QUESTIONS
+- Apply the existing Version 8 rules and owner preferences as the default decision policy for categories, subcategories, pack grouping, price, COGS source selection, descriptions, SEO fields, image source selection, stock handling, duplicate handling and publication target.
+- Do not ask the owner to provide product photos, descriptions, specifications, supplier prices, COGS, pack sizes, SEO keywords, slugs or routine category choices when these can be researched or derived from existing rules.
+- Do not ask for repeated approval at discovery, research, image sourcing, pricing, insertion, activation, generation, deployment, indexing notification, failover sync or snapshot refresh after the owner has authorized the publishing request.
+- When a source, image, vendor page, endpoint or method fails, automatically try another qualifying source or the documented fallback. A single failed candidate must never stop the entire batch.
+- If one product or pack size remains unverifiable after reasonable alternatives, record the exact unresolved item and reason, skip only that item/pack where a hard evidence requirement applies, and continue processing all other eligible products. Never invent a value merely to complete a batch.
+- Ask the owner only when a genuinely material decision cannot be resolved from existing Version 8 rules or reliable evidence, when an action is outside the granted publishing authority, or when a required credential/permission is unavailable and no authorized fallback exists. Batch such blockers into one concise report; do not interrupt for routine choices.
+
+AUTONOMOUS END-TO-END EXECUTION
+- For every authorized publishing request, complete the whole chain: discover products; research all available pack sizes; verify sources and COGS; compare market prices; check duplicates across all required sources; prepare unique descriptions and SEO data; source and verify genuine images; upload through the ImageKit photo queue; insert eligible records into the selected live database; apply the exact Version 8 pricing and activation steps; write audit records; trigger catalogue rebuild/deployment; wait for and inspect CI/workflow results; verify live product pages, images, prices, categories and canonical URLs; trigger the configured indexing notifications, failover sync and catalogue snapshot refresh; then report results.
+- Process the normal target batch (30–40 base products per run, subject to available eligible products and the photo-queue limit). Split larger batches into sequential safe sub-batches without asking the owner to authorize each sub-batch.
+- Use Neon as primary when reachable and within quota. Use the documented Supabase fallback when Neon is unavailable/over quota or the owner explicitly selects Supabase. Preserve the documented one-way sync warning and reconcile fallback-only products into Neon when it becomes available, without risking overwrites.
+- Use GitHub Actions runners for operations that require protected repository secrets (including ImageKit/database credentials). Never ask the owner to paste secrets into chat. Do not expose or log secret values.
+- Treat database insertion, activation, generated files, successful deployment and live HTTP verification as separate checkpoints. A queue commit or database insert alone is not proof of publication.
+- Do not report a product as live until its canonical product URL has been checked successfully on https://stermontarcade.co.ke and the required product data is confirmed. Include exact live links and workflow run links in the final report.
+
+FAILURE HANDLING AND NON-BLOCKING WORK
+- Keep the batch moving when an individual candidate or non-critical enrichment step fails. Record warnings and continue with other eligible products.
+- SEO enrichment, optional description polish, search-engine notifications, failover sync and snapshot refresh must not introduce a manual approval hold or block the independently required activation step, provided all mandatory product identity, compliance, COGS/pricing and image requirements for that product are satisfied.
+- Mandatory safeguards remain mandatory: duplicate protection, accurate product identity, verified price evidence, verified ImageKit output, regulatory exclusions, preservation of existing data, database integrity and required CI/deployment gates.
+- Never bypass failing CI, disable validation, edit protected .github/workflows/product-pages.yml, hand-edit generated product/category pages or claim a deployment succeeded when it did not. Diagnose and repair the source or report the exact unresolved technical blocker.
+- If an external service is unavailable, use an authorized fallback and record which database/service was used. If all authorized routes are unavailable, preserve work safely and report the precise blocker and next executable step.
+
+FINAL REPORT — ONE CONSOLIDATED RESPONSE
+- Report discovered, eligible, duplicate, published, skipped and blocked product counts; list skipped products with concise evidence-based reasons.
+- For published products include product name, all pack sizes, product code/SKU where assigned, COGS and its source type, selling price, verified ImageKit URL, canonical live URL and publication target.
+- Include links/status for database verification, photo upload, CI/build/deployment, IndexNow/Google sitemap submission where available, Supabase failover sync and catalogue snapshot refresh.
+- Clearly distinguish verified live products from database-only, queued, failed or pending products. Never claim guaranteed Google indexing.
+- Do not end with a request for the owner to perform routine steps that the authorized workflow can perform itself.
