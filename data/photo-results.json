@@ -19306,5 +19306,35 @@
     "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789055717695-59246253.webp&w=1200&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "horiver-yellow-sticky-traps-10-pack-v8-20261218",
+    "source": "https://agropests.com/products/horiver-yellow-traps",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "horiver-blue-sticky-traps-10-pack-v8-20261218",
+    "source": "https://agropests.com/products/horiver-blue-traps",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "horiver-yellow-rollertrap-100m-v8-20261218",
+    "source": "https://agropests.com/products/horiver%20yellow%20rollertrap%20100m",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "tuta-lure-pheromone-trap-v8-20261218",
+    "source": "https://agropests.com/products/tutalure",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "fcm-lure-trap-organic-v8-20261218",
+    "source": "https://agropests.com/products/fcm-lure-false-codling-moth",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
   }
 ]
