@@ -126,3 +126,5 @@ const prev = existsSync(FILE) ? readFileSync(FILE, 'utf8') : '';
 if (prev.trim() === next.trim()) { console.log(`${FILE} is already up to date from ${source} (${products.length} products, ${categories.length} categories).`); process.exit(0); }
 writeFileSync(FILE, next + '\n');
 console.log(`Wrote ${FILE} from ${source}: ${products.length} products, ${categories.length} categories, ${(next.length / 1024).toFixed(0)} KB.`);
+
+// Version 8 snapshot refresh requested after Supabase pest-control catalogue activation on 2026-12-18.
