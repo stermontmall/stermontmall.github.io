@@ -1,3 +1,4 @@
+// Version 8 Supabase-to-Aiven replication refresh requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 sync reliability update 2026-12-18: allow 120s for Aiven replica bulk catch-up queries after the prior 30s read timeout.
 // Version 8 Aiven mirror requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase remains source of truth.
 // Version 8 sync run requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc; preserve Supabase as source and Aiven stermont_replica as fallback.
