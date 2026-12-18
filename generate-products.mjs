@@ -1,3 +1,4 @@
+// V8 catalogue rebuild requested 2026-12-18 after verified Supabase product publication (no runtime logic change).
 // V8 live catalogue refresh requested 2026-12-18: regenerate product pages and sitemap from the current active Supabase catalogue after product research; no product records or generated files are edited by this trigger.
 // V8 rebuild requested 2026-12-17: sync corrected Belt 480 SC price, Bayer brand and FAQ copy from Supabase; include Bayer in verified brand detection.
 // V8 rebuild requested after activating STM-002896 Baraki 500g and STM-002897 Rodilon Wax Blocks 10kg on 2026-12-15.
