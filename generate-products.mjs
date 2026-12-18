@@ -65,6 +65,7 @@ import { createHash } from 'node:crypto';
 import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
+import { selectTitleVariant } from './product-variant-selection.mjs';
 import { mpesaTillBannerCss } from './mpesa-till-banner.mjs';
 import { HUBS, NOINDEX_CATEGORY_SLUGS, applyCategoryHubs } from './category-hubs.mjs';
 import { buildCategoryIntro, buildCategoryFaq } from './category-editorial.mjs';
@@ -854,8 +855,7 @@ for (const p of pageProducts) {
   const socialOgImage = socialImageUrl(img[0]);
   const h1Raw = approvedName ? buyName(approvedName) : pdpH1(p.name, ctx);
   const h1Base = p.variants?.length ? h1Raw.replace(/\s*(?:[–—-]\s*)?\d+(?:\.\d+)?\s*(?:ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|g|gram(?:s)?|kg|kilogram(?:s)?|pcs?|pieces?|tabs?|tablets?|capsules?|sachets?|packs?)\s*$/i, '').trim() : h1Raw;
-  const titleVariant = p.variants?.find(v => v.is_default === true || v.attributes?.is_default === true)
-    || [...(p.variants || [])].sort(comparePackVariants)[0] || null;
+  const titleVariant = selectTitleVariant(p, comparePackVariants);
   const h1 = p.variants?.length && titleVariant?.variant_label ? `${h1Base} – ${titleVariant.variant_label}` : h1Base;
   const tagline = pdpTagline(ctx), hd = pdpHeadings(cat?.slug);
   NAMES[p.id] = h1;

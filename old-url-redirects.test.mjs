@@ -31,6 +31,7 @@ assert.equal(realMap.get('uv-treated-bird-net-4m-x-50m-roll'), '/c/pest-control-
 assert.equal(realMap.get('menno-florades-90sl-disinfectant-1l'), '/c/agrovet.html');
 assert.equal(realMap.get('philips-s10-fluorescent-starter-4-65w'), '/c/home-kitchen.html');
 assert.equal(realMap.get('aico-3hp-dw3000-deep-borehole-submersible-pump-220m'), '/c/agrovet.html');
+assert.equal(realMap.get('duduthrin-1-75-ec-insecticide'), '/p/duduthrin-1-75ec-1l.html');
 const generator = readFileSync('generate-products.mjs', 'utf8');
 assert.ok(generator.indexOf('writeOldRedirects(') > generator.indexOf("writeFileSync('products.html'"), 'old redirects must be written after the real pages');
 // Redirect source edits must trigger the catalogue workflow, and the redirect test must run in it.

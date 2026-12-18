@@ -2,6 +2,7 @@ name: Purge Cloudflare static shop cache
 
 on:
   push:
+    branches: [main]
     paths:
       - 'catalog-snapshot.json'
       - 'product-names.json'
@@ -100,3 +101,5 @@ jobs:
           verify_uncached "https://stermontarcade.co.ke/catalog-snapshot.json" '"slug":"belt-480-sc-insecticide-50ml"'
           verify_uncached "https://stermontarcade.co.ke/p/belt-480-sc-insecticide-50ml.html" "Belt 480 SC"
           verify_uncached "https://stermontarcade.co.ke/c/pest-control-fumigation.html" "Pest Control"
+          verify_uncached "https://stermontarcade.co.ke/p/duduthrin-1-75-ec-insecticide.html" "This product moved."
+          verify_uncached "https://stermontarcade.co.ke/p/duduthrin-1-75ec-1l.html" "Duduthrin 1.75 EC"
