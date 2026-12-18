@@ -101,7 +101,7 @@ async function patch(table,id,payload){
 }
 async function migrateProduct(p){
  stats.products_scanned++;
- if(p.active!==true||Number(p.stock)<=0)return {skip:true};
+ if(p.active!==true)return {skip:true};
  if(restricted.test([p.name,p.product_code,p.slug].join(' ')))return {skip:true};
  const images=Array.isArray(p.images)?p.images.filter(x=>typeof x==='string'&&x.trim()):[];
  if(!images.length){stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'missing gallery image; needs genuine product-specific source'});return {skip:true};}
@@ -125,8 +125,7 @@ async function main(){
  for(const p of products){const result=await migrateProduct(p);if(result?.images?.some(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)))parentImages.set(String(p.id),result.images.find(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)));}
  for(const v of variants){
   stats.variants_scanned++;const p=byId.get(String(v.product_id));
-  if(!p||p.active!==true||Number(p.stock)<=0)continue;
-  if(restricted.test([p?.name,v.sku,v.pack_size].join(' ')))continue;
+    if(restricted.test([p?.name,v.sku,v.pack_size].join(' ')))continue;
   const current=String(v.image_url||'').trim();
   if(/^https:\/\/ik\.imagekit\.io\//i.test(current)){stats.already_imagekit_hosted++;continue;}
   const inherited=parentImages.get(String(v.product_id));
