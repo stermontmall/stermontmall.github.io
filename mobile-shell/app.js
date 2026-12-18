@@ -292,7 +292,7 @@ function loadCatalog() {
 const discOf = p => p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
 const sizeOf = (p, label) => p.sizes.find(s => s.label === label) || p.sizes[0];
 /* Product images never fall back to emoji. If a lead photo fails, try the next genuine gallery photo before showing a neutral unavailable-photo label. */
-const thumb = (p, eager = false) => {
+const thumb = (p, eager = false, fullPhoto = false) => {
   const productName = String((p && (p.name || p.title)) || 'Stermont Arcade product').trim() || 'Stermont Arcade product';
   const photos = [...new Set([p.img, ...(Array.isArray(p.photos) ? p.photos : [])].filter(u => typeof u === 'string' && u.trim()))];
   if (!photos.length) return '<span class="photo-unavailable" role="img" aria-label="Product photo unavailable" style="display:grid;place-items:center;width:100%;height:100%;padding:8px;color:#64748b;background:#f8fafc;font:12px/1.4 system-ui;text-align:center">Photo unavailable</span>';
@@ -301,7 +301,8 @@ const thumb = (p, eager = false) => {
   const original = photos[0];
   const delivered = window.STM_IMAGE_URL ? window.STM_IMAGE_URL(original, 480) : original;
   const source = eager ? `src="${esc(delivered)}" fetchpriority="high" loading="eager"` : `src="${esc(delivered)}" loading="lazy"`;
-  return `<img ${source} alt="${esc(productName)} product photo" width="320" height="320" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="width:100%;height:100%;object-fit:contain;background:#fff">`;
+  const imageStyle = fullPhoto ? "display:block;width:auto;height:auto;max-width:100%;max-height:60dvh;object-fit:contain;object-position:center;background:#fff;margin:auto" : "display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff";
+  return `<img ${source} alt="${esc(productName)} product photo" width="320" height="320" decoding="async" data-imagekit-original="${esc(original)}" data-fallbacks="${esc(JSON.stringify(photos.slice(1)))}" style="${imageStyle}">`;
 };
 
 /* Resolves {items, hasMore}; rejects when live database cannot be reached (the grid shows a retry link). */
@@ -1077,7 +1078,7 @@ async function renderPP() {
   $('#pp-title').textContent = p.name; $('#pp-name').textContent = p.name;
   $('#pp-add').textContent = editingCartKey ? 'Update cart item' : 'Add to cart';
   $('#pp-buy').hidden = !!editingCartKey;
-  $('#pp-img').style.background = '#fff'; $('#pp-img').innerHTML = thumb({ img: pp.img || p.img, emoji: p.emoji }, true);
+  $('#pp-img').style.background = '#fff'; $('#pp-img').innerHTML = thumb({ img: pp.img || p.img, emoji: p.emoji }, true, true);
   $('#pp-price').textContent = 'KSh ' + fmt(sz.price); $('#pp-old').textContent = sz.old ? 'KSh ' + fmt(sz.old) : ''; $('#pp-off').textContent = off ? '-' + off + '%' : '';
   $('#pp-qty').textContent = qb.qty;
   $('#pp-sizes').hidden = p.sizes.length <= 1;
@@ -1093,7 +1094,7 @@ async function renderPP() {
   $('#pp-meta').textContent = [d.product_code ? 'Product code: ' + d.product_code : '', d.unit ? 'Unit: ' + d.unit : '', inStock ? 'In stock' : 'Out of stock'].filter(Boolean).join(' \u00b7 ');
   renderProductDescription('#pp-desc', d.description || '');
   const imgs = (d.images || []).filter(Boolean);
-  if (!pp.img && imgs[0]) $('#pp-img').innerHTML = thumb({ img: imgs[0], emoji: p.emoji }, true);
+  if (!pp.img && imgs[0]) $('#pp-img').innerHTML = thumb({ img: imgs[0], emoji: p.emoji }, true, true);
   $('#pp-photos').innerHTML = imgs.length > 1 ? imgs.map(u => `<button class="shrink-0" data-pp-photo="${esc(u)}" aria-label="Show photo" style="width:56px;height:56px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff">${thumb({ img: u, emoji: p.emoji })}</button>`).join('') : '';
 }
 function openProductPage() { if (!qb.p) return; editingCartKey = ''; pp.img = ''; renderPP(); $('#pp-body').scrollTop = 0; openOverlay('page-product'); }
@@ -1521,3 +1522,4 @@ if (!DEEP) refreshGrid();
 if (START_TAB !== 'home') showTab(START_TAB);
 if (CART_DEEP.length) toast('Loading shared cart...');
 })();
+// V8 product-image display fix: full product-detail photos retain natural proportions; grid thumbnails stay contained (2026-12-18).
