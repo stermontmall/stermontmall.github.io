@@ -19490,5 +19490,43 @@
     "image_source": "https://agrijibu.co.ke/wp-content/uploads/2025/12/Amiran-Neem-Raj-Super.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "nimbecidine-500ml-v8-20261218",
+    "source": "https://www.kuzaagrochem.com/products/nimbecidine-500ml",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/nimbecidine-500ml-v8-20261218_JGLgb1FtF.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/nimbecidine-500ml-v8-20261218_JGLgb1FtF.jpg",
+    "width": 1024,
+    "height": 1360,
+    "bytes": 84369,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-product-1790367999958-406487195.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "neemazal-12ec-5l-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/neemazal-12ec-5l-v8-20261218_xnJZh3Io4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/neemazal-12ec-5l-v8-20261218_xnJZh3Io4.jpg",
+    "width": 735,
+    "height": 412,
+    "bytes": 59930,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/11/55.jpeg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "dizon-60ec-1l-v8-20261218",
+    "source": "https://kilimokona.co.ke/shop/crop-production/insecticides/dizon-60ec-1l/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
