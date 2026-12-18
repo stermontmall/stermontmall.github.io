@@ -14,7 +14,7 @@ const PAGE=200, MIN=200, MAX_BYTES=15*1024*1024;
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const ACCEPT='image/webp,image/apng,image/*,*/*;q=0.8';
 const DISCOVERY_PAGES={
- 'delete-ec-deltamethrin-stock-spray-100ml':'https://cheapthings.co.ke/product/delete-ec-100ml/',
+ 'delete-ec-deltamethrin-stock-spray-100ml':'https://imaginecare.co.ke/product/delete-ec-100ml/',
  'dimilin-25wp-insecticide-1kg':'https://kilimokona.co.ke/shop/crop-production/insecticides/dimilin-25wp/',
  'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl'
 };
@@ -73,7 +73,10 @@ async function discoverImageFromProductPage(p){
   const tag=match[0],key=tag.match(/(?:property|name)=["']([^"']+)["']/i)?.[1]||'',value=tag.match(/content=["']([^"']+)["']/i)?.[1];
   if(value&&/^(?:og:image|twitter:image)$/i.test(key))candidates.push(value);
  }
- for(const match of html.matchAll(/<img\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
+ for(const attr of ['data-src','data-lazy-src','data-original','src']){
+  const pattern=new RegExp('\\\\b'+attr+'=["\\\\']([^"\\\\']+)["\\\\']','gi');
+  for(const match of html.matchAll(pattern))candidates.push(match[1]);
+ }
  for(const raw of candidates){
   let candidate;try{candidate=new URL(raw,page).href;}catch{continue;}
   if(!/^https:\/\//i.test(candidate)||isBlockedPhotoSource(candidate)||/logo|icon|banner|payment|avatar|placeholder/i.test(candidate))continue;
