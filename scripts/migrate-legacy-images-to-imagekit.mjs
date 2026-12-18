@@ -63,17 +63,17 @@ async function discoverImageFromProductPage(p){
  const pageOrigin=new URL(page).origin;
  const response=await request(page,{headers:{'User-Agent':UA,Accept:'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8','Accept-Language':'en-KE,en;q=0.9',Referer:pageOrigin+'/'},redirect:'follow'});
  const html=await response.text();
- const plain=html.replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\\s+/g,' ').toLowerCase();
- const name=String(p.name||'').toLowerCase().replace(/\\b(?:insecticide|herbicide|spray|livestock|stock)\\b/g,' ').replace(/\\s+/g,' ').trim();
- const pack=String(p.name||'').match(/\\b(\\d+(?:\\.\\d+)?\\s*(?:ml|l|kg|g))\\b/i)?.[1]?.toLowerCase().replace(/\\s+/g,'');
+ const plain=html.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').toLowerCase();
+ const name=String(p.name||'').toLowerCase().replace(/\b(?:insecticide|herbicide|spray|livestock|stock)\b/g,' ').replace(/\s+/g,' ').trim();
+ const pack=String(p.name||'').match(/\b(\d+(?:\.\d+)?\s*(?:ml|l|kg|g))\b/i)?.[1]?.toLowerCase().replace(/\s+/g,'');
  if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
  if(pack&&!plain.replace(/\\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
  const candidates=[];
  for(const match of html.matchAll(/(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/gi))candidates.push(match[1]);
- for(const match of html.matchAll(/<img\\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
+ for(const match of html.matchAll(/<img\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
  for(const raw of candidates){
   let candidate;try{candidate=new URL(raw,page).href;}catch{continue;}
-  if(!/^https:\\/\\//i.test(candidate)||isBlockedPhotoSource(candidate)||/logo|icon|banner|payment|avatar|placeholder/i.test(candidate))continue;
+  if(!/^https:\/\//i.test(candidate)||isBlockedPhotoSource(candidate)||/logo|icon|banner|payment|avatar|placeholder/i.test(candidate))continue;
   try{return await uploadSource(candidate,safeName(p.slug||p.name));}catch{}
  }
  throw new Error('no clean, valid product image found on the exact-product source page');
