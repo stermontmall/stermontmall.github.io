@@ -47,7 +47,7 @@ async function uploadSource(url,name){
  const bytes=Buffer.from(await r.arrayBuffer());if(!bytes.length||bytes.length>MAX_BYTES)throw new Error('image bytes empty or exceed 15 MB');
  const meta=await sharp(bytes,{failOn:'none',limitInputPixels:40000000}).metadata();
  if(!['jpeg','png','webp','avif','heif','tiff'].includes(meta.format)||meta.width<MIN||meta.height<MIN)throw new Error('invalid/unsupported image or dimensions below 200x200');
- const jpeg=await sharp(bytes).rotate().flatten({background:'#fff'}).jpeg({quality:88,mozjpeg:true}).toBuffer();
+ const jpeg=await sharp(bytes,{failOn:'none',limitInputPixels:40000000}).rotate().flatten({background:'#fff'}).jpeg({quality:88,mozjpeg:true}).toBuffer();
  const filename=name+'.jpg',form=new FormData();
  form.append('file',new Blob([jpeg],{type:'image/jpeg'}),filename);form.append('fileName',filename);form.append('folder','/products');form.append('useUniqueFileName','true');form.append('tags','legacy-migration,product-photo');
  const up=await request(IK_UPLOAD,{method:'POST',headers:{Authorization:auth},body:form});
@@ -69,7 +69,10 @@ async function discoverImageFromProductPage(p){
  if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
  if(pack&&!plain.replace(/\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
  const candidates=[];
- for(const match of html.matchAll(/(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/gi))candidates.push(match[1]);
+ for(const match of html.matchAll(/<meta\\b[^>]*>/gi)){
+  const tag=match[0],key=tag.match(/(?:property|name)=["']([^"']+)["']/i)?.[1]||'',value=tag.match(/content=["']([^"']+)["']/i)?.[1];
+  if(value&&/^(?:og:image|twitter:image)$/i.test(key))candidates.push(value);
+ }
  for(const match of html.matchAll(/<img\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
  for(const raw of candidates){
   let candidate;try{candidate=new URL(raw,page).href;}catch{continue;}
@@ -83,6 +86,7 @@ async function patch(table,id,payload){
 }
 async function migrateProduct(p){
  stats.products_scanned++;
+ if(p.active!==true||Number(p.stock)<=0)return {skip:true};
  if(restricted.test([p.name,p.product_code,p.slug].join(' ')))return {skip:true};
  const images=Array.isArray(p.images)?p.images.filter(x=>typeof x==='string'&&x.trim()):[];
  if(!images.length){stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'missing gallery image; needs genuine product-specific source'});return {skip:true};}
@@ -106,6 +110,7 @@ async function main(){
  for(const p of products){const result=await migrateProduct(p);if(result?.images?.some(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)))parentImages.set(String(p.id),result.images.find(u=>/^https:\/\/ik\.imagekit\.io\//i.test(u)));}
  for(const v of variants){
   stats.variants_scanned++;const p=byId.get(String(v.product_id));
+  if(!p||p.active!==true||Number(p.stock)<=0)continue;
   if(restricted.test([p?.name,v.sku,v.pack_size].join(' ')))continue;
   const current=String(v.image_url||'').trim();
   if(/^https:\/\/ik\.imagekit\.io\//i.test(current)){try{await request(current,{method:'HEAD',headers:{'User-Agent':UA}});stats.already_valid++;continue;}catch{}}
