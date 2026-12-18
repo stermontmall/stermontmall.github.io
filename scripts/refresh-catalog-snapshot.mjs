@@ -1,3 +1,4 @@
+// Version 8 snapshot refresh requested 2026-12-18 after duplicate redirects and variant-group normalization; Supabase primary, Aiven mirror, Neon recovery-only.
 // Version 8 snapshot refresh requested 2026-12-18 after publishing Buffalo 100 OD, Saf T Side 800 EC, Betacyde 25 EC 50 ml, and NeemAzal 1.2EC 5 L; Supabase primary, Aiven fallback, Neon recovery-only.
 // Version 8 snapshot refresh requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase primary, Aiven fallback, Neon recovery-only.
 // Stermont Arcade - refresh catalog-snapshot.json from the active provider.
