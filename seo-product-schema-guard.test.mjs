@@ -33,7 +33,7 @@ has(links, "https://stermontarcade.co.ke/p/", 'crawl links must use absolute can
 has(links, "https://stermontarcade.co.ke/?product=", 'shopper navigation may use the mobile-shell query route');
 assert.ok(!generator.includes('github.io/p/'), 'GitHub Pages host must never be emitted as a product canonical');
 
-const scripts = [...homepage.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g)].map(m => JSON.parse(m[1]));
+const scripts = [...homepage.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
 const store = scripts.find(x => x['@type'] === 'OnlineStore');
 const pickup = scripts.find(x => x['@type'] === 'LocalBusiness');
 assert.ok(store, 'homepage must publish OnlineStore schema');
