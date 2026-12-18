@@ -25,10 +25,10 @@ const APPROVED_EXACT_PHOTO_URLS=new Set([
 ]);
 const DISCOVERY_IMAGE_URLS={
  'delete-ec-deltamethrin-stock-spray-100ml':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp',
- 'dimilin-25wp-insecticide-1kg':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicide-dimilin-25-wp-1kg_3.jpg'
+ 'dimilin-25wp-insecticide-1kg':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicid-dimilin-25-wp-1kg_3.jpg'
 };
 const DISCOVERY_IMAGE_URLS_BY_ID={
- '0c47552d-bf16-4cb9-976a-9c07bcb1202c':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicide-dimilin-25-wp-1kg_3.jpg',
+ '0c47552d-bf16-4cb9-976a-9c07bcb1202c':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicid-dimilin-25-wp-1kg_3.jpg',
  'afc8c541-418c-4a30-b5ac-685231f3621b':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp'
 };
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
