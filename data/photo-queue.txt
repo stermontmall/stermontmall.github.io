@@ -1167,3 +1167,5 @@ bolt-household-insecticide-v8-20261218|https://www.tropikal.co.ke/product/bolt-i
 tajiri-720wp-v8-20261218|https://agropests.com/products/tajiri-720-wp-1-kg
 victory-72wp-v8-20261218|https://kuzaagrochem.com/products/victory-1kg-627
 apron-star-42ws-v8-20261218|https://agropests.com/products/apron-star-42-ws-1-kg
+tajiri-720wp-v8-20261218-alt1|https://kenagroeastafrica.com/product/tajiri-720wp/
+apron-star-42ws-v8-20261218-alt1|https://www.syngenta.co.ke/product/crop-protection/apron-star-42ws
