@@ -1,3 +1,4 @@
+// V8 Aiven replica refresh after redirecting exact Mortein Doom LED and Moskill vaporizer duplicate slugs (2026-12-18).
 // V8 Aiven sync after consolidating duplicate Bolt Original 280ml and 400ml pack URLs (2026-12-18).
 // V8 Aiven replica refresh after consolidating duplicate Bolt Original 400ml pack URL (2026-12-18).
 // V8 replication refresh includes pack-specific Tajiri 720 WP SEO metadata (2026-12-18).
