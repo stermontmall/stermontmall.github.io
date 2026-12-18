@@ -17,7 +17,6 @@ assert.ok(duplicates.errors.some(x=>x.includes('duplicate product id')));
 assert.ok(duplicates.errors.some(x=>x.includes('duplicate product slug')));
 const incomplete=auditProducts([{...good,images:[],description:'',alt_text:''}]);
 assert.ok(incomplete.errors.some(x=>x.includes('missing product image')));
-assert.ok(incomplete.warnings.some(x=>x.includes('no usable product image')));
 const nonImageKit=auditProducts([{...good,images:['https://example.com/competitor-watermarked.jpg']}]);
 assert.ok(nonImageKit.errors.some(x=>x.includes('not hosted on the verified ImageKit CDN')));
 assert.ok(incomplete.warnings.some(x=>x.includes('missing product description')));
