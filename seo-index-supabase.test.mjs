@@ -18,12 +18,12 @@ test('builds the current product sitemap snapshot with canonical slugs', () => {
 
 test('stores only successful Google inspections with the Supabase schema', () => {
   const rows = buildInspectionRows([
-    { url: 'https://stermontarcade.co.ke/p/a.html', verdict: 'PASS', state: 'Submitted and indexed', crawled: '2026-12-17', canonical: '' },
+    { url: 'https://stermontarcade.co.ke/p/a.html', verdict: 'PASS', state: 'Submitted and indexed', crawled: '2026-12-17T09:30:00Z', canonical: '' },
     { url: 'https://stermontarcade.co.ke/p/b.html', error: '429 rate limited', rateLimited: true }
   ], '2026-12-18T06:00:00.000Z');
   assert.equal(rows.length, 1);
   assert.equal(rows[0].url, 'https://stermontarcade.co.ke/p/a.html');
-  assert.equal(rows[0].last_crawl, '2026-12-17T00:00:00.000Z');
+  assert.equal(rows[0].last_crawl, '2026-12-17T09:30:00.000Z');
   assert.equal(rows[0].google_canonical, null);
   assert.equal(rows[0].inspected_at, '2026-12-18T06:00:00.000Z');
 });
