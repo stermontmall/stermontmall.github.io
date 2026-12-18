@@ -74,7 +74,7 @@ async function discoverImageFromProductPage(p){
   if(value&&/^(?:og:image|twitter:image)$/i.test(key))candidates.push(value);
  }
  for(const attr of ['data-src','data-lazy-src','data-original','src']){
-  const pattern=new RegExp('\\\\b'+attr+'=["\\\\']([^"\\\\']+)["\\\\']','gi');
+  const pattern=new RegExp("\\b"+attr+"=[\"']([^\"']+)[\"']","gi");
   for(const match of html.matchAll(pattern))candidates.push(match[1]);
  }
  for(const raw of candidates){
