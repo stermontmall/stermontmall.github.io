@@ -652,7 +652,9 @@ with sync_playwright() as p:
     co4b.locator('.seg label', has_text='Pickup').click()
     co4b.locator('#submit').click(); co4b.locator('#success:not(.hidden)').wait_for(timeout=12000)
     check('successful checkout clears the handoff only after order creation', p4b.evaluate("localStorage.getItem('stm_handoff')") is None)
-    co4b.locator('#done').click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
+    done_button = co4b.locator('#done')
+    done_button.evaluate("el => el.scrollIntoView({block:'center', inline:'nearest'})")
+    done_button.click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
     check('finished order: the shell cart is cleared', json.loads(p4b.evaluate("localStorage.getItem('shell.cart')") or '[]') == [])
     c4b.close()
 
