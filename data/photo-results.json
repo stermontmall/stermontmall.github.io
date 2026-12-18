@@ -19274,5 +19274,37 @@
     "source": "https://cheapthings.co.ke/product/25-x-bugnil-20-ec-propoxur-25ml/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "ampligo-150-zc-100ml",
+    "source": "https://agriguardagrovet.co.ke/product/ampligo-150-zc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ampligo-150-zc-100ml_3EZ64_wmB.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ampligo-150-zc-100ml_3EZ64_wmB.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 12404,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/66.-Ampligo-150-ZC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "duduthrin-1-75ec-1l",
+    "source": "https://kuzaagrochem.com/brands/twiga-chemicals",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/duduthrin-1-75ec-1l_RSI56ikMc.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/duduthrin-1-75ec-1l_RSI56ikMc.jpg",
+    "width": 450,
+    "height": 600,
+    "bytes": 26260,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://kuzaagrochem.com/_next/image?url=https%3A%2F%2Fcdn.kuzaagrochem.com%2Fproducts%2Fkuza-1789055717695-59246253.webp&w=1200&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
