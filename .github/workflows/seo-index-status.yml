@@ -1,12 +1,11 @@
 # Stermont Arcade - asks Google which of your pages are indexed, and why the rest are not.
-# Runs every 3 hours (8 runs a day). URLs with sitemap lastmod newer than their Neon inspection are prioritised first.
+# Runs every 3 hours (8 runs a day). Supabase stores inspection history and the current product sitemap snapshot.
 # Each run checks at most 75 pages; keep the existing schedule and quota guardrails.
-# Every run is saved to Neon, and every run reports how many PRODUCTS are indexed in total (cumulative across all batches):
-#   - Neon: seo_audits.metrics (products_indexed / products_total) and the view public.product_index_summary
-#   - GitHub: the run summary page of every run, plus the title of the daily issue
+# Supabase stores per-URL inspections and audit reports; legacy Neon totals are optional.
+# GitHub stores the run summary and daily issue title.
 # A GitHub Issue (GitHub emails you) is opened once a day (the morning run) or whenever you tap "Run workflow".
 # Do not raise MAX_URLS above 200 or add more runs per day: running after every page rebuild once used up Google's daily URL Inspection quota.
-# Needs the GSC_SERVICE_ACCOUNT_JSON and GSC_PROPERTY secrets (same ones as the sitemap ping) and NEON_DATABASE_URL.
+# Needs GSC_SERVICE_ACCOUNT_JSON, GSC_PROPERTY and SUPABASE_SERVICE_ROLE_KEY. NEON_DATABASE_URL is optional legacy reporting.
 name: Google indexing status
 
 on:
@@ -17,6 +16,8 @@ on:
       - 'seo-index-order.mjs'
       - 'seo-index-order.test.mjs'
       - 'seo-index-status.mjs'
+      - 'seo-index-supabase.mjs'
+      - 'seo-index-supabase.test.mjs'
       - 'neon-automation-sync.mjs'
   workflow_dispatch:
   schedule:
@@ -46,7 +47,8 @@ jobs:
           node-version: 20
       - name: Install Neon driver
         run: npm install --no-save @neondatabase/serverless
-      - name: Refresh Neon Google URL Inspection priority queue from the deployed sitemap
+      - name: Refresh legacy Neon Google URL Inspection priority queue (non-blocking)
+        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node neon-automation-sync.mjs queue
@@ -70,6 +72,8 @@ jobs:
         timeout-minutes: 15
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GSC_PROPERTY: ${{ secrets.GSC_PROPERTY }}
           MAX_MINUTES: '10'
@@ -111,5 +115,5 @@ jobs:
           done
           gh issue create --title "Google indexing status $(date +%F)$headline" --body-file issue-body.md
       - name: Mark incomplete inspection as failed
-        if: steps.inspect.outcome == 'failure' || steps.neon.outcome == 'failure'
+        if: steps.inspect.outcome == 'failure'
         run: exit 1
