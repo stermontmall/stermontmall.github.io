@@ -19544,5 +19544,53 @@
     "image_source": "https://dawnfarmers.com/wp-content/uploads/2025/08/1007.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "dizon-60-ec-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/dizon-60-ec/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/dizon-60-ec-v8-20261218_sC9cZiX8_.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/dizon-60-ec-v8-20261218_sC9cZiX8_.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 18264,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/75.-Dizon-60-EC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "betacyde-25ec-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/betacyde-25ec-100ml/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/betacyde-25ec-v8-20261218_GofxL0qFo.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/betacyde-25ec-v8-20261218_GofxL0qFo.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 20831,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2026/08/betacyde.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "acetak-top-700-wg-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/acetak-top-700-wg/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/acetak-top-700-wg-v8-20261218_UxpqhzYQf.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/acetak-top-700-wg-v8-20261218_UxpqhzYQf.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 25412,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/1.-Acetak-Top-700-WG.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
