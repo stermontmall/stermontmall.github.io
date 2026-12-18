@@ -37,6 +37,12 @@ const DISCOVERY_IMAGE_URLS_BY_ID={
  'afc8c541-418c-4a30-b5ac-685231f3621b':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp'
 };
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
+const KNOWN_BROKEN_IMAGEKIT_URLS=new Set([
+ 'https://ik.imagekit.io/w6hxfnwmw/products/moskill-spiral-liquid-refill-35ml_W5jK9VYxe.jpg',
+ 'https://ik.imagekit.io/w6hxfnwmw/products/moskill-aerosol-300ml_2wFQ2pVjX.jpg',
+ 'https://ik.imagekit.io/w6hxfnwmw/products/tatua-zyrox-fly-bait-20g_E9_xh2cdZ.jpg',
+ 'https://ik.imagekit.io/w6hxfnwmw/products/fastkill-odourless-aerosol-180ml_8iRqFLcnq.jpg'
+]);
 const stats={products_scanned:0,variants_scanned:0,migrated:0,inherited:0,already_imagekit_hosted:0,exceptions:[]};
 if(!DB_KEY||!IK_KEY)throw new Error('Required secrets SUPABASE_SERVICE_ROLE_KEY and IMAGEKIT_PRIVATE_KEY must be configured.');
 const auth='Basic '+Buffer.from(IK_KEY+':').toString('base64');
@@ -118,7 +124,7 @@ async function migrateProduct(p){
  if(!images.length){if(Number(p.stock)>0)stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'in-stock product has no image; needs genuine product-specific source'});return {skip:true};}
  let changed=false;const next=[];
  for(let i=0;i<images.length;i++){const u=images[i].trim();
-  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){const healthy=await fetch(u,{method:'HEAD',headers:{'User-Agent':UA,Accept:'image/*'},signal:AbortSignal.timeout(15000),redirect:'follow'}).then(r=>r.ok).catch(()=>false);if(healthy){next.push(u);stats.already_imagekit_hosted++;continue;}try{const discovered=await discoverImageFromProductPage(p);if(!discovered)throw new Error('no exact-product replacement image source');next.push(discovered);changed=true;stats.migrated++;continue;}catch(e){stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:'existing ImageKit image is broken; '+String(e.message||e)});next.push(u);continue;}}
+  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)&&!KNOWN_BROKEN_IMAGEKIT_URLS.has(u)){next.push(u);stats.already_imagekit_hosted++;continue;}if(/^https:\/\/ik\.imagekit\.io\//i.test(u)&&KNOWN_BROKEN_IMAGEKIT_URLS.has(u)){try{const discovered=await discoverImageFromProductPage(p);if(!discovered)throw new Error('no exact-product replacement image source');next.push(discovered);changed=true;stats.migrated++;continue;}catch(e){stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:'existing ImageKit image is broken; '+String(e.message||e)});next.push(u);continue;}}
   try{const fresh=await uploadSource(u,safeName(p.slug||p.name)+(i?'-'+(i+1):''));next.push(fresh);changed=true;stats.migrated++;}
   catch(e){
    try{const discovered=await discoverImageFromProductPage(p);if(discovered){next.push(discovered);changed=true;stats.migrated++;continue;}}
