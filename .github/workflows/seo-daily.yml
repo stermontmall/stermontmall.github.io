@@ -52,6 +52,13 @@ jobs:
           node seo-safe-category-meta.test.mjs
       - name: Test product description extraction against current and legacy layouts
         run: node seo-description-check.test.mjs
+      # Fetch the same historical URL map and approved reviews used by the production product-page build.
+      # This reads Supabase directly; it must run before generate-products.mjs so the build never falls back to exhausted Neon Auth.
+      - name: Fetch historical product slugs and reviews from the active Supabase catalogue
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node neon-extras.mjs "$RUNNER_TEMP"
       # Build the same catalogue output that customers and Google see before auditing it.
       # Without this step, generated root-level category pages and current database SEO overrides
       # are absent from the checkout, creating false missing-sitemap and duplicate-metadata alerts.
@@ -95,11 +102,14 @@ jobs:
         run: node --check neon-automation-sync.mjs
       - name: Install Neon database driver
         run: npm install --no-save @neondatabase/serverless
+      # Legacy reporting sync is optional while Neon is quota-limited; the live catalogue and page build use Supabase.
       - name: Sync blog topics and published posts to Neon
+        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node neon-automation-sync.mjs content
       - name: Store daily SEO audit in Neon
+        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node neon-automation-sync.mjs seo
