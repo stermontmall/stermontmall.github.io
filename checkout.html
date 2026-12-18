@@ -644,7 +644,7 @@ let pollBusy=false;
 const STK_API='https://mpesa-till.stermontarcade.workers.dev';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function startStk(orderRef,ph,amount,attemptKey=stkPushAttemptKey){
- sessionStorage.setItem(attemptKey,'1');
+ if(attemptKey===stkPushAttemptKey){sessionStorage.setItem(stkPushAttemptKey,'1')}else{sessionStorage.setItem(attemptKey,'1')}
  const response=await timedFetch(STK_API+'/stk-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,phone:ph,amount})},25000);
  const data=await response.json().catch(()=>({}));
  if(!response.ok||!data.ok){const error=new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');error.status=response.status;if(response.status===400||response.status===409)sessionStorage.removeItem(attemptKey);throw error;}
