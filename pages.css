@@ -64,3 +64,23 @@ footer a{color:var(--muted)}
 footer .links{margin-top:.3rem}
 @media print{header,nav.pages,.contact .btns,footer .links,#wa-float{display:none}body{font-size:11pt}.contact{background:none;color:#000;border:1px solid #999}.contact p,.contact h2,.contact a{color:#000}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* V8 permanent pack selector guard: compare-at pricing is the only permitted strike-through. */
+.pack-option,
+.pack-option:hover,
+.pack-option:focus,
+.pack-option:focus-visible,
+.pack-option.selected,
+.pack-option.is-selected,
+.pack-option[aria-checked="true"],
+.pack-option[aria-pressed="true"],
+.pack-option[data-selected="true"],
+[data-pack-selector] .pack-option-label {
+  text-decoration: none !important;
+}
+[data-pack-selector] .pack-option * {
+  text-decoration: none !important;
+}
+.compare-at-price {
+  text-decoration: line-through !important;
+}
