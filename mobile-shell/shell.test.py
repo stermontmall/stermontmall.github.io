@@ -614,7 +614,8 @@ with sync_playwright() as p:
     cart_txt = co.locator('main').inner_text()
     check('the shop cart opens by itself with the shell items and prices', 'Hot Plate' in cart_txt and 'Air Fryer' in cart_txt and '2,500' in cart_txt and '6,500' in cart_txt, cart_txt[:200])
     check('quantities carried over (1 hot plate + 2 air fryers, KSh 15,500)', '15,500' in cart_txt, cart_txt[:300])
-    check('handoff remains available until the order is accepted', p4.evaluate("localStorage.getItem('stm_handoff')") is not None and 'checkout=1' not in p4.url)
+    handoff_snapshot = co.locator('body').evaluate("() => ({items: JSON.parse(sessionStorage.getItem('stm.checkout.handoff') || '[]'), at: Number(sessionStorage.getItem('stm.checkout.handoff_at') || 0)})")
+    check('handoff remains available in the checkout session until the order is accepted', len(handoff_snapshot['items']) == 2 and handoff_snapshot['at'] > 0 and 'checkout=1' not in p4.url, handoff_snapshot)
     check('the shell cart is kept until the order is finished (a cancelled checkout loses nothing)', len(json.loads(p4.evaluate("localStorage.getItem('shell.cart')") or '[]')) == 2)
     check('checkout iframe shows the standalone checkout form over the shell', co.locator('h1').inner_text() == 'Complete your order' and p4.locator('#bottom-nav').count() == 1)
     p4.go_back(); p4.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
@@ -632,7 +633,7 @@ with sync_playwright() as p:
     # a finished order (empty shop cart) clears the shell cart when the checkout is closed
     c4b = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c4b)
     p4b = c4b.new_page()
-    p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
+    p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); localStorage.setItem('stm_handoff_at', String(Date.now())); }")
     p4b.goto(URL); p4b.wait_for_selector('#grid .card[data-id]')
     p4b.locator('#bottom-nav [data-tab="cart"]').click(); p4b.locator('#checkout').click()
     checkout_cors = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'apikey, authorization, content-type', 'vary': 'Origin'}
