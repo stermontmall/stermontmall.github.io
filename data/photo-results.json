@@ -19268,5 +19268,11 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/35.-K-Othrine-WG-250.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "bugnil-20-ec-625ml-case",
+    "source": "https://cheapthings.co.ke/product/25-x-bugnil-20-ec-propoxur-25ml/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
