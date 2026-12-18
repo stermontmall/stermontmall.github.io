@@ -80,6 +80,7 @@ body.special-payment-mode #shopping-checkout{display:none!important}
 .h .tag{margin-left:auto;letter-spacing:.04em;text-transform:none;font-size:11px;font-weight:800;color:var(--muted);background:#fff;padding:4px 9px;border-radius:99px;border:1px solid var(--line)}
 
 /* items */
+.order-ref-row[hidden]{display:none!important}
 #items{display:grid}
 .item{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:0 0 15px;margin:0 0 15px;border-bottom:1px dashed #d9c8f1}
 .item .info{display:grid;gap:3px;min-width:0}
@@ -296,7 +297,7 @@ textarea{min-height:88px;resize:vertical}
 <div class="layout" id="shopping-checkout">
 <aside class="summary"><section class="card">
 <h2 class="h"><i><svg class="ic"><use href="#i-bag"/></svg></i>Items ordered</h2>
- <div class="row" aria-live="polite"><span>Order number</span><b id="checkout-order-ref" style="font-family:ui-monospace,monospace;letter-spacing:.06em">—</b></div>
+ <div class="row order-ref-row" id="checkout-order-row" aria-live="polite" hidden><span>Order number</span><b id="checkout-order-ref" style="font-family:ui-monospace,monospace;letter-spacing:.06em">—</b></div>
 <div id="items" class="items"><p class="muted">Loading your cart…</p></div>
 <div class="row"><span>Subtotal</span><b id="sub">—</b></div>
 <div class="row"><span id="fee-label">Delivery</span><b id="fee-val">—</b></div>
@@ -631,7 +632,9 @@ $('back').addEventListener('click',()=>{if(window.parent!==window){try{window.pa
 function ref(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const b=new Uint8Array(5);crypto.getRandomValues(b);const stamp=new Date().toISOString().replace(/[-:TZ.]/g,'').slice(2,14);return 'STM-'+stamp+'-'+Array.from(b,x=>a[x%a.length]).join('')}
  const orderFingerprint=JSON.stringify(clean.map(i=>[i.rowId,Number(i.qty),Number(i.price)]));
  function checkoutOrderRef(){try{const saved=JSON.parse(sessionStorage.getItem('stm.checkout.pending')||'null');if(saved&&saved.fingerprint===orderFingerprint&&/^STM-[A-Z0-9-]{10,24}$/.test(saved.ref))return saved.ref;const value={fingerprint:orderFingerprint,ref:ref()};sessionStorage.setItem('stm.checkout.pending',JSON.stringify(value));return value.ref}catch{return ref()}}
- const checkoutRef=checkoutOrderRef();
+ const checkoutRef=clean.length?checkoutOrderRef():'';
+ $('checkout-order-row').hidden=!clean.length;
+ if(!clean.length){$('checkout-order-ref').textContent='';}
  const orderCreateAttemptKey='stm.checkout.order-attempted:'+checkoutRef;
  const stkPushAttemptKey='stm.checkout.stk-attempted:'+checkoutRef;
  $('checkout-order-ref').textContent=checkoutRef;
