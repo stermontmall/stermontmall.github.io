@@ -19255,8 +19255,18 @@
   },
   {
     "name": "k-othrine-wg-250-20g",
-    "source": "https://agriguardagrovet.co.ke/product/k-othrine-wg-250/",
-    "ok": false,
-    "error": "source page returned HTML but no product image was found"
+    "source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/35.-K-Othrine-WG-250.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/k-othrine-wg-250-20g_1QsNMmb_S.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/k-othrine-wg-250-20g_1QsNMmb_S.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 27254,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/35.-K-Othrine-WG-250.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
