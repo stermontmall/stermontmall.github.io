@@ -19706,5 +19706,21 @@
     "source": "https://www.syngenta.co.ke/product/crop-protection/apron-star-42ws",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "apron-star-42ws-v8-20261218-alt2",
+    "source": "https://agriguardagrovet.co.ke/product/apron-star-42-ws/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/apron-star-42ws-v8-20261218-alt2_ehmos6SyZ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/apron-star-42ws-v8-20261218-alt2_ehmos6SyZ.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 26422,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/42.-Apron-Star-42-WS.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
