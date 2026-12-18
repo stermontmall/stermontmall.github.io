@@ -56,7 +56,10 @@ export async function verifyImageKitImages(products=[]){
  if(key){
   const r=await fetch(SUPABASE_URL+'/rest/v1/product_variants?select=id,image_url&limit=5000',{headers:{apikey:key,Authorization:'Bearer '+key,accept:'application/json'},signal:AbortSignal.timeout(30000)});
   if(!r.ok)throw new Error('Could not audit product_variants image URLs: Supabase HTTP '+r.status);
-  for(const v of await r.json())if(nonblank(v?.image_url))urls.add(v.image_url.trim());
+  const variants=await r.json();
+  const missingVariants=variants.filter(v=>!nonblank(v?.image_url));
+  if(missingVariants.length)throw new Error('ImageKit image gate blocked '+missingVariants.length+' product_variants row(s) with no image_url.');
+  for(const v of variants)urls.add(v.image_url.trim());
  }
  const invalid=[...urls].filter(u=>!/^https:\/\/ik\.imagekit\.io\/[^/]+\//i.test(u));
  if(invalid.length)throw new Error('ImageKit image gate blocked '+invalid.length+' non-ImageKit image URL(s). Replace them with clean verified ImageKit uploads before publishing.');
