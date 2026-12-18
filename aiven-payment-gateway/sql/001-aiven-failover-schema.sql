@@ -454,10 +454,22 @@ BEGIN
    WHERE x.id <> NEW.id
      AND x.active IS TRUE
      AND (
+       -- Exact/normalized slug collisions are always duplicates, including
+       -- within a variant group. Different pack labels never share a URL.
        public.slug_norm_key(x.slug) = public.slug_norm_key(NEW.slug)
        OR (
          public.name_norm_key(NEW.name) <> ''
          AND public.name_norm_key(x.name) = public.name_norm_key(NEW.name)
+         -- A single Version 8 product may have several pack-size rows.
+         -- Permit the same normalized product name only when both rows are
+         -- in the same explicit variant group and have different labels.
+         AND NOT (
+           coalesce(NEW.variant_group,'') <> ''
+           AND x.variant_group = NEW.variant_group
+           AND coalesce(NEW.variant_label,'') <> ''
+           AND coalesce(x.variant_label,'') <> ''
+           AND x.variant_label <> NEW.variant_label
+         )
        )
      )
    LIMIT 1;
