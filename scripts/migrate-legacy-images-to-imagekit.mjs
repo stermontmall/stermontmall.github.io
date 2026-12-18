@@ -35,7 +35,7 @@ const DISCOVERY_IMAGE_URLS={
 };
 const DISCOVERY_IMAGE_URLS_BY_ID={
  '0c47552d-bf16-4cb9-976a-9c07bcb1202c':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicid-dimilin-25-wp-1kg_3.jpg',
- '9b9af075-b7b9-4475-9f34-ba645e5f7df9':'https://imaginecare.co.ke/wp-content/uploads/2023/01/Mos-Kill-Spira-Liquid-Refill.jpg?v=1684475021',
+ '9b9af075-b7b9-4475-9f34-ba645e5f7df9':'https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-spira-liquid-35ml_PkYz66tFb.jpg',
  'afc8c541-418c-4a30-b5ac-685231f3621b':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp'
 };
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
