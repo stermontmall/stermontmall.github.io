@@ -19,7 +19,7 @@ console.log('seo-generated-rendering: ' + checked + ' generated product pages pa
 // Pack selector regression: the live Bolt Odourless family must expose verified pack sizes in ascending size order.
 const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', 'utf8');
 assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
-const boltLabels = [...boltPage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]);
+const boltLabels = [...boltPage.matchAll(/class="pack-option-title">([^<]+)</g)].map(m => m[1]);
 assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
 // Prices are live catalogue data and change whenever the owner edits them, so assert the format, not a fixed amount.
 const boltPrices = [...boltPage.matchAll(/class="pack-option-price">([^<]+)</g)].map(m => m[1]);
@@ -30,15 +30,15 @@ assert.match(boltPage, /max-width:359px/);
 // Single-listing multi-pack families must use parent-level SEO copy and describe all selectable sizes.
 const shenkePage = readFileSync('p/shenke-electric-mosquito-mats.html', 'utf8');
 assert.ok(shenkePage.includes('data-pack-selector'), 'Shenke mats must render one shared pack selector');
-assert.deepEqual([...shenkePage.matchAll(/class="pack-option-label">([^<]+)</g)].map(m => m[1]), ['30 mats', '60 mats', '90 mats', '120 mats']);
+assert.deepEqual([...shenkePage.matchAll(/class="pack-option-title">([^<]+)</g)].map(m => m[1]), ['30 mats', '60 mats', '90 mats', '120 mats']);
 assert.match(shenkePage, /Available pack sizes: 30 mats, 60 mats, 90 mats, 120 mats\./);
 const shenkeVisibleCopy = shenkePage.replace(/<script[\s\S]*?<\/script>/gi, '');
 assert.doesNotMatch(shenkeVisibleCopy, /Pack contains 30 mats\.|30 mats only; no heater is included\./);
 const shenkeTitle = shenkePage.match(/<title>([^<]+)<\/title>/i)?.[1] || '';
 assert.doesNotMatch(shenkeTitle, /30 Pieces|60 Pieces|90 Pieces|120 Pieces/i, 'shared Shenke page title must not describe only one pack size');
 assert.match(boltPage, /min-width:768px/);
-assert.match(boltPage, /pack-selected-badge/);
-console.log('seo-generated-rendering: verified Bolt pack labels, price cards and responsive selector.');
+assert.match(boltPage, /class="pack-option-title"/);\nassert.match(boltPage, /\.pack-option>\*/);\nassert.doesNotMatch(boltPage, /pack-selected-badge/, 'selected state must not inject a floating badge into the pack card');
+console.log('seo-generated-rendering: verified Bolt pack labels, price cards and isolated responsive selector.');
 
 
 // DIY-versus-professional cross-sell must exist for every requested pest category.
