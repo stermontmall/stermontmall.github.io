@@ -16,7 +16,7 @@ import { prioritise } from './seo-index-order.mjs';
 import { buildSitemapRows, buildInspectionRows, buildAuditRow, writeSupabaseRows } from './seo-index-supabase.mjs';
 
 const SITE = 'https://stermontarcade.co.ke';
-const supabaseBase = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\\/$/, '');
+const supabaseBase = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabaseHeaders = supabaseServiceKey ? { apikey: supabaseServiceKey, authorization: 'Bearer ' + supabaseServiceKey, accept: 'application/json' } : null;
 const supabaseGet = async path => {
