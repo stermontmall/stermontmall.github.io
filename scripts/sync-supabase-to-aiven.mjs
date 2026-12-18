@@ -1,3 +1,4 @@
+// Version 8 Aiven mirror requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase remains source of truth.
 // Version 8 sync run requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc; preserve Supabase as source and Aiven stermont_replica as fallback.
 import pg from "pg";
 
