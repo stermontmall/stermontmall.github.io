@@ -1,5 +1,5 @@
 // Migrate legacy catalogue photos to verified ImageKit URLs from the GitHub runner.
-// Fail closed: only existing, reachable raster image sources not rejected by photo-source-policy are uploaded.
+// Fail closed: only existing, reachable raster image sources not rejected by photo-source-policy are uploaded.\n// Workflow trigger commit: run the guarded migration after both workflow and script exist.
 // Missing/dead/blocked sources are reported for product-specific sourcing; never substitute guessed images.
 import { appendFileSync } from 'node:fs';
 import sharp from 'sharp';
