@@ -4,6 +4,11 @@ on:
   workflow_run:
     workflows: ["Build product pages"]
     types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/seo-split-sitemaps.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
