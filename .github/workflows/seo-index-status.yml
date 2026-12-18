@@ -65,6 +65,8 @@ jobs:
           node-version: 20
       - name: Test Google inspection prioritisation
         run: node seo-index-order.test.mjs
+      - name: Test Supabase indexing persistence
+        run: node seo-index-supabase.test.mjs
       - name: Install Neon driver
         run: npm install --no-save @neondatabase/serverless
       - name: Check every page with Google
