@@ -1,3 +1,4 @@
+// V8 snapshot refresh includes pack-specific Tajiri 720 WP SEO metadata (2026-12-18).
 // Version 8 catalogue snapshot refresh requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 snapshot refresh requested 2026-12-18 after duplicate redirects and variant-group normalization; Supabase primary, Aiven mirror, Neon recovery-only.
 // Version 8 snapshot refresh requested 2026-12-18 after publishing Buffalo 100 OD, Saf T Side 800 EC, Betacyde 25 EC 50 ml, and NeemAzal 1.2EC 5 L; Supabase primary, Aiven fallback, Neon recovery-only.
