@@ -1,3 +1,4 @@
+// V8 snapshot refresh after consolidating duplicate Bolt Original 400ml pack URL (2026-12-18).
 // V8 snapshot refresh includes pack-specific Tajiri 720 WP SEO metadata (2026-12-18).
 // Version 8 catalogue snapshot refresh requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 snapshot refresh requested 2026-12-18 after duplicate redirects and variant-group normalization; Supabase primary, Aiven mirror, Neon recovery-only.
