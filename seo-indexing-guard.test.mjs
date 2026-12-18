@@ -1,6 +1,7 @@
 // Protect the existing Google indexing contract without changing any live URLs or directives.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { buildSitemapRows, buildInspectionRows, buildAuditRow, writeSupabaseRows } from './seo-index-supabase.mjs';
 import './old-url-redirects.test.mjs'; // old product addresses must keep working after each rebuild
 import './seo-document-order.test.mjs'; // product pages must start with a valid HTML5 doctype
 import './category-hubs.test.mjs'; // duplicate category children must not compete with their parent hub
@@ -8,6 +9,8 @@ import './category-hubs.test.mjs'; // duplicate category children must not compe
 const generator = readFileSync('generate-products.mjs', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
+const dailySeoWorkflow = readFileSync('.github/workflows/seo-daily.yml', 'utf8');
+const extras = readFileSync('neon-extras.mjs', 'utf8');
 const splitWorkflow = readFileSync('.github/workflows/seo-split-sitemaps.yml', 'utf8');
 const splitGenerator = readFileSync('seo-split-sitemaps.mjs', 'utf8');
 
@@ -79,13 +82,53 @@ assert.ok(variantSelection.includes('v?.id === product.id') && variantSelection.
 assert.ok(variantSelection.includes('v?.is_default === true') && variantSelection.includes('sort(comparePackVariants)'), 'family fallback selection must remain explicit and deterministic');
 assert.ok(generator.includes('await verifyImageKitImages(rows)'), 'product generation must enforce ImageKit host and HTTP status checks before writing pages');
 const indexStatus = readFileSync('seo-index-status.mjs', 'utf8');
-assert.ok(indexStatus.includes('Neon quota/connection failure detected; trying Supabase indexing queue'), 'Google indexing queue must fail over to Supabase on Neon quota or connection failures');
-assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase fallback must read saved inspection history');
-assert.ok(indexStatus.includes('google_product_sitemap_urls?select=url,lastmod'), 'Supabase fallback must read the synced product sitemap priority queue');
+assert.ok(indexStatus.includes('Supabase is the primary inspection-history store'), 'Google indexing queue must use Supabase as the primary source');
+assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase indexing queue must read saved inspection history');
+assert.ok(indexStatus.includes("table: 'google_product_sitemap_urls'"), 'Supabase must refresh the product sitemap priority snapshot');
+assert.ok(indexStatus.includes("table: 'google_index_inspections'"), 'Supabase must persist inspected URL results');
+assert.ok(indexStatus.includes("table: 'seo_audits'"), 'Supabase must persist Google indexing audit reports');
+
+const sampleSitemapRows = buildSitemapRows([
+  { url: 'https://stermontarcade.co.ke/p/sample-product.html', lastmod: '2026-12-18' },
+  { url: 'https://stermontarcade.co.ke/c/sample-category.html', lastmod: '2026-12-18' }
+], '2026-12-18T06:00:00.000Z');
+assert.equal(sampleSitemapRows.length, 1, 'only product URLs belong in the Google product sitemap snapshot');
+assert.equal(sampleSitemapRows[0].slug, 'sample-product', 'Supabase sitemap rows must store canonical product slugs');
+
+const sampleInspectionRows = buildInspectionRows([
+  { url: 'https://stermontarcade.co.ke/p/sample-product.html', verdict: 'PASS', state: 'Submitted and indexed', crawled: '2026-12-17' },
+  { url: 'https://stermontarcade.co.ke/p/rate-limited.html', error: '429', rateLimited: true }
+], '2026-12-18T06:00:00.000Z');
+assert.equal(sampleInspectionRows.length, 1, 'rate-limited inspections must not overwrite a previous successful inspection');
+assert.equal(sampleInspectionRows[0].last_crawl, '2026-12-17T00:00:00.000Z');
+
+const sampleAudit = buildAuditRow({ inspectedAt: '2026-12-18T06:00:00.000Z', issueCount: 2, reportMarkdown: '# Index report', metrics: { checked: 75 } });
+assert.equal(sampleAudit.source, 'google_url_inspection');
+assert.equal(sampleAudit.issue_count, 2);
+
+const supabaseWriteCalls = [];
+await writeSupabaseRows({
+  baseUrl: 'https://example.supabase.co/',
+  serviceKey: 'test-key',
+  table: 'google_index_inspections',
+  rows: Array.from({ length: 205 }, (_, i) => ({ url: 'https://example.test/' + i })),
+  conflictColumn: 'url',
+  fetchImpl: async (url, init) => {
+    supabaseWriteCalls.push({ url, init });
+    return { ok: true, status: 201, text: async () => '' };
+  }
+});
+assert.equal(supabaseWriteCalls.length, 3, 'Supabase indexing writes must be split into bounded batches');
+assert.equal(JSON.parse(supabaseWriteCalls[0].init.body).length, 100);
+assert.equal(JSON.parse(supabaseWriteCalls[2].init.body).length, 5);
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
-// Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
+// Both production and daily SEO builds must preload the historical URL map from the active Supabase catalogue.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
-assert.ok(generator.includes('product_slug_redirects?select=old_slug,product_id'));
+assert.ok(generator.includes('process.env.SLUG_REDIRECTS_JSON'), 'the generator must consume the preloaded historical URL map');
+assert.ok(extras.includes('product_slug_redirects?select=old_slug,product_id'), 'the shared extras step must fetch historical slugs from Supabase');
+assert.ok(extras.includes('SUPABASE_SERVICE_ROLE_KEY'), 'the shared extras step must authenticate to Supabase');
+assert.ok(workflow.includes('node neon-extras.mjs "$RUNNER_TEMP"'), 'production product-page builds must preload Supabase history');
+assert.ok(dailySeoWorkflow.includes('node neon-extras.mjs "$RUNNER_TEMP"'), 'daily SEO builds must preload Supabase history');
 assert.ok(!generator.includes('SB}/rest/v1/product_slug_redirects'));
 assert.ok(generator.includes('Old product addresses forward to the current page'), 'old addresses must forward to the current page');
 assert.ok(generator.includes('<title>Redirecting'), 'old addresses must be redirect stubs, never duplicate pages');
