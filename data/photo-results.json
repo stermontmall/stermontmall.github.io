@@ -19592,5 +19592,53 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/1.-Acetak-Top-700-WG.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "buffalo-100-od-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/buffalo-100-od/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/buffalo-100-od-v8-20261218_UZGjKdhaq.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/buffalo-100-od-v8-20261218_UZGjKdhaq.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 16520,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/77.-Buffalo-100-OD.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "saf-t-side-800-ec-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/saf-t-side-800-ec/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/saf-t-side-800-ec-v8-20261218_El8PpStrn.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/saf-t-side-800-ec-v8-20261218_El8PpStrn.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 16093,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/70.-Saf-T-Side-800EC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "lotus-75-sp-v8-20261218",
+    "source": "https://agriguardagrovet.co.ke/product/lotus-75-sp/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/lotus-75-sp-v8-20261218_t_WmdhIkv.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/lotus-75-sp-v8-20261218_t_WmdhIkv.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 36408,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/65.-Lotus-75-SP.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
