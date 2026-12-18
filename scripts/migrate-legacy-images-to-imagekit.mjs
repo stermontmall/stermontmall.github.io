@@ -11,7 +11,13 @@ const IK_KEY=process.env.IMAGEKIT_PRIVATE_KEY||'';
 const IK_ENDPOINT='https://ik.imagekit.io/w6hxfnwmw';
 const IK_UPLOAD='https://upload.imagekit.io/api/v1/files/upload';
 const PAGE=200, MIN=200, MAX_BYTES=15*1024*1024;
-const UA='Mozilla/5.0 (compatible; StermontImageMigration/1.0)';
+const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const ACCEPT='image/webp,image/apng,image/*,*/*;q=0.8';
+const DISCOVERY_PAGES={
+ 'delete-ec-deltamethrin-stock-spray-100ml':'https://cheapthings.co.ke/product/delete-ec-100ml/',
+ 'dimilin-25wp-insecticide-1kg':'https://kilimokona.co.ke/shop/crop-production/insecticides/dimilin-25wp/',
+ 'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl'
+};
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
 const stats={products_scanned:0,variants_scanned:0,migrated:0,inherited:0,already_valid:0,exceptions:[]};
 if(!DB_KEY||!IK_KEY)throw new Error('Required secrets SUPABASE_SERVICE_ROLE_KEY and IMAGEKIT_PRIVATE_KEY must be configured.');
@@ -33,12 +39,13 @@ async function rows(table,select){
 function safeName(s){return String(s||'product').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'product';}
 async function uploadSource(url,name){
  if(!/^https:\/\//i.test(url)||isBlockedPhotoSource(url))throw new Error('source is blocked or not HTTPS');
- const r=await request(url,{headers:{'User-Agent':UA,Accept:'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.9'},redirect:'follow'});
+ const origin=new URL(url).origin;
+ const r=await request(url,{headers:{'User-Agent':UA,Accept:ACCEPT,Referer:origin+'/', 'Accept-Language':'en-KE,en;q=0.9', 'Sec-Fetch-Dest':'image','Sec-Fetch-Mode':'no-cors','Sec-Fetch-Site':'cross-site'},redirect:'follow'});
  if(isBlockedPhotoSource(r.url))throw new Error('redirected to blocked retailer domain');
  const type=(r.headers.get('content-type')||'').split(';')[0].toLowerCase();
  if(!type.startsWith('image/'))throw new Error('source response is not image/*');
  const bytes=Buffer.from(await r.arrayBuffer());if(!bytes.length||bytes.length>MAX_BYTES)throw new Error('image bytes empty or exceed 15 MB');
- const meta=await sharp(bytes,{failOn:'error',limitInputPixels:40000000}).metadata();
+ const meta=await sharp(bytes,{failOn:'none',limitInputPixels:40000000}).metadata();
  if(!['jpeg','png','webp','avif','heif','tiff'].includes(meta.format)||meta.width<MIN||meta.height<MIN)throw new Error('invalid/unsupported image or dimensions below 200x200');
  const jpeg=await sharp(bytes).rotate().flatten({background:'#fff'}).jpeg({quality:88,mozjpeg:true}).toBuffer();
  const filename=name+'.jpg',form=new FormData();
@@ -49,6 +56,27 @@ async function uploadSource(url,name){
  const verify=await request(out,{headers:{'User-Agent':UA,Accept:'image/jpeg'},redirect:'follow'});
  const vt=(verify.headers.get('content-type')||'').split(';')[0].toLowerCase();if(vt!=='image/jpeg')throw new Error('uploaded URL did not verify as image/jpeg');
  return out;
+}
+async function discoverImageFromProductPage(p){
+ const page=DISCOVERY_PAGES[String(p.slug||'').toLowerCase()];
+ if(!page)return null;
+ const pageOrigin=new URL(page).origin;
+ const response=await request(page,{headers:{'User-Agent':UA,Accept:'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8','Accept-Language':'en-KE,en;q=0.9',Referer:pageOrigin+'/'},redirect:'follow'});
+ const html=await response.text();
+ const plain=html.replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\\s+/g,' ').toLowerCase();
+ const name=String(p.name||'').toLowerCase().replace(/\\b(?:insecticide|herbicide|spray|livestock|stock)\\b/g,' ').replace(/\\s+/g,' ').trim();
+ const pack=String(p.name||'').match(/\\b(\\d+(?:\\.\\d+)?\\s*(?:ml|l|kg|g))\\b/i)?.[1]?.toLowerCase().replace(/\\s+/g,'');
+ if(!plain.includes(name.split(' ').slice(0,2).join(' ')))throw new Error('product discovery page does not identify the exact product');
+ if(pack&&!plain.replace(/\\s+/g,'').includes(pack))throw new Error('product discovery page does not confirm exact pack size '+pack);
+ const candidates=[];
+ for(const match of html.matchAll(/(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/gi))candidates.push(match[1]);
+ for(const match of html.matchAll(/<img\\b[^>]*(?:src|data-src)=["']([^"']+)["'][^>]*>/gi))candidates.push(match[1]);
+ for(const raw of candidates){
+  let candidate;try{candidate=new URL(raw,page).href;}catch{continue;}
+  if(!/^https:\\/\\//i.test(candidate)||isBlockedPhotoSource(candidate)||/logo|icon|banner|payment|avatar|placeholder/i.test(candidate))continue;
+  try{return await uploadSource(candidate,safeName(p.slug||p.name));}catch{}
+ }
+ throw new Error('no clean, valid product image found on the exact-product source page');
 }
 async function patch(table,id,payload){
  await request(SUPABASE_URL+'/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({...payload,updated_at:new Date().toISOString()})});
@@ -62,7 +90,11 @@ async function migrateProduct(p){
  for(let i=0;i<images.length;i++){const u=images[i].trim();
   if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){try{await request(u,{method:'HEAD',headers:{'User-Agent':UA}});next.push(u);stats.already_valid++;continue;}catch{}}
   try{const fresh=await uploadSource(u,safeName(p.slug||p.name)+(i?'-'+(i+1):''));next.push(fresh);changed=true;stats.migrated++;}
-  catch(e){next.push(u);stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:String(e.message||e)});}
+  catch(e){
+   try{const discovered=await discoverImageFromProductPage(p);if(discovered){next.push(discovered);changed=true;stats.migrated++;continue;}}
+   catch(discoveryError){stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:String(discoveryError.message||discoveryError)});next.push(u);continue;}
+   next.push(u);stats.exceptions.push({table:'products',id:p.id,name:p.name,source:u,reason:String(e.message||e)});
+  }
  }
  if(changed)await patch('products',p.id,{images:next});
  return {images:next,changed};
