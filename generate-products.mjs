@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild requested 2026-12-18 after publishing the 10-product pest-control batch (21 priced pack rows) from Supabase; source generator logic unchanged.
 // V8 catalogue rebuild requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc (PEST-TUTA-LURE-PHEROMONE-1PC) from Supabase.
 // V8 catalogue rebuild requested 2026-12-18 after verified Supabase product publication (no runtime logic change).
 // V8 live catalogue refresh requested 2026-12-18: regenerate product pages and sitemap from the current active Supabase catalogue after product research; no product records or generated files are edited by this trigger.
