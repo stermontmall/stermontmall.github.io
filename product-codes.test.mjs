@@ -3,6 +3,7 @@ import fs from 'node:fs';
 
 const generator = fs.readFileSync('generate-products.mjs', 'utf8');
 const admin = fs.readFileSync('neon-admin.html', 'utf8');
+const css = fs.readFileSync('pages.css', 'utf8');
 
 assert.match(generator, /id,product_code,created_at/,
   'The public product query must fetch product_code for every generated page');
@@ -20,6 +21,9 @@ assert.match(generator, /text-decoration:none!important/,
   'Variant option labels must explicitly suppress strikethrough in every state');
 assert.match(generator, /Code: \$\{esc\(v\.product_code \|\| p\.product_code \|\| ''\)\}/,
   'Each pack-size option must use a human-readable SKU and never a UUID');
+assert.ok(generator.includes('.pack-option[aria-checked="true"]') && generator.includes('.pack-option[data-selected="true"]'), 'Inline product CSS must cover all selected pack states');
+assert.ok(css.includes('.pack-option[aria-checked="true"]') && css.includes('.pack-option[data-selected="true"]'), 'Shared CSS must cover all selected pack states');
+assert.ok(css.includes('.compare-at-price') && css.includes('line-through !important'), 'Only explicit compare-at prices may use line-through');
 assert.ok(generator.includes('Product code:</b>'),
   'Product pages must visibly display the permanent product code');
 
