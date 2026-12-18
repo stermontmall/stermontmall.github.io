@@ -90,8 +90,9 @@ jobs:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GSC_PROPERTY: ${{ secrets.GSC_PROPERTY }}
         run: node seo-google-sitemaps.mjs
-      - name: Store Google sitemap submission results in Neon
+      - name: Store Google sitemap submission results in Neon (optional legacy reporting)
         if: always() && steps.gate.outputs.go == 'true' && hashFiles('google-sitemap-results.json') != ''
+        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
