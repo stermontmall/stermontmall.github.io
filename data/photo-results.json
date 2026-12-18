@@ -19528,5 +19528,11 @@
     "source": "https://kilimokona.co.ke/shop/crop-production/insecticides/dizon-60ec-1l/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "kohinor-200sl-1l-v8-20261218",
+    "source": "https://www.adama.com/east-africa/en/our-products/insecticides/kenya/kohinor",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
