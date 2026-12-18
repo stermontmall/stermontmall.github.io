@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { auditProducts, checkCatalogueVolume } from './seo-catalog-guard.mjs';
-const good={id:'sample',slug:'sample-product',name:'Sample Product',price:1250,stock:5,category_id:'category-1',description:'Verified product description',images:['https://images.example/sample.jpg'],meta_description:'A complete product description.'};
+const good={id:'sample',slug:'sample-product',name:'Sample Product',price:1250,stock:5,category_id:'category-1',description:'Verified product description',images:['https://ik.imagekit.io/w6hxfnwmw/sample.jpg'],meta_description:'A complete product description.'};
 const baseline=auditProducts([{...good}]);
 assert.equal(baseline.count,1);assert.deepEqual(baseline.errors,[]);
 assert.ok(baseline.warnings.some(x=>x.includes('generated H1 fallback')));
@@ -16,8 +16,9 @@ const duplicates=auditProducts([{...good,id:'one',slug:'shared'},{...good,id:'tw
 assert.ok(duplicates.errors.some(x=>x.includes('duplicate product id')));
 assert.ok(duplicates.errors.some(x=>x.includes('duplicate product slug')));
 const incomplete=auditProducts([{...good,images:[],description:'',alt_text:''}]);
-assert.equal(incomplete.errors.length,0);
-assert.ok(incomplete.warnings.some(x=>x.includes('no usable product image')));
+assert.ok(incomplete.errors.some(x=>x.includes('missing product image')));
+const nonImageKit=auditProducts([{...good,images:['https://example.com/competitor-watermarked.jpg']}]);
+assert.ok(nonImageKit.errors.some(x=>x.includes('not hosted on the verified ImageKit CDN')));
 assert.ok(incomplete.warnings.some(x=>x.includes('missing product description')));
 assert.ok(incomplete.warnings.some(x=>x.includes('image alt text absent')));
 assert.deepEqual(checkCatalogueVolume({inStock:676,baseline:637}),{ok:true,inStock:676,baseline:637});

@@ -74,7 +74,12 @@ assert.match(workflow, /node seo-indexing-guard\.test\.mjs/);
 assert.ok(generator.includes('const pageProducts = products;'), 'only real products and pack sizes get full pages');
 assert.ok(!generator.includes('legacyPageProducts'), 'old addresses must not be duplicate full pages');
 assert.ok(generator.includes('const packLabelOf = p =>'), 'missing variant labels should be recovered only from explicit pack quantities in product names');
-assert.ok(generator.includes('p.variants?.find(v => v.id === p.id)'));
+assert.ok(generator.includes('const titleVariant = p.variants?.find(v => v.is_default === true || v.attributes?.is_default === true)'), 'default variant selection must be explicit and deterministic');
+assert.ok(generator.includes('await verifyImageKitImages(rows)'), 'product generation must enforce ImageKit host and HTTP status checks before writing pages');
+const indexStatus = readFileSync('seo-index-status.mjs', 'utf8');
+assert.ok(indexStatus.includes('Neon quota/connection failure detected; trying Supabase indexing queue'), 'Google indexing queue must fail over to Supabase on Neon quota or connection failures');
+assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase fallback must read saved inspection history');
+assert.ok(indexStatus.includes('google_product_sitemap_urls?select=url,lastmod'), 'Supabase fallback must read the synced product sitemap priority queue');
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
 // Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));

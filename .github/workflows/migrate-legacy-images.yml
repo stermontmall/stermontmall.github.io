@@ -1,0 +1,37 @@
+name: Migrate legacy catalogue photos to ImageKit
+
+on:
+  push:
+    branches: [fix/v8-sitewide-product-integrity-20261218]
+    paths:
+      - 'scripts/migrate-legacy-images-to-imagekit.mjs'
+      - 'scripts/photo-source-policy.mjs'
+      - '.github/workflows/migrate-legacy-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stermont-legacy-imagekit-migration
+  cancel-in-progress: true
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install image validation library
+        run: npm install --no-save --package-lock=false sharp@0.34.3
+      - name: Migrate reachable, policy-approved legacy images and inherit verified parent images
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
+        run: node scripts/migrate-legacy-images-to-imagekit.mjs

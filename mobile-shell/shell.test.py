@@ -348,8 +348,12 @@ with sync_playwright() as p:
     pg.locator('#qb-buy').click()
     pg.wait_for_function("document.querySelector('#cart-list').textContent.includes('250 ml')", timeout=5000)
     pg.locator('#checkout').click()
-    pg.wait_for_function("localStorage.getItem('stm_handoff') !== null", timeout=5000)
-    handoff = pg.evaluate("JSON.parse(localStorage.getItem('stm_handoff'))")
+    # checkout.html intentionally consumes the one-time localStorage handoff and
+    # snapshots it in this iframe's sessionStorage. Read the consumed snapshot there.
+    checkout_body = pg.frame_locator('#checkout-frame').locator('body')
+    checkout_body.wait_for(state='visible', timeout=10000)
+    handoff_raw = checkout_body.evaluate("() => sessionStorage.getItem('stm.checkout.handoff')")
+    handoff = json.loads(handoff_raw) if handoff_raw else []
     garden_line = next((item for item in handoff if item['rowId'] == 'garden-set-250ml'), None)
     check('M-Pesa checkout handoff preserves selected pack row, price, size and quantity alongside existing cart items', garden_line is not None and garden_line['price'] == 1550 and garden_line['size'] == '250 ml' and garden_line['qty'] == 2, handoff)
     pg.go_back(); pg.wait_for_timeout(350)
@@ -610,7 +614,8 @@ with sync_playwright() as p:
     cart_txt = co.locator('main').inner_text()
     check('the shop cart opens by itself with the shell items and prices', 'Hot Plate' in cart_txt and 'Air Fryer' in cart_txt and '2,500' in cart_txt and '6,500' in cart_txt, cart_txt[:200])
     check('quantities carried over (1 hot plate + 2 air fryers, KSh 15,500)', '15,500' in cart_txt, cart_txt[:300])
-    check('handoff remains available until the order is accepted', p4.evaluate("localStorage.getItem('stm_handoff')") is not None and 'checkout=1' not in p4.url)
+    handoff_snapshot = co.locator('body').evaluate("() => ({items: JSON.parse(sessionStorage.getItem('stm.checkout.handoff') || '[]'), at: Number(sessionStorage.getItem('stm.checkout.handoff_at') || 0)})")
+    check('handoff remains available in the checkout session until the order is accepted', len(handoff_snapshot['items']) == 2 and handoff_snapshot['at'] > 0 and 'checkout=1' not in p4.url, handoff_snapshot)
     check('the shell cart is kept until the order is finished (a cancelled checkout loses nothing)', len(json.loads(p4.evaluate("localStorage.getItem('shell.cart')") or '[]')) == 2)
     check('checkout iframe shows the standalone checkout form over the shell', co.locator('h1').inner_text() == 'Complete your order' and p4.locator('#bottom-nav').count() == 1)
     p4.go_back(); p4.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
@@ -628,7 +633,7 @@ with sync_playwright() as p:
     # a finished order (empty shop cart) clears the shell cart when the checkout is closed
     c4b = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c4b)
     p4b = c4b.new_page()
-    p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
+    p4b.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('shell.cart', JSON.stringify([{key:'home-2|Standard',id:'home-2',rowId:'home-2',name:'Kettle 1.8L',size:'Standard',qty:1,price:1800}])); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); localStorage.setItem('stm_handoff_at', String(Date.now())); }")
     p4b.goto(URL); p4b.wait_for_selector('#grid .card[data-id]')
     p4b.locator('#bottom-nav [data-tab="cart"]').click(); p4b.locator('#checkout').click()
     checkout_cors = {'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'apikey, authorization, content-type', 'vary': 'Origin'}
@@ -648,14 +653,16 @@ with sync_playwright() as p:
     co4b.locator('.seg label', has_text='Pickup').click()
     co4b.locator('#submit').click(); co4b.locator('#success:not(.hidden)').wait_for(timeout=12000)
     check('successful checkout clears the handoff only after order creation', p4b.evaluate("localStorage.getItem('stm_handoff')") is None)
-    co4b.locator('#done').click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
+    done_button = co4b.locator('#done')
+    done_button.evaluate("el => el.scrollIntoView({block:'center', inline:'nearest'})")
+    done_button.click(); p4b.wait_for_selector('#checkout-frame', state='detached', timeout=8000)
     check('finished order: the shell cart is cleared', json.loads(p4b.evaluate("localStorage.getItem('shell.cart')") or '[]') == [])
     c4b.close()
 
     # a price that changed since the customer saw it is never charged: the line is skipped and the customer is told
     c5 = b.new_context(viewport={'width': 390, 'height': 780}, is_mobile=True, has_touch=True); mock_network(c5)
     p5 = c5.new_page()
-    p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); }")
+    p5.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('stm_handoff', JSON.stringify([{rowId:'home-0',qty:1,price:1999,name:'Hot Plate',size:'Standard'},{rowId:'home-2',qty:1,price:1800,name:'Kettle 1.8L',size:'Standard'}])); localStorage.setItem('stm_handoff_at', String(Date.now())); }")
     p5.route('**/mpesa-till.stermontarcade.workers.dev/order', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else rt.fulfill(status=409, content_type='application/json', body=json.dumps({'ok': False, 'reason': 'The price for Hot Plate has changed. Please refresh the shop and try again.'}), headers=checkout_cors))
     stk_attempts = []
     p5.route('**/mpesa-till.stermontarcade.workers.dev/stk-push', lambda rt: rt.fulfill(status=204, headers=checkout_cors) if rt.request.method == 'OPTIONS' else (stk_attempts.append(rt.request.post_data_json), rt.fulfill(status=200, content_type='application/json', body='{"ok":true,"checkoutRequestId":"unexpected"}', headers=checkout_cors)))

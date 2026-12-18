@@ -70,7 +70,35 @@ if (process.env.NEON_DATABASE_URL) {
       console.error('Could not read Neon product sitemap priority snapshot; using sitemap XML lastmod:', e.message);
     }
     urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX, sitemapLastmod);
-  } catch (e) { console.error('Could not read saved checks, using the rotating batch:', e.message); }
+  } catch (e) {
+    const message = String(e?.message || e);
+    const quotaOrConnection = /\b(402|429)\b|quota|too many connections|connection (?:refused|reset|timeout)|timed? ?out|econn|socket|fetch failed/i.test(message);
+    if (!quotaOrConnection) {
+      console.error('Could not read Neon indexing queue; using the rotating batch:', message);
+    } else {
+      console.warn('Neon quota/connection failure detected; trying Supabase indexing queue:', message);
+      try {
+        const base = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
+        const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured');
+        const headers = { apikey: serviceKey, authorization: 'Bearer ' + serviceKey, accept: 'application/json' };
+        const get = async path => {
+          const response = await fetch(base + '/rest/v1/' + path, { headers, signal: AbortSignal.timeout(20000) });
+          if (!response.ok) throw new Error('Supabase HTTP ' + response.status + ': ' + (await response.text()).slice(0, 220));
+          return response.json();
+        };
+        const [saved, priority] = await Promise.all([
+          get('google_index_inspections?select=url,inspected_at&order=inspected_at.desc&limit=10000'),
+          get('google_product_sitemap_urls?select=url,lastmod&limit=10000')
+        ]);
+        for (const item of priority) if (item.lastmod && sitemapLastmod.has(item.url)) sitemapLastmod.set(item.url, item.lastmod);
+        urls = prioritise(allUrls, new Map(saved.map(item => [item.url, item.inspected_at])), MAX, sitemapLastmod);
+        console.log('Supabase indexing queue fallback selected ' + urls.length + ' URLs.');
+      } catch (fallbackError) {
+        console.error('Supabase indexing queue fallback failed; using the rotating sitemap batch:', fallbackError.message);
+      }
+    }
+  }
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

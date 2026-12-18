@@ -16,7 +16,8 @@ export function auditProducts(products=[]) {
   const price=Number(p?.price); if(!Number.isFinite(price)||price<=0)errors.push(id+': in-stock product must have a positive numeric price');
   if(!(nonblank(p?.category_id)||nonblank(p?.categories?.slug)||nonblank(p?.categories?.name)))errors.push(id+': in-stock product has no category');
   const images=Array.isArray(p?.images)?p.images.filter(nonblank):[];
-  if(!images.length)warnings.push(id+': no usable product image; generated page will use its fallback image treatment');
+  if(!images.length)errors.push(id+': missing product image; an in-stock product cannot be published without a verified ImageKit image');
+  for(const image of images)if(!/^https:\/\/ik\.imagekit\.io\/[^/]+\//i.test(image))errors.push(id+': product image is not hosted on the verified ImageKit CDN: '+image.slice(0,160));
   if(!nonblank(p?.description))warnings.push(id+': missing product description; review before requesting Google indexing');
   const slug=nonblank(p?.slug)?p.slug.trim().toLowerCase():'';
   if(!slug)warnings.push(id+': no custom slug; generator will use the stable product id');
@@ -49,5 +50,31 @@ async function fetchActiveProducts(){
  return products;
 }
 export function checkCatalogueVolume({inStock=0,baseline=0}={}){const current=Number(inStock)||0,prior=Number(baseline)||0;return {ok:prior<=5||current>=Math.ceil(prior/2),inStock:current,baseline:prior};}
-export async function runCatalogueAudit(products){const rows=products||await fetchActiveProducts(),r=auditProducts(rows);const sitemap=existsSync('sitemap-products.xml')?readFileSync('sitemap-products.xml','utf8'):'';const baseline=[...sitemap.matchAll(/<loc>[^<]*\/p\/[^<]+<\/loc>/g)].length;const volume=checkCatalogueVolume({inStock:r.count,baseline});if(!volume.ok)r.errors.push('in-stock catalogue collapsed to '+volume.inStock+' products from '+volume.baseline+' product URLs in the previous sitemap; refusing to rebuild and delete existing pages');console.log('Product indexing readiness: '+r.count+' in-stock products audited from Supabase; '+r.errors.length+' blockers; '+r.warnings.length+' warnings; prior sitemap baseline '+baseline+'.');for(const x of r.warnings)console.warn('[index-readiness] '+x);for(const x of r.errors)console.error('[index-readiness] BLOCKER: '+x);if(r.errors.length)throw new Error('Product indexing readiness failed with '+r.errors.length+' blocker(s).');return r;}
+export async function verifyImageKitImages(products=[]){
+ const key=process.env.SUPABASE_SERVICE_ROLE_KEY, urls=new Set();
+ for(const p of products)for(const u of Array.isArray(p?.images)?p.images:[])if(nonblank(u))urls.add(u.trim());
+ if(key){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/product_variants?select=id,image_url&limit=5000',{headers:{apikey:key,Authorization:'Bearer '+key,accept:'application/json'},signal:AbortSignal.timeout(30000)});
+  if(!r.ok)throw new Error('Could not audit product_variants image URLs: Supabase HTTP '+r.status);
+  const variants=await r.json();
+  const missingVariants=variants.filter(v=>!nonblank(v?.image_url));
+  if(missingVariants.length)throw new Error('ImageKit image gate blocked '+missingVariants.length+' product_variants row(s) with no image_url.');
+  for(const v of variants)urls.add(v.image_url.trim());
+ }
+ const invalid=[...urls].filter(u=>!/^https:\/\/ik\.imagekit\.io\/[^/]+\//i.test(u));
+ if(invalid.length)throw new Error('ImageKit image gate blocked '+invalid.length+' non-ImageKit image URL(s). Replace them with clean verified ImageKit uploads before publishing.');
+ const queue=[...urls],failures=[];let cursor=0;
+ const workers=Array.from({length:20},async()=>{
+  while(cursor<queue.length){const url=queue[cursor++];try{
+   const response=await fetch(url,{method:'HEAD',redirect:'follow',signal:AbortSignal.timeout(12000)});
+   if(!response.ok)failures.push(url+' returned HTTP '+response.status);
+  }catch(e){failures.push(url+' failed verification: '+String(e?.message||e).slice(0,140));}}
+ });
+ await Promise.all(workers);
+ if(failures.length)throw new Error('ImageKit HTTP verification blocked publishing for '+failures.length+' image(s): '+failures.slice(0,8).join('; '));
+ console.log('ImageKit gate: '+urls.size+' unique product/variant image URLs returned HTTP 2xx.');
+ return {checked:urls.size,failed:0};
+}
+export async function runCatalogueAudit(products){const rows=products||await fetchActiveProducts(),r=auditProducts(rows);if(!r.errors.length)await verifyImageKitImages(rows);
+ const sitemap=existsSync('sitemap-products.xml')?readFileSync('sitemap-products.xml','utf8'):'';const baseline=[...sitemap.matchAll(/<loc>[^<]*\/p\/[^<]+<\/loc>/g)].length;const volume=checkCatalogueVolume({inStock:r.count,baseline});if(!volume.ok)r.errors.push('in-stock catalogue collapsed to '+volume.inStock+' products from '+volume.baseline+' product URLs in the previous sitemap; refusing to rebuild and delete existing pages');console.log('Product indexing readiness: '+r.count+' in-stock products audited from Supabase; '+r.errors.length+' blockers; '+r.warnings.length+' warnings; prior sitemap baseline '+baseline+'.');for(const x of r.warnings)console.warn('[index-readiness] '+x);for(const x of r.errors)console.error('[index-readiness] BLOCKER: '+x);if(r.errors.length)throw new Error('Product indexing readiness failed with '+r.errors.length+' blocker(s).');return r;}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{await runCatalogueAudit();}catch(e){console.error(e?.stack||e);process.exitCode=1;}}

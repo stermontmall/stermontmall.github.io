@@ -13,7 +13,9 @@ has(generator, "'@type': 'Product'", 'single-SKU pages must emit Product schema'
 has(generator, "'@type': 'Offer'", 'product schema must include Offer data');
 has(generator, "priceCurrency: 'KES'", 'offers must use KES');
 has(generator, 'availability:', 'offers must report stock availability');
-has(generator, 'sku: String(p.product_code || p.id)', 'SKU must come from the catalogue record');
+// product_code is the permanent catalogue SKU. A database UUID is not a valid customer-facing SKU fallback.
+has(generator, "sku: String(p.product_code || '')", 'SKU must come from the catalogue product_code, never the database UUID');
+has(generator, "sku: String(v.product_code || p.product_code || '')", 'variant SKU must come from its catalogue product_code or parent product_code');
 has(generator, "brand: { '@type': 'Brand'", 'brand must use Schema.org Brand');
 has(generator, 'productIdentifiers(p)', 'GTIN/MPN must come only from verified catalogue identifiers');
 has(generator, "'@type': 'ProductGroup'", 'verified pack variants must emit ProductGroup');
@@ -43,4 +45,4 @@ assert.match(pickup.description, /Sarit Centre, Westlands, Nairobi, Kenya/i);
 assert.match(pickup.description, /all 47 counties/i);
 assert.ok(JSON.stringify(pickup.areaServed).includes('All 47 counties in Kenya'), 'LocalBusiness areaServed must cover all 47 counties');
 
-console.log('OK: canonical product URLs, Open Graph, Product/ProductGroup/Offer/BreadcrumbList and Kenyan business coverage are guarded.');
+console.log('OK: canonical product URLs, Open Graph, catalogue-backed Product/ProductGroup SKUs, Offer/BreadcrumbList and Kenyan business coverage are guarded.');

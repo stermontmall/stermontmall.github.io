@@ -37,7 +37,7 @@
   /* The two WhatsApp customer care numbers. id = button id, number = international format without +, label = text on wide screens. */
   var NUMBERS = [
     { id: 'wa-float', number: '254789514060', label: 'WhatsApp – Safaricom' },
-    { id: 'wa-float-2', number: '254748888230', label: 'WhatsApp – Airtel' }
+    { id: 'wa-float-2', number: '254789514060', label: 'WhatsApp & Call – Airtel' }
   ];
   var page = document.title || 'your website';
   var pathSlug = location.pathname.match(/^\/p\/([^/]+)\.html$/i);

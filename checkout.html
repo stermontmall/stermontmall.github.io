@@ -29,6 +29,7 @@ body{margin:0;min-height:100vh;background:#faf7ff radial-gradient(900px 420px at
 /* header */
 .top{position:sticky;top:0;z-index:30;background:#faf7ffd9;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid #e9dff7;padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1040px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+#done{scroll-margin-top:calc(96px + env(safe-area-inset-top,0px))}
 .back{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--purple);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px #35106412;transition:transform .15s}
 .back:active{transform:scale(.94)}
 .brand{font-weight:900;letter-spacing:.16em;font-size:15px;color:var(--purple)}
@@ -644,7 +645,7 @@ let pollBusy=false;
 const STK_API='https://mpesa-till.stermontarcade.workers.dev';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function startStk(orderRef,ph,amount,attemptKey=stkPushAttemptKey){
- sessionStorage.setItem(attemptKey,'1');
+ if(attemptKey===stkPushAttemptKey){sessionStorage.setItem(stkPushAttemptKey,'1')}else{sessionStorage.setItem(attemptKey,'1')}
  const response=await timedFetch(STK_API+'/stk-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef,phone:ph,amount})},25000);
  const data=await response.json().catch(()=>({}));
  if(!response.ok||!data.ok){const error=new Error(data.error||'Could not send the M-PESA prompt. Contact Stermont before retrying.');error.status=response.status;if(response.status===400||response.status===409)sessionStorage.removeItem(attemptKey);throw error;}
