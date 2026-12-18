@@ -72,13 +72,13 @@ if (process.env.NEON_DATABASE_URL) {
     urls = prioritise(allUrls, new Map(rows.map(r => [r.url, r.inspected_at])), MAX, sitemapLastmod);
   } catch (e) {
     const message = String(e?.message || e);
-    const quotaOrConnection = /\\b(402|429)\\b|quota|too many connections|connection (?:refused|reset|timeout)|timed? ?out|econn|socket|fetch failed/i.test(message);
+    const quotaOrConnection = /\b(402|429)\b|quota|too many connections|connection (?:refused|reset|timeout)|timed? ?out|econn|socket|fetch failed/i.test(message);
     if (!quotaOrConnection) {
       console.error('Could not read Neon indexing queue; using the rotating batch:', message);
     } else {
       console.warn('Neon quota/connection failure detected; trying Supabase indexing queue:', message);
       try {
-        const base = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\\/$/, '');
+        const base = (process.env.SUPABASE_URL || 'https://wuuufrmsngawrmgxzlfm.supabase.co').replace(/\/$/, '');
         const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
         if (!serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured');
         const headers = { apikey: serviceKey, authorization: 'Bearer ' + serviceKey, accept: 'application/json' };
