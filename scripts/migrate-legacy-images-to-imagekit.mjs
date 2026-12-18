@@ -104,7 +104,7 @@ async function migrateProduct(p){
  if(p.active!==true)return {skip:true};
  if(restricted.test([p.name,p.product_code,p.slug].join(' ')))return {skip:true};
  const images=Array.isArray(p.images)?p.images.filter(x=>typeof x==='string'&&x.trim()):[];
- if(!images.length){stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'missing gallery image; needs genuine product-specific source'});return {skip:true};}
+ if(!images.length){if(Number(p.stock)>0)stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'in-stock product has no image; needs genuine product-specific source'});return {skip:true};}
  let changed=false;const next=[];
  for(let i=0;i<images.length;i++){const u=images[i].trim();
   if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){next.push(u);stats.already_imagekit_hosted++;continue;}
