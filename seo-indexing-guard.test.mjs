@@ -79,9 +79,11 @@ assert.ok(variantSelection.includes('v?.id === product.id') && variantSelection.
 assert.ok(variantSelection.includes('v?.is_default === true') && variantSelection.includes('sort(comparePackVariants)'), 'family fallback selection must remain explicit and deterministic');
 assert.ok(generator.includes('await verifyImageKitImages(rows)'), 'product generation must enforce ImageKit host and HTTP status checks before writing pages');
 const indexStatus = readFileSync('seo-index-status.mjs', 'utf8');
-assert.ok(indexStatus.includes('Neon quota/connection failure detected; trying Supabase indexing queue'), 'Google indexing queue must fail over to Supabase on Neon quota or connection failures');
-assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase fallback must read saved inspection history');
-assert.ok(indexStatus.includes('google_product_sitemap_urls?select=url,lastmod'), 'Supabase fallback must read the synced product sitemap priority queue');
+assert.ok(indexStatus.includes('Supabase is the primary inspection-history store'), 'Google indexing queue must use Supabase as the primary source');
+assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase indexing queue must read saved inspection history');
+assert.ok(indexStatus.includes("table: 'google_product_sitemap_urls'"), 'Supabase must refresh the product sitemap priority snapshot');
+assert.ok(indexStatus.includes("table: 'google_index_inspections'"), 'Supabase must persist inspected URL results');
+assert.ok(indexStatus.includes("table: 'seo_audits'"), 'Supabase must persist Google indexing audit reports');
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
 // Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
