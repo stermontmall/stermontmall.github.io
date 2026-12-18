@@ -67,7 +67,8 @@ jobs:
         run: node seo-index-order.test.mjs
       - name: Test Supabase indexing persistence
         run: node --test seo-index-supabase.test.mjs
-      - name: Install Neon driver
+      - name: Install Neon driver (optional legacy reporting)
+        continue-on-error: true
         run: npm install --no-save @neondatabase/serverless
       - name: Check every page with Google
         id: inspect
