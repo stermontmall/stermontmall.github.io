@@ -18,6 +18,14 @@ const DISCOVERY_PAGES={
  'dimilin-25wp-insecticide-1kg':'https://kilimokona.co.ke/shop/crop-production/insecticides/dimilin-25wp/',
  'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl'
 };
+// Owner-approved exact product-photo URLs. M-Tolori remains blocked by the shared source policy except for this single exact legacy asset requested for Delete EC 100ml; all other M-Tolori URLs remain blocked.
+const APPROVED_EXACT_PHOTO_URLS=new Set([
+ 'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp'
+]);
+const DISCOVERY_IMAGE_URLS={
+ 'delete-ec-deltamethrin-stock-spray-100ml':'https://www.mtolori.com/res/products/1/1003345_front_500px_.webp',
+ 'dimilin-25wp-insecticide-1kg':'https://www.nexles.com/media/catalog/product/cache/15/thumbnail/500x/8083c875e83be300356bb052a4e4af68/a/r/arysta-lifescience-larvicide-dimilin-25-wp-1kg_3.jpg'
+};
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
 const stats={products_scanned:0,variants_scanned:0,migrated:0,inherited:0,already_imagekit_hosted:0,exceptions:[]};
 if(!DB_KEY||!IK_KEY)throw new Error('Required secrets SUPABASE_SERVICE_ROLE_KEY and IMAGEKIT_PRIVATE_KEY must be configured.');
@@ -38,10 +46,11 @@ async function rows(table,select){
 }
 function safeName(s){return String(s||'product').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'product';}
 async function uploadSource(url,name){
- if(!/^https:\/\//i.test(url)||isBlockedPhotoSource(url))throw new Error('source is blocked or not HTTPS');
+ const approvedExact=APPROVED_EXACT_PHOTO_URLS.has(url);
+ if(!/^https:\/\//i.test(url)||(isBlockedPhotoSource(url)&&!approvedExact))throw new Error('source is blocked or not HTTPS');
  const origin=new URL(url).origin;
  const r=await request(url,{headers:{'User-Agent':UA,Accept:ACCEPT,Referer:origin+'/', 'Accept-Language':'en-KE,en;q=0.9', 'Sec-Fetch-Dest':'image','Sec-Fetch-Mode':'no-cors','Sec-Fetch-Site':'cross-site'},redirect:'follow'});
- if(isBlockedPhotoSource(r.url))throw new Error('redirected to blocked retailer domain');
+ if(isBlockedPhotoSource(r.url)&&!approvedExact)throw new Error('redirected to blocked retailer domain');
  const type=(r.headers.get('content-type')||'').split(';')[0].toLowerCase();
  if(!type.startsWith('image/'))throw new Error('source response is not image/*');
  const bytes=Buffer.from(await r.arrayBuffer());if(!bytes.length||bytes.length>MAX_BYTES)throw new Error('image bytes empty or exceed 15 MB');
@@ -58,7 +67,10 @@ async function uploadSource(url,name){
  return out;
 }
 async function discoverImageFromProductPage(p){
- const page=DISCOVERY_PAGES[String(p.slug||'').toLowerCase()];
+ const slug=String(p.slug||'').toLowerCase();
+ const direct=DISCOVERY_IMAGE_URLS[slug];
+ if(direct)return await uploadSource(direct,safeName(p.slug||p.name));
+ const page=DISCOVERY_PAGES[slug];
  if(!page)return null;
  const pageOrigin=new URL(page).origin;
  const response=await request(page,{headers:{'User-Agent':UA,Accept:'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8','Accept-Language':'en-KE,en;q=0.9',Referer:pageOrigin+'/'},redirect:'follow'});
