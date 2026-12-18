@@ -1,7 +1,7 @@
 /* Hydrate generated SEO product/category pages with the real storefront app without changing their URL.
    The server-rendered page remains the no-JS fallback and is retained in an expandable, crawlable section.
    2026-11-23: restored after an accidental delete. The old Supabase catalogue prefetch block was removed
-   (the Supabase project is gone; the shell now reads the catalogue from Neon in mobile-shell/app.js). */
+   (Supabase is the storefront primary; Aiven is the read-only fallback in mobile-shell/app.js). */
 (function () {
   'use strict';
   var path = location.pathname;
@@ -120,7 +120,7 @@
       window.__STM_PRODUCT_ROUTE_PATH = isProductRoute ? path : '';
       // The ImageKit helper (imagekit-url.js) must be present before app.js renders its first product card; the homepage loads it as a script tag, but this loader skips the homepage's scripts.
       // A failed helper load is harmless: app.js falls back to the original photo URLs when window.STM_IMAGE_URL is missing.
-      return loadScript('/imagekit-url.js').catch(function () {}).then(function () { return loadScript('/mobile-shell/app.js?v=70'); }).then(function () {
+      return loadScript('/imagekit-url.js').catch(function () {}).then(function () { return loadScript('/mobile-shell/app.js?v=72'); }).then(function () {
         if (!isProductRoute) {
           // A category route is successful only after the app resolves its exact slug and
           // selects that category. If Neon/catalogue loading fails, restore the original
