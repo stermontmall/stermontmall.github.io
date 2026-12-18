@@ -19,7 +19,7 @@ const DISCOVERY_PAGES={
  'weedal-480-sl-herbicide-1l':'https://cendco.co.ke/product?slug=weedal-480sl'
 };
 const restricted=/\b(abamite|amito|cover\s*extra|zetabestox|tylodox[iy]\s*200)\b/i;
-const stats={products_scanned:0,variants_scanned:0,migrated:0,inherited:0,already_valid:0,exceptions:[]};
+const stats={products_scanned:0,variants_scanned:0,migrated:0,inherited:0,already_imagekit_hosted:0,exceptions:[]};
 if(!DB_KEY||!IK_KEY)throw new Error('Required secrets SUPABASE_SERVICE_ROLE_KEY and IMAGEKIT_PRIVATE_KEY must be configured.');
 const auth='Basic '+Buffer.from(IK_KEY+':').toString('base64');
 const headers={apikey:DB_KEY,Authorization:'Bearer '+DB_KEY,accept:'application/json','Content-Type':'application/json'};
@@ -95,7 +95,7 @@ async function migrateProduct(p){
  if(!images.length){stats.exceptions.push({table:'products',id:p.id,name:p.name,reason:'missing gallery image; needs genuine product-specific source'});return {skip:true};}
  let changed=false;const next=[];
  for(let i=0;i<images.length;i++){const u=images[i].trim();
-  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){try{await request(u,{method:'HEAD',headers:{'User-Agent':UA}});next.push(u);stats.already_valid++;continue;}catch{}}
+  if(/^https:\/\/ik\.imagekit\.io\//i.test(u)){next.push(u);stats.already_imagekit_hosted++;continue;}
   try{const fresh=await uploadSource(u,safeName(p.slug||p.name)+(i?'-'+(i+1):''));next.push(fresh);changed=true;stats.migrated++;}
   catch(e){
    try{const discovered=await discoverImageFromProductPage(p);if(discovered){next.push(discovered);changed=true;stats.migrated++;continue;}}
@@ -116,7 +116,7 @@ async function main(){
   if(!p||p.active!==true||Number(p.stock)<=0)continue;
   if(restricted.test([p?.name,v.sku,v.pack_size].join(' ')))continue;
   const current=String(v.image_url||'').trim();
-  if(/^https:\/\/ik\.imagekit\.io\//i.test(current)){try{await request(current,{method:'HEAD',headers:{'User-Agent':UA}});stats.already_valid++;continue;}catch{}}
+  if(/^https:\/\/ik\.imagekit\.io\//i.test(current)){stats.already_imagekit_hosted++;continue;}
   const inherited=parentImages.get(String(v.product_id));
   if(inherited){await patch('product_variants',v.id,{image_url:inherited});stats.inherited++;continue;}
   if(current){try{const url=await uploadSource(current,safeName((p?.slug||p?.name||'product')+'-'+(v.pack_size||v.sku||v.id)));await patch('product_variants',v.id,{image_url:url});stats.migrated++;continue;}catch(e){stats.exceptions.push({table:'product_variants',id:v.id,sku:v.sku,source:current,reason:String(e.message||e)});}}
@@ -127,7 +127,7 @@ async function main(){
  if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,'\n## Legacy ImageKit migration\n\n'+
   '- Products scanned: '+stats.products_scanned+'\n- Variants scanned: '+stats.variants_scanned+
   '\n- Uploaded/migrated: '+stats.migrated+'\n- Variants inheriting verified parent image: '+stats.inherited+
-  '\n- Already valid: '+stats.already_valid+'\n- Exceptions requiring genuine source review: '+stats.exceptions.length+'\n');
+  '\n- Already ImageKit-hosted (HTTP status checked by strict build gate): '+stats.already_imagekit_hosted+'\n- Exceptions requiring genuine source review: '+stats.exceptions.length+'\n');
  if(stats.exceptions.length)process.exitCode=2;
 }
 await main();
