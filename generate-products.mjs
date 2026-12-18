@@ -377,9 +377,11 @@ for (const p of rows) {
     const baseName = p.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'Shenke Electric Mosquito Mats' : (named.name.replace(/\s*\(?\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\)?\s*$/i, '').trim() || named.name);
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
-    const displayName = singleListing ? baseName : (labelInName(p.name, label) ? p.name : (p.name + ' – ' + label));
+    // A pack size belongs in the variant selector and pack-specific H1, never in the shared family name.
+    // Keep the variant's own SEO identity separately so each canonical pack URL remains distinguishable.
+    const displayName = baseName;
     const exactSeoName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
-    const seoName = singleListing ? baseName : (exactSeoName && labelInName(exactSeoName, label) ? exactSeoName : displayName);
+    const seoName = singleListing ? baseName : (exactSeoName && labelInName(exactSeoName, label) ? exactSeoName : `${baseName} ${label}`);
     products.push({ ...p, variant_label: label, name: displayName, seo_name: seoName, variant_base_name: baseName, variants });
   } else {
     products.push(g && !labelInName(p.name, label) ? { ...p, variant_label: label, name: `${p.name} – ${label}` } : p);
