@@ -1,3 +1,4 @@
+// V8 Aiven replica refresh after consolidating duplicate Bolt Original 400ml pack URL (2026-12-18).
 // V8 replication refresh includes pack-specific Tajiri 720 WP SEO metadata (2026-12-18).
 // Version 8 Supabase-to-Aiven replication refresh requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
 // Version 8 sync reliability update 2026-12-18: allow 120s for Aiven replica bulk catch-up queries after the prior 30s read timeout.
