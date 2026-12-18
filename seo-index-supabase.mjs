@@ -21,7 +21,7 @@ export function buildInspectionRows(results, inspectedAt = new Date().toISOStrin
     url: result.url,
     verdict: result.verdict || 'UNKNOWN',
     coverage_state: result.state || 'Unknown',
-    last_crawl: validDate(result.crawled ? result.crawled + 'T00:00:00Z' : null),
+    last_crawl: validDate(result.crawled ? (/^\\d{4}-\\d{2}-\\d{2}$/.test(result.crawled) ? result.crawled + 'T00:00:00Z' : result.crawled) : null),
     google_canonical: result.canonical || null,
     inspected_at: inspectedAt,
     raw: result
