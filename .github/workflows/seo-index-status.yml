@@ -46,10 +46,12 @@ jobs:
           node-version: 20
       - name: Install Neon driver
         run: npm install --no-save @neondatabase/serverless
-      - name: Refresh Neon Google URL Inspection priority queue from the deployed sitemap
+      - name: Refresh Google URL Inspection priority queue (Neon first, Supabase fallback)
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-        run: node neon-automation-sync.mjs queue
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node neon-automation-sync.mjs queue || node supabase-index-sync.mjs queue
 
   report:
     if: github.event_name != 'workflow_run'
@@ -70,6 +72,8 @@ jobs:
         timeout-minutes: 15
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GSC_PROPERTY: ${{ secrets.GSC_PROPERTY }}
           MAX_MINUTES: '10'
@@ -83,14 +87,28 @@ jobs:
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: node neon-automation-sync.mjs index
-      - name: Count products indexed so far (from Neon)
+      - name: Store Google indexing report in Supabase if Neon is unavailable
+        id: supabase
+        if: steps.inspect.outcome == 'success' && steps.neon.outcome == 'failure'
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node supabase-index-sync.mjs index
+      - name: Count products indexed so far (primary database, with Supabase fallback)
         id: totals
         if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          node neon-automation-sync.mjs totals
+          if [ "${{ steps.neon.outcome }}" = "success" ]; then
+            node neon-automation-sync.mjs totals
+          else
+            node supabase-index-sync.mjs totals
+          fi
           cat index-totals.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish as an issue (morning run or manual run only)
         if: ${{ !cancelled() }}
@@ -110,6 +128,6 @@ jobs:
             gh issue close "$n" --comment "Superseded by the newer report." || true
           done
           gh issue create --title "Google indexing status $(date +%F)$headline" --body-file issue-body.md
-      - name: Mark incomplete inspection as failed
-        if: steps.inspect.outcome == 'failure' || steps.neon.outcome == 'failure'
+      - name: Mark incomplete inspection or failed database persistence as failed
+        if: steps.inspect.outcome == 'failure' || steps.totals.outcome == 'failure' || (steps.neon.outcome == 'failure' && steps.supabase.outcome != 'success')
         run: exit 1
