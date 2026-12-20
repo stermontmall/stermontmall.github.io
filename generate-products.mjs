@@ -497,7 +497,8 @@ const INFO = {
   'shoes': { h1: 'Shoes Online in Kenya', title: 'Shoes Online in Kenya | Stermont Arcade',
     desc: 'Browse men\'s and women\'s shoes, sneakers and sandals in Kenya. Check size, colour, fit and availability before ordering.',
     intro: 'Compare available shoes, sneakers and sandals. Check the size guide, colour, fit notes and product photos carefully before ordering.' },
-  'health-beauty': { h1: 'Health & Beauty Products in Kenya', title: 'Health & Beauty Products in Kenya | Stermont Arcade',    desc: 'Browse health, beauty and wellness products in Kenya. Check ingredients, pack size, intended use and product instructions before ordering.',    intro: 'Browse health, beauty and wellness listings. Review the ingredients, pack size, intended use, warnings and instructions shown on the product label.' },
+  'health-beauty': { h1: 'Health & Beauty Products in Kenya', title: 'Health & Beauty Products in Kenya | Stermont Arcade',    desc: 'Browse health, beauty and wellness products in Kenya. Check ingredients, pack size, intended use and product instructions before ordering.',
+    intro: 'Browse health, beauty and wellness listings. Review the ingredients, pack size, intended use, warnings and instructions shown on the product label.' },
   'cars-for-sale': { h1: 'Cars for Sale in Kenya', title: 'New Cars for Sale in Kenya | Stermont Arcade',
     desc: 'Explore brand-new car sourcing adverts in Kenya, including Toyota, Lexus, Suzuki, Subaru, Nissan and Mercedes-Benz. Compare indicative market prices and enquire for a supplier-confirmed quote.',
     intro: 'Browse brand-new vehicle sourcing adverts for Kenya. Listings show indicative competitor-market price references and representative model photographs; vehicle availability, exact specification and final quotation are confirmed with the supplying dealer before payment.' },
@@ -996,7 +997,8 @@ ${categoryFaqHtml}
   writeFileSync(`.${path}`.replace(/%[0-9A-F]{2}/gi, m => decodeURIComponent(m)), shell({ title, desc, path, body, robots, ld: ld + faqLd + crumbLd([['Home', SITE + '/'], [c.name, SITE + path]]) }));
   urls.push(path);
 }
-// /c/ lists every category that has products, so Google and visitors can reach each category page from one place.{
+// /c/ lists every category that has products, so Google and visitors can reach each category page from one place.
+{
   const order = Object.entries(byCat).filter(([slug]) => !['stermont-cars-for-sale', 'mens-fashion'].includes(slug)).sort((a, b) => (b[0] === 'pest-control-fumigation') - (a[0] === 'pest-control-fumigation') || a[1].name.localeCompare(b[1].name));
   const body = `<nav class="bc"><a href="${SITE}/">Home</a> › All categories</nav><h1>Shop by category in Kenya</h1>
 <p>Pest control and fumigation, agrovet, electronics, home goods and more. Pay by M-Pesa, delivery to all 47 counties.</p>
@@ -1526,6 +1528,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 
 // Rebuild trigger: publish the corrected crop insecticide guide snippet and current SEO metadata (2026-12-20); generator logic unchanged.
 
-// Rebuild trigger: publish corrected Billionaire 500 WP pack-specific search snippets from Supabase (2026-12-20); generator logic unchanged.
-
-// Rebuild trigger: publish 49 expanded product snippets with accurate Kenya pickup and delivery details (2026-12-20); generator logic unchanged.
+// Rebuild trigger: publish corrected Billionaire 500 WP snippets and 49 expanded Kenya pickup/delivery snippets from Supabase (2026-12-20); generator logic unchanged.
