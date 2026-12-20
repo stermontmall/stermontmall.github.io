@@ -1,3 +1,4 @@
+// Trigger rebuild for the expanded Kenya city-service-area category guides (2026-12-20).
 // V8 SEO metadata refresh: normalize remaining short product snippets after audit review (2026-12-20); generator behavior unchanged.
 // V8 SEO metadata refresh trigger: regenerate product HTML and sitemaps from corrected Supabase catalogue metadata (2026-12-20); no generator logic change.
 // V8 rebuild after redirecting exact Mortein Doom LED and Moskill vaporizer duplicate slugs (2026-12-18).
