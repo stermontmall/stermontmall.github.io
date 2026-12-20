@@ -23,7 +23,8 @@
 <nav id="nav" aria-label="Admin sections">
 <button data-page="/neon-admin.html" aria-current="page">Overview</button>
 <button data-page="/neon-admin-products.html">Products</button>
-<button data-page="/neon-admin-orders.html">Orders</button>
+<button data-page="/neon-admin-orders.html">Neon Orders</button>
+<button data-page="/emergency-orders-admin.html">Supabase Backup Orders</button>
 <button data-page="/neon-admin-v8.html">Version 8</button>
 <button data-page="/admin-photo-upload.html">Manual photo upload</button>
 </nav><button id="install" type="button">Install app</button><button id="signout" type="button" style="white-space:nowrap;border:1px solid #ffffff38;border-radius:9px;padding:9px 10px;background:#ffffff12;color:#fff;font:650 12px system-ui;cursor:pointer">Sign out</button></header>
@@ -32,10 +33,10 @@
 <script>
 (function(){
   const frame=document.getElementById('frame'),nav=document.getElementById('nav'),offline=document.getElementById('offline'),install=document.getElementById('install');
-  const pages=['/neon-admin.html','/neon-admin-products.html','/neon-admin-orders.html','/neon-admin-v8.html','/admin-photo-upload.html'];
+  const pages=['/neon-admin.html','/neon-admin-products.html','/neon-admin-orders.html','/emergency-orders-admin.html','/neon-admin-v8.html','/admin-photo-upload.html'];
   function setActive(path){nav.querySelectorAll('button[data-page]').forEach(b=>b.setAttribute('aria-current',b.dataset.page===path?'page':'false'))}
   nav.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(!b)return;frame.src=b.dataset.page;setActive(b.dataset.page)});
-  const q=new URLSearchParams(location.search).get('page');const startMap={orders:'/neon-admin-orders.html',products:'/neon-admin-products.html',v8:'/neon-admin-v8.html',photos:'/admin-photo-upload.html'};if(startMap[q]){frame.src=startMap[q];setActive(startMap[q])}
+  const q=new URLSearchParams(location.search).get('page');const startMap={orders:'/neon-admin-orders.html',backuporders:'/emergency-orders-admin.html',products:'/neon-admin-products.html',v8:'/neon-admin-v8.html',photos:'/admin-photo-upload.html'};if(startMap[q]){frame.src=startMap[q];setActive(startMap[q])}
   document.getElementById('signout').onclick=()=>{try{const d=frame.contentDocument;const b=d&&(d.getElementById('logout')||d.getElementById('signout'));if(b)b.click();else frame.src='/neon-admin.html'}catch(e){frame.src='/neon-admin.html'}};
   frame.addEventListener('load',()=>{
     try{
