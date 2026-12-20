@@ -3312,19 +3312,19 @@
   "lastmod": "2026-12-15T08:39:47.770Z"
  },
  "/p/uv-treated-green-shade-net-30-5m-cut-pack.html": {
-  "hash": "cd16c0960e189dcdaa154362df263b7386e51c89",
+  "hash": "f9244f259d49d90f473d94d0c060439c6243f0f3",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-kitchen-garden-insect-netting-10m-cut-pack.html": {
-  "hash": "19a4a85b8d1cef1bea0e8ef55885f4521dae4001",
+  "hash": "12fba2f9c3b1fb96162f64cf520dfd3a6412f616",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-kitchen-garden-insect-netting-5m-cut-pack.html": {
-  "hash": "90a471b42c4f5beed8330ad1a6ce881daf8c2e33",
+  "hash": "222f9bb847a41c55733d1fb0f2d14d478cf678bd",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-green-shade-net-55-5m-cut-pack.html": {
-  "hash": "cc0bbb2237b6521fb2677f9764a69867486d5249",
+  "hash": "0732ac339675b19f553ee7d5631b590ef8d0cbdb",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/governor-580se-herbicide-1l.html": {
@@ -4176,12 +4176,16 @@
   "lastmod": "2026-12-20T22:10:37.317Z"
  },
  "/p/trinity-gold-452wp-1kg.html": {
-  "hash": "56c39904183005824c319896c6ddcf0b62bc52a6",
+  "hash": "a75105cc1adf562c3c6bd8251f6bc2fe30782bdd",
   "lastmod": "2026-12-20T22:13:56.352Z"
  },
  "/p/tedda-extra-325sc-100ml.html": {
-  "hash": "62ae8ad769ba6cc986074e8b8adf5a54dbd6331b",
+  "hash": "b4edd0490bafcd9b10b3f23643a2ddf9258743d8",
   "lastmod": "2026-12-20T22:13:56.352Z"
+ },
+ "/p/diepest-5me-100ml.html": {
+  "hash": "c854750b293b9c2a1f87ec7821914175d4708d4a",
+  "lastmod": "2026-12-20T22:14:44.147Z"
  },
  "/c/televisions.html": {
   "hash": "bbb64e421cf27ff1ccfc97623abec9a1c143b8fa",
@@ -4240,7 +4244,7 @@
   "lastmod": "2026-12-20"
  },
  "/c/agrovet.html": {
-  "hash": "1564320049db5191e74840ea8049bcffd3c27a3a",
+  "hash": "20d2dc7da37092aa2215401e7a578d682320d1e9",
   "lastmod": "2026-12-20"
  },
  "/c/appliances.html": {
@@ -4324,11 +4328,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "5948c4b30d8135be40039aebc3ecb10990bd0d32",
+  "hash": "af8bc49208dbee3957bab2ba6dd632e3db491cb4",
   "lastmod": "2026-12-20"
  },
  "/products.html": {
-  "hash": "d26ece2770c629c4bdab41b62a3219950c86dbf1",
+  "hash": "0691390f715440ed4ce320401ffde2a779e50ce5",
   "lastmod": "2026-12-20"
  }
 }
