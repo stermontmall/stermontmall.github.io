@@ -3260,7 +3260,7 @@
   "lastmod": "2026-12-15T08:29:23.601Z"
  },
  "/p/iperion-50wp-copper-fungicide-1kg.html": {
-  "hash": "f03df907c608a989ef437f35a74fe8f0fb1a7d2c",
+  "hash": "679a8b7c31a88588f34663dc562de6cc38c8268a",
   "lastmod": "2026-12-15T08:29:23.601Z"
  },
  "/p/profile-440-ec-insecticide-1l.html": {
@@ -3292,7 +3292,7 @@
   "lastmod": "2026-12-15T08:29:23.601Z"
  },
  "/p/chicken-wire-mesh-1-2-inch-30m-x-3m-roll.html": {
-  "hash": "290f81b7454d45db8f1a6a8c10ff62551cde2df5",
+  "hash": "12d774e5fcbfd73c79145220f303d46ded9cbd45",
   "lastmod": "2026-12-15T08:07:16.920Z"
  },
  "/p/uv-stabilized-garden-bird-squirrel-protection-netting-4m-x-10m.html": {
@@ -3312,19 +3312,19 @@
   "lastmod": "2026-12-15T08:39:47.770Z"
  },
  "/p/uv-treated-green-shade-net-30-5m-cut-pack.html": {
-  "hash": "abbc8ed896fe422cdb188347ab4f444ee206a5a0",
+  "hash": "cd16c0960e189dcdaa154362df263b7386e51c89",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-kitchen-garden-insect-netting-10m-cut-pack.html": {
-  "hash": "fc94e4f6f73ff1b4df34dd99c3073ccee040e7c7",
+  "hash": "19a4a85b8d1cef1bea0e8ef55885f4521dae4001",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-kitchen-garden-insect-netting-5m-cut-pack.html": {
-  "hash": "d7137f3156f4366bed9a94c9ff62a01d60987793",
+  "hash": "90a471b42c4f5beed8330ad1a6ce881daf8c2e33",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/uv-treated-green-shade-net-55-5m-cut-pack.html": {
-  "hash": "865b3a583bbebb61e4bd86da24a2bf75eec3ea72",
+  "hash": "cc0bbb2237b6521fb2677f9764a69867486d5249",
   "lastmod": "2026-12-18T06:27:01.520Z"
  },
  "/p/governor-580se-herbicide-1l.html": {
@@ -4175,6 +4175,14 @@
   "hash": "60c4bba725d6615660458edad41da12b0f6b1865",
   "lastmod": "2026-12-20T22:10:37.317Z"
  },
+ "/p/trinity-gold-452wp-1kg.html": {
+  "hash": "56c39904183005824c319896c6ddcf0b62bc52a6",
+  "lastmod": "2026-12-20T22:13:56.352Z"
+ },
+ "/p/tedda-extra-325sc-100ml.html": {
+  "hash": "62ae8ad769ba6cc986074e8b8adf5a54dbd6331b",
+  "lastmod": "2026-12-20T22:13:56.352Z"
+ },
  "/c/televisions.html": {
   "hash": "bbb64e421cf27ff1ccfc97623abec9a1c143b8fa",
   "lastmod": "2026-12-18"
@@ -4232,7 +4240,7 @@
   "lastmod": "2026-12-20"
  },
  "/c/agrovet.html": {
-  "hash": "aab4563b4dbbd58a0df0d6766dfa78e379f7815a",
+  "hash": "1564320049db5191e74840ea8049bcffd3c27a3a",
   "lastmod": "2026-12-20"
  },
  "/c/appliances.html": {
@@ -4316,11 +4324,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "77bd992b3121313a54244b1afdfed64ef548bf1c",
+  "hash": "5948c4b30d8135be40039aebc3ecb10990bd0d32",
   "lastmod": "2026-12-20"
  },
  "/products.html": {
-  "hash": "eb8286fc57f5c29e8e4e2fbd1378013a794546b4",
+  "hash": "d26ece2770c629c4bdab41b62a3219950c86dbf1",
   "lastmod": "2026-12-20"
  }
 }
