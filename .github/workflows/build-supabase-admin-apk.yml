@@ -27,6 +27,10 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Prepare Supabase admin launcher icon
+        run: |
+          mkdir -p android-supabase/app/src/main/res/drawable-nodpi
+          cp icon-admin-512.png android-supabase/app/src/main/res/drawable-nodpi/ic_launcher.png
       - name: Require persistent signing key
         run: |
           set -euo pipefail
@@ -76,6 +80,7 @@ jobs:
           set -euo pipefail
           FINGERPRINT="$(keytool -list -v -keystore android-supabase/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/SHA256:/{print $2; exit}')"
           test -n "$FINGERPRINT"
+          echo "FINGERPRINT=$FINGERPRINT" >> "$GITHUB_ENV"
           mkdir -p .well-known
           python3 - <<'PY'
           import json, os
@@ -103,8 +108,6 @@ jobs:
               json.dump(data, f, indent=2)
               f.write("\n")
           PY
-        env:
-          FINGERPRINT: ${{ '' }}
       - name: Commit Android app association
         run: |
           set -euo pipefail
