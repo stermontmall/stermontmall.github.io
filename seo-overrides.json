@@ -2965,7 +2965,7 @@
   },
   "actellic-300cs-insecticide-833ml": {
     "title": "Actellic 300CS 833ml Price in Kenya",
-    "desc": "Actellic 300CS 833ml in Kenya: pirimiphos-methyl 300 g/L for label-approved indoor residual mosquito spraying. PCPB(CR)1233; trained use only."
+    "desc": "Actellic 300CS 833ml contains pirimiphos-methyl 300 g/L. PCPB(CR)1233 lists indoor residual mosquito spraying; trained, label-compliant use only."
   },
   "kingcode-elite-50ec-insecticide-1-litre": {
     "title": "Kingcode Elite 50EC Insecticide 1L Price Kenya",
@@ -2974,5 +2974,13 @@
   "maxigrow-zinc-and-boron-1-litre": {
     "title": "Maxigrow Zinc & Boron 1L Fertilizer Price Kenya",
     "desc": "Maxigrow Zinc & Boron 1L foliar feed contains zinc 35% and boron 25%. Price KSh 3,799 in Kenya at Stermont Arcade."
+  },
+  "actellic-50ec-1l": {
+    "title": "Actellic 50EC 1 Litre Price in Kenya",
+    "desc": "Actellic 50EC 1L contains pirimiphos-methyl 500 g/L. PCPB(CR)0014 lists stored-grain pest uses; check current Kenyan label directions."
+  },
+  "actellic-50ec-insecticide-100ml": {
+    "title": "Actellic 50EC 100ml Price in Kenya",
+    "desc": "Actellic 50EC 100ml contains pirimiphos-methyl 500 g/L. PCPB(CR)0014 lists stored-grain pest uses; check current Kenyan label directions."
   }
 }
