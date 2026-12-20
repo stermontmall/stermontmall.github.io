@@ -7,7 +7,7 @@
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0}.tab{white-space:nowrap;background:#eee9f6;color:#30234a;padding:8px 12px;border-radius:999px;font-size:13px}.tab.on{background:#7c2d12;color:#fff}.tab b{margin-left:5px;opacity:.85}
 details.trk{margin-top:12px;border-top:1px solid #f0ecf6;padding-top:10px}details.trk>summary{cursor:pointer;font-weight:700;color:#7c2d12}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
 .tl{margin:12px 0 0;padding:0;list-style:none}.tl li{padding:5px 0 5px 12px;border-left:3px solid #d9d2e5;font-size:13px}.tl li.last{border-color:#7c2d12}.tl .when{color:#716982}
-.reason{background:#fff0f0;color:#a11;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}
+.reason{background:#fff0f0;color:#a11;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.kpi{background:#fff;border:1px solid #e7e1f1;border-radius:12px;padding:12px}.kpi b{display:block;font-size:20px}.kpi span{font-size:11px;color:#716982}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.filters label{margin:0}.meta{font-size:12px;color:#5b5368;background:#f8f6fb;padding:9px;border-radius:9px;margin:8px 0}@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:1fr}}
 details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools h2{margin-top:14px}
 </style>
 <link rel="apple-touch-icon" href="/icon-admin-192.png"><meta name="mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@ details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools
 <form id="expform"><h2>Expense</h2><div class="grid2"><div><label>Category</label><input name="category" minlength="2" maxlength="40" placeholder="e.g. Transport" required></div><div><label>Amount (KSh)</label><input name="amount" type="number" min="1" step="0.01" required></div></div><label>Date</label><input name="spent_on" type="date"><label>Note (optional)</label><input name="note" maxlength="200"><button style="margin-top:10px">Save expense</button></form>
 <div id="toolmsg" class="msg hidden"></div></details>
 <input id="search" type="search" placeholder="Search order ref, name, phone or M-Pesa code" autocomplete="off">
-<div id="tabs" class="tabs"></div>
+<div id="dashboard" class="kpis"></div><div class="filters"><label>From date<input id="datefrom" type="date"></label><label>To date<input id="dateto" type="date"></label><label>Fulfilment<select id="methodfilter"><option value="all">All fulfilment</option><option value="delivery">Delivery</option><option value="pickup">Pickup</option></select></label><label>Attention queue<select id="attention"><option value="all">All orders</option><option value="unverified">Payment not verified</option><option value="untracked">Missing tracking details</option><option value="stale">Pending over 24 hours</option><option value="sync">Waiting for Neon sync</option></select></label></div><div class="row" style="margin:8px 0"><button id="export" class="sec" type="button">Export filtered orders (CSV)</button><span id="resultcount" class="muted"></span></div><div id="tabs" class="tabs"></div>
 <div id="notice" class="msg hidden"></div>
 <div id="orders"><p class="muted">Loading…</p></div></div>
 </main>
@@ -41,7 +41,7 @@ const SUPABASE_URL="https://wuuufrmsngawrmgxzlfm.supabase.co";
 const ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8";
 const sb=createClient(SUPABASE_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=s=>document.querySelector(s);
-let ALL=[],EVENTS={},FILTER="all",QUERY="",PRODUCTS=[];
+let ALL=[],EVENTS={},PAYMENTS={},NOTIFICATIONS={},FILTER="all",QUERY="",PRODUCTS=[];
 const OPEN=new Set();
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
 function say(t,ok){const n=$("#notice");n.textContent=t;n.className="msg "+(ok===true?"ok":ok==="warn"?"warn":"err")}
@@ -132,7 +132,7 @@ function card(o){
   const t=el("div","it");t.append(el("b",null,"Total"),el("b",null,money(o.subtotal)));c.append(t);
   const p=el("p",null);p.append("Customer: "+o.customer_name+" · ");const a=el("a",null,o.phone);a.href="tel:"+o.phone;p.append(a);p.append(o.email?" · "+o.email:" · no email");c.append(p);
   const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));c.append(pm);
-  if(o.notes)c.append(el("p","muted","Notes: "+o.notes));
+  if(o.notes)c.append(el("p","muted","Notes: "+o.notes));const pays=PAYMENTS[o.ref]||[];if(pays.length){const p=pays[0];c.append(el("div","meta","M-Pesa STK: "+String(p.status||"unknown").toUpperCase()+" · receipt: "+(p.mpesa_receipt||"—")+" · paid: "+money(p.paid_amount||0)+(p.paid_at?" · "+new Date(p.paid_at).toLocaleString("en-KE"):"")));}const ns=NOTIFICATIONS[o.ref]||[];if(ns.length){const n=ns[0];c.append(el("div","meta","Last email: "+(n.success?"Sent":"Failed")+" · "+(n.recipient_email||"")+" · "+new Date(n.sent_at).toLocaleString("en-KE")+(n.error?" · "+n.error:"")));}if(o.failover_edit_pending)c.append(el("div","meta","Neon sync is pending — primary database has not yet confirmed this update."));
   if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
   if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
   const row=el("div","row"),btns=[];
@@ -145,7 +145,28 @@ function card(o){
   const wa=el("a","b sec","WhatsApp customer");wa.href="https://wa.me/"+String(o.phone||"").replace(/\D/g,"");wa.target="_blank";wa.rel="noopener";row.append(wa);c.append(row);
   c.append(trackBox(o,st,btns));return c}
 
-function matches(o){if(FILTER!=="all"&&stateOf(o)!==FILTER)return false;if(!QUERY)return true;return [o.ref,o.customer_name,o.phone,o.email,o.pay_code].join(" ").toLowerCase().includes(QUERY)}
+function matches(o){
+ if(FILTER!=="all"&&stateOf(o)!==FILTER)return false;
+ const day=String(o.created_at||"").slice(0,10),from=$("#datefrom").value,to=$("#dateto").value;
+ if(from&&day<from)return false;if(to&&day>to)return false;
+ const method=$("#methodfilter").value;if(method!=="all"&&o.method!==method)return false;
+ const q=$("#attention").value,age=Date.now()-new Date(o.created_at).getTime();
+ if(q==="unverified"&&o.pay_verified)return false;
+ if(q==="untracked"&&(stateOf(o)==="pending"||stateOf(o)==="declined"||o.courier||o.tracking_code))return false;
+ if(q==="stale"&&(stateOf(o)!=="pending"||age<86400000))return false;
+ if(q==="sync"&&!o.failover_edit_pending)return false;
+ return !QUERY||[o.ref,o.customer_name,o.phone,o.email,o.pay_code].join(" ").toLowerCase().includes(QUERY)
+}
+function dashboard(){
+ const now=Date.now(),pending=ALL.filter(o=>stateOf(o)==="pending"),active=ALL.filter(o=>["confirmed","packed","dispatched"].includes(stateOf(o))),paid=ALL.filter(o=>o.status==="paid"),today=ALL.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString());
+ const cards=[["Orders",ALL.length],["Awaiting review",pending.length],["In fulfilment",active.length],["Paid value",money(paid.reduce((n,o)=>n+Number(o.subtotal||0),0))],["New today",today.length],["Payment flags",ALL.filter(o=>o.status==="paid"&&!o.pay_verified).length],["Over 24 hours",pending.filter(o=>now-new Date(o.created_at).getTime()>86400000).length],["Neon sync queue",ALL.filter(o=>o.failover_edit_pending).length]];
+ const box=$("#dashboard");box.textContent="";cards.forEach(([label,value])=>{const k=el("div","kpi");k.append(el("b",null,String(value)),el("span",null,label));box.append(k)});
+}
+function exportOrders(){
+ const rows=ALL.filter(matches),heads=["Order ref","Created","Customer","Phone","Email","Fulfilment","County","Address","Status","Stage","Payment verified","M-Pesa code","Amount entered","Order total","Courier","Tracking code","ETA","Sale recorded","Neon sync pending"];
+ const csv=[heads,...rows.map(o=>[o.ref,o.created_at,o.customer_name,o.phone,o.email,o.method,o.county,o.address,stateOf(o),o.stage,o.pay_verified,o.pay_code,o.pay_amount,o.subtotal,o.courier,o.tracking_code,o.eta,o.sales_recorded,o.failover_edit_pending])].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="stermont-orders-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);
+}
 function render(){
   const counts={all:ALL.length};ALL.forEach(o=>{const s=stateOf(o);counts[s]=(counts[s]||0)+1});
   const tabs=$("#tabs");tabs.textContent="";
@@ -213,7 +234,7 @@ $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=n
   catch(err){showLogin(err.message)}finally{$("#signin").disabled=false}});
 $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#refresh").onclick=()=>load().then(()=>say("Orders refreshed.",true)).catch(e=>say(e.message));
-$("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});
+$("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});["#datefrom","#dateto","#methodfilter","#attention"].forEach(id=>$(id).addEventListener("change",render));$("#export").onclick=exportOrders;
 start().catch(e=>showLogin(e.message));
 </script><script src="/analytics.js" defer></script>
 </body></html>
