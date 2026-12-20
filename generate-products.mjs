@@ -1533,3 +1533,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Rebuild trigger: publish the corrected crop insecticide guide snippet and current SEO metadata (2026-12-20); generator logic unchanged.
 
 // Rebuild trigger: publish corrected Billionaire 500 WP snippets and 49 expanded Kenya pickup/delivery snippets from Supabase (2026-12-20); generator logic unchanged.
+
+// V8 rebuild trigger: include newly activated Supabase Diepest 5ME catalogue row (2026-12-21); generator behavior unchanged.
