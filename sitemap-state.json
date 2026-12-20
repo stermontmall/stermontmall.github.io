@@ -4088,15 +4088,15 @@
   "lastmod": "2026-12-18T06:58:22.633Z"
  },
  "/p/occasion-star-200sc-insecticide-250ml.html": {
-  "hash": "2cd6187e18e8471803be66bdd264789507a8902c",
+  "hash": "466e22b03a7cb5d0e75476c526c6b7eb8c3a8b73",
   "lastmod": "2026-12-18T06:58:22.633Z"
  },
  "/p/occasion-star-200sc-insecticide-500ml.html": {
-  "hash": "60af9dddfb01fb662ea13ec4593ca0270f98d626",
+  "hash": "0570e2008f60839f6e3c3938519ec2538c2bbda2",
   "lastmod": "2026-12-18T06:58:22.633Z"
  },
  "/p/occasion-star-200sc-insecticide-1l.html": {
-  "hash": "be9d0573e0ccc88e3e29054c7599421283d81133",
+  "hash": "4e1ad97e5ae0505ef8d53022639857ca3794ddbd",
   "lastmod": "2026-12-18T06:58:22.633Z"
  },
  "/p/apron-star-42-ws-1kg.html": {
@@ -4120,16 +4120,36 @@
   "lastmod": "2026-12-18T09:12:39.951Z"
  },
  "/p/acoster-5ec-100ml.html": {
-  "hash": "cabd04aed2acf4bb1c513a5b4b3725c1db1c899c",
+  "hash": "18abae2cb4c7ce6091662617612f3d6ac6a09293",
   "lastmod": "2026-12-20T22:05:31.835Z"
  },
  "/p/acoster-5ec-500ml.html": {
-  "hash": "4fd4dac62c9c3df5951f6da13292dd0555eead17",
+  "hash": "1183f9bd39e4ddc01a00c0fa0dab3a49fed37b01",
   "lastmod": "2026-12-20T22:05:31.835Z"
  },
  "/p/setto-240sc-100ml.html": {
-  "hash": "c5631487101142dfb74a9579522705ddc487d719",
+  "hash": "a89730373b0384cc06df1564a4982413310661e9",
   "lastmod": "2026-12-20T22:05:31.835Z"
+ },
+ "/p/fenari-120sc-100ml.html": {
+  "hash": "d3ec280ee27d7631f32f978fce7f4e9314a127f4",
+  "lastmod": "2026-12-20T22:08:57.360Z"
+ },
+ "/p/fenari-120sc-250ml.html": {
+  "hash": "8969e7eb034a4e089fb7fa1adc390c0359bcf415",
+  "lastmod": "2026-12-20T22:08:57.360Z"
+ },
+ "/p/fenari-120sc-1l.html": {
+  "hash": "62eb82e0f3a2199b6b6f465c42a0f20ab6adb1d3",
+  "lastmod": "2026-12-20T22:08:57.360Z"
+ },
+ "/p/fenari-120sc-50ml.html": {
+  "hash": "1b980e2795625f67855a2682c1da856ea2f14b36",
+  "lastmod": "2026-12-20T22:08:57.360Z"
+ },
+ "/p/fenari-120sc-500ml.html": {
+  "hash": "f1285c0d2178509e3596cd0547bef4a5b93f26ac",
+  "lastmod": "2026-12-20T22:08:57.360Z"
  },
  "/c/televisions.html": {
   "hash": "bbb64e421cf27ff1ccfc97623abec9a1c143b8fa",
@@ -4176,7 +4196,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/crop-insecticides.html": {
-  "hash": "4e14c48a7f2bd97e2ce1cc5287dc0db0dce196e1",
+  "hash": "bfe6faca20252545fe9302ad69da03141ec6fe67",
   "lastmod": "2026-12-20"
  },
  "/c/pest-control-fumigation.html": {
@@ -4188,7 +4208,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/agrovet.html": {
-  "hash": "4cf6da9b73efb374fddbed7519bd5ea1b619afeb",
+  "hash": "221e6392b122ec8319caa35a79b38b3f6f6eac62",
   "lastmod": "2026-12-20"
  },
  "/c/appliances.html": {
@@ -4252,7 +4272,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/agrochemicals.html": {
-  "hash": "654b07ff5638e860a80c3ddf1d4510723e2777f4",
+  "hash": "7ccdfecadce3569b058724e803a7e6e24a4d750d",
   "lastmod": "2026-12-20"
  },
  "/c/tv-audio-video.html": {
@@ -4272,11 +4292,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "baf6695d7b1f68121fa514d244eff3a52bf4759d",
+  "hash": "6e79d315c66454df9e2e0d3ce55b670c447d8f77",
   "lastmod": "2026-12-20"
  },
  "/products.html": {
-  "hash": "ac3ce43cb576b3eba5ef3bb04e76b04a491028cc",
+  "hash": "27d30e6a829acfc2159be000c04dec7bed30115e",
   "lastmod": "2026-12-20"
  }
 }
