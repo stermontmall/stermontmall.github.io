@@ -1527,3 +1527,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 rebuild after restoring the original verified 100ml Bolt product image in Supabase (2026-12-18).
 
 // V8 rebuild trigger: refresh product and category HTML after evidence-led category SEO metadata improvements (2026-12-20); generator behavior unchanged.
+
+// Rebuild trigger: publish the corrected crop insecticide guide snippet and current SEO metadata (2026-12-20); generator logic unchanged.
