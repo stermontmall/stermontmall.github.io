@@ -1,3 +1,4 @@
+// Supabase Version 8 Priaxor and Kolopa publication rebuild trigger — 2026-12-21
 // Supabase Version 8 Fenari 120SC five-pack publication rebuild trigger — 2026-12-21
 // Rebuild requested after Supabase Version 8 product publication on 2026-12-21.
 // Trigger rebuild for the expanded Kenya city-service-area category guides (2026-12-20).
