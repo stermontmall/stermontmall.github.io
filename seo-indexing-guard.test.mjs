@@ -10,6 +10,8 @@ const robots = readFileSync('robots.txt', 'utf8');
 const workflow = readFileSync('.github/workflows/product-pages.yml', 'utf8');
 const splitWorkflow = readFileSync('.github/workflows/seo-split-sitemaps.yml', 'utf8');
 const splitGenerator = readFileSync('seo-split-sitemaps.mjs', 'utf8');
+const indexWorkflow = readFileSync('.github/workflows/seo-index-status.yml', 'utf8');
+const supabaseIndexSync = readFileSync('supabase-index-sync.mjs', 'utf8');
 
 // Every generated product/category page must retain a self-referencing canonical
 // and be indexable by default. Query refinements are handled separately.
@@ -82,6 +84,10 @@ const indexStatus = readFileSync('seo-index-status.mjs', 'utf8');
 assert.ok(indexStatus.includes('Neon quota/connection failure detected; trying Supabase indexing queue'), 'Google indexing queue must fail over to Supabase on Neon quota or connection failures');
 assert.ok(indexStatus.includes('google_index_inspections?select=url,inspected_at'), 'Supabase fallback must read saved inspection history');
 assert.ok(indexStatus.includes('google_product_sitemap_urls?select=url,lastmod'), 'Supabase fallback must read the synced product sitemap priority queue');
+assert.ok(indexWorkflow.includes('node supabase-index-sync.mjs queue'), 'post-deploy indexing queue must fall back to Supabase when Neon is unavailable');
+assert.ok(indexWorkflow.includes('SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}'), 'indexing workflow must provide the Supabase fallback credential');
+assert.ok(indexWorkflow.includes('node supabase-index-sync.mjs index') && indexWorkflow.includes('node supabase-index-sync.mjs totals'), 'indexing reports and cumulative totals must fall back to Supabase');
+assert.ok(supabaseIndexSync.includes('google_index_inspections') && supabaseIndexSync.includes('google_product_sitemap_urls') && supabaseIndexSync.includes('seo_audits'), 'Supabase fallback must persist queue, inspection outcomes and report history');
 assert.ok(generator.includes("encodeURIComponent(pageSlugFor(v.id)) + '.html'"));
 // Historical slugs are loaded from Neon; do not silently query the retired Supabase table.
 assert.ok(generator.includes('async function getHistoricalSlugs()'));
