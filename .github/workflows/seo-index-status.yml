@@ -1,12 +1,12 @@
 # Stermont Arcade - asks Google which of your pages are indexed, and why the rest are not.
 # Runs every 3 hours (8 runs a day). URLs with sitemap lastmod newer than their Neon inspection are prioritised first.
 # Each run checks at most 75 pages; keep the existing schedule and quota guardrails.
-# Every run is saved to Neon, and every run reports how many PRODUCTS are indexed in total (cumulative across all batches):
-#   - Neon: seo_audits.metrics (products_indexed / products_total) and the view public.product_index_summary
+# Every run is saved to Neon when available, with Supabase as the quota/unavailable fallback.
+#   - Database: per-URL Google inspections and cumulative product-index totals.
 #   - GitHub: the run summary page of every run, plus the title of the daily issue
 # A GitHub Issue (GitHub emails you) is opened once a day (the morning run) or whenever you tap "Run workflow".
 # Do not raise MAX_URLS above 200 or add more runs per day: running after every page rebuild once used up Google's daily URL Inspection quota.
-# Needs the GSC_SERVICE_ACCOUNT_JSON and GSC_PROPERTY secrets (same ones as the sitemap ping) and NEON_DATABASE_URL.
+# Needs GSC_SERVICE_ACCOUNT_JSON, GSC_PROPERTY, NEON_DATABASE_URL and SUPABASE_SERVICE_ROLE_KEY.
 name: Google indexing status
 
 on:
@@ -18,6 +18,7 @@ on:
       - 'seo-index-order.test.mjs'
       - 'seo-index-status.mjs'
       - 'neon-automation-sync.mjs'
+      - 'supabase-index-sync.mjs'
   workflow_dispatch:
   schedule:
     - cron: '30 1,4,7,10,13,16,19,22 * * *'
@@ -62,8 +63,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Test Google inspection prioritisation
-        run: node seo-index-order.test.mjs
+      - name: Test Google inspection prioritisation and fallback syntax
+        run: |
+          node seo-index-order.test.mjs
+          node --check seo-index-status.mjs
+          node --check supabase-index-sync.mjs
       - name: Install Neon driver
         run: npm install --no-save @neondatabase/serverless
       - name: Check every page with Google
@@ -118,7 +122,7 @@ jobs:
         run: |
           hour=$(date -u +%H)
           if [ "$EVENT" = "schedule" ] && { [ "$hour" -lt 7 ] || [ "$hour" -ge 10 ]; }; then
-            echo "Not the morning run - report saved to Neon only, no issue opened."
+            echo "Not the morning run - report saved to the primary database or Supabase fallback, no issue opened."
             exit 0
           fi
           headline=""
