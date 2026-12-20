@@ -20122,5 +20122,21 @@
     "image_source": "https://agrijibu.co.ke/wp-content/uploads/2026/03/Selective-Lawn-Weedkiller-copy.avif",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "priaxor-225ec-v8-20261221",
+    "source": "https://cendco.co.ke/product?slug=priaxor-225ec",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/priaxor-225ec-v8-20261221_E1rhz56fO.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/priaxor-225ec-v8-20261221_E1rhz56fO.jpg",
+    "width": 720,
+    "height": 720,
+    "bytes": 28902,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://dashboard.cendco.co.ke/assets/images/products/1774951442_369f9a9dab501a6e.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
