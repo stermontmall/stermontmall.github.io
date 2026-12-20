@@ -142,7 +142,7 @@ function card(o){
   if(st!=="pending"&&st!=="declined"){
     if(o.sales_recorded){row.append(el("span","pill p-delivered","Sale recorded"));const b=el("button","sec","Undo sale");b.onclick=()=>undoSale(o,btns);btns.push(b);row.append(b)}
     else{const b=el("button","green","Record sale & update stock");b.onclick=()=>recordSale(o,btns);btns.push(b);row.append(b)}}
-  const wa=el("a","b sec","WhatsApp customer");wa.href="https://wa.me/"+String(o.phone||"").replace(/\D/g,"");wa.target="_blank";wa.rel="noopener";row.append(wa);c.append(row);
+  const wa=el("a","b sec","WhatsApp customer");wa.href="https://wa.me/"+String(o.phone||"").replace(/\D/g,"");wa.target="_blank";wa.rel="noopener";row.append(wa);const share=el("a","b sec","Send tracking link");share.href="https://wa.me/"+String(o.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent("Hello "+(o.customer_name||"")+", track your Stermont Arcade order "+o.ref+" here: https://stermontarcade.co.ke/track.html?ref="+encodeURIComponent(o.ref)+". Enter the phone number used at checkout.");share.target="_blank";share.rel="noopener";row.append(share);c.append(row);
   c.append(trackBox(o,st,btns));return c}
 
 function matches(o){
@@ -172,16 +172,16 @@ function render(){
   const tabs=$("#tabs");tabs.textContent="";
   TABS.forEach(([k,label])=>{const b=el("button","tab"+(FILTER===k?" on":""),label);b.append(el("b",null,String(counts[k]||0)));b.onclick=()=>{FILTER=k;render()};tabs.append(b)});
   document.title=(counts.pending?"("+counts.pending+") ":"")+"Emergency admin - Stermont Admin";
-  const box=$("#orders");box.textContent="";
-  const list=ALL.filter(matches);
+  const box=$("#orders");box.textContent="";dashboard();
+  const list=ALL.filter(matches);$("#resultcount").textContent=list.length+" shown · "+ALL.length+" loaded";
   if(!ALL.length){box.append(el("p","muted","No orders yet."));return}
   if(!list.length){box.append(el("p","muted","No orders match this filter."));return}
   list.forEach(o=>box.append(card(o)))}
 async function load(){
-  const {data,error}=await sb.rpc("admin_list_orders",{p_limit:200});
+  const {data,error}=await sb.rpc("admin_list_orders",{p_limit:500});
   if(error)throw new Error(error.message);
-  ALL=(data&&data.orders)||[];EVENTS={};((data&&data.events)||[]).forEach(e=>{(EVENTS[e.order_id]||(EVENTS[e.order_id]=[])).push(e)});
-  render()}
+  ALL=(data&&data.orders)||[];EVENTS={};PAYMENTS={};NOTIFICATIONS={};((data&&data.events)||[]).forEach(e=>{(EVENTS[e.order_id]||(EVENTS[e.order_id]=[])).push(e)});
+  ((data&&data.payments)||[]).forEach(p=>{(PAYMENTS[p.order_ref]||(PAYMENTS[p.order_ref]=[])).push(p)});((data&&data.notifications)||[]).forEach(n=>{(NOTIFICATIONS[n.order_ref]||(NOTIFICATIONS[n.order_ref]=[])).push(n)});render()}
 
 /* Stock and expenses */
 function picked(){return PRODUCTS.find(p=>p.id===$("#pick").value)||null}
@@ -234,7 +234,7 @@ $("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=n
   catch(err){showLogin(err.message)}finally{$("#signin").disabled=false}});
 $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#refresh").onclick=()=>load().then(()=>say("Orders refreshed.",true)).catch(e=>say(e.message));
-$("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});["#datefrom","#dateto","#methodfilter","#attention"].forEach(id=>$(id).addEventListener("change",render));$("#export").onclick=exportOrders;
+$("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});["#datefrom","#dateto","#methodfilter","#attention"].forEach(id=>$(id).addEventListener("change",render));$("#export").onclick=exportOrders;["#datefrom","#dateto","#methodfilter","#attention"].forEach(id=>$(id).addEventListener("change",render));$("#export").onclick=exportOrders;
 start().catch(e=>showLogin(e.message));
 </script><script src="/analytics.js" defer></script>
 </body></html>
