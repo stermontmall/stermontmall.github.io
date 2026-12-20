@@ -131,7 +131,7 @@ function card(o){
   (o.items||[]).forEach(i=>{const r=el("div","it");r.append(el("span",null,(i.name||"Item")+" × "+(i.qty||1)),el("b",null,money(i.total)));c.append(r)});
   const t=el("div","it");t.append(el("b",null,"Total"),el("b",null,money(o.subtotal)));c.append(t);
   const p=el("p",null);p.append("Customer: "+o.customer_name+" · ");const a=el("a",null,o.phone);a.href="tel:"+o.phone;p.append(a);p.append(o.email?" · "+o.email:" · no email");c.append(p);
-  const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));c.append(pm);
+  const pm=el("p",null);pm.append("M-Pesa code entered: ");pm.append(el("span","code",o.pay_code||"—"));pm.append(" · says paid "+money(o.pay_amount)+(Number(o.pay_amount)<Number(o.subtotal)?"  ⚠ LESS than total":""));pm.append(" · "+(o.pay_verified?"payment verified":"not verified"));c.append(pm);
   if(o.notes)c.append(el("p","muted","Notes: "+o.notes));const pays=PAYMENTS[o.ref]||[];if(pays.length){const p=pays[0];c.append(el("div","meta","M-Pesa STK: "+String(p.status||"unknown").toUpperCase()+" · receipt: "+(p.mpesa_receipt||"—")+" · paid: "+money(p.paid_amount||0)+(p.paid_at?" · "+new Date(p.paid_at).toLocaleString("en-KE"):"")));}const ns=NOTIFICATIONS[o.ref]||[];if(ns.length){const n=ns[0];c.append(el("div","meta","Last email: "+(n.success?"Sent":"Failed")+" · "+(n.recipient_email||"")+" · "+new Date(n.sent_at).toLocaleString("en-KE")+(n.error?" · "+n.error:"")));}if(o.failover_edit_pending)c.append(el("div","meta","Neon sync is pending — primary database has not yet confirmed this update."));
   if(st==="declined"&&o.decline_reason)c.append(el("div","reason","Rejected: "+o.decline_reason));
   if(st!=="pending"&&st!=="declined"&&(o.courier||o.tracking_code||o.eta))c.append(el("p","muted","Tracking: "+[o.courier,o.tracking_code,o.eta].filter(Boolean).join(" · ")));
@@ -151,7 +151,7 @@ function matches(o){
  if(from&&day<from)return false;if(to&&day>to)return false;
  const method=$("#methodfilter").value;if(method!=="all"&&o.method!==method)return false;
  const q=$("#attention").value,age=Date.now()-new Date(o.created_at).getTime();
- if(q==="unverified"&&o.pay_verified)return false;
+ if(q==="unverified"&&!(o.status==="paid"&&!o.pay_verified))return false;
  if(q==="untracked"&&(stateOf(o)==="pending"||stateOf(o)==="declined"||o.courier||o.tracking_code))return false;
  if(q==="stale"&&(stateOf(o)!=="pending"||age<86400000))return false;
  if(q==="sync"&&!o.failover_edit_pending)return false;
