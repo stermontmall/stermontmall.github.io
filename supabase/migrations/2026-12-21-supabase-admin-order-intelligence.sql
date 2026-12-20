@@ -55,3 +55,8 @@ begin
   return result;
 end
 $function$;
+
+-- Keep this SECURITY DEFINER reporting RPC available only to signed-in sessions;
+-- the function itself additionally checks public.is_store_admin().
+revoke all on function public.admin_list_orders(integer) from public, anon;
+grant execute on function public.admin_list_orders(integer) to authenticated;
