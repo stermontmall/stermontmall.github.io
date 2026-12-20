@@ -48,6 +48,51 @@ const SW = {
 // Unique buyer-help sections for high-intent category pages that were thin on useful guidance.
 // Keep these practical and category-specific; never pad pages with repeated generic copy.
 const CATEGORY_GUIDES = {
+  'rodent-control': `<section class="category-guide" data-seo-guide="rodent-control">
+<h2>Rat and mouse control products in Kenya</h2>
+<p>Choose a rodent-control method after identifying where rats or mice are active and how they enter the premises. Kitchens, shops, stores, poultry houses, farms and warehouses need different prevention and monitoring plans. Look for signs such as droppings, gnaw marks, nesting material and damaged food packaging, then remove accessible food and water and close entry gaps where practical.</p>
+<h3>Compare traps, bait stations and rodenticides</h3>
+<p>Check each product listing for its exact type, pack size and intended setting. Where rodenticide is used, follow the product label strictly and use an appropriate secured bait station where required. Keep bait away from children, pets, livestock, food, feed and water. Never leave loose bait where non-target animals can reach it, and follow the label for inspection, disposal and any first-aid instructions. Traps should be positioned and checked safely and regularly.</p>
+<h3>Plan a lasting rodent-control programme</h3>
+<ul><li>Store food and animal feed in sealed, rodent-resistant containers.</li><li>Remove rubbish, spilled feed and clutter that provide food or shelter.</li><li>Seal openings around doors, pipes, roofs and service entries.</li><li>Record activity and inspect traps or bait stations at the frequency stated on the product label.</li></ul>
+<p>Order rodent-control products online from Stermont Arcade for Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and other destinations across Kenya. Confirm stock and delivery arrangements before checkout. For wider premises protection, compare <a href="/c/pest-control-fumigation.html">pest control and fumigation products</a> and <a href="/c/protective-wear-safety.html">protective wear and safety equipment</a>.</p>
+</section>`,
+  'mosquito-fly-control': `<section class="category-guide" data-seo-guide="mosquito-fly-control">
+<h2>Mosquito and fly control products in Kenya</h2>
+<p>Effective mosquito and fly management starts with reducing breeding and feeding sites. Empty standing water where possible, clear blocked drains, cover water-storage containers, manage waste and keep food areas clean. Choose a product according to the pest, the indoor or outdoor setting and the application method stated on its label.</p>
+<h3>Choose the right mosquito or fly-control product</h3>
+<p>Compare the listing's formulation and intended use: household aerosols, coils, electric refills, traps and professional application products are not interchangeable. Check whether a product is intended for indoor or outdoor use, which pests are listed, and any ventilation, re-entry or other precautions. For fogging or spraying, use only a formulation approved for that equipment and follow both the chemical label and machine instructions.</p>
+<h3>Use products responsibly</h3>
+<ul><li>Keep sprays, coils and treated surfaces away from food, children and pets as directed.</li><li>Do not use outdoor products indoors unless the label expressly permits it.</li><li>Follow label instructions for ventilation, protective equipment and re-entry.</li><li>Remove standing water and maintain screens or nets to reduce repeat infestation.</li></ul>
+<p>Stermont Arcade supplies mosquito and fly-control products for customers in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya, subject to stock and delivery confirmation. You can also browse <a href="/c/rodent-control.html">rat and mouse control</a> and <a href="/c/pest-control-fumigation.html">pest-control supplies</a>.</p>
+</section>`,
+  'pest-control-fumigation': `<section class="category-guide" data-seo-guide="pest-control-fumigation">
+<h2>Pest control and fumigation supplies in Kenya</h2>
+<p>Choose pest-control supplies based on the pest, site and treatment method rather than selecting by brand name alone. Homes, rental properties, hotels, restaurants, schools, warehouses, farms and commercial premises can have different requirements. Identify the target pest and check the product's approved use, formulation, pack size and application method before purchase.</p>
+<h3>Plan the treatment before buying</h3>
+<p>Compare products for bed bugs, cockroaches, ants, mosquitoes, flies, rodents and termites in their relevant categories. A spray, dust, gel bait, trap and fogging formulation are designed for different methods and must not be substituted for one another. Read the current Kenyan label for the target pest and site, application rate, protective equipment, ventilation, re-entry and disposal instructions. Use only appropriately registered products for the stated purpose.</p>
+<h3>Safety and professional-use checks</h3>
+<ul><li>Read the full label and safety data sheet before opening or applying a product.</li><li>Use the protective equipment and application equipment specified by the manufacturer.</li><li>Keep people, pets, livestock, food and water away as directed.</li><li>Do not mix products or improvise dilution rates.</li><li>For fumigation or high-risk treatments, use a suitably trained and authorised professional.</li></ul>
+<p>Shop pest-control and fumigation supplies online at Stermont Arcade, with delivery arrangements for Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and other Kenyan destinations. Pickup is available at Sarit Centre, Westlands after stock confirmation. Browse <a href="/c/bed-bug-killers.html">bed-bug control</a>, <a href="/c/rodent-control.html">rodent control</a>, <a href="/c/mosquito-fly-control.html">mosquito and fly control</a> and <a href="/c/termite-control.html">termite control</a>.</p>
+</section>`,
+  'termite-control': `<section class="category-guide" data-seo-guide="termite-control">
+<h2>Termite-control products and prevention in Kenya</h2>
+<p>Termite activity can affect timber, stored materials, fences and building structures. Look for mud tubes, damaged wood, discarded wings and hollow-sounding timber, but do not assume every wood-damaging insect is a termite. Identify the affected area and the type of structure before choosing a treatment.</p>
+<h3>Choose products for the correct treatment site</h3>
+<p>Termite products can have different approved uses, including building and construction treatment or other specifically labelled applications. These uses are not interchangeable. Check the product label for the approved site, target termite, application method, restrictions and whether use is limited to trained pest-control operators. Never use a construction-use termiticide on crops, animals or household surfaces unless its current label expressly permits that use.</p>
+<h3>Important safety checks</h3>
+<ul><li>Read the label and safety data sheet before purchase and use.</li><li>Follow the exact application method and protective-equipment requirements.</li><li>Keep children, pets, occupants and water sources protected as directed.</li><li>For structural infestation or soil treatment, seek a qualified pest-control professional.</li></ul>
+<p>Stermont Arcade lists termite-control supplies for buyers in Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and across Kenya, subject to product availability and delivery confirmation. Also compare <a href="/c/pest-control-fumigation.html">pest-control supplies</a> and <a href="/c/sprayers-equipment.html">application equipment</a>.</p>
+</section>`,
+  'bed-bug-killers': `<section class="category-guide" data-seo-guide="bed-bug-killers">
+<h2>Bed-bug control products in Kenya</h2>
+<p>Bed bugs hide in mattress seams, bed frames, furniture joints, skirting boards and cracks close to sleeping areas. Confirm the pest before treatment because fleas, mites and other insects can cause similar signs. Wash and heat-dry suitable bedding, reduce clutter and inspect beds and nearby furniture carefully as part of an integrated control plan.</p>
+<h3>Compare bed-bug sprays, dusts and other treatments</h3>
+<p>Check that a product label specifically lists bed bugs and the intended indoor treatment site. Formulations designed for outdoor crops or general surface use are not automatically suitable for mattresses, bedding or occupied rooms. Follow the exact label for application surfaces, ventilation, protective equipment and re-entry. Never spray bedding, skin or occupied sleeping areas unless the label explicitly permits that use.</p>
+<h3>Reduce the chance of reinfestation</h3>
+<ul><li>Inspect second-hand furniture and luggage before bringing them indoors.</li><li>Vacuum seams and cracks, then dispose of vacuum contents securely.</li><li>Use mattress encasements designed for bed-bug management where appropriate.</li><li>Repeat inspections and follow-up treatment only as directed by the product label or a qualified professional.</li></ul>
+<p>Order bed-bug control products from Stermont Arcade with delivery arrangements for Nairobi, Mombasa, Kisumu, Nakuru, Eldoret and other parts of Kenya. Confirm stock and delivery before checkout. Browse related <a href="/c/cockroach-ant-killers.html">cockroach and ant control</a> and <a href="/c/pest-control-fumigation.html">pest-control supplies</a>.</p>
+</section>`,
   'disinfectants-hygiene': `<section class="category-guide" data-seo-guide="disinfectants-hygiene">
 <h2>Choosing farm and household disinfectants in Kenya</h2>
 <p>Choose a disinfectant for the surface and setting you need to clean, not just by pack size or price. Poultry houses, livestock pens, equipment, drains and household surfaces can have different label-approved uses. Check the product name, active ingredients, concentration, intended application sites and current Kenyan registration details before ordering.</p>
