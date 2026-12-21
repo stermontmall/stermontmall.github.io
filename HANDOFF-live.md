@@ -1422,3 +1422,10 @@ These are operational batches of up to 10 URLs per day, not a claim about Google
 - Live queue counts: pending orders 0; pending order edits 0; pending order events 0; pending failover outbox actions 0; failed outbox actions 0; pending admin audit rows 0.
 - Existing functions `push_order_edits_to_neon(true)` and `push_failover_actions_to_neon(true)` support dry-run SQL generation. `push_orders_to_neon()` has no dry-run mode. It uses `ON CONFLICT DO NOTHING` and marks a duplicate as synced with `neon_sync_error`; any non-null error requires explicit order/payment conflict reconciliation.
 - Added `docs/AIVEN-FAILOVER-FAILBACK-RUNBOOK.md` with a ten-step operational procedure, queue preflight, dry-run instructions, sequence-advance plan and recovery safeguards. This is a runbook, not proof of a completed outage simulation.
+
+## 2026-12-16 18:30 (Nairobi) — mpesa-till Daraja Worker fix
+- Found: OPTIONS preflight threw (204 with a body), so browsers could not call /mpesa/pay. Worker source was only in Cloudflare.
+- Done: D1 `mpesa-payments` `payments` table ensured; Worker source added in `mpesa-till/` with fixes + test (`node mpesa-till/worker.test.mjs`); deploy workflow `.github/workflows/mpesa-till.yml`. Branch `wip-mpesa-till-fix`.
+- Next: confirm deploy run + smoke test on main; owner to confirm Daraja secrets/vars and run one KSh 1 test payment; checkout.html is still manual Till 7404546 and does not call the Worker yet. Before wiring it: compute amount server-side from the order and rate-limit /mpesa/pay.
+- Open: receipt.js still prints retired Paybill 714777 / Acc 0748888230 on receipts and quotations.
+- 2026-12-16 Blocked: PR https://github.com/stermontmall/stermontmall.github.io/pull/1819 is tested (Prisma check fails on main too) but NOT merged or deployed: auto mode blocked the merge, waiting for owner approval. After approval: `gh api -X PUT repos/stermontmall/stermontmall.github.io/pulls/1819/merge -f merge_method=squash`, then check the "Test and deploy mpesa-till Worker" run on main. `payments` table already exists in D1.

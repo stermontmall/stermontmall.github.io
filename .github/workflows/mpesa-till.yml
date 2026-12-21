@@ -1,0 +1,44 @@
+name: Test and deploy mpesa-till Worker
+on:
+  pull_request:
+    paths: ['mpesa-till/**', '.github/workflows/mpesa-till.yml']
+  push:
+    branches: [main]
+    paths: ['mpesa-till/**', '.github/workflows/mpesa-till.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mpesa-till
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node mpesa-till/worker.test.mjs
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Deploy (secrets and dashboard vars are kept)
+        working-directory: mpesa-till
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 08183780cbc23b4367f2a1212b9b38e2
+        run: npx --yes wrangler@4 deploy
+      - name: Smoke test (sends no payment)
+        run: |
+          set -u
+          u=https://mpesa-till.stermontarcade.workers.dev
+          sleep 15
+          p=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$u/mpesa/pay")
+          s=$(curl -s -o /dev/null -w '%{http_code}' "$u/mpesa/status/smoke-test")
+          echo "preflight=$p status_lookup=$s"
+          [ "$p" = 204 ] && [ "$s" = 404 ]
