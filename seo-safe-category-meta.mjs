@@ -3,6 +3,13 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 export const SAFE_CATEGORY_META = Object.freeze({
+  'televisions.html': {
+    canonical: 'https://stermontarcade.co.ke/c/televisions.html',
+    title: 'Smart TVs in Kenya | Stermont Arcade',
+    description: 'Browse smart TVs in Kenya. Compare screen size, resolution and listed features, then check current price and availability before ordering.',
+    expectedIntro: 'Smart TVs from 43 inch to 75 inch, including 4K UHD, QLED and QD-Mini LED models. Some come as a bundle with a TV guard and a wall mount. Compare the exact product name, model or formulation rather than relying on a broad category label. Product titles and pack sizes can differ, so open each listing to review its full description, current price, images and any stated variant details. Think about the job the item needs to do, the quantity required and the specifications that matter in your setting. For equipment, check dimensions, capacity, power requirements and included accessories where those details are provided. For consumables, compare unit size and the intended application shown on the product information. Before placing an order, confirm availability, the final amount and the delivery fee for your town or county. Stermont Arcade accepts M-Pesa and arranges delivery across Kenya; delivery charges and dispatch timing are confirmed for the order before payment. If a listing.',
+    intro: 'Browse smart TVs in Kenya, including the screen sizes and display types shown in the listings. Compare resolution, model details, included accessories and compatibility information where stated. Check current price and availability on each product page, and confirm delivery arrangements before ordering.'
+  },
   'phones-tablets.html': {
     canonical: 'https://stermontarcade.co.ke/c/phones-tablets.html',
     title: 'Phones & Tablets in Kenya | Stermont Arcade',
