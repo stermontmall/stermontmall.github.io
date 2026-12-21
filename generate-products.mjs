@@ -379,7 +379,8 @@ const labelInName = (name, label) => {
     .replace(/(\d+(?:\.\d+)?)\s*(millilitres?|milliliters?|ml)\b/g, '$1ml')
     .replace(/(\d+(?:\.\d+)?)\s*(litres?|liters?|l)\b/g, '$1l')
     .replace(/(\d+(?:\.\d+)?)\s*(kilograms?|kg)\b/g, '$1kg')
-    .replace(/(\d+(?:\.\d+)?)\s*(grams?|g)\b/g, '$1g');
+    .replace(/(\d+(?:\.\d+)?)\s*(grams?|g)\b/g, '$1g')
+    .replace(/(\d+(?:\.\d+)?)\s*(?:m²|sqm|sq\.?\s*m(?:etres?|meters?)?)/g, '$1m2');
   const n = norm(name), l = norm(label), words = value => value.match(/[a-z0-9]+/g) || [];
   if (n.endsWith(l)) return true;
   const nameWords = new Set(words(n)), labelWords = words(l);
