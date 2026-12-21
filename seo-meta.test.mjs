@@ -71,6 +71,15 @@ for (const [name, ctx, source, expected] of [
   n += 4;
 }
 
+// Longer labels such as aerosol cans and square-metre cut packs must also stay distinct.
+const bolt280Title = pdpTitle('Bolt Lemon Fresh 280ml Can', { catSlug: 'pest-control-fumigation' });
+const bolt400Title = pdpTitle('Bolt Lemon Fresh 400ml Can', { catSlug: 'pest-control-fumigation' });
+const net5Title = pdpTitle('Kitchen Garden Insect Netting 5m²', { catSlug: 'farm-garden-tools' });
+const net10Title = pdpTitle('Kitchen Garden Insect Netting 10m²', { catSlug: 'farm-garden-tools' });
+assert.notEqual(bolt280Title, bolt400Title, 'aerosol can sizes must have distinct SEO titles');
+assert.notEqual(net5Title, net10Title, 'square-metre packs must have distinct SEO titles');
+n += 4;
+
 // Different pack sizes in a shared product family must keep distinct search snippets.
 const ampligoCtx = { catSlug: 'crop-insecticides', brand: 'Syngenta' };
 const ampligo100Title = pdpTitle('Ampligo 150 ZC 100 ml', ampligoCtx);
