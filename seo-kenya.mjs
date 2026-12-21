@@ -233,12 +233,9 @@ if (existsSync('c')) for (const f of readdirSync('c').filter(f => f.endsWith('.h
       h = h.replace(/<ul class="g">/, `${guide}
 <ul class="g">`);
     }
-    if (!h1 || items.length < 3) { if (guide) writeFileSync(file, h); continue; }
-    items.sort((a, b) => a.price - b.price);
-    const label = h1.replace(/\s+in Kenya$/i, '');
-    const min = items[0].price, max = items[items.length - 1].price;
-    cats.push({ slug, label, h1, items, min, max, sw: SW[slug] || '' });
-    // category title + description: seo-meta.mjs pattern, built from the category name shown in the breadcrumb ("Home › <name>")
+    if (!h1) { if (guide) writeFileSync(file, h); continue; }
+    // Apply category SEO metadata even when the product-card markup does not match the price-guide parser.
+    // This keeps titles and descriptions correct on every category page, not only pages eligible for a price guide.
     const cn = unesc(((h.match(/<nav class="bc"><a [^>]*>Home<\/a> › ([^<]*)<\/nav>/) || [])[1] || '').trim());
     if (cn) {
       const ct = esc(catTitle(cn)), cd = esc(catDescription(cn, slug));
@@ -250,6 +247,11 @@ if (existsSync('c')) for (const f of readdirSync('c').filter(f => f.endsWith('.h
         .replace(/(<meta name="twitter:description" content=")[^"]*(">)/, (m, a, b) => a + cd + b);
       cDone++;
     }
+    if (items.length < 3) { writeFileSync(file, h); continue; }
+    items.sort((a, b) => a.price - b.price);
+    const label = h1.replace(/\s+in Kenya$/i, '');
+    const min = items[0].price, max = items[items.length - 1].price;
+    cats.push({ slug, label, h1, items, min, max, sw: SW[slug] || '' });
     if (!h.includes('/guides/cheapest-'))
       h = h.replace('<p><a href="/c/">Browse all categories</a></p>', () => `<div class="box"><a href="/guides/cheapest-${slug}-kenya.html">Cheapest ${esc(label)} in Kenya: bei nafuu, prices from ${ksh(min)}</a></div>\n<p><a href="/c/">Browse all categories</a></p>`);
     writeFileSync(file, h);
