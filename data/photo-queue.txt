@@ -1199,3 +1199,7 @@ priaxor-225ec-v8-20261221|https://cendco.co.ke/product?slug=priaxor-225ec
 fumakilla-vape-liquid-cordless-destroyer-set|https://kejanicleaning.co.ke/shop/collections/pest-control/?product-page=2
 fumakilla-vape-liquid-cordless-destroyer-set-alt1|https://www.epepea.com/item/9366865
 abalone-18-ec-v8-20261221|https://www.uplcorp.com/ke/product-details/abalone-18-ec
+
+# Official Osho product photography refresh for Mos-Kill mat refill listings
+mos-kill-mat-insecticide-30s-official-20261221|https://shop.oshochem.com/product/mos-kill-mat-vapouriser/
+mos-kill-mat-refill-30s-official-20261221|https://shop.oshochem.com/product/mos-kill-mat-vapouriser/
