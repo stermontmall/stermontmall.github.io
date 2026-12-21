@@ -278,6 +278,10 @@ const expected = [
   "burdizzo-castrator-for-goats-and-sheep",
   "non-return-teat-dip-cup",
   "milk-strip-cup-for-mastitis-checking",
+  "closer-240sc-50ml",
+  "closer-240sc-250ml",
+  "flower-ds-4ec-480ml",
+  "flower-ds-4ec-1l",
 ];
 assert.deepEqual(Object.keys(content).sort(), [...expected].sort(), 'Only reviewed product IDs should be present');
 const allText = [];
