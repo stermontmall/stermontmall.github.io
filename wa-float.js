@@ -42,7 +42,7 @@
   /* Search-result cards need their lower-right action buttons unobstructed. Hide floating WhatsApp shortcuts while a search/filter grid is visible; product pages and other pages keep the shortcuts. */
   try {
     var searchParams = new URLSearchParams(location.search);
-    if (searchParams.has('q') || searchParams.has('search')) {
+    if (/^\/(index\.html)?$/.test(location.pathname) || searchParams.has('q') || searchParams.has('search')) {
       var hideSearchFloat = document.createElement('style');
       hideSearchFloat.textContent = '#wa-float,#wa-float-2{display:none!important}';
       document.head.appendChild(hideSearchFloat);
