@@ -1541,3 +1541,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: publish expanded installation/setup guidance for active termite, rodent and mosquito/fly-control catalogue items from Supabase (2026-12-21); generator logic unchanged.
 
 // Rebuild trigger: correct Fumakilla liquid refill pack size to 45ml from package photo and hide floating WhatsApp controls on search result grids (2026-12-21); generator logic unchanged.
+
+// Rebuild trigger: align Fumakilla 30-mat listing price to KSh 1,050 (2026-12-21); generator logic unchanged.
