@@ -1,0 +1,35 @@
+name: Quotation tool checks
+
+on:
+  pull_request:
+    paths:
+      - 'receipt.js'
+      - 'admin-quotations.js'
+      - 'tests/quotation-calculations.test.mjs'
+      - '.github/workflows/quotation-validation.yml'
+  push:
+    branches:
+      - fix/world-class-quotations-v2
+    paths:
+      - 'receipt.js'
+      - 'admin-quotations.js'
+      - 'tests/quotation-calculations.test.mjs'
+      - '.github/workflows/quotation-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  quotation-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check quotation scripts parse
+        run: |
+          node --check receipt.js
+          node --check admin-quotations.js
+      - name: Test quotation calculations and validation
+        run: node --test tests/quotation-calculations.test.mjs

@@ -623,7 +623,7 @@
   function qanon(q) { return !!q.anonymous; }   // client details not disclosed: print only items and prices
   function qcalc(q) {
     var items = (q.items || []).map(function (it) {
-      var qty = qnum(it.qty) || 1, price = qnum(it.price), disc = Math.min(100, qnum(it.disc));
+      var qty = qnum(it.qty), price = qnum(it.price), disc = Math.min(100, qnum(it.disc));
       return { name: String(it.name || '').trim(), qty: qty, price: price, disc: disc, total: Math.round(qty * price * (1 - disc / 100)) };
     }).filter(function (it) { return it.name; });
     var sub = items.reduce(function (a, it) { return a + it.total; }, 0);
@@ -825,9 +825,22 @@
   }
 
   function qcheck(q) {
-    var c = qcalc(q);
-    if (!qanon(q) && !String(q.client_name || '').trim()) throw new Error('Add the client name first.');
-    if (!c.items.length) throw new Error('Add at least one item first.');
+    q = q || {};
+    var c = qcalc(q), raw = (q.items || []).filter(function (it) { return String(it && it.name || '').trim(); });
+    if (!qanon(q) && String(q.client_name || '').trim().length < 2) throw new Error('Add the client name first, or mark the quotation as client not disclosed.');
+    if (!raw.length || !c.items.length) throw new Error('Add at least one named item first.');
+    raw.forEach(function (it) {
+      var qty = Number(it.qty), price = Number(it.price), disc = Number(it.disc || 0);
+      if (!isFinite(qty) || qty <= 0) throw new Error('Every quoted item must have a quantity greater than zero.');
+      if (!isFinite(price) || price < 0) throw new Error('Every quoted item must have a valid, non-negative unit price.');
+      if (!isFinite(disc) || disc < 0 || disc > 100) throw new Error('Each item discount must be between 0% and 100%.');
+    });
+    var vat = Number(q.vat_rate || 0), delivery = Number(q.delivery_fee || 0), deposit = Number(q.deposit_percent || 0), discount = Number(q.discount_value || 0);
+    if (!isFinite(vat) || vat < 0 || vat > 100) throw new Error('VAT rate must be between 0% and 100%.');
+    if (!isFinite(delivery) || delivery < 0) throw new Error('Delivery fee cannot be negative.');
+    if (!isFinite(deposit) || deposit < 0 || deposit > 100) throw new Error('Deposit percentage must be between 0% and 100%.');
+    if (!isFinite(discount) || discount < 0 || (q.discount_type === 'percent' && discount > 100)) throw new Error('Overall discount is outside the allowed range.');
+    if (q.client_email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(q.client_email).trim())) throw new Error('Enter a valid client email address.');
     return c;
   }
   function qpdf(q) {
@@ -874,7 +887,7 @@
     var dep = c.deposit_amount ? '<tr><td colspan="2" style="padding:0 18px 14px;' + F + 'font-size:13px;color:#5b21b6;font-weight:700;">Deposit to confirm (' + qnum(q.deposit_percent) + '%): ' + hx(money(c.deposit_amount)) + '</td></tr>' : '';
     var wa = 'https://wa.me/' + String(BIZ.phone).replace(/\D/g, '') + '?text=' + encodeURIComponent('Hello ' + BIZ.name + ', I accept quotation ' + qno(q));
     function btn(href, label, bg, fg) { return '<a href="' + href + '" style="display:inline-block;background:' + bg + ';color:' + fg + ';' + F + 'font-size:15px;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:14px;margin:4px;">' + label + '</a>'; }
-    var terms = [q.payment_terms && ('Payment: ' + q.payment_terms), q.delivery_terms && ('Delivery: ' + q.delivery_terms), q.notes].filter(Boolean).map(hx).join('<br>');
+    var terms = [q.payment_terms && ('Payment: ' + q.payment_terms), q.delivery_terms && ('Delivery: ' + q.delivery_terms), q.notes && ('Notes: ' + q.notes), q.terms && ('Terms & conditions: ' + q.terms)].filter(Boolean).map(hx).join('<br>');
     return '<div style="background:#efe7ff;padding:28px 12px;">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;border-radius:24px;overflow:hidden;background:#ffffff;box-shadow:0 12px 40px rgba(91,33,182,.22);">' +
       '<tr><td align="center" bgcolor="#5b21b6" style="background:#5b21b6;background-image:linear-gradient(135deg,#9d5cff 0%,#7c3aed 45%,#3b0f8c 100%);padding:34px 24px 28px;">' +
@@ -915,5 +928,5 @@
   }
 
   window.STM_RECEIPT = { pdf: pdf, email: email, text: text, notify: notify, review: review,
-    quote: { calc: qcalc, pdf: qpdf, email: qemail, text: qtext, no: qno, valid: qvalid, status: qstatus } };
+    quote: { calc: qcalc, validate: qcheck, pdf: qpdf, email: qemail, text: qtext, no: qno, valid: qvalid, status: qstatus } };
 })();
