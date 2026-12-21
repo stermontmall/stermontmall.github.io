@@ -78,7 +78,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle',
     h1: 'Buy Hisense 55A6QKEN 4K UHD Smart TV Bundle',
     expectedLocationH2: 'Buy Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle',
+    faqName: 'Hisense 55A6QKEN 4K UHD Smart TV Bundle',
+    expectedFaqOccurrences: 6
   },
   'hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html': {
     id: '07d7b8eb-8bd3-490c-b957-ef3d590247bc',
@@ -94,7 +97,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Reliable Samsung Galaxy A06 4GB RAM 64GB',
     h1: 'Buy Samsung Galaxy A06 4GB RAM 64GB',
     expectedLocationH2: 'Buy Original Reliable Samsung Galaxy A06 4GB RAM 64GB in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Reliable Samsung Galaxy A06 4GB RAM 64GB',
+    faqName: 'Samsung Galaxy A06 4GB RAM 64GB',
+    expectedFaqOccurrences: 6
   },
   'von-twin-tub-semi-automatic-washing-machine-7-5kg-7-5-kg.html': {
     id: '845a4fb6-d3b7-4e47-8c7e-e1e15a2fa881',
@@ -194,7 +200,13 @@ export function applySafeVisibleCopy(html, item) {
   const withH1 = replaceHeadingExact(html, 'h1', item.expectedH1, item.h1);
   if (withH1 === null) return html;
   const withH2 = replaceHeadingExact(withH1, 'h2', item.expectedLocationH2, item.locationH2);
-  return withH2 === null ? html : withH2;
+  if (withH2 === null) return html;
+  if (item.expectedFaqName) {
+    const occurrences = withH2.split(item.expectedFaqName).length - 1;
+    if (occurrences !== item.expectedFaqOccurrences || !item.faqName) return html;
+    return withH2.split(item.expectedFaqName).join(item.faqName);
+  }
+  return withH2;
 }
 
 export function runSafeMeta({ dir = 'p' } = {}) {

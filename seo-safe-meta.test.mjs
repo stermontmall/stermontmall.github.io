@@ -42,7 +42,8 @@ const fixture = '<meta name="stm-id" content="' + item.id + '">' +
   '<link rel="canonical" href="' + item.canonical + '">' +
   '<title>Keep title</title><meta name="description" content="old">' +
   '<meta property="og:description" content="old og"><meta name="twitter:description" content="old twitter">' +
-  '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>';
+  '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>' +
+  Array(visible.expectedFaqOccurrences).fill('<p><b>' + visible.expectedFaqName + '</b></p>').join('');
 const metaOut = applySafeMeta(fixture, item);
 assert.ok(metaOut.includes('<meta name="description" content="' + item.description + '">')); n++;
 assert.ok(metaOut.includes('<meta property="og:description" content="' + item.description + '">')); n++;
@@ -60,6 +61,22 @@ assert.equal(applySafeVisibleCopy(fixture, { ...visible, id: 'wrong-id' }), fixt
 assert.equal(applySafeVisibleCopy(fixture, { ...visible, canonical: 'https://stermontarcade.co.ke/p/wrong.html' }), fixture); n++;
 assert.equal(applySafeVisibleCopy(fixture, { ...visible, expectedH1: 'not the current H1' }), fixture); n++;
 assert.equal(applySafeVisibleCopy(fixture, { ...visible, expectedLocationH2: 'not the current H2' }), fixture); n++;
+
+for (const faqFile of [
+  'samsung-galaxy-a06-4gb-ram-64gb.html',
+  'hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html'
+]) {
+  const faqItem = SAFE_VISIBLE_COPY[faqFile];
+  const faqFixture = '<meta name="stm-id" content="' + faqItem.id + '">' +
+    '<link rel="canonical" href="' + faqItem.canonical + '">' +
+    '<h1>' + faqItem.expectedH1 + '</h1><h2>' + faqItem.expectedLocationH2 + '</h2>' +
+    Array(faqItem.expectedFaqOccurrences).fill('<p><b>' + faqItem.expectedFaqName + '</b></p>').join('');
+  const faqOut = applySafeVisibleCopy(faqFixture, faqItem);
+  assert.equal(faqOut.split(faqItem.expectedFaqName).length - 1, 0); n++;
+  assert.equal(faqOut.split(faqItem.faqName).length - 1, faqItem.expectedFaqOccurrences); n++;
+  const incompleteFaq = faqFixture.replace('<p><b>' + faqItem.expectedFaqName + '</b></p>', '');
+  assert.equal(applySafeVisibleCopy(incompleteFaq, faqItem), incompleteFaq); n++;
+}
 
 const dir = mkdtempSync(join(tmpdir(), 'stm-safe-meta-'));
 const pdir = join(dir, 'p'); mkdirSync(pdir);
