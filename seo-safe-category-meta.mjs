@@ -3,6 +3,13 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 export const SAFE_CATEGORY_META = Object.freeze({
+  'phones-tablets.html': {
+    canonical: 'https://stermontarcade.co.ke/c/phones-tablets.html',
+    title: 'Phones & Tablets in Kenya | Stermont Arcade',
+    description: 'Browse phones and tablets in Kenya. Compare listed models, memory, storage and accessories; check current prices and availability before ordering.',
+    expectedIntro: 'Phones &amp; Tablets in Kenya at Stermont Arcade. Browse available products, compare features and specifications, and check current prices, stock and delivery options before ordering. Contact the store if you need help choosing a suitable item. Compare the exact product name, model or formulation rather than relying on a broad category label. Product titles and pack sizes can differ, so open each listing to review its full description, current price, images and any stated variant details. Think about the job the item needs to do, the quantity required and the specifications that matter in your setting. For equipment, check dimensions, capacity, power requirements and included accessories where those details are provided. For consumables, compare unit size and the intended application shown on the product information. Before placing an order, confirm availability, the final amount and the delivery fee for your town or county. Stermont Arcade accepts M-Pesa and arranges delivery across Kenya; delivery charges and dispatch timing are confirmed for.',
+    intro: "Browse phones and tablets at Stermont Arcade in Kenya. Compare each listing's model, memory, storage and included accessories where stated. Check current prices and availability on the product page. Contact the store if you need clarification before ordering. M-Pesa checkout is available; delivery fees and timing are confirmed for your location."
+  },
   'appliances.html': {
     canonical: 'https://stermontarcade.co.ke/c/appliances.html',
     title: 'Home Appliances in Kenya | Stermont Arcade',
@@ -84,6 +91,12 @@ export function applySafeCategoryMeta(html, item) {
     const tag = (next.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i) || [])[0];
     if (!tag) return html;
     next = next.replace(tag, tag.replace(/>([\s\S]*?)<\/h1>/i, '>' + esc(item.h1) + '</h1>'));
+  }
+  if (item.expectedIntro) {
+    const expected = '<p>' + item.expectedIntro + '</p>';
+    const occurrences = next.split(expected).length - 1;
+    if (occurrences !== 1 || !item.intro) return html;
+    next = next.replace(expected, '<p>' + esc(item.intro) + '</p>');
   }
   return next;
 }
