@@ -1,10 +1,10 @@
 // Shared exact owner-supplied M-Pesa Buy Goods banner used by the homepage and generated product descriptions.
 export const MPESA_TILL = '7404546';
-const BANNER_IMAGE = '/assets/stermont-mpesa-till-banner.svg';
+const BANNER_IMAGE = '/assets/stermont-till-7404546.png';
 
 export function mpesaTillBanner({ compact = false } = {}) {
   return `<aside class="stm-till-banner${compact ? ' stm-till-banner--compact' : ''}" aria-label="Stermont Arcade Buy Goods Till number ${MPESA_TILL}">
-    <img class="stm-till-banner__image" src="${BANNER_IMAGE}" alt="STERMONT ARCADE — BUY GOODS TILL NUMBER 7404546 — Simple • Transparent • Honest" width="1536" height="1207" loading="lazy" decoding="async">
+    <img class="stm-till-banner__image" src="${BANNER_IMAGE}" alt="STERMONT ARCADE — BUY GOODS TILL NUMBER 7404546 — Simple • Transparent • Honest" width="1600" height="1100" loading="lazy" decoding="async">
   </aside>`;
 }
 
