@@ -20198,5 +20198,11 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Moskill-vapour-mat-1.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "mos-kill-mat-30s-quiet-nights-20261221",
+    "source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/main/assets/mos-kill-mats-30s-clean.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
