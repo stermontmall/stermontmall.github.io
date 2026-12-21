@@ -93,7 +93,7 @@ for (const [name, ctx, source] of [
 n += 3;
 
 for (const [c, slug] of cats) {
-  const t = catTitle(c), d = catDescription(c, slug); n += 2;
+  const t = catTitle(c, slug), d = catDescription(c, slug); n += 2;
   assert.ok(t.length <= TITLE_MAX, `cat title ${t.length}: ${t}`);
   assert.ok(d.length >= 120 && d.length <= DESC_MAX, `cat desc ${d.length}: ${d}`);
   assert.ok(!d.includes('…'), `category description must end cleanly: ${d}`);
@@ -101,6 +101,9 @@ for (const [c, slug] of cats) {
   const regulated = /PCPB/.test(d);
   assert.equal(regulated, ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(slug), `PCPB claim wrong for ${slug}: ${d}`);
 }
+assert.equal(catTitle('Rodent Control', 'rodent-control'), 'Rat & Mouse Control Products in Kenya | Stermont');
+assert.equal(catTitle('Pest Control & Fumigation', 'pest-control-fumigation'), 'Pest Control & Fumigation Products in Kenya | Stermont');
+assert.equal(catTitle('Mosquito & Fly Control', 'mosquito-fly-control'), 'Mosquito & Fly Control Products in Kenya | Stermont');
 assert.equal(productType('bed-bug-killers'), 'pest'); assert.equal(productType('herbicides'), 'agro');
 assert.equal(productType('fertilizers'), 'farm'); assert.equal(productType('smartphones'), 'general');
 const leads = new Set(names.map(x => powerWord(x, { catSlug: 'crop-insecticides' })));
