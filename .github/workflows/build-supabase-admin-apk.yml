@@ -46,7 +46,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
       - name: Install Android API 35 and build tools
         run: |
           yes | sdkmanager --licenses >/dev/null || true
