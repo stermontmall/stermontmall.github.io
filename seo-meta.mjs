@@ -234,8 +234,17 @@ export function pdpDescription(name, ctx = {}, productDescription = '') {
 
 // Category meta title.
 //   "Shop Top & Reliable <Category> Online in Kenya – M-Pesa & Delivery"
-export function catTitle(catName) {
+export function catTitle(catName, catSlug = '') {
   const c = String(catName || '').replace(/\s+/g, ' ').trim();
+  const priorityTitles = {
+    'rodent-control': 'Rat & Mouse Control Products in Kenya | Stermont',
+    'pest-control-fumigation': 'Pest Control & Fumigation Products in Kenya | Stermont',
+    'mosquito-fly-control': 'Mosquito & Fly Control Products in Kenya | Stermont',
+    'termite-control': 'Termite Control Products in Kenya | Stermont',
+    'crop-insecticides': 'Crop Insecticides in Kenya | Stermont Arcade',
+    'agrovet': 'Agrovet Supplies in Kenya | Stermont Arcade'
+  };
+  if (priorityTitles[catSlug]) return priorityTitles[catSlug];
   if (/^(?:stermont\s+)?cars for sale$/i.test(c)) return 'Cars for Sale in Kenya | Stermont Arcade';
   if (/^motorcycle spare parts$/i.test(c)) return 'Motorcycle Spare Parts in Kenya | Stermont Arcade';
   const tiers = [
