@@ -78,7 +78,7 @@ const shellProductLink = productLinks.shellProductLink || productLinks;
 const crawlProductLink = productLinks.crawlProductLink;
 const imageKitUrl = createRequire(import.meta.url)('./imagekit-url.js');
 import { createHash } from 'node:crypto';
-import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
+import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, syncMetaPrice, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
 import { selectTitleVariant } from './product-variant-selection.mjs';
@@ -860,12 +860,15 @@ for (const p of pageProducts) {
   const title = !singleListing && storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
   const storedDescription = String(p.meta_description || '').trim();
-  const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
-  const desc = !singleListing && storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\\bPRODUCT\\s+(?:OVERVIEW|SUMMARY)\\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
   const socialProductName = p.variant_base_name || p.name;
   const socialPrice = p.variants?.length
     ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
     : Math.round(Number(p.price) || 0);
+  // Stored SEO copy can outlive a price change. Reconcile any stated KSh price on every build;
+  // for pack groups use the lowest current variant price, matching the visible "From" offer.
+  const selectedDescription = !singleListing && storedDescriptionIsClean ? storedDescription : generatedDescription;
+  const desc = syncMetaPrice(selectedDescription, socialPrice);
   const socialTitle = `${socialProductName} – ${p.variants?.length ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
   const socialPackText = p.variants?.length ? ` Available packs: ${p.variants.map(v => v.variant_label).filter(Boolean).join(', ')}.` : '';
   const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
