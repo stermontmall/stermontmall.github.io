@@ -1539,3 +1539,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: include newly activated Cyclotron 450EC 50 ml and 100 ml pack variants (2026-12-21); generator behavior unchanged.
 
 // V8 rebuild trigger: publish expanded installation/setup guidance for active termite, rodent and mosquito/fly-control catalogue items from Supabase (2026-12-21); generator logic unchanged.
+
+// Rebuild trigger: correct Fumakilla liquid refill pack size to 45ml from package photo and hide floating WhatsApp controls on search result grids (2026-12-21); generator logic unchanged.
