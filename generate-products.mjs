@@ -1537,3 +1537,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: include newly activated Supabase Diepest 5ME catalogue row (2026-12-21); generator behavior unchanged.
 
 // V8 rebuild trigger: include newly activated Cyclotron 450EC 50 ml and 100 ml pack variants (2026-12-21); generator behavior unchanged.
+
+// V8 rebuild trigger: publish expanded installation/setup guidance for active termite, rodent and mosquito/fly-control catalogue items from Supabase (2026-12-21); generator logic unchanged.
