@@ -265,7 +265,7 @@ export function catDescription(catName, catSlug) {
   if (catSlug === 'motorcycle-spare-parts') return 'Shop motorcycle spare parts in Kenya for Bajaj Boxer and other listed models. Check model, engine variant and part fitment before ordering.';
   const regulated = ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(catSlug);
   const base = regulated
-    ? `Shop ${c} in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa checkout and Kenya-wide delivery.`
+    ? `Shop ${c} in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa and Kenya-wide delivery.`
     : `Shop ${c} online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.`;
   return base;
 }
