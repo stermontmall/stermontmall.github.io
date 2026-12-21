@@ -126,6 +126,9 @@ for (const [c, slug] of cats) {
 assert.equal(catTitle('Rodent Control', 'rodent-control'), 'Rat & Mouse Control Products in Kenya | Stermont');
 assert.equal(catTitle('Pest Control & Fumigation', 'pest-control-fumigation'), 'Pest Control & Fumigation Products in Kenya | Stermont');
 assert.equal(catTitle('Mosquito & Fly Control', 'mosquito-fly-control'), 'Mosquito & Fly Control Products in Kenya | Stermont');
+assert.match(catDescription('Rodent Control', 'rodent-control'), /rat and mouse bait, traps and monitoring stations/i);
+assert.match(catDescription('Pest Control & Fumigation', 'pest-control-fumigation'), /cockroaches, bed bugs, termites and rodents/i);
+assert.match(catDescription('Mosquito & Fly Control', 'mosquito-fly-control'), /mosquito coils, electric mats, vapourisers, sprays and fly traps/i);
 assert.equal(productType('bed-bug-killers'), 'pest'); assert.equal(productType('herbicides'), 'agro');
 assert.equal(productType('fertilizers'), 'farm'); assert.equal(productType('smartphones'), 'general');
 const leads = new Set(names.map(x => powerWord(x, { catSlug: 'crop-insecticides' })));
