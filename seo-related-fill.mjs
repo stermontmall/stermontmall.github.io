@@ -83,3 +83,5 @@ for (const p of pages) {
   if (p.hadRelatedBlock) refreshed++;
 }
 console.log(`related-fill: rebuilt related links on ${changed} product page(s); refreshed ${refreshed} existing blocks; ${N} product pages scanned.`);
+
+// V8 manual catalogue rebuild trigger: regenerate active Supabase product pages for the 2026-12-21 publication batch.
