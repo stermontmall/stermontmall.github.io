@@ -71,6 +71,19 @@ for (const [name, ctx, source, expected] of [
   n += 4;
 }
 
+// Different pack sizes in a shared product family must keep distinct search snippets.
+const ampligoCtx = { catSlug: 'crop-insecticides', brand: 'Syngenta' };
+const ampligo100Title = pdpTitle('Ampligo 150 ZC 100 ml', ampligoCtx);
+const ampligo1LTitle = pdpTitle('Ampligo 150 ZC 1 litre', ampligoCtx);
+const ampligo100Desc = pdpDescription('Ampligo 150 ZC 100 ml', ampligoCtx);
+const ampligo1LDesc = pdpDescription('Ampligo 150 ZC 1 litre', ampligoCtx);
+assert.notEqual(ampligo100Title, ampligo1LTitle, 'pack sizes must have distinct SEO titles');
+assert.notEqual(ampligo100Desc, ampligo1LDesc, 'pack sizes must have distinct SEO descriptions');
+assert.ok(/100\s*ml/i.test(ampligo100Title) && /1\s*l/i.test(ampligo1LTitle), 'pack size must remain in each title');
+assert.ok(ampligo100Desc.length >= DESC_MIN && ampligo100Desc.length <= DESC_MAX);
+assert.ok(ampligo1LDesc.length >= DESC_MIN && ampligo1LDesc.length <= DESC_MAX);
+n += 6;
+
 const decimalHeading = pdpDescription('Romectin 1.8 EC 250ml', { catSlug: 'crop-insecticides' },
   '## Romectin 1.8 EC 250ml Price in Kenya\n\nRomectin 1.8 EC is an abamectin-based insecticide and miticide supplied in a 250ml pack. It is used where mites and leaf miners are a concern.');
 assert.ok(decimalHeading.length >= DESC_MIN && decimalHeading.length <= DESC_MAX);
