@@ -16,6 +16,11 @@ for (const [file, item] of Object.entries(SAFE_CATEGORY_META)) {
   assert.doesNotMatch(item.title + item.description, /top-quality|top\s+\w+|guaranteed|certified/i);
   n += 6;
 }
+const phones = SAFE_CATEGORY_META['phones-tablets.html'];
+assert.ok(phones.expectedIntro.includes('formulation') && phones.expectedIntro.endsWith('confirmed for.'));
+assert.doesNotMatch(phones.intro, /formulation|consumables|equipment|confirmed for\.$/i);
+assert.ok(phones.intro.includes('memory') && phones.intro.includes('storage'));
+n += 3;
 const item = SAFE_CATEGORY_META['appliances.html'];
 const page = "<title>Old title</title>" +
   "<meta content='old' name='description'><meta content='old og' property='og:description'>" +
@@ -37,17 +42,29 @@ const kitchenOut = applySafeCategoryMeta(kitchenPage, kitchen);
 assert.ok(kitchenOut.includes('<h1>' + htmlEscape(kitchen.h1) + '</h1>')); n++;
 assert.equal(applySafeCategoryMeta(kitchenPage, { ...kitchen, expectedH1: 'different existing H1' }), kitchenPage); n++;
 
+const phonePage = page.replace(item.canonical, phones.canonical)
+  .replace('<h1>Home Appliances in Kenya</h1>', '<h1>Phones &amp; Tablets in Kenya</h1>')
+  .replace('</h1>', '</h1><p>' + phones.expectedIntro + '</p>');
+const phoneOut = applySafeCategoryMeta(phonePage, phones);
+assert.ok(phoneOut.includes('<p>' + htmlEscape(phones.intro) + '</p>')); n++;
+assert.ok(!phoneOut.includes('formulation') && !phoneOut.includes('consumables')); n++;
+const changedPhonePage = phonePage.replace(phones.expectedIntro, 'different copy');
+assert.equal(applySafeCategoryMeta(changedPhonePage, phones), changedPhonePage); n++;
+
 const dir = mkdtempSync(join(tmpdir(), 'stm-safe-category-meta-'));
 const cdir = join(dir, 'c'); mkdirSync(cdir);
 writeFileSync(join(cdir, 'appliances.html'), page);
 writeFileSync(join(cdir, 'kitchen-dining.html'), kitchenPage);
+writeFileSync(join(cdir, 'phones-tablets.html'), phonePage);
 const unlisted = page.replace(item.canonical, 'https://stermontarcade.co.ke/c/unlisted-category.html');
 writeFileSync(join(cdir, 'unlisted-category.html'), unlisted);
 runSafeCategoryMeta({ dir: cdir });
 const saved = readFileSync(join(cdir, 'appliances.html'), 'utf8');
 const savedKitchen = readFileSync(join(cdir, 'kitchen-dining.html'), 'utf8');
+const savedPhones = readFileSync(join(cdir, 'phones-tablets.html'), 'utf8');
 assert.ok(saved.includes('<title>' + htmlEscape(item.title) + '</title>')); n++;
 assert.ok(savedKitchen.includes('<h1>' + htmlEscape(kitchen.h1) + '</h1>')); n++;
+assert.ok(savedPhones.includes('<p>' + htmlEscape(phones.intro) + '</p>')); n++;
 assert.equal(readFileSync(join(cdir, 'unlisted-category.html'), 'utf8'), unlisted); n++;
-assert.equal(Object.keys(SAFE_CATEGORY_META).length, 7); n++;
+assert.equal(Object.keys(SAFE_CATEGORY_META).length, 8); n++;
 console.log('OK: ' + n + ' safe-category metadata checks, 0 violations');
