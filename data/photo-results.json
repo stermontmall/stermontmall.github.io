@@ -20138,5 +20138,11 @@
     "image_source": "https://dashboard.cendco.co.ke/assets/images/products/1774951442_369f9a9dab501a6e.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "fumakilla-vape-liquid-cordless-destroyer-set",
+    "source": "https://kejanicleaning.co.ke/shop/collections/pest-control/?product-page=2",
+    "ok": false,
+    "error": "source page HTTP 500"
   }
 ]
