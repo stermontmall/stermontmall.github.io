@@ -263,6 +263,14 @@ export function catDescription(catName, catSlug) {
   const c = String(catName || '').replace(/\s+/g, ' ').trim();
   if (['cars-for-sale', 'stermont-cars-for-sale'].includes(catSlug)) return 'Explore new cars for sale in Kenya. Compare model details, indicative prices and photos. Confirm availability and the final supplier quote before payment.';
   if (catSlug === 'motorcycle-spare-parts') return 'Shop motorcycle spare parts in Kenya for Bajaj Boxer and other listed models. Check model, engine variant and part fitment before ordering.';
+  // Search Console shows strong impressions but weak clicks on these category pages.
+  // Replace generic snippets with the actual product types shoppers are looking for.
+  const priorityDescriptions = {
+    'rodent-control': 'Shop rat and mouse bait, traps and monitoring stations in Kenya. Compare pack sizes and prices, pay by M-Pesa and get nationwide delivery.',
+    'pest-control-fumigation': 'Shop pest control and fumigation products in Kenya for cockroaches, bed bugs, termites and rodents. Compare options, pay by M-Pesa; nationwide delivery.',
+    'mosquito-fly-control': 'Shop mosquito coils, electric mats, vapourisers, sprays and fly traps in Kenya. Compare pack sizes and prices, pay by M-Pesa; nationwide delivery.'
+  };
+  if (priorityDescriptions[catSlug]) return priorityDescriptions[catSlug];
   const regulated = ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(catSlug);
   const base = regulated
     ? `Shop ${c} in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa and Kenya-wide delivery.`
