@@ -20360,5 +20360,21 @@
     "source": "https://agropests.com/products/flower-ds-1l",
     "ok": false,
     "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "flower-ds-4ec-v8-20261221-alt1",
+    "source": "https://flowerbrand.co.ke/flower-ds-4ec-biopesticide/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/flower-ds-4ec-v8-20261221-alt1_k6uRbpo0n.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/flower-ds-4ec-v8-20261221-alt1_k6uRbpo0n.jpg",
+    "width": 900,
+    "height": 900,
+    "bytes": 107154,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://flowerbrand.co.ke/wp-content/uploads/2025/02/Flower-DS-4EC-80ml-NEW.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
