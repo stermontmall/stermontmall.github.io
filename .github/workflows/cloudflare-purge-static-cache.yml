@@ -58,10 +58,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch origin main
-          target_sha="$(git rev-parse origin/main)"
-          echo "Waiting for GitHub Pages to deploy main commit $target_sha"
           for attempt in $(seq 1 60); do
+            # A newer sitemap or product-page commit may supersede the first deployment while this job waits.
+            # Always wait for the current main commit, not a deployment that has already been cancelled.
+            git fetch origin main
+            target_sha="$(git rev-parse origin/main)"
+            echo "Waiting for GitHub Pages to deploy current main commit $target_sha (attempt $attempt/60)"
             runs="$(gh api "/repos/$GITHUB_REPOSITORY/actions/runs?per_page=100")"
             run="$(jq -c --arg sha "$target_sha" '[.workflow_runs[] | select(.name == "pages build and deployment" and .head_sha == $sha)] | sort_by(.created_at) | last // empty' <<< "$runs")"
             if [ -n "$run" ] && [ "$run" != "null" ]; then
