@@ -249,16 +249,16 @@ export function catTitle(catName) {
   return tiers.find(t => t.length <= TITLE_MAX) || clip(`Shop ${c} in Kenya`, TITLE_MAX);
 }
 
-// Category meta description. "PCPB-approved" only for PCPB-regulated categories.
+// Category meta description. Keep the snippet complete; never clip the final call to action.
 export function catDescription(catName, catSlug) {
   const c = String(catName || '').replace(/\s+/g, ' ').trim();
-  if (['cars-for-sale', 'stermont-cars-for-sale'].includes(catSlug)) return 'Explore brand-new cars for sale in Kenya. Compare model details, indicative prices and photos; confirm availability and the final supplier quote before payment.';
+  if (['cars-for-sale', 'stermont-cars-for-sale'].includes(catSlug)) return 'Explore new cars for sale in Kenya. Compare model details, indicative prices and photos. Confirm availability and the final supplier quote before payment.';
   if (catSlug === 'motorcycle-spare-parts') return 'Shop motorcycle spare parts in Kenya for Bajaj Boxer and other listed models. Check model, engine variant and part fitment before ordering.';
-  const registrationNote = ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(catSlug)
-    ? ' Check each product label and PCPB registration.'
-    : '';
-  const base = `Browse ${c} online in Kenya. Compare listed product details and current prices.${registrationNote} M-Pesa; Nairobi pickup, delivery to all 47 counties.`;
-  return base.length <= DESC_MAX ? base : clip(base, DESC_MAX);
+  const regulated = ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(catSlug);
+  const base = regulated
+    ? `Shop ${c} in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa checkout and Kenya-wide delivery.`
+    : `Shop ${c} online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.`;
+  return base;
 }
 
 // Visible trust badges (pills) shown under the price on the product page. Same truthful-claims rule as everything above:
