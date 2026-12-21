@@ -1203,3 +1203,4 @@ abalone-18-ec-v8-20261221|https://www.uplcorp.com/ke/product-details/abalone-18-
 # Official Osho product photography refresh for Mos-Kill mat refill listings
 mos-kill-mat-insecticide-30s-official-20261221|https://shop.oshochem.com/product/mos-kill-mat-vapouriser/
 mos-kill-mat-refill-30s-official-20261221|https://shop.oshochem.com/product/mos-kill-mat-vapouriser/
+mos-kill-mat-30s-quiet-nights-20261221|https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/main/assets/mos-kill-mats-30s-clean.jpg
