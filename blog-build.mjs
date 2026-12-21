@@ -37,7 +37,7 @@ const blogCrawlProducts = existsSync('p')
       return name ? [{ slug: file.replace(/\.html$/i, ''), name }] : [];
     })
   : [];
-const addBlogProductCrawlLinks = html => {
+// Rebuild source blog articles, index and sitemap when editorial guide content is refreshed.\nconst addBlogProductCrawlLinks = html => {
   const marker = '<!--stm-blog-crawl-products-->';
   const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').toLowerCase();
   const products = blogCrawlProducts.filter(product => visible.includes(product.name.toLowerCase())).slice(0, 6);
