@@ -39,6 +39,16 @@
     { id: 'wa-float', number: '254789514060', label: 'WhatsApp – Safaricom' },
     { id: 'wa-float-2', number: '254789514060', label: 'WhatsApp & Call – Airtel' }
   ];
+  /* Search-result cards need their lower-right action buttons unobstructed. Hide floating WhatsApp shortcuts while a search/filter grid is visible; product pages and other pages keep the shortcuts. */
+  try {
+    var searchParams = new URLSearchParams(location.search);
+    if (searchParams.has('q') || searchParams.has('search')) {
+      var hideSearchFloat = document.createElement('style');
+      hideSearchFloat.textContent = '#wa-float,#wa-float-2{display:none!important}';
+      document.head.appendChild(hideSearchFloat);
+      return;
+    }
+  } catch (e) {}
   var page = document.title || 'your website';
   var pathSlug = location.pathname.match(/^\/p\/([^/]+)\.html$/i);
   var productLink = pathSlug && window.shellProductLink ? window.shellProductLink(decodeURIComponent(pathSlug[1])) : location.href;
