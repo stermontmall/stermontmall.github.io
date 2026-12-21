@@ -1,4 +1,5 @@
 // Stermont Arcade - keeps the blog index and sitemap.xml in step with the posts in /blog/.
+// 2026-12-21: regenerate against latest main and retry concurrent-safe publishing.
 // Runs from .github/workflows/blog-build.yml whenever a blog post is added or edited (no installs needed, Node 18+).
 // Safe by design: it only rewrites the post list between the markers in blog/index.html and the /blog/ entries in sitemap.xml,
 // it never touches product pages, and it writes nothing when nothing changed.
