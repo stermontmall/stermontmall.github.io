@@ -42,7 +42,8 @@ const fixture = '<meta name="stm-id" content="' + item.id + '">' +
   '<link rel="canonical" href="' + item.canonical + '">' +
   '<title>Keep title</title><meta name="description" content="old">' +
   '<meta property="og:description" content="old og"><meta name="twitter:description" content="old twitter">' +
-  '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>';
+  '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>' +
+  Array(visible.expectedFaqOccurrences).fill('<p><b>' + visible.expectedFaqName + '</b></p>').join('');
 const metaOut = applySafeMeta(fixture, item);
 assert.ok(metaOut.includes('<meta name="description" content="' + item.description + '">')); n++;
 assert.ok(metaOut.includes('<meta property="og:description" content="' + item.description + '">')); n++;
