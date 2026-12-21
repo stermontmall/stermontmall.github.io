@@ -238,7 +238,7 @@ if (existsSync('c')) for (const f of readdirSync('c').filter(f => f.endsWith('.h
     // This keeps titles and descriptions correct on every category page, not only pages eligible for a price guide.
     const cn = unesc(((h.match(/<nav class="bc"><a [^>]*>Home<\/a> › ([^<]*)<\/nav>/) || [])[1] || '').trim());
     if (cn) {
-      const ct = esc(catTitle(cn)), cd = esc(catDescription(cn, slug));
+      const ct = esc(catTitle(cn, slug)), cd = esc(catDescription(cn, slug));
       h = h.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${ct}</title>`)
         .replace(/(<meta name="description" content=")[^"]*(">)/, (m, a, b) => a + cd + b)
         .replace(/(<meta property="og:title" content=")[^"]*(">)/, (m, a, b) => a + ct + b)
