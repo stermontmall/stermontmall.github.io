@@ -20166,5 +20166,37 @@
     "image_source": "https://www.uplcorp.com/images/Dummy_Profile.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "mos-kill-mat-insecticide-30s-official-20261221",
+    "source": "https://shop.oshochem.com/product/mos-kill-mat-vapouriser/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-mat-insecticide-30s-official-20261221_89MB2Xgk0.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-mat-insecticide-30s-official-20261221_89MB2Xgk0.jpg",
+    "width": 671,
+    "height": 518,
+    "bytes": 63407,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Moskill-vapour-mat-1.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "mos-kill-mat-refill-30s-official-20261221",
+    "source": "https://shop.oshochem.com/product/mos-kill-mat-vapouriser/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-mat-refill-30s-official-20261221_rNzQyVvNF.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/mos-kill-mat-refill-30s-official-20261221_rNzQyVvNF.jpg",
+    "width": 671,
+    "height": 518,
+    "bytes": 63407,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Moskill-vapour-mat-1.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
