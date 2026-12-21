@@ -282,6 +282,15 @@
 - Next: the scheduled Build product pages run (every 30 min) will regenerate `/p/` pages with the new snippets; verify a few live meta descriptions afterwards.
 - Next: `gh api repos/stermontmall/stermontmall.github.io/pulls/1749 --jq .mergeable_state`; after merge, dispatch Build product pages: `gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main` and spot-check product snippets.
 
+## 2026-12-15 (Africa/Nairobi) — Buyer-focused pest category search snippets
+
+- Done: reviewed the completed 50-page OpenSEO crawl. The only crawler finding was the 50-page cap (1,081 URLs not crawled); all 50 fetched pages returned HTTP 200 and were indexable with one H1 and no missing image alt text. Lighthouse could not run because the connected OpenSEO account had only 1 credit remaining.
+- Done: reviewed live Google Search Console (2026-11-15 to 2026-12-12). Rodent Control category: 221 impressions, 4 clicks, 1.81% CTR, avg position 13.3. Mosquito & Fly Control: 260 impressions, 2 clicks, 0.77% CTR, avg position 19.2. These are conversion-snippet opportunities.
+- In progress: branch `wip-conversion-snippets-20261215` updates only `catDescription()` in `seo-meta.mjs` with concise, buyer-focused rodent and mosquito/fly category descriptions and adds regression checks in `seo-meta.test.mjs`. No generated pages, Neon data, workflow files or sitemaps edited.
+- Commits: `08103fc` initial category snippet change; `d726dc5` length correction; `d829603` tests.
+- Next: verify both descriptions are <=155 characters, run `node seo-meta.test.mjs`, `node seo-safe-category-meta.test.mjs`, `node validate.mjs` (if present) and SEO/static-link quality gates; open PR and merge only after all required CI checks pass. Then trigger/await the existing product-pages build and verify regenerated category pages and sitemap. Do not edit `.github/workflows/product-pages.yml` or generated `/p/`, `/c/`, `/guides/`, `blog/index.html`, or sitemap files.
+- Limit: OpenSEO Lighthouse could not run due exhausted credits; Google ranking improvements cannot be guaranteed and need post-release GSC measurement.
+
 ## 2026-12-14 (Africa/Nairobi) — V8 agrochemicals & pest-control batch 1 (20 products)
 
 - Done: Read the live Neon `public.publishing_rules` Version 8 rule and repo mirror; used Neon `stermont` only (no Supabase).

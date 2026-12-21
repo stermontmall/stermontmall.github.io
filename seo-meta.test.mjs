@@ -100,6 +100,12 @@ for (const [c, slug] of cats) {
   const regulated = /PCPB/.test(d);
   assert.equal(regulated, ['crop-insecticides', 'bed-bug-killers', 'adjuvants-growth-regulators'].includes(slug), `PCPB claim wrong for ${slug}: ${d}`);
 }
+for (const [slug, phrase] of [['rodent-control', /rat and mouse control.*traps.*bait stations/i], ['mosquito-fly-control', /mosquito and fly control.*insect traps/i]]) {
+  const d = catDescription(slug === 'rodent-control' ? 'Rodent Control' : 'Mosquito & Fly Control', slug);
+  assert.ok(d.length <= DESC_MAX, `${slug} description exceeds ${DESC_MAX} characters: ${d}`);
+  assert.match(d, phrase, `${slug} snippet should name relevant products buyers can shop`);
+  assert.match(d, /M-Pesa.*delivery nationwide/i, `${slug} snippet should communicate purchase convenience`);
+}
 assert.equal(productType('bed-bug-killers'), 'pest'); assert.equal(productType('herbicides'), 'agro');
 assert.equal(productType('fertilizers'), 'farm'); assert.equal(productType('smartphones'), 'general');
 const leads = new Set(names.map(x => powerWord(x, { catSlug: 'crop-insecticides' })));
