@@ -1,3 +1,4 @@
+// V8 SEO final rebuild: apply corrected product meta titles and descriptions to all canonical PDPs — 2026-12-21
 // Supabase Version 8 Tedda Extra 325SC and Trinity Gold 452WP publication rebuild — 2026-12-21
 // Supabase Version 8 Priaxor and Kolopa publication rebuild trigger — 2026-12-21
 // Supabase Version 8 Fenari 120SC five-pack publication rebuild trigger — 2026-12-21
