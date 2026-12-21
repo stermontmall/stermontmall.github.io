@@ -374,7 +374,17 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
 ]);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
-const labelInName = (name, label) => { const norm = s => String(s).toLowerCase().replace(/(\\d+(?:\\.\\d+)?)\\s*(millilitres?|milliliters?|ml)\\b/g, '$1ml').replace(/(\\d+(?:\\.\\d+)?)\\s*(litres?|liters?|l)\\b/g, '$1l').replace(/(\\d+(?:\\.\\d+)?)\\s*(kilograms?|kg)\\b/g, '$1kg').replace(/(\\d+(?:\\.\\d+)?)\\s*(grams?|g)\\b/g, '$1g'); const n = norm(name), l = norm(label), w = s => s.match(/[a-z0-9]+/g) || []; if (n.endsWith(l)) return true; const nw = new Set(w(n)), lw = w(l); return lw.length > 0 && lw.every(x => nw.has(x)); };
+const labelInName = (name, label) => {
+  const norm = value => String(value).toLowerCase()
+    .replace(/(\d+(?:\.\d+)?)\s*(millilitres?|milliliters?|ml)\b/g, '$1ml')
+    .replace(/(\d+(?:\.\d+)?)\s*(litres?|liters?|l)\b/g, '$1l')
+    .replace(/(\d+(?:\.\d+)?)\s*(kilograms?|kg)\b/g, '$1kg')
+    .replace(/(\d+(?:\.\d+)?)\s*(grams?|g)\b/g, '$1g');
+  const n = norm(name), l = norm(label), words = value => value.match(/[a-z0-9]+/g) || [];
+  if (n.endsWith(l)) return true;
+  const nameWords = new Set(words(n)), labelWords = words(l);
+  return labelWords.length > 0 && labelWords.every(word => nameWords.has(word));
+};
 for (const p of rows) {
   const label = packLabelOf(p);
   const group = String(p.variant_group || '').trim().toLowerCase();
@@ -855,8 +865,9 @@ for (const p of pageProducts) {
     : p.description;
   const cleanDescription = cleanProductDescriptionText(descriptionSource);
   const approvedName = typeof p.seo_name === 'string' ? p.seo_name.trim() : '';
-  const generatedTitle = pdpTitle(p.name, ctx);
-  const generatedDescription = pdpDescription(p.name, ctx, cleanDescription);
+  const titleName = approvedName || p.name;
+  const generatedTitle = pdpTitle(titleName, ctx);
+  const generatedDescription = pdpDescription(titleName, ctx, cleanDescription);
   const storedTitle = String(p.meta_title || p.seo_title || '').trim();
   const title = !singleListing && storedTitle && (!p.variant_label || labelInName(storedTitle, p.variant_label)) ? fitStoredTitle(storedTitle, generatedTitle) : generatedTitle;
   // Prefer stored snippets only when they are complete sentences. Legacy imports often stored 155-character cut-offs or visible section labels.
