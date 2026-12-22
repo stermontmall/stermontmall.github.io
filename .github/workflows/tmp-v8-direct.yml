@@ -1,0 +1,40 @@
+name: tmp-v8-direct
+on:
+  push:
+    branches: [wip-v8-direct]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Append rule and archive the photo queue
+        run: |
+          set -euo pipefail
+          cat >> PUBLISHING_RULES.md <<'EOF'
+
+
+          23. DIRECT PUBLISHING WHILE NEON IS OVER QUOTA (OWNER RULE, 2026-12-22)
+          This section overrides any earlier line that makes Neon the default publishing target.
+          - Database order: Neon, then Supabase (first fallback), then Aiven (second fallback, read-only for the storefront). Neon is over quota, so publish directly to Supabase project wuuufrmsngawrmgxzlfm until the owner says otherwise. Do not wait for Neon and do not ask.
+          - One owner instruction authorizes the whole batch. Do not stop to ask routine questions or request approval between steps.
+          - A product that fails a hard check (verified cost, verified photo, 800 useful words, duplicate, regulatory exclusion) is skipped and listed in the final report. The batch continues.
+          - Before inserting, run: node scripts/v8-validate-batch.mjs batch.json and publish only rows that pass.
+          - Photo sources: several data/photo-queue.txt lines with the same file name are tried in order. Competitor shops blocked by scripts/photo-source-policy.mjs cannot be used for photos.
+          - Wait for each photo upload run to finish before pushing the queue again, because a new push cancels the run in progress.
+          - Older queue lines are kept in data/photo-queue-archive.txt. Append new lines to data/photo-queue.txt only.
+          EOF
+          sed -i 's/^          //' PUBLISHING_RULES.md.tmp 2>/dev/null || true
+          cat data/photo-queue.txt >> data/photo-queue-archive.txt
+          printf '%s\n' '# Photo queue: file-name|https://source-url, one per line, max 40 new lines per push.' '# Older lines: data/photo-queue-archive.txt' > data/photo-queue.txt
+          grep -q '^23\. DIRECT PUBLISHING' PUBLISHING_RULES.md
+          node pricing-rule-defaults.test.mjs
+          git add PUBLISHING_RULES.md data/photo-queue.txt data/photo-queue-archive.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "V8: publish directly to Supabase; archive old photo queue"
+          git push
