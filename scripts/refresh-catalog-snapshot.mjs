@@ -138,3 +138,5 @@ console.log(`Wrote ${FILE} from ${source}: ${products.length} products, ${catego
 // Version 8 snapshot refresh requested after Supabase pest-control catalogue activation on 2026-12-18.
 // Version 8 catalog snapshot refresh requested after Occasion Star 200SC pack variants were published to Supabase (2026-12-18).
 // Version 8 snapshot refresh after restoring the original verified Bolt 100ml image in Supabase (2026-12-18).
+
+// Version 8 snapshot refresh trigger after verified Supabase Evisect S 50 SP pack-family activation (2026-12-22); no snapshot logic changed.

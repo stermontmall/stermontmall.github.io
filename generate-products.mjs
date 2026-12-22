@@ -1569,3 +1569,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 price correction rebuild: Score 250 EC 1 litre pack price rounded upward to KSh 10,250 under the storefront price-ending rule (2026-12-22).
 
 // Version 8 regression fix: variant-specific canonical pages expose the selected pack price in social and Product metadata.
+
+// Version 8 rebuild trigger after verified Supabase Evisect S 50 SP pack-family activation (2026-12-22); no generator logic changed.
