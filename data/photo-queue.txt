@@ -1233,3 +1233,5 @@ engeo-247sc-syngenta-v8-official-20261222|https://www.syngenta.co.ke/product/cro
 alto-100sl-syngenta-v8-official-20261222|https://www.syngenta.co.ke/product/crop-protection/alto-100-sl
 artea-330ec-syngenta-v8-official-image-20261222|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/v2_image_default/public/media/image/2016/09/15/artea-330ec_5l.png?itok=lOOJm4Oj
 alto-100sl-syngenta-v8-official-image-20261222|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/syn_full_width_scale/public/media/image/2017/01/26/alto-100sl.png?itok=yzqdKhBx
+ortiva-250sc-syngenta-v8-20261222|https://chantosq.nillavee.co.ke/imgs/products/Ortiva-250-SC.jpg
+orondis-ultra-280sc-syngenta-v8-20261222|https://agroduka.com/images/product/Orondis%20Ultra.jpeg
