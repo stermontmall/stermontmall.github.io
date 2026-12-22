@@ -120,11 +120,15 @@ export async function publishBatch(rows, { baseUrl, key, fetchImpl = fetch, onLo
     if (sitemap.includes(`/p/${p.slug}.html`) || productNames.includes(JSON.stringify(p.slug))) throw new Error(`Duplicate product already appears in the static catalogue: ${p.slug}. No database writes were made.`);
     const bySlug = await api.request(`products?slug=eq.${enc(p.slug)}&select=id,slug,name,active&limit=2`);
     if (bySlug.length) throw new Error(`Duplicate slug already exists in Supabase: ${p.slug}. No database writes were made.`);
-    const byName = await api.request(`products?name=ilike.${enc(p.name)}&select=id,slug,name,variant_group,variant_label&limit=100`);
+    const byName = await api.request(`products?name=ilike.${enc(p.name)}&select=id,slug,name,category_id,description,variant_group,variant_label&limit=100`);
     if (byName.length) {
-      const sameFamily = p.variant_group && byName.every((x) => x.variant_group === p.variant_group);
+      const sameFamily = p.variant_group && byName.every((x) => x.variant_group === p.variant_group && x.category_id === p.category_id && x.description === p.description);
       const packExists = byName.some((x) => String(x.variant_label || '').trim().toLowerCase() === String(p.variant_label || '').trim().toLowerCase());
       if (!sameFamily || !p.variant_label || packExists) throw new Error(`Product name already exists in Supabase; only a genuinely missing pack in the same variant_group may be added: ${p.name}. No database writes were made.`);
+    }
+    if (p.variant_group) {
+      const groupRows = await api.request(`products?variant_group=eq.${enc(p.variant_group)}&select=id,name,slug,variant_label&limit=100`);
+      if (groupRows.some((x) => String(x.name).trim().toLowerCase() !== String(p.name).trim().toLowerCase())) throw new Error(`variant_group is already assigned to a different product family: ${p.variant_group}. No database writes were made.`);
     }
     for (const image of p.images) await verifyImage(image, fetchImpl);
   }
