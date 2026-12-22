@@ -202,13 +202,29 @@ function buildCatalog(rows, cats, names) {
       ? size.kind + ':' + size.value
       : String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   };
+  // Group pack rows by their explicit variant_group first. Older listings may have
+  // separate database rows without variant_group; safely fold those together when
+  // their normalized product names match after removing pack-size text.
+  const packNameKey = r => {
+    const displayName = String((names && names[r.id]) || r.name || '');
+    return displayName.toLowerCase()
+      .replace(/^\\s*buy\\s+/, '')
+      .replace(/\\b\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\\b/gi, ' ')
+      .replace(/[^a-z0-9]+/g, ' ').replace(/\\s+/g, ' ').trim();
+  };
+  const candidateKey = r => {
+    const variant = String(r.variant_group || '').trim();
+    if (variant && !nonProductGroups.has(variant.toLowerCase())) return 'variant:' + variant;
+    const label = packLabel(r) || (String((names && names[r.id]) || r.name || '').match(/\\b\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\\b/i) || [])[0] || '';
+    const name = packNameKey(r);
+    return label && name ? 'name:' + String(r.category_id) + ':' + name : '';
+  };
   const candidates = new Map();
   rows.forEach(r => {
-    const group = String(r.variant_group || '').trim().toLowerCase();
-    if (r.variant_group && !nonProductGroups.has(group)) {
-      if (!candidates.has(r.variant_group)) candidates.set(r.variant_group, []);
-      candidates.get(r.variant_group).push(r);
-    }
+    const key = candidateKey(r);
+    if (!key) return;
+    if (!candidates.has(key)) candidates.set(key, []);
+    candidates.get(key).push(r);
   });
   const safeGroups = new Set();
   for (const [group, members] of candidates) {
@@ -220,7 +236,8 @@ function buildCatalog(rows, cats, names) {
   }
   const groups = new Map();
   rows.forEach(r => {
-    const k = r.variant_group && safeGroups.has(r.variant_group) ? r.variant_group : r.id;
+    const key = candidateKey(r);
+    const k = key && safeGroups.has(key) ? key : r.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   });
