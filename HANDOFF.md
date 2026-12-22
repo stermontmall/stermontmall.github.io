@@ -304,3 +304,15 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Price was separately updated and verified before activation. Audit log row 4920 created.
 - Intended canonical URL: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-500g.html
 - Static page status: NOT YET VERIFIED; product-pages generator/build remains outstanding.
+
+
+## Owner-directed continuation — Amigad 5.7 WDG 50g added; five additions reached
+- Added 50g as a fourth variant in the existing `amigad-57-wdg` family. Family variants now include the pre-existing 100g plus new 50g, 250g and 500g rows; all share the normalized base name and the same 1,493-word family description.
+- New row: id `9fa0b94b-7619-4427-b32a-4c74dea4d26d`; slug `amigad-5-7-wdg-insecticide-50g`; code `SA-AG-PNZL72`; unit/variant 50g; baseline cost KSh530; selling price KSh1,300 (section 4 band for KSh400–600); stock 1000; low_at 50; active true.
+- Exact-pack sources: Agropests lists 50g at KSh530 and In Stock; Kuza Agrochem lists 50g at KSh580 and In Stock; Arise & Shine lists 50g at KSh550 and Available in stock. Lowest qualifying benchmark used: KSh530; source_count 3.
+- Reused the previously verified shared-family ImageKit JPEG from the 100g variant. No new image upload required.
+- Product identity: emamectin benzoate 57g/kg WDG, PCPB(CR)2074. Separate price update and separate activation completed; audit log row 4921 created.
+- Five new products/pack sizes have now been added in this continuation: Nimbecidine 500ml, Admire 70 WDG 5g, Amigad 5.7 WDG 250g, Amigad 5.7 WDG 500g and Amigad 5.7 WDG 50g.
+- An additional EABCL Contest 5.7 WDG 250g photo was successfully uploaded and verified in ImageKit workflow run 51092439342 (JPEG 1032x1032, HTTP 200), but that candidate was not inserted because the five-addition target was reached with the better multi-source Amigad 50g variant. The unused verified asset remains in ImageKit and photo-results.json.
+- Intended canonical URL for this 50g pack: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-50g.html
+- Static page status for the new rows: pending product-pages rebuild and canonical URL checks. The workflow runs daily at 07:00 UTC and also on repository_dispatch type `catalog-changed` or manual workflow dispatch. This connection has no workflow-dispatch action. A comment-only commit to `generate-products.mjs` is planned to trigger the protected workflow's allowed push path without changing its runtime logic.
