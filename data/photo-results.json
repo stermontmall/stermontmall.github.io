@@ -20448,5 +20448,29 @@
     "source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/v2_image_default/public/media/image/2016/10/26/folio_gold_image_2566.png?itok=gWATCogr",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "artea-330ec-syngenta-v8-20261222",
+    "source": "https://agrijibu.co.ke/artea-330-ec-5l/",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "name": "engeo-247sc-syngenta-v8-20261222",
+    "source": "https://www.farmrescue.co.ke/product/engeo-247-sc",
+    "ok": false,
+    "error": "blocked competitor photo source: www.farmrescue.co.ke"
+  },
+  {
+    "name": "miravis-duo-200sc-syngenta-v8-20261222",
+    "source": "https://agroduka.ke/miravis-duo-200sc-100ml/",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "alto-100sl-syngenta-v8-20261222",
+    "source": "https://agrijibu.co.ke/alto-100-sl-250ml/",
+    "ok": false,
+    "error": "fetch failed"
   }
 ]
