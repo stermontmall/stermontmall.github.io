@@ -227,3 +227,12 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Commercial verification: EABCL's product page has no public price (order via WhatsApp); searches did not find a reliable Kenyan shop with an exact 10g or 30g pack price and current stock. A guessed price or an unrelated imidacloprid gel price would not satisfy Version 8.
 - Result: SKIPPED before photo queue and database insertion because pack-specific Kenyan price/COGS evidence is missing. No database or photo queue changes made.
 - Remaining: obtain a dated Kenyan supplier/shop quote for the exact 10g or 30g pack, then verify image bytes and continue the full V8 workflow.
+
+
+## Continued discovery — candidate 8: EABCL Admire 70 WDG
+- Duplicate check: no matching Admire 70/700 WDG name in the active Supabase product query, `product-names.json` or `sitemap-products.xml`.
+- Regulatory/product identity: EABCL's official page lists Admire 70 WDG in stock, with imidacloprid 700 g/kg and MPS No. 3959. Its literature identifies Kenyan registration PCPB(CR)1298 and WHO Class II. EABCL's brochure lists pack options from 5g through 5kg.
+- Commercial evidence: Agroduka currently lists Admire 70 WDG in stock at KSh 8,443, but the listing does not identify which pack size that price applies to. EABCL's official product page has no public price and requires a WhatsApp order.
+- Photo evidence: EABCL's official literature/catalogue includes the branded product pack, but the unresolved pack-price mapping means no image was queued.
+- Result: SKIPPED before photo queue and database insertion because the available Kenyan price cannot be tied to an exact pack size. No database or photo queue changes made.
+- Remaining: obtain the exact Agroduka price/stock variant or a dated EABCL quotation for a selected pack size, then proceed with V8 image and content checks.
