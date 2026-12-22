@@ -268,6 +268,7 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelector('#grid .card[data-id=\\\"garden-set\\\"]')?.textContent.includes('4 sizes')", timeout=10000)
     pack_card = pg.locator('#grid .card[data-id="garden-set"]')
     check('pack sizes fold into ONE card with a From price', pack_card.count() == 1 and 'From KSh 390' in pack_card.inner_text() and '4 sizes' in pack_card.inner_text(), pack_card.inner_text() if pack_card.count() else 'card missing')
+    pg.locator('#chips [data-chip="all"]').click(); pg.wait_for_timeout(200)
     pg.fill('#search', 'premise'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
     premise_card = pg.locator('#grid .card[data-id="premise-200sc"]')
     check('sold-out duplicate rows do not split active Premise pack sizes', premise_card.count() == 1 and '3 sizes' in premise_card.inner_text() and '50 ml' in premise_card.inner_text() and '250 ml' in premise_card.inner_text() and '1 L' in premise_card.inner_text(), premise_card.inner_text() if premise_card.count() else pg.locator('#grid').inner_text())
