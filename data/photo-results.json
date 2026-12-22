@@ -20532,5 +20532,29 @@
     "image_source": "https://ultravetis.com/resize/upload/3/274/Culexon-PRODUCTSLIDER.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "cruiser-350-fs-syngenta-official-v8-20261222",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/cruiser-350-fs",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "arima-30sc-syngenta-official-v8-20261222",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/arima-30sc",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "pirimor-50dg-syngenta-official-v8-20261222",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/pirimor-50-dg",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "celest-top-3125fs-syngenta-official-v8-20261222",
+    "source": "https://www.syngenta.co.ke/product/crop-protection/celest-top-3125fs",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
