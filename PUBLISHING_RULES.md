@@ -248,3 +248,14 @@ VERSION 8 OWNER ADDENDUM — 2026-12-22
 - CUSTOMER-FACING COMPETITOR EXCLUSION: Never include competitor website names, competitor business names, competitor URLs, source links, supplier comparisons, or wording that discloses where product facts or prices were sourced in product descriptions, visible product-page copy, meta titles, meta descriptions, SEO names, or SEO keywords. Competitor and retailer websites may be used only for internal research and price verification. Keep any source URL, source website, seller, price evidence, and research date only in internal product attributes/audit data. Before publishing, scan all customer-facing text and SEO fields and remove competitor/source references.
 - DESCRIPTION LENGTH OVERRIDE: Every new product description must contain at least 800 useful words. This supersedes older 600–800-word guidance. Reach the minimum with product-specific, verified buyer information and meaningful sections; never pad, repeat, or invent claims. If verified facts do not support 800 useful words, do not publish that product until sufficient reliable product and label information is available.
 - PACK CONSOLIDATION: When one product has multiple manufacturer-confirmed pack sizes, represent them as one product family with selectable pack variants on one customer-facing listing. Do not create separate unrelated listings for each pack. Only activate a pack when its exact pack identity, current baseline cost, final Version 8 price, and shared verified ImageKit photo are established.
+
+
+23. DIRECT PUBLISHING WHILE NEON IS OVER QUOTA (OWNER RULE, 2026-12-22)
+This section overrides any earlier line that makes Neon the default publishing target.
+- Database order: Neon, then Supabase (first fallback), then Aiven (second fallback, read-only for the storefront). Neon is over quota, so publish directly to Supabase project wuuufrmsngawrmgxzlfm until the owner says otherwise. Do not wait for Neon and do not ask.
+- One owner instruction authorizes the whole batch. Do not stop to ask routine questions or request approval between steps.
+- A product that fails a hard check (verified cost, verified photo, 800 useful words, duplicate, regulatory exclusion) is skipped and listed in the final report. The batch continues.
+- Before inserting, run: node scripts/v8-validate-batch.mjs batch.json and publish only rows that pass.
+- Photo sources: several data/photo-queue.txt lines with the same file name are tried in order. Competitor shops blocked by scripts/photo-source-policy.mjs cannot be used for photos.
+- Wait for each photo upload run to finish before pushing the queue again, because a new push cancels the run in progress.
+- Older queue lines are kept in data/photo-queue-archive.txt. Append new lines to data/photo-queue.txt only.
