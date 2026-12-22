@@ -1573,3 +1573,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 regression fix: variant-specific canonical pages expose the selected pack price in social and Product metadata.
 
 // Version 8 rebuild trigger after verified Supabase Evisect S 50 SP pack-family activation (2026-12-22); no generator logic changed.
+// V8 catalogue rebuild trigger 2026-12-22: publish the newly activated Supabase pack variants documented in HANDOFF.md. Comment-only; no generator logic changed.
