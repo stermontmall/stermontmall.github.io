@@ -10,3 +10,4 @@ nemaxe-300-ec|https://agroduka.ke/nemaxe-300-ppm/
 nemaxe-300-ec-eabcl|https://www.eabcl.co.ke/product/nemaxe-300ppm/
 maclik-plus|https://agroduka.ke/images/detailed/9/CKL-Maclik-PLUS-2.png
 maclik-plus-ckl|https://www.ckl.africa/product/maclik-plus/
+valbazen-10-drench|https://ultravetis.com/dewormers/valbazen/valbazen-drench-10/valbazen-drench-10
