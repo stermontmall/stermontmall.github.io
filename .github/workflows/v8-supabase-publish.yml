@@ -1,6 +1,15 @@
 name: Version 8 direct Supabase publisher
 
 on:
+  push:
+    branches:
+      - 'wip-v8-supabase-publisher-*'
+    paths:
+      - 'scripts/v8-supabase-publish.mjs'
+      - 'scripts/v8-supabase-publish.test.mjs'
+      - 'scripts/v8-validate-batch.mjs'
+      - 'scripts/v8-publishing.test.mjs'
+      - '.github/workflows/v8-supabase-publish.yml'
   pull_request:
     paths:
       - 'scripts/v8-supabase-publish.mjs'
@@ -24,7 +33,7 @@ concurrency:
 
 jobs:
   test:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
