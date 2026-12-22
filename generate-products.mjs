@@ -1,3 +1,4 @@
+// Version 8 rebuild after publishing Emerald 200SL, Lexus 247SC and Kilatix Dual Action to Supabase (2026-12-22); no generator logic changed.
 // Version 8 catalogue publication trigger for Campostella 330 SC 25 ml (2026-12-22); no generator logic changed.
 // V8 Supabase catalogue rebuild trigger after publishing Bio Magic 1.5LF 1L (2026-12-22); no generator logic changed.
 // V8 SEO final rebuild: apply corrected product meta titles and descriptions to all canonical PDPs — 2026-12-21
