@@ -6,7 +6,7 @@
 
 - Found: buttons render in local tests (Skana /p/ page, shop view of Skana and Actellic Gold Dust 100g). Live site not checked. Asked owner for a screenshot.
 - Found: shop title for Skana shows "25kg" while 100g is selected (pack rows have different names). Awaiting owner OK to rename both to "Skana Super Grain Dust".
-- Found: wa-float.js "Airtel" button uses the Safaricom number; pp-whatsapp.js uses +254748888230.
+- Found: wa-float.js "Airtel" button uses the Safaricom number; pp-whatsapp.js uses +254 789 514 060.
 
 ## 2026-12-22 15:18 (Africa/Nairobi) — Skana Super Grain Dust published
 
