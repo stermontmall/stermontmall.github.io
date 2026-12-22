@@ -1,6 +1,6 @@
 // Run: node seo-meta.test.mjs   (no dependencies)
 import assert from 'node:assert/strict';
-import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, TITLE_MAX, DESC_MIN, DESC_MAX } from './seo-meta.mjs';
+import { pdpBadges, pdpHeadings, pdpH1, pdpTagline, pdpTitle, pdpDescription, catTitle, catDescription, powerWord, productType, hasLeadWord, buyName, isGenuine, pdpVariantUrl, fitStoredTitle, fitCategoryTitle, fitCategoryDescription, TITLE_MAX, DESC_MIN, DESC_MAX } from './seo-meta.mjs';
 
 const names = [
   'Bazooka 18EC Insecticide (1L)', 'Bazooka 18EC', 'Duduthrin 1.75EC Insecticide 1 Litre', 'Roundup Turbo 500ml',
@@ -113,6 +113,21 @@ for (const [name, ctx, source] of [
   assert.ok(d.length >= DESC_MIN && d.length <= DESC_MAX);
 }
 n += 3;
+
+// Category database overrides must not bypass the shared Google snippet limits.
+for (const [stored, generated] of [
+  ['A category title that is much too long for a Google search result | Stermont Arcade', catTitle('Rodent Control', 'rodent-control')],
+  ['Valid Category Title | Stermont', catTitle('Rodent Control', 'rodent-control')],
+  ['', catTitle('Pest Control & Fumigation', 'pest-control-fumigation')]
+]) {
+  const fitted = fitCategoryTitle(stored, generated);
+  assert.ok(fitted.length <= TITLE_MAX, `category title exceeds limit: ${fitted}`);
+}
+const generatedRodentDesc = catDescription('Rodent Control', 'rodent-control');
+assert.equal(fitCategoryDescription('x'.repeat(180), generatedRodentDesc), generatedRodentDesc);
+assert.equal(fitCategoryDescription('Short description.', generatedRodentDesc), generatedRodentDesc);
+assert.equal(fitCategoryDescription(generatedRodentDesc, 'fallback'), generatedRodentDesc);
+assert.ok(generatedRodentDesc.length >= 120 && generatedRodentDesc.length <= DESC_MAX);
 
 for (const [c, slug] of cats) {
   const t = catTitle(c, slug), d = catDescription(c, slug); n += 2;
