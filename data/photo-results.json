@@ -20944,5 +20944,11 @@
     "image_source": "https://sanpac.com/wp-content/uploads/2025/09/SANPAC-WEB.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bromarat-0-005-rb-25g-v8-20261222",
+    "source": "https://ultravetisuganda.com/catalogue/?categories=7",
+    "ok": false,
+    "error": "fetch failed"
   }
 ]
