@@ -1,3 +1,7 @@
+## 2026-12-22 15:30 (Africa/Nairobi) — round WhatsApp buttons
+
+- Done: owner asked for circle buttons; product view and quick-buy now show round Safaricom, Airtel and Call buttons (mobile-shell/pp-whatsapp.js, loader ?v=3). Tested in a local phone-size browser. Not checked on the live site.
+
 ## 2026-12-22 15:28 (Africa/Nairobi) — WhatsApp buttons check
 
 - Found: buttons render in local tests (Skana /p/ page, shop view of Skana and Actellic Gold Dust 100g). Live site not checked. Asked owner for a screenshot.

@@ -21,6 +21,12 @@
       '.pp-wa-airtel{margin:14px 0 14px;border-color:#1d4ed8;background:#2563eb}.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
       '.pp-wa-sm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;border:2px solid #0b612c;border-radius:12px;background:#0f7a37;color:#fff!important;font:600 13px system-ui,sans-serif;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}.pp-wa-sm-airtel{margin-top:14px;border-color:#1d4ed8;background:#2563eb}' +
       '.pp-wa:focus-visible,.pp-wa-round:focus-visible,.pp-wa-sm:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
+    /* owner 2026-12-22: the buttons are circles, side by side, with a short caption under each */
+    st.textContent +=
+      '.pp-wa-row{display:flex;justify-content:center;align-items:flex-start;gap:22px;margin:12px 0 14px}' +
+      '.pp-wa-row>a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:76px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;color:#111827;font:600 12px/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;text-decoration:none}' +
+      '.pp-wa-row .pp-wa-c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#0f7a37;color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
+      '.pp-wa-row .pp-wa-blue .pp-wa-c{background:#2563eb}';
     document.head.appendChild(st);
 
     function mk(cls, html, label, number) {
@@ -34,15 +40,22 @@
     }
 
     var page = $('#page-product'), desc = $('#pp-desc');
-    var bodyBtn = null, bodyBtnAirtel = null, callBtnAirtel = null, roundBtn = null, qbBtn = null, qbBtnAirtel = null, qbCallAirtel = null;
+    var bodyBtn = null, bodyBtnAirtel = null, roundBtn = null, qbBtn = null, qbBtnAirtel = null;
+    function circle(extra, icon, caption, label, number) {
+      return mk(extra, '<span class="pp-wa-c" aria-hidden="true">' + icon + '</span><span>' + caption + '</span>', label, number);
+    }
+    function row() {
+      var r = document.createElement('div'); r.className = 'pp-wa-row';
+      var saf = circle('pp-wa-green', ICON(28), 'Safaricom', 'WhatsApp – Safaricom');
+      var air = circle('pp-wa-blue', ICON(28), 'Airtel', 'WhatsApp & Call – Airtel', AIRTEL);
+      var call = circle('pp-wa-blue', '&#128222;', 'Call Airtel', 'Call – Airtel');
+      call.href = 'tel:+254748888230'; call.removeAttribute('target');
+      r.appendChild(saf); r.appendChild(air); r.appendChild(call);
+      return { el: r, saf: saf, air: air };
+    }
     if (page && desc && desc.parentNode) {
-      bodyBtn = mk('pp-wa', ICON(20) + '<span>WhatsApp – Safaricom</span>', 'WhatsApp – Safaricom');
-      bodyBtnAirtel = mk('pp-wa pp-wa-airtel', ICON(20) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel', AIRTEL);
-      callBtnAirtel = document.createElement('a'); callBtnAirtel.className = 'pp-wa-sm'; callBtnAirtel.href = 'tel:+254748888230'; callBtnAirtel.textContent = 'Call – Airtel';
-      var head = desc.previousElementSibling;                       // the "Product details" heading
-      desc.parentNode.insertBefore(bodyBtn, head && head.nextSibling === desc ? desc : desc);
-      desc.parentNode.insertBefore(bodyBtnAirtel, bodyBtn.nextSibling);
-      desc.parentNode.insertBefore(callBtnAirtel, bodyBtnAirtel.nextSibling);
+      var main = row(); bodyBtn = main.saf; bodyBtnAirtel = main.air;
+      desc.parentNode.insertBefore(main.el, desc);
     }
     var add = $('#pp-add');
     if (page && add && add.parentNode) {
@@ -51,12 +64,8 @@
     }
     var qbDesc = $('#qb-desc');
     if (qbDesc && qbDesc.parentNode) {
-      qbBtn = mk('pp-wa-sm', ICON(16) + '<span>WhatsApp – Safaricom</span>', 'WhatsApp – Safaricom');
-      qbBtnAirtel = mk('pp-wa-sm pp-wa-sm-airtel', ICON(16) + '<span>WhatsApp &amp; Call – Airtel</span>', 'WhatsApp & Call – Airtel', AIRTEL);
-      qbCallAirtel = document.createElement('a'); qbCallAirtel.className = 'pp-wa-sm'; qbCallAirtel.href = 'tel:+254748888230'; qbCallAirtel.textContent = 'Call – Airtel';
-      qbDesc.parentNode.insertBefore(qbBtn, qbDesc.nextSibling);
-      qbDesc.parentNode.insertBefore(qbBtnAirtel, qbBtn.nextSibling);
-      qbDesc.parentNode.insertBefore(qbCallAirtel, qbBtnAirtel.nextSibling);
+      var quick = row(); qbBtn = quick.saf; qbBtnAirtel = quick.air;
+      qbDesc.parentNode.insertBefore(quick.el, qbDesc.nextSibling);
     }
 
     function slugFromPath(p) { var m = /\/p\/([^\/?#]+)\.html/.exec(p || ''); return m ? m[1] : ''; }

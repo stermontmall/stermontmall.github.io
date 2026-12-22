@@ -10,7 +10,7 @@
     if (!document.getElementById('page-product') || window.__ppWa) return;
     window.__ppWa = 1;
     var s = document.createElement('script');
-    s.src = '/mobile-shell/pp-whatsapp.js?v=2';
+    s.src = '/mobile-shell/pp-whatsapp.js?v=3';
     s.defer = true;
     document.head.appendChild(s);
   } catch (e) {}
