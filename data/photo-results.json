@@ -20442,5 +20442,11 @@
     "source": "https://cheapthings.co.ke/product/folio-gold-537-5sc/",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "folio-gold-5375sc-syngenta-v8-official-20261222",
+    "source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/v2_image_default/public/media/image/2016/10/26/folio_gold_image_2566.png?itok=gWATCogr",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
