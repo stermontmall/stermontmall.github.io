@@ -183,8 +183,15 @@ function buildCatalog(rows, cats, names) {
     if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
     const unit = String(r.unit || '').trim();
     if (unit && unit.toLowerCase() !== 'standard') return unit;
-    const match = String(r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
-    return match ? match[1].replace(/\s+/g, ' ').trim() : '';
+    // Some legacy rows have the size only in the product slug (for example, a
+    // slug ending in "-20-g") rather than in name, unit, or variant_label.
+    const packPattern = /(\d+(?:\.\d+)?[\s_-]*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i;
+    const sources = [(names && names[r.id]) || r.name || '', r.slug || ''];
+    for (const source of sources) {
+      const match = String(source).match(packPattern);
+      if (match) return match[1].replace(/[\s_-]+/g, ' ').trim();
+    }
+    return '';
   };
   const packSizeKey = label => {
     const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|ltr|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
@@ -202,13 +209,31 @@ function buildCatalog(rows, cats, names) {
       ? size.kind + ':' + size.value
       : String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   };
+  // Group pack rows by their explicit variant_group first. Older listings may have
+  // separate database rows without variant_group; safely fold those together when
+  // their normalized product names match after removing pack-size text.
+  const packNameKey = r => {
+    const displayName = String((names && names[r.id]) || r.name || '');
+    return displayName.toLowerCase()
+      .replace(/^\s*buy\s+/, '')
+      .replace(/\b\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\b/gi, ' ')
+      .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  };
+  const candidateKey = r => {
+    const variant = String(r.variant_group || '').trim();
+    // Known ambiguous or duplicate families must never fall through to name-based grouping.
+    if (variant && nonProductGroups.has(variant.toLowerCase())) return '';
+    if (variant) return variant;
+    const label = packLabel(r) || (String((names && names[r.id]) || r.name || '').match(/\b\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\b/i) || [])[0] || '';
+    const name = packNameKey(r);
+    return label && name ? 'name:' + String(r.category_id) + ':' + name : '';
+  };
   const candidates = new Map();
   rows.forEach(r => {
-    const group = String(r.variant_group || '').trim().toLowerCase();
-    if (r.variant_group && !nonProductGroups.has(group)) {
-      if (!candidates.has(r.variant_group)) candidates.set(r.variant_group, []);
-      candidates.get(r.variant_group).push(r);
-    }
+    const key = candidateKey(r);
+    if (!key) return;
+    if (!candidates.has(key)) candidates.set(key, []);
+    candidates.get(key).push(r);
   });
   const safeGroups = new Set();
   for (const [group, members] of candidates) {
@@ -220,7 +245,8 @@ function buildCatalog(rows, cats, names) {
   }
   const groups = new Map();
   rows.forEach(r => {
-    const k = r.variant_group && safeGroups.has(r.variant_group) ? r.variant_group : r.id;
+    const key = candidateKey(r);
+    const k = key && safeGroups.has(key) ? key : r.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(r);
   });
