@@ -5,6 +5,11 @@
 - Generated pages and sitemaps are not edited directly. `.github/workflows/product-pages.yml` remains untouched.
 - Next: run `node seo-meta.test.mjs`, `node category-editorial.test.mjs`, and `node no-static-share-links.test.mjs`; then inspect diff and open a PR. Do not merge until checks pass.
 
+## 2026-12-22 (Africa/Nairobi) — new logo and app icons
+
+- Done (owner approved): new cart logo in logo.png/.svg, logo-horizontal.png/.svg, stermont-arcade-logo-v2.png, shop header mark in index.html, favicons, apple-touch-icon, customer and admin PWA icons. Same file names, branch `wip-new-logo`.
+- Next: check the live site after the Pages deploy and cache purge. Installed apps/browsers may keep old icons for a while.
+
 ## 2026-12-22 (Africa/Nairobi) — SA product codes on all products
 
 - Done: Supabase (live database) migration `sa_product_codes_for_all_products`: all 1,134 products now have unique `SA-<CAT>-<6>` codes; 2 variant SKUs too. Trigger assigns/preserves them (sync cannot revert). Old codes: `attributes.legacy_product_code` and `archive.product_codes_backup_20261222`. Admin search also finds old codes. Rule section 24 added (backup `archive.publishing_rules_v8_backup_20261222_codes`).
