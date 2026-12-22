@@ -218,3 +218,12 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Photo gate: Sumitomo's official page exposes a logo image and a technical diagram, not a verified photo of the actual Kenyan retail pack/net configuration. The distributor catalogue image found is marked “Not For Retail Sale” and is not suitable as the retail SKU photo.
 - Result: SKIPPED before photo queue and database insertion. No product row, price, stock, code, active status or photo queue changed.
 - Remaining: obtain a Kenya-market Olyset Plus retail pack with exact dimensions/pack contents, a reliable in-stock pack-specific price and an exact product photo suitable for ImageKit.
+
+
+## Continued discovery — candidate 7: Shock 2 Gel 10g / 30g
+- Duplicate check: no Shock 2 Gel match in the active Supabase product query, `product-names.json` or `sitemap-products.xml`.
+- Regulatory/product identity: PCPB public-health register lists SHOCK 2 GEL, PCPB(CR)2026, imidacloprid 21.5 g/kg, for cockroach control in domestic environs; WHO Class III. EABCL, the Kenyan distributor, lists the product as in stock. Its literature identifies 10g and 30g pack options and 10g as a stated application amount; pack-label directions govern.
+- Photo check: EABCL's official catalogue and literature show the Shock 2 Gel applicator and product label, so an authorised product image appears obtainable.
+- Commercial verification: EABCL's product page has no public price (order via WhatsApp); searches did not find a reliable Kenyan shop with an exact 10g or 30g pack price and current stock. A guessed price or an unrelated imidacloprid gel price would not satisfy Version 8.
+- Result: SKIPPED before photo queue and database insertion because pack-specific Kenyan price/COGS evidence is missing. No database or photo queue changes made.
+- Remaining: obtain a dated Kenyan supplier/shop quote for the exact 10g or 30g pack, then verify image bytes and continue the full V8 workflow.
