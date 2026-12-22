@@ -4036,27 +4036,27 @@
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/bio-nematon-1l.html": {
-  "hash": "6f2fa8689bb95d1924dd69fc24ee5fce0c730468",
+  "hash": "90349f77a2e067a566518605b4aecf1cc7f45abd",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/indox-150-sc-100ml.html": {
-  "hash": "7c140836df3b7da9c31e905180f33e727931e660",
+  "hash": "441c6eaad7c471616f4769144166b0d3972b6b85",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/bio-nematon-500ml.html": {
-  "hash": "1c2de966bb6d2573bce50cef6e30e9953238b26c",
+  "hash": "8231add4d939672e84e39d82d802789e0774eae4",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/pentagon-50-ec-100ml.html": {
-  "hash": "352fef9dcb44d59ce2a8472685fc6eda24dcfd72",
+  "hash": "377467f1ea8c06b4216bf6c3a30c35dc89b1bb1e",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/indox-150-sc-250ml.html": {
-  "hash": "f81f461c86284407cc9ce757a4af0aa2c82e9a67",
+  "hash": "14270dd922c8d358404f94da2bd9daa34311449d",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/konzano-50-ec-1l.html": {
-  "hash": "113d968c998ce4bbf134f00d9bee50f01ba85430",
+  "hash": "0a08fdac7dcd5258e4e69cfdda81af8dfbc2b10e",
   "lastmod": "2026-12-21T20:40:42.704Z"
  },
  "/p/buffalo-100-od-500ml.html": {
@@ -4152,7 +4152,7 @@
   "lastmod": "2026-12-21T20:42:13.476Z"
  },
  "/p/priaxor-225ec-1l.html": {
-  "hash": "1616bcf43ed3f18ddc7b092728c6c86e5cd1d392",
+  "hash": "370acb61a0f86d802a32d327afeac055b4a36df6",
   "lastmod": "2026-12-20T22:09:44.047Z"
  },
  "/p/kolopa-300od-500ml.html": {
@@ -4212,15 +4212,15 @@
   "lastmod": "2026-12-21T20:42:13.476Z"
  },
  "/p/revus-250-sc-1l.html": {
-  "hash": "e6b96378e1b533747d8853362eded873cc4644bc",
+  "hash": "a2760b9ec846a99587af83abfefede8cfefc01de",
   "lastmod": "2026-12-22T07:25:58.013Z"
  },
  "/p/revus-250-sc-100ml.html": {
-  "hash": "c20f9ca311175ad7ce566eaea7f9180be847cbd1",
+  "hash": "f928bd5fc3d45333f7060952a350fb88284b6090",
   "lastmod": "2026-12-22T07:25:58.013Z"
  },
  "/p/amistar-xtra-280sc-5l.html": {
-  "hash": "882460aabf74b9b17b6c3a0a013343ca53024f9d",
+  "hash": "5ccbbb3f3782d3ad7cbea2c175476c3e6d479fb5",
   "lastmod": "2026-12-22T07:25:58.013Z"
  },
  "/p/karate-zeon-5cs-1l.html": {
@@ -4232,12 +4232,40 @@
   "lastmod": "2026-12-22T07:26:41.049Z"
  },
  "/p/score-250-ec-1l.html": {
-  "hash": "c7e6fbd6fff581b585ea361b86c596ca47f76263",
+  "hash": "8e031adac46408a0e48116bf1e892d4a7a0c199a",
   "lastmod": "2026-12-22T07:44:38.645Z"
  },
  "/p/score-250-ec-20ml.html": {
-  "hash": "3d520d026a66c6c114ff4e309f3214c98e50d910",
+  "hash": "f972d4cb7c87efa8f2585b0bb70a2f748fa67205",
   "lastmod": "2026-12-22T07:43:49.719Z"
+ },
+ "/p/ortiva-250-sc-20ml.html": {
+  "hash": "2bb5984284a6c60d05b86ec2d3a14e8301d987e2",
+  "lastmod": "2026-12-22T08:26:03.345Z"
+ },
+ "/p/ortiva-250-sc-1l.html": {
+  "hash": "a60876e12746907f8fb865d6064a4de8629425ce",
+  "lastmod": "2026-12-22T08:26:03.345Z"
+ },
+ "/p/ortiva-250-sc-100ml.html": {
+  "hash": "8bfdcdbc669b44db17887590a4a5572e2ce06a36",
+  "lastmod": "2026-12-22T08:26:03.345Z"
+ },
+ "/p/artea-330-ec-20l.html": {
+  "hash": "4f910be2540f8457b4fbf4aa3f84245dda21e21f",
+  "lastmod": "2026-12-22T08:27:46.200Z"
+ },
+ "/p/artea-330-ec-5l.html": {
+  "hash": "d4211c4b34363ea6720c924a253effa7d0cb1f7e",
+  "lastmod": "2026-12-22T08:27:46.200Z"
+ },
+ "/p/orondis-ultra-280sc-100ml.html": {
+  "hash": "4bd6f299ad02cd7256f24f9c63ca690811bb8e26",
+  "lastmod": "2026-12-22T08:28:15.669Z"
+ },
+ "/p/culexon-10wp-insecticide-12-5g.html": {
+  "hash": "2c91c334ec7f99bde70ea62e390afbd6fbd1da37",
+  "lastmod": "2026-12-22T08:35:22.031Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4264,7 +4292,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/fungicides.html": {
-  "hash": "ceb6bb62e95dc4bf37a76574c635f1398182daa9",
+  "hash": "292981c69994cff0a707e3f9f61ec06a6b039199",
   "lastmod": "2026-12-22"
  },
  "/c/bed-bug-killers.html": {
@@ -4288,7 +4316,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "7a2581a2ca8374533f8101281ef1b840b1fae666",
+  "hash": "66b73070ef4ba462f021da4228dfdb477c6672e2",
   "lastmod": "2026-12-22"
  },
  "/c/herbicides.html": {
@@ -4296,7 +4324,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrovet.html": {
-  "hash": "aa7ed62bb95ea923c0cb0388ccdd41234330f3e3",
+  "hash": "466dd705aef4beaec96fd5f3bbe962e48e3aa86a",
   "lastmod": "2026-12-22"
  },
  "/c/appliances.html": {
@@ -4360,7 +4388,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/agrochemicals.html": {
-  "hash": "95e0cb17ff4c25573bedbb1725221e25f7134c88",
+  "hash": "bac68dd4c720011e3116601889a66af429598e57",
   "lastmod": "2026-12-22"
  },
  "/c/tv-audio-video.html": {
@@ -4380,11 +4408,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "a5e488f01c8a371aa354cd1b599eed6caf6aa5c5",
+  "hash": "de466157d5023f52a3884eb4ee14f6acd82917cd",
   "lastmod": "2026-12-22"
  },
  "/products.html": {
-  "hash": "34ffe67bbfb958229a7dcb0b20d3c822b207a495",
+  "hash": "82d6906e86d0937c45215a366b5164114c5219f5",
   "lastmod": "2026-12-22"
  }
 }
