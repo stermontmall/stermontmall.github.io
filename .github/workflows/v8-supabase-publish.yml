@@ -42,7 +42,9 @@ jobs:
           node-version: 24
 
       - name: Run Version 8 regression tests
-        run: node scripts/v8-publishing.test.mjs
+        run: |
+          node scripts/v8-publishing.test.mjs
+          node scripts/v8-supabase-publish.test.mjs
 
       - name: Validate the complete batch before database access
         env:
