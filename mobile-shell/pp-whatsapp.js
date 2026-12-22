@@ -1,12 +1,12 @@
 /* Stermont Arcade - WhatsApp buttons inside the mobile shell product view (owner 2026-11-08: "I don't have the WhatsApp button inside the mobile shell product description").
    Adds, on the full-screen product page (#page-product):
-     1. a green "Ask about this item on WhatsApp" button at the top of Product details, and
+     1. round Safaricom (purple), Airtel (gold) and Call (blue-pink) buttons at the top of Product details, and
      2. a round WhatsApp button next to Add to cart / Buy now in the bottom bar,
-   and the same "Ask on WhatsApp" link under the quick-buy sheet's details (#sheet-quickbuy).
+   and the same round buttons under the quick-buy sheet's details (#sheet-quickbuy).
    The message names the product, the selected pack size, the price and the customer-facing mobile-shell product link (/?product=<slug>), and it updates when the pack size changes. Canonical /p/ metadata remains in the page itself.
    Reads only the page's own text, so it does not depend on app.js internals. The floating chat button (wa-float.js) is hidden while a product page is open (body.no-scroll),
    which is why the product view had no WhatsApp button at all.
-   Loaded from index.html after app.js. To undo: delete the <script src="/mobile-shell/pp-whatsapp.js"> line in index.html. */
+   Loaded by wa-float.js. To undo: delete the loader block in wa-float.js. */
 (function () {
   try {
     var SAFARICOM = '254789514060', AIRTEL = '254748888230', BASE = 'https://stermontarcade.co.ke';
@@ -17,16 +17,13 @@
 
     var st = document.createElement('style');
     st.textContent =
-      '.pp-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;margin:0 0 14px;border:2px solid #0b612c;border-radius:14px;background:#0f7a37;color:#fff!important;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-      '.pp-wa-airtel{margin:14px 0 14px;border-color:#1d4ed8;background:#2563eb}.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0f7a37;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-      '.pp-wa-sm{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;border:2px solid #0b612c;border-radius:12px;background:#0f7a37;color:#fff!important;font:600 13px system-ui,sans-serif;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}.pp-wa-sm-airtel{margin-top:14px;border-color:#1d4ed8;background:#2563eb}' +
-      '.pp-wa:focus-visible,.pp-wa-round:focus-visible,.pp-wa-sm:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
-    /* owner 2026-12-22: the buttons are circles, side by side, with a short caption under each */
-    st.textContent +=
+      '.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#6d28d9;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
       '.pp-wa-row{display:flex;justify-content:center;align-items:flex-start;gap:22px;margin:12px 0 14px}' +
-      '.pp-wa-row>a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:76px;min-height:0;margin:0;padding:0;border:0;border-radius:12px;background:none;color:#111827;font:600 12px/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;text-decoration:none}' +
-      '.pp-wa-row .pp-wa-c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#0f7a37;color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
-      '.pp-wa-row .pp-wa-blue .pp-wa-c{background:#2563eb}';
+      '.pp-wa-row>a{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;border-radius:12px;color:#111827;font:600 12px/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;text-decoration:none}' +
+      '.pp-wa-row .pp-wa-c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#6d28d9;color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
+      '.pp-wa-row>a:nth-child(2) .pp-wa-c{background:#b7791f}' +
+      '.pp-wa-row>a:nth-child(3) .pp-wa-c{background:linear-gradient(135deg,#2563eb,#ec4899)}' +
+      '.pp-wa-round:focus-visible,.pp-wa-row>a:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
     document.head.appendChild(st);
 
     function mk(cls, html, label, number) {
@@ -46,9 +43,9 @@
     }
     function row() {
       var r = document.createElement('div'); r.className = 'pp-wa-row';
-      var saf = circle('pp-wa-green', ICON(28), 'Safaricom', 'WhatsApp – Safaricom');
-      var air = circle('pp-wa-blue', ICON(28), 'Airtel', 'WhatsApp & Call – Airtel', AIRTEL);
-      var call = circle('pp-wa-blue', '&#128222;', 'Call Airtel', 'Call – Airtel');
+      var saf = circle('pp-wa-saf', ICON(28), 'Safaricom', 'WhatsApp – Safaricom');
+      var air = circle('pp-wa-air', ICON(28), 'Airtel', 'WhatsApp & Call – Airtel', AIRTEL);
+      var call = circle('pp-wa-call', '&#128222;', 'Call Airtel', 'Call – Airtel');
       call.href = 'tel:+254748888230'; call.removeAttribute('target');
       r.appendChild(saf); r.appendChild(air); r.appendChild(call);
       return { el: r, saf: saf, air: air };
