@@ -20642,5 +20642,11 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/58.-Evisect-S.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "nemaxe-300-ec",
+    "source": "https://agroduka.ke/nemaxe-300-ppm/",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.ke"
   }
 ]
