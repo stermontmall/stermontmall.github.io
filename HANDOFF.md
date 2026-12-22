@@ -351,3 +351,14 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Final GitHub Pages deployment after title normalization completed SUCCESS: run `51094501707`.
 - Cloudflare cache purge and live catalogue/product-delivery verification completed SUCCESS: run `51094404222`.
 - The five canonical product pages, product-names entries and sitemap URLs remain present after the final rebuild.
+
+
+## Version 8 batch continuation — Campostella 50 ml and 100 ml variants (2026-12-22)
+- Target: Supabase project `wuuufrmsngawrmgxzlfm`; live rule `public.publishing_rules.publish_products`, version 8. Neon remains over quota.
+- Duplicate checks: neither `campostella-330-sc-50-ml` nor `campostella-330-sc-100-ml` existed in active Supabase, `product-names.json`, or `sitemap-products.xml`. Added as variants in the existing `campostella-330sc-v8-20261222` family; existing 25 ml row retained.
+- Shared product description: updated family copy for priced 25 ml, 50 ml and 100 ml variants. It remains over 800 useful words and preserves the PCPB restriction: spider mites on roses only; RESTRICTED — NOT FOR USE ON OPEN FIELD; 12-hour REI; WHO Class III.
+- Image: reused verified family ImageKit JPEG `https://ik.imagekit.io/w6hxfnwmw/products/campostella-330sc-v8-20261222_6lfuSFTNu.jpg` (1920×1920, HTTP 200, image/jpeg).
+- New 50 ml row: id `3b05b49f-7adf-4954-a445-715427caf67a`; slug `campostella-330-sc-50-ml`; code `SA-AG-JU6RSM`; benchmark KSh410 from Agropests exact 50 ml page, in stock (single qualifying exact-pack source); Version 8 price KSh1,300; stock 1000; low_at 50; active true.
+- New 100 ml row: id `bc2ba203-a783-4d7d-b022-8489035f02f1`; slug `campostella-330-sc-100-ml`; code `SA-AG-6CTJ3N`; benchmark KSh730 from Agropests exact 100 ml page, in stock; second exact-pack listing from Imagine Care at KSh2,500 with Add to Cart available; Version 8 price KSh1,500; stock 1000; low_at 50; active true.
+- The 1 litre size remains unpriced and unpublished because exact-pack current price/stock evidence is not sufficiently mapped. No price was inferred from another pack.
+- Separate insert, price update and activation completed. One `admin_audit_log` entry per new product inserted. Product-page rebuild/deployment and canonical URL verification are pending.
