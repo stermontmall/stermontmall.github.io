@@ -20950,5 +20950,11 @@
     "source": "https://ultravetisuganda.com/catalogue/?categories=7",
     "ok": false,
     "error": "fetch failed"
+  },
+  {
+    "name": "amigad-57-wdg-250g-v8-20261222",
+    "source": "https://www.farmfixafrica.com/product/amigad-5-7-wdg/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
