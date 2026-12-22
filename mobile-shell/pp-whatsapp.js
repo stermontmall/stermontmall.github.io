@@ -28,7 +28,12 @@
       '.pp-wa-row>a:nth-child(2) .pp-wa-c{background:' + AIR + '}' +
       '.pp-wa-row>a:nth-child(3) .pp-wa-c{background:' + CALL + '}' +
       '.pp-wa-row svg,.pp-wa-round svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}' +
-      '.pp-wa-round:focus-visible,.pp-wa-row>a:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
+      '.pp-wa-round:focus-visible,.pp-wa-row>a:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}' +
+      '.pp-wa-row{flex-wrap:wrap}' +
+      '.pp-wa-heading{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;padding:6px 8px 4px;text-align:center;font:900 18px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.2px;background:linear-gradient(90deg,#6d28d9,#db2777,#d97706,#2563eb,#6d28d9);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(76,29,149,.55)) drop-shadow(0 2px 0 rgba(59,7,100,.3)) drop-shadow(0 5px 4px rgba(0,0,0,.18));animation:ppWaShine 5s linear infinite,ppWaFloat 2.8s ease-in-out infinite}' +
+      '@keyframes ppWaShine{to{background-position:-200% 0}}' +
+      '@keyframes ppWaFloat{0%,100%{transform:perspective(500px) rotateX(0deg) translateY(0) scale(1)}50%{transform:perspective(500px) rotateX(16deg) translateY(-4px) scale(1.03)}}' +
+      '@media(prefers-reduced-motion:reduce){.pp-wa-heading{animation:none}}';
     document.head.appendChild(st);
 
     function mk(cls, html, label, number) {
@@ -48,6 +53,12 @@
     }
     function row() {
       var r = document.createElement('div'); r.className = 'pp-wa-row';
+      var heading = document.createElement('div');
+      heading.className = 'pp-wa-heading';
+      heading.textContent = 'For Inquiries, Send WhatsApp Message';
+      heading.setAttribute('role', 'heading');
+      heading.setAttribute('aria-level', '3');
+      r.appendChild(heading);
       var saf = circle('pp-wa-saf', ICON(28), 'Safaricom', 'WhatsApp – Safaricom');
       var air = circle('pp-wa-air', ICON(28), 'Airtel', 'WhatsApp & Call – Airtel', AIRTEL);
       var call = circle('pp-wa-call', '&#128222;', 'Call Airtel', 'Call – Airtel');
