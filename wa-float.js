@@ -5,14 +5,23 @@
 /* 2026-11-08: on the mobile shell (the page that has the full-screen product view #page-product) this also loads /mobile-shell/pp-whatsapp.js,
    which puts WhatsApp buttons INSIDE the product view (this floating button is hidden while a product page is open).
    Done here so index.html (which the build bot rewrites) did not need editing. To undo: delete this block and mobile-shell/pp-whatsapp.js. */
+/* 2026-12-22: generated /p/ and /c/ pages run this file BEFORE shell-route-loader.js has added #page-product, so wait for it (up to 30 s). */
 (function () {
   try {
-    if (!document.getElementById('page-product') || window.__ppWa) return;
-    window.__ppWa = 1;
-    var s = document.createElement('script');
-    s.src = '/mobile-shell/pp-whatsapp.js?v=3';
-    s.defer = true;
-    document.head.appendChild(s);
+    var tries = 0;
+    var load = function () {
+      if (window.__ppWa) return;
+      if (!document.getElementById('page-product')) {
+        if (/^\/(p|c)\//i.test(location.pathname) && tries++ < 60) setTimeout(load, 500);
+        return;
+      }
+      window.__ppWa = 1;
+      var s = document.createElement('script');
+      s.src = '/mobile-shell/pp-whatsapp.js?v=4';
+      s.defer = true;
+      document.head.appendChild(s);
+    };
+    load();
   } catch (e) {}
 })();
 /* 2026-11-05: also loads the shell top bar and bottom nav (/shell-chrome.js) on every public static page that loads this file
