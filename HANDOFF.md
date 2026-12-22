@@ -128,3 +128,5 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - 2026-11-28: merged `wip-fix-indexing-tools` (84db25b9) - sitemap ping cooldown, index-check batches, indexable-only sitemaps.
 - 2026-11-28: merged the Search Console to Neon sync (seo-search-performance.mjs) and the Livergen search text. Details in HANDOFF-live.md.
 - 2026-12-15: merged `wip-hermetic-shell-test` (PR #1787) - mobile-shell browser test serves production asset URLs from the checkout. Details in HANDOFF-live.md.
+
+- 2026-12-22: new cart logo and app icons live (branch wip-new-logo).
