@@ -98,3 +98,10 @@ ABSOLUTE EXECUTION MANDATE (ZERO HINDRANCES / ZERO QUESTIONS / ZERO STOPPING):
 - Log each publish in `admin_audit_log`: product IDs, product codes, prices, cost sources, and database used.
 - The existing GitHub workflow builds the website pages. Confirm each live page loads; if it cannot be checked, say so.
 - Report what was published, what was skipped and why, and anything the owner must check.
+
+9. SA PRODUCT CODES ON EVERY PRODUCT (OWNER RULE, 2026-12-22)
+(Section 24 of the live Supabase rule.) This overrides any earlier line that keeps legacy product codes or leaves product_code NULL.
+- Every product, old and new, carries `SA-<CAT>-<6-CHAR>`: PC (Pest Control tree), AG (Agrovet tree), CR (Cars for Sale), GM (everything else).
+- A valid SA code is permanent. On Supabase the trigger assigns it; leave product_code NULL in the INSERT.
+- The earlier code is kept in attributes.legacy_product_code.
+- When Neon or Aiven becomes writable, copy the Supabase SA codes to the same product ids.

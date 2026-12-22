@@ -5,6 +5,12 @@
 - Generated pages and sitemaps are not edited directly. `.github/workflows/product-pages.yml` remains untouched.
 - Next: run `node seo-meta.test.mjs`, `node category-editorial.test.mjs`, and `node no-static-share-links.test.mjs`; then inspect diff and open a PR. Do not merge until checks pass.
 
+## 2026-12-22 (Africa/Nairobi) — SA product codes on all products
+
+- Done: Supabase (live database) migration `sa_product_codes_for_all_products`: all 1,134 products now have unique `SA-<CAT>-<6>` codes; 2 variant SKUs too. Trigger assigns/preserves them (sync cannot revert). Old codes: `attributes.legacy_product_code` and `archive.product_codes_backup_20261222`. Admin search also finds old codes. Rule section 24 added (backup `archive.publishing_rules_v8_backup_20261222_codes`).
+- Next: run Build product pages (`gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`) and check a /p/ page shows an SA code.
+- Blocked: Neon is over quota and still has old codes; Aiven not updated. When Neon answers, copy the codes from Supabase by product id before making Neon primary.
+
 ## 2026-12-17 15:35 (Africa/Nairobi) — owner saw "Page not found"
 
 - Screenshot shows the 404 page; address not visible. Widened 404.html fallback (no .html, trailing punctuation, /product/). not-found-fallback.test.mjs passes.
