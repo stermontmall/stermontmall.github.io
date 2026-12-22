@@ -70,14 +70,14 @@ ABSOLUTE EXECUTION MANDATE (ZERO HINDRANCES / ZERO QUESTIONS / ZERO STOPPING):
 - Round cost-plus prices upward to end in `0`, `50`, or `99` if needed (never below target gross profit; target gross profit is pre-VAT, delivery, payment fees, packaging, and overheads).
 
 5. APPEND-ONLY IMAGEKIT PHOTO QUEUE (`data/photo-queue.txt`)
-- Source clear, genuine product packaging/equipment images (JPG, JPEG, PNG, WebP, or AVIF; >= 200x200px). One verified image of the exact brand, product, and formulation covers all pack sizes of that consolidated listing.
+- Source clear, genuine product packaging/equipment images (JPG, JPEG, PNG, WebP and AVIF; at least 200 x 200 pixels). One verified image of the exact brand, product, and formulation covers all pack sizes of that consolidated listing.
 - NEVER manually convert files and NEVER invent ImageKit URLs.
 - Append `file-name|https://source-image-or-product-page-url` lines to the bottom of `data/photo-queue.txt` on `main` (strictly append-only—never rewrite, delete, or reorder earlier lines; push in chunks of up to 40 lines per commit).
 - Wait for `.github/workflows/upload-product-photos.yml` to finish, read `data/photo-results.json`, and use ONLY entries with `ok: true` and verified HTTP 200 `image/jpeg` `browser_url` values. If any source image is blocked or fails, immediately grab an alternate product image URL, append it, and re-run without halting valid products.
 - Store `browser_url` in the `images` column and alt text in `alt_text`. Record `source_page` and `retrieval_date` in `attributes`.
 
 6. GOOGLE KENYA SEARCH RANKING CONTENT & CITY-WIDE SEO ARCHITECTURE
-- Write authoritative, conversion-focused Kenyan buyer content aimed at ranking well on Google Kenya across Nairobi and all Kenyan cities (600-850 words of accurate, helpful product guidance—zero fluff, zero repetition, zero "not confirmed" placeholders). Never promise rankings or invent facts.
+- Write authoritative, conversion-focused Kenyan buyer content aimed at ranking well on Google Kenya across Nairobi and all Kenyan cities (at least 800 useful words of accurate, helpful product guidance—zero fluff, zero repetition, zero "not confirmed" placeholders; skip and report a product whose verified facts cannot support this). Never promise rankings or invent facts.
 - Mandatory Plain-Line Section Headings:
   * Line 1 MUST be the opening buyer-focused overview paragraph—never a heading.
   * Every sub-topic heading MUST sit alone on its own plain line (<= 12 words, NO `#` or `##` markdown symbols, NO trailing period, comma, question mark, or colon, and NO `Label: value` lines), followed by clear paragraphs or clean bullet lists on the next line.
@@ -93,6 +93,7 @@ ABSOLUTE EXECUTION MANDATE (ZERO HINDRANCES / ZERO QUESTIONS / ZERO STOPPING):
 7. CHECKS BEFORE GOING LIVE
 - Never publish banned, withdrawn, or unregistered products (check PCPB status for pest control products). If status is unclear, skip the product and report it.
 - Keep a product inactive until its code, price, photo, description, and duplicate check all pass.
+- Then publish with a separate statement for the exact inserted IDs: `UPDATE public.products SET active = true, low_at = 50`.
 
 8. AUDIT LOG AND FINAL REPORT
 - Log each publish in `admin_audit_log`: product IDs, product codes, prices, cost sources, and database used.

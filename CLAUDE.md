@@ -1,12 +1,12 @@
 # Instructions for any Claude session on this repo
 
-> **PRODUCT PUBLISHING SOURCE OF TRUTH (Version 8):** Use Neon `stermont.public.publishing_rules` key `publish_products`; the exact repository mirror is `PUBLISHING_RULES.md`. Do not follow superseded product/photo instructions. Publishing on Supabase follows the same rule (sections 18 and 19). Read the live Neon rule first for every publishing task.
+> **PRODUCT PUBLISHING (Version 8):** the only publishing rule is the Supabase row `public.publishing_rules`, key `publish_products`, project `wuuufrmsngawrmgxzlfm`. Publish to `public.products` in that project. Neon is over quota: do not read from it or wait for it.
 
 ## Product posting — mandatory
 
-For every request to discover, add, post, or publish products or product photos, read the root `PUBLISHING_RULES.md` and fetch the live Neon Version 8 source:
+For every request to discover, add, post, or publish products or product photos, read the live rule first:
 `SELECT content FROM public.publishing_rules WHERE key = 'publish_products';`
-Neon project: `restless-shape-79120240`, database: `stermont`. If Neon cannot be read, use the exact root-file mirror. Follow Version 8 end-to-end; do not use superseded product/photo rules. Supabase publishing follows sections 18 and 19 only. Internal category-to-product, product-to-product and editorial recommendation links use the canonical `/p/<slug>.html` route. Functional checkout, pack-selection and WhatsApp actions continue to use the Version 8 mobile-shell `/?product=<slug>` route. Keep `/p/<slug>.html` pages live and indexable for Google.
+Follow it end to end; do not use superseded product/photo rules. `PUBLISHING_RULES.md` is a shorter summary, not the rule. If the live rule cannot be read, stop and report that. Internal category-to-product, product-to-product and editorial recommendation links use the canonical `/p/<slug>.html` route. Functional checkout, pack-selection and WhatsApp actions continue to use the Version 8 mobile-shell `/?product=<slug>` route. Keep `/p/<slug>.html` pages live and indexable for Google.
 
 ## Handoff and progress saving
 1. FIRST read `HANDOFF-live.md` (newest progress, wins over everything), THEN `HANDOFF.md` (long history).
@@ -20,5 +20,5 @@ Neon project: `restless-shape-79120240`, database: `stermont`. If Neon cannot be
 6. Never link to `/classic.html`; the checkout is `/checkout.html` (opened only inside the shell). `no-classic-hop.test.mjs` enforces this.
 
 
-## Product data notes (pricing and word-count rules moved to the bulk publishing rule below)
-- Pricing, stock defaults and description length are set by `
+## Product data notes
+- Pricing, stock defaults and description length are set by the live Supabase rule above.
