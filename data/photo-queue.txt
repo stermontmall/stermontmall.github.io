@@ -1221,3 +1221,5 @@ karate-zeon-5cs-syngenta-v8-20261222|https://agropests.com/products/karate%20zeo
 revus-250sc-syngenta-v8-20261222|https://agriguardagrovet.co.ke/product/revus-250-sc/
 folio-gold-5375sc-syngenta-v8-20261222|https://chemsasa.co.ke/product/folio-gold-537-5sc-fungicide-1l/
 amistar-xtra-280sc-syngenta-v8-20261222|https://agriguardagrovet.co.ke/product/amistar-xtra-280sc-5l/
+karate-zeon-5cs-syngenta-v8-retry-20261222|https://agriguardagrovet.co.ke/product/karate-zeon-60ml/
+folio-gold-5375sc-syngenta-v8-retry-20261222|https://cheapthings.co.ke/product/folio-gold-537-5sc/
