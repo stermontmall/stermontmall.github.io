@@ -1575,3 +1575,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 rebuild trigger after verified Supabase Evisect S 50 SP pack-family activation (2026-12-22); no generator logic changed.
 // V8 catalogue rebuild trigger 2026-12-22: publish the newly activated Supabase pack variants documented in HANDOFF.md. Comment-only; no generator logic changed.
 // V8 catalogue rebuild trigger 2026-12-22: normalize the two newly added pack-row base names; preserve their separate variant labels and all pre-existing Nimbecidine rows.
+
+// V8 catalogue rebuild trigger 2026-12-22: publish the two newly activated Campostella 330 SC pack variants; comment-only, no generator logic changed.
