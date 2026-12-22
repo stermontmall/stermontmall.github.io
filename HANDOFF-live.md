@@ -8,7 +8,7 @@
 ## 2026-12-22 (Africa/Nairobi) — SA product codes on all products
 
 - Done: Supabase (live database) migration `sa_product_codes_for_all_products`: all 1,134 products now have unique `SA-<CAT>-<6>` codes; 2 variant SKUs too. Trigger assigns/preserves them (sync cannot revert). Old codes: `attributes.legacy_product_code` and `archive.product_codes_backup_20261222`. Admin search also finds old codes. Rule section 24 added (backup `archive.publishing_rules_v8_backup_20261222_codes`).
-- Next: run Build product pages (`gh api -X POST repos/stermontmall/stermontmall.github.io/actions/workflows/product-pages.yml/dispatches -f ref=main`) and check a /p/ page shows an SA code.
+- Done: product pages rebuilt (run 51049653484) and catalog snapshot refreshed; every generated page SKU is an SA code (commit 9e82cf1). Not checked from a live browser.
 - Blocked: Neon is over quota and still has old codes; Aiven not updated. When Neon answers, copy the codes from Supabase by product id before making Neon primary.
 
 ## 2026-12-17 15:35 (Africa/Nairobi) — owner saw "Page not found"
