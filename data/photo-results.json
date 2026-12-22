@@ -20376,5 +20376,49 @@
     "image_source": "https://flowerbrand.co.ke/wp-content/uploads/2025/02/Flower-DS-4EC-80ml-NEW.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "karate-zeon-5cs-syngenta-v8-20261222",
+    "source": "https://agropests.com/products/karate%20zeon%201l",
+    "ok": false,
+    "error": "blocked competitor photo source: agropests.com"
+  },
+  {
+    "name": "revus-250sc-syngenta-v8-20261222",
+    "source": "https://agriguardagrovet.co.ke/product/revus-250-sc/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/revus-250sc-syngenta-v8-20261222_vK9-hj7aW.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/revus-250sc-syngenta-v8-20261222_vK9-hj7aW.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 13210,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/56.-Revus-250-SC.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "folio-gold-5375sc-syngenta-v8-20261222",
+    "source": "https://chemsasa.co.ke/product/folio-gold-537-5sc-fungicide-1l/",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "amistar-xtra-280sc-syngenta-v8-20261222",
+    "source": "https://agriguardagrovet.co.ke/product/amistar-xtra-280sc-5l/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/amistar-xtra-280sc-syngenta-v8-20261222_L6GlqZv9T.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/amistar-xtra-280sc-syngenta-v8-20261222_L6GlqZv9T.jpg",
+    "width": 1512,
+    "height": 1512,
+    "bytes": 52421,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2026/08/Amistar-Xtra.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
