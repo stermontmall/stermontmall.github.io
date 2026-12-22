@@ -50,7 +50,7 @@
 
 /* Floating WhatsApp button on every store, product and category page (see /wa-float.js). Loading it twice is harmless. */
 (function () {
-  try { if (/admin|upload-photos/.test(location.pathname)) return; var w = document.createElement('script'); w.src = '/wa-float.js?v=2'; w.defer = true; document.head.appendChild(w); } catch (e) {}
+  try { if (/admin|upload-photos/.test(location.pathname)) return; var w = document.createElement('script'); w.src = '/wa-float.js?v=3'; w.defer = true; document.head.appendChild(w); } catch (e) {}
 })();
 
 /* Delivery times and customer reviews on product pages and in the storefront product view (see /product-trust.js). */
