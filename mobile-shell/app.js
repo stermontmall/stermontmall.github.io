@@ -208,14 +208,14 @@ function buildCatalog(rows, cats, names) {
   const packNameKey = r => {
     const displayName = String((names && names[r.id]) || r.name || '');
     return displayName.toLowerCase()
-      .replace(/^\\s*buy\\s+/, '')
-      .replace(/\\b\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\\b/gi, ' ')
-      .replace(/[^a-z0-9]+/g, ' ').replace(/\\s+/g, ' ').trim();
+      .replace(/^\s*buy\s+/, '')
+      .replace(/\b\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\b/gi, ' ')
+      .replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
   };
   const candidateKey = r => {
     const variant = String(r.variant_group || '').trim();
     if (variant && !nonProductGroups.has(variant.toLowerCase())) return 'variant:' + variant;
-    const label = packLabel(r) || (String((names && names[r.id]) || r.name || '').match(/\\b\\d+(?:\\.\\d+)?\\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\\b/i) || [])[0] || '';
+    const label = packLabel(r) || (String((names && names[r.id]) || r.name || '').match(/\b\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\b/i) || [])[0] || '';
     const name = packNameKey(r);
     return label && name ? 'name:' + String(r.category_id) + ':' + name : '';
   };
