@@ -20626,5 +20626,21 @@
     "image_source": "https://everlandkilimo.online/wp-content/uploads/2021/07/Automatic-Drenching-Gun-70ml-1.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "evisect-s-50sp",
+    "source": "https://agriguardagrovet.co.ke/product/evisect-s/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/evisect-s-50sp_UtLaX8F3D.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/evisect-s-50sp_UtLaX8F3D.jpg",
+    "width": 469,
+    "height": 1000,
+    "bytes": 33495,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/04/58.-Evisect-S.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
