@@ -1,3 +1,9 @@
+## 2026-12-22 15:18 (Africa/Nairobi) — Skana Super Grain Dust published
+
+- Done: 100g (SA-PC-L3MD2K, KSh 450) and 25kg (SA-PC-P9NZPN, KSh 9,399) active on Supabase; /p/ pages and sitemap built.
+- Not verified: live pages in a browser. Unpriced: 250g, 500g, 1kg. Sizes matched to cost by price-range position, owner to check.
+- Next: copy to Neon when its quota returns.
+
 ## 2026-12-22 (Africa/Nairobi) — publishing Skana Super Grain Dust (Version 8, Supabase)
 
 - Actellic Gold Dust dropped: already listed under Agrovet (50g-500g). Skana Super Grain Dust chosen instead.
