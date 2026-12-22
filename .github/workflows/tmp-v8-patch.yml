@@ -1,0 +1,46 @@
+name: tmp-v8-patch
+on:
+  push:
+    branches: [wip-v8-publishing]
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Patch uploader and test
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          p = 'scripts/upload-product-photos-to-imagekit.mjs'
+          s = open(p).read()
+          def sub(old, new):
+              global s
+              assert s.count(old) == 1, old
+              s = s.replace(old, new)
+          sub("from './photo-source-policy.mjs';", "from './photo-source-policy.mjs';\nimport { groupByName, isNonProductImage, fetchRetry } from './photo-candidates.mjs';")
+          a = s.index('const latestLineByName = new Map();')
+          b = s.index('let previousResults = [];')
+          s = s[:a] + 'const groups = groupByName(lines, cleanName);\nconst uniqueLines = [...groups.keys()];\n' + s[b:]
+          a = s.index('const pendingLines = uniqueLines.filter(')
+          b = s.index('export function normalizePageUrl')
+          s = s[:a] + 'const pendingNames = uniqueLines.filter((name) => !previousByName.has(name));\n\n' + s[b:]
+          sub('for (const line of pendingLines) results.push(await one(line));', 'for (const name of pendingNames) {\n  let result;\n  const errors = [];\n  for (const line of groups.get(name)) {\n    result = await one(line);\n    if (result.ok) break;\n    errors.push(`${result.source}: ${result.error}`);\n  }\n  if (!result.ok) result.error = errors.join(\' || \').slice(0, 1800);\n  results.push(result);\n}')
+          sub("const r = await fetch(page, {", "const r = await fetchRetry(page, {")
+          sub("const download = await fetch(src, {", "if (isNonProductImage(src)) return { error: 'rejected: logo, banner or placeholder, not a product photo' };\n  const download = await fetchRetry(src, {")
+          s = s.replace("redirect: 'follow', signal: AbortSignal.timeout(15000)\n  });", "redirect: 'follow'\n  });")
+          open(p, 'w').write(s)
+          PY
+          node --check scripts/upload-product-photos-to-imagekit.mjs
+          node scripts/v8-publishing.test.mjs
+          node scripts/photo-source-policy.test.mjs
+          ! grep -qE 'latestLineByName|pendingLines' scripts/upload-product-photos-to-imagekit.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "V8: uploader tries backup sources, rejects logos, retries"
+          git push
