@@ -20670,5 +20670,21 @@
     "source": "https://agroduka.ke/images/detailed/9/CKL-Maclik-PLUS-2.png",
     "ok": false,
     "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "maclik-plus-ckl",
+    "source": "https://www.ckl.africa/product/maclik-plus/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/maclik-plus-ckl_-y2tajrXL.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/maclik-plus-ckl_-y2tajrXL.jpg",
+    "width": 265,
+    "height": 367,
+    "bytes": 23197,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.ckl.africa/wp-content/uploads/2018/02/CKL-Maclik-PLUS-2.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
