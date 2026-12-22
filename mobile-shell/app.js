@@ -221,7 +221,9 @@ function buildCatalog(rows, cats, names) {
   };
   const candidateKey = r => {
     const variant = String(r.variant_group || '').trim();
-    if (variant && !nonProductGroups.has(variant.toLowerCase())) return variant;
+    // Known ambiguous or duplicate families must never fall through to name-based grouping.
+    if (variant && nonProductGroups.has(variant.toLowerCase())) return '';
+    if (variant) return variant;
     const label = packLabel(r) || (String((names && names[r.id]) || r.name || '').match(/\b\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\b/i) || [])[0] || '';
     const name = packNameKey(r);
     return label && name ? 'name:' + String(r.category_id) + ':' + name : '';
