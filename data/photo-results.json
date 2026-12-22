@@ -20768,5 +20768,11 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Skana%C2%AE-Super.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "escort-19ec-v8-20261222",
+    "source": "https://www.greenlife.co.ke/product/escort-19ec/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
