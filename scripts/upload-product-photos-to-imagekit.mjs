@@ -3,6 +3,7 @@
 // Requires IMAGEKIT_PRIVATE_KEY and the sharp package installed by the workflow.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { assertAllowedPhotoSource, isBlockedPhotoSource } from './photo-source-policy.mjs';
+import { groupByName, isNonProductImage, fetchRetry } from './photo-candidates.mjs';
 
 const IK_UPLOAD = 'https://upload.imagekit.io/api/v1/files/upload';
 const IK_ENDPOINT = 'https://ik.imagekit.io/w6hxfnwmw';
@@ -34,21 +35,12 @@ function refererFor(u) {
     return x.origin + '/';
   } catch { return ''; }
 }
-const latestLineByName = new Map();
-for (const line of lines) {
-  const sep = line.indexOf('|');
-  const name = cleanName(sep >= 0 ? line.slice(0, sep) : line);
-  if (name) latestLineByName.set(name, line);
-}
-const uniqueLines = [...latestLineByName.values()];
+const groups = groupByName(lines, cleanName);
+const uniqueLines = [...groups.keys()];
 let previousResults = [];
 try { previousResults = JSON.parse(readFileSync('data/photo-results.json', 'utf8')); } catch {}
 const previousByName = new Map(previousResults.filter((x) => x && x.ok && x.browser_url).map((x) => [x.name, x]));
-const pendingLines = uniqueLines.filter((line) => {
-  const sep = line.indexOf('|');
-  const name = cleanName(sep >= 0 ? line.slice(0, sep) : line);
-  return name && !previousByName.has(name);
-});
+const pendingNames = uniqueLines.filter((name) => !previousByName.has(name));
 
 export function normalizePageUrl(u) {
   try {
@@ -119,9 +111,9 @@ export function extractImageCandidates(html, baseUrl, productName = '') {
 async function resolveSources(src, productName = '') {
   const page = normalizePageUrl(src);
   assertAllowedPhotoSource(page);
-  const r = await fetch(page, {
+  const r = await fetchRetry(page, {
     headers: { 'User-Agent': UA, Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,' + IMAGE_ACCEPT, ...(refererFor(page) ? { Referer: refererFor(page) } : {}) },
-    redirect: 'follow', signal: AbortSignal.timeout(15000)
+    redirect: 'follow'
   });
   if (!r.ok) throw new Error(`source page HTTP ${r.status}`);
   assertAllowedPhotoSource(r.url);
@@ -139,9 +131,10 @@ async function resolveSources(src, productName = '') {
 async function uploadOne(name, src) {
   assertAllowedPhotoSource(src);
   const referer = refererFor(src);
-  const download = await fetch(src, {
+  if (isNonProductImage(src)) return { error: 'rejected: logo, banner or placeholder, not a product photo' };
+  const download = await fetchRetry(src, {
     headers: { 'User-Agent': UA, Accept: IMAGE_ACCEPT, ...(referer ? { Referer: referer } : {}) },
-    redirect: 'follow', signal: AbortSignal.timeout(15000)
+    redirect: 'follow'
   });
   const contentType = (download.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!download.ok) return { error: `image download HTTP ${download.status} (${contentType || 'no content-type'})` };
@@ -244,7 +237,17 @@ async function one(line) {
 }
 
 const results = [];
-for (const line of pendingLines) results.push(await one(line));
+for (const name of pendingNames) {
+  let result;
+  const errors = [];
+  for (const line of groups.get(name)) {
+    result = await one(line);
+    if (result.ok) break;
+    errors.push(`${result.source}: ${result.error}`);
+  }
+  if (!result.ok) result.error = errors.join(' || ').slice(0, 1800);
+  results.push(result);
+}
 const mergedResultsByName = new Map(previousResults.filter((x) => x && x.name).map((x) => [x.name, x]));
 for (const result of results) {
   const prior = mergedResultsByName.get(result.name);
