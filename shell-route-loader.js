@@ -15,6 +15,20 @@
   if (isProductRoute) document.documentElement.classList.add('deep-open');
   var clearDeepOpen = function () { document.documentElement.classList.remove('deep-open'); };
 
+  // 2026-12-22: once the shopper closes the landing product, the screen shows Home, so the address
+  // must say Home too. Otherwise a refresh reopens the product.
+  function keepAddressInStep(page) {
+    var clean = function () {
+      if (page.classList.contains('open') || location.pathname !== path) return;
+      history.replaceState(history.state, '', '/');
+      var seo = document.querySelector('.stm-seo-fallback');
+      if (seo) seo.remove();
+    };
+    new MutationObserver(clean).observe(page, { attributes: true, attributeFilter: ['class'] });
+    // Going back through history can land on an older entry that still holds the product address.
+    window.addEventListener('popstate', function () { setTimeout(clean, 0); });
+  }
+
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
@@ -87,7 +101,7 @@
       var originalChildren = Array.prototype.map.call(document.body.childNodes, function (node) { return node.cloneNode(true); });
       var productFallbackRestored = false;
       var restoreProductFallback = function () {
-        if (!isProductRoute || productFallbackRestored) return;
+        if (!isProductRoute || productFallbackRestored || window.__STM_PRODUCT_ROUTE_READY) return;
         var productPage = document.getElementById('page-product');
         if (productPage && productPage.classList.contains('open')) return;
         productFallbackRestored = true;
@@ -131,19 +145,21 @@
           }, 10000);
         }
         if (isProductRoute) {
+          var observer;
           var checkProductReady = function () {
             var page = document.getElementById('page-product');
-            if (page && page.classList.contains('open')) {
+            if (!window.__STM_PRODUCT_ROUTE_READY && page && page.classList.contains('open')) {
               clearDeepOpen();
-              observer.disconnect();
+              if (observer) observer.disconnect();
               window.__STM_PRODUCT_ROUTE_READY = true;
+              keepAddressInStep(page);
               return true;
             }
             return false;
           };
-          var observer = new MutationObserver(checkProductReady);
+          observer = new MutationObserver(checkProductReady);
           observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-          checkProductReady();   // The fast product lookup may have completed before the script load event.
+          if (checkProductReady()) observer.disconnect();   // The fast product lookup may have completed before the script load event.
           // A toast (for example, "product not found") is not a successful deep link.
           // If catalogue lookup never opens the requested item, restore the original
           // server-rendered product page instead of leaving the shopper on Home.
