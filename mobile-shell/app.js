@@ -183,8 +183,15 @@ function buildCatalog(rows, cats, names) {
     if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
     const unit = String(r.unit || '').trim();
     if (unit && unit.toLowerCase() !== 'standard') return unit;
-    const match = String((names && names[r.id]) || r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
-    return match ? match[1].replace(/\s+/g, ' ').trim() : '';
+    // Some legacy rows have the size only in the product slug (for example, a
+    // slug ending in "-20-g") rather than in name, unit, or variant_label.
+    const packPattern = /(\d+(?:\.\d+)?[\s_-]*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i;
+    const sources = [(names && names[r.id]) || r.name || '', r.slug || ''];
+    for (const source of sources) {
+      const match = String(source).match(packPattern);
+      if (match) return match[1].replace(/[\s_-]+/g, ' ').trim();
+    }
+    return '';
   };
   const packSizeKey = label => {
     const match = String(label || '').match(/(\d+(?:\.\d+)?)\s*(ml|millilitres?|milliliters?|l|litres?|liters?|ltr|g|grams?|kg|kilograms?|pcs?|pieces?)\b/i);
