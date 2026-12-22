@@ -20484,5 +20484,27 @@
     "source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/syn_full_width_scale/public/media/image/2017/01/26/alto-100sl.png?itok=yzqdKhBx",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "ortiva-250sc-syngenta-v8-20261222",
+    "source": "https://chantosq.nillavee.co.ke/imgs/products/Ortiva-250-SC.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ortiva-250sc-syngenta-v8-20261222_3yZVufM3h.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ortiva-250sc-syngenta-v8-20261222_3yZVufM3h.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 16601,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://chantosq.nillavee.co.ke/imgs/products/Ortiva-250-SC.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "orondis-ultra-280sc-syngenta-v8-20261222",
+    "source": "https://agroduka.com/images/product/Orondis%20Ultra.jpeg",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.com"
   }
 ]
