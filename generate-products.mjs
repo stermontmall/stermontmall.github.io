@@ -876,10 +876,14 @@ for (const p of pageProducts) {
   const storedDescriptionIsClean = storedDescription.length >= DESC_MIN && storedDescription.length <= DESC_MAX && /[.!?]$/.test(storedDescription) && !/\bPRODUCT\s+(?:OVERVIEW|SUMMARY)\b/i.test(storedDescription) && (!p.variant_label || labelInName(storedDescription, p.variant_label));
   const desc = !singleListing && storedDescriptionIsClean ? storedDescription : generatedDescription;
   const socialProductName = p.variant_base_name || p.name;
-  const socialPrice = p.variants?.length
-    ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
-    : Math.round(Number(p.price) || 0);
-  const socialTitle = `${socialProductName} – ${p.variants?.length ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
+  // A pack-specific canonical URL must publish that pack's price in Open Graph and Product metadata.
+  // Only an unlabelled family-level page uses the lowest variant price with a "From" prefix.
+  const socialPrice = p.variant_label
+    ? Math.round(Number(p.price) || 0)
+    : p.variants?.length
+      ? Math.min(...p.variants.map(v => Number(v.price)).filter(n => Number.isFinite(n) && n > 0))
+      : Math.round(Number(p.price) || 0);
+  const socialTitle = `${socialProductName} – ${p.variants?.length && !p.variant_label ? 'From ' : ''}KSh ${Number.isFinite(socialPrice) ? socialPrice.toLocaleString('en-KE') : Math.round(Number(p.price) || 0).toLocaleString('en-KE')} | ${BRAND}`;
   const socialPackText = p.variants?.length ? ` Available packs: ${p.variants.map(v => v.variant_label).filter(Boolean).join(', ')}.` : '';
   const socialDesc = clip(`${desc} ${socialPackText} Delivery across Kenya.`.replace(/\\s+/g, ' ').trim(), 160);
   const socialOgImage = socialImageUrl(img[0]);
@@ -1562,3 +1566,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 rebuild trigger: publish Score 250 EC 20 ml and 1 litre packs; grouped with existing 100 ml row; 1,535-word shared description (2026-12-22).
 
 // V8 price correction rebuild: Score 250 EC 1 litre pack price rounded upward to KSh 10,250 under the storefront price-ending rule (2026-12-22).
+
+// Version 8 regression fix: variant-specific canonical pages expose the selected pack price in social and Product metadata.
