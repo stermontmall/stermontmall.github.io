@@ -25,6 +25,7 @@ async function mockFetchFactory({ duplicate=false, failAudit=false }={}) {
     if (path.startsWith('categories?')) return response([{id:'cat-1',active:true}]);
     if (path.startsWith('products?slug=')) return response(duplicate ? [{id:'old'}] : []);
     if (path.startsWith('products?name=')) return response([]);
+    if (path.startsWith('products?variant_group=')) return response([]);
     if (path.startsWith('products?select=')) return response([{id:'new-id',slug:product.slug,name:product.name,price:1300,cost:500,stock:1000,low_at:50,active:false,images:product.images}]);
     if (path.startsWith('products?id=') && init.method === 'PATCH') { active = !!JSON.parse(init.body).active; return response([{id:'new-id',slug:product.slug,active,stock:1000,low_at:50,price:1300,cost:500,images:product.images}]); }
     if (path.startsWith('products?id=') && (init.method === 'GET' || !init.method)) return response([{id:'new-id',slug:product.slug,name:product.name,active:true,stock:1000,low_at:50,price:1300,cost:500,images:product.images}]);
