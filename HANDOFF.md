@@ -294,3 +294,13 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Product identity: emamectin benzoate 57g/kg WDG; PCPB(CR)2074; approved-use claims in the shared description are bounded by the Kenyan label. Audit log row 4919 created.
 - Intended canonical URL: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-250g.html
 - Static page status: NOT YET VERIFIED; the protected product-pages generator/build has not run after the current Supabase insertions.
+
+
+## Owner-directed continuation — Amigad 5.7 WDG 500g added to same family
+- Added 500g as a second new variant under `amigad-57-wdg`; the 100g and 250g variants share the normalized base name and 1,493-word family description.
+- New row: id `8816cc2f-e539-42c1-9346-54d0e3b00493`; slug `amigad-5-7-wdg-insecticide-500g`; code `SA-AG-S3AJQW`; variant label/unit 500g; benchmark cost KSh3,230; selling price KSh4,580 (section 4 band for KSh2,000–5,000); stock 1000; low_at 50; active true.
+- Exact-pack price evidence: M-Tolori lists the 500g pack at KSh3,230 with Add to Tolori available; Arise & Shine lists the exact 500g pack at KSh3,500 with Add to Cart available. Lowest qualifying benchmark used: KSh3,230; source_count 2. Kilimokona's KSh3,200–6,000 range for 500g and 1kg was not used because the price-to-pack mapping is not explicit.
+- Reused the already verified Amigad family ImageKit photo from the 100g variant; no new photo upload required. Product identity remains emamectin benzoate 57g/kg WDG, PCPB(CR)2074.
+- Price was separately updated and verified before activation. Audit log row 4920 created.
+- Intended canonical URL: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-500g.html
+- Static page status: NOT YET VERIFIED; product-pages generator/build remains outstanding.
