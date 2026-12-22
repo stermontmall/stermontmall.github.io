@@ -237,8 +237,11 @@ function buildCatalog(rows, cats, names) {
   });
   const safeGroups = new Set();
   for (const [group, members] of candidates) {
-    if (members.length < 2) continue;
-    const labels = members.map(packLabel);
+    // Sold-out duplicate rows must not block a valid pack family. Only rows that
+    // can appear in the storefront are relevant to pack-label completeness and uniqueness.
+    const eligible = members.filter(r => Number(r.stock) > 0 || byId.get(r.category_id)?.slug === 'stermont-cars-for-sale');
+    if (eligible.length < 2) continue;
+    const labels = eligible.map(packLabel);
     if (labels.some(label => !label)) continue;
     const identities = labels.map(packIdentity);
     if (new Set(identities).size === identities.length) safeGroups.add(group);

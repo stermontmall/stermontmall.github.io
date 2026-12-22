@@ -36,6 +36,7 @@ def row(id, cat, name, price, old, featured=False, group=None, label=None, stock
 ROWS = [row('home-0', 24, 'Hot Plate', 2500, 3000, featured=True)]
 ROWS += [row(f'garden-set-{l.replace(" ", "")}', 71, 'Garden Hose Connector Set', pr, int(pr * 1.15), featured=True, group='garden-set', unit=l)
          for l, pr in [('1 Litre', 6450), ('250 ml', 1550), ('100 ml', 690), ('50 ml', 390)]]
+ROWS += [row('premise-50ml', 32, 'Premise 200 SC Termiticide', 2500, 2500, group='premise-200sc', label='50 ml', unit='50ml'), row('premise-250ml', 32, 'Premise 200 SC Termiticide', 8750, 8750, group='premise-200sc', label='250 ml', unit='250ml'), row('premise-1l', 71, 'Premise 200 SC Termiticide', 24400, 24400, group='premise-200sc', label='1 L', unit='1L'), row('premise-250ml-soldout', 71, 'Premise 200 SC Termiticide', 8750, 8750, group='premise-200sc', label='250 ml', unit='250ml', stock=0)]
 ROWS += [row(f'outdoor-{i}', 32, f'Garden Hose Nozzle {i}', 300 + i * 250, 300 + i * 250 + 60 * (i % 3)) for i in range(1, 6)]
 ROWS += [row('outdoor-broken', 32, 'Plant Pot Set', 450, 520, img=BROKEN)]
 ROWS += [row(f'phone-{i}', 2, f'Phone Model {i}', 9000 + i * 4000, 9000 + i * 4000 + 1500) for i in range(1, 9)]
@@ -267,6 +268,10 @@ with sync_playwright() as p:
     pg.wait_for_function("document.querySelector('#grid .card[data-id=\\\"garden-set\\\"]')?.textContent.includes('4 sizes')", timeout=10000)
     pack_card = pg.locator('#grid .card[data-id="garden-set"]')
     check('pack sizes fold into ONE card with a From price', pack_card.count() == 1 and 'From KSh 390' in pack_card.inner_text() and '4 sizes' in pack_card.inner_text(), pack_card.inner_text() if pack_card.count() else 'card missing')
+    pg.locator('#chips [data-chip="all"]').click(); pg.wait_for_timeout(200)
+    pg.fill('#search', 'premise'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+    premise_card = pg.locator('#grid .card[data-id="premise-200sc"]')
+    check('sold-out duplicate rows do not split active Premise pack sizes', premise_card.count() == 1 and '3 sizes' in premise_card.inner_text() and '50 ml' in premise_card.inner_text() and '250 ml' in premise_card.inner_text() and '1 L' in premise_card.inner_text(), premise_card.inner_text() if premise_card.count() else pg.locator('#grid').inner_text())
     pg.fill('#search', 'wipes'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
     check('different brands sharing a generic category group remain separate products', pg.locator('#grid .card[data-id="wipe-nipnap"]').count() == 1 and pg.locator('#grid .card[data-id="wipe-softcare"]').count() == 1, pg.locator('#grid').inner_text())
     pg.fill('#search', ''); pg.keyboard.press('Enter'); pg.wait_for_selector('#grid .card[data-id]')
