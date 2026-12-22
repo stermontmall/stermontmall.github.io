@@ -8,7 +8,7 @@ const product = {
   unit: '500 ml', meta_title: 'Test Product Price in Kenya',
   meta_description: 'Test product for Kenyan pest control buyers.',
   keywords: ['pest control','insecticide','Kenya','product','Stermont'],
-  alt_text: 'Test Pest Control Product bottle',
+  alt_text: 'Test Pest Control Product bottle', variant_group: 'test-pest-control-family', variant_label: '500 ml',
   images: ['https://ik.imagekit.io/w6hxfnwmw/products/test.jpg'],
   attributes: { source_type: 'online_shop_price_benchmark', source_url: 'https://supplier.example/product', image_source_url: 'https://supplier.example/test.jpg' }
 };
@@ -41,6 +41,8 @@ async function mockFetchFactory({ duplicate=false, failAudit=false }={}) {
  assert.equal(mock.calls.find(x=>x.method==='POST' && x.url.includes('/products?')).body.active,false);
  assert.ok(mock.calls.some(x=>x.method==='PATCH' && x.body.active===true));
  assert.ok(mock.calls.some(x=>x.url.includes('/admin_audit_log')));
+ assert.equal(mock.calls.find(x=>x.method==='POST' && x.url.includes('/products?')).body.variant_group,'test-pest-control-family');
+ assert.equal(mock.calls.find(x=>x.method==='POST' && x.url.includes('/products?')).body.variant_label,'500 ml');
 }
 {
  const mock=await mockFetchFactory({duplicate:true});
