@@ -20648,5 +20648,21 @@
     "source": "https://agroduka.ke/nemaxe-300-ppm/",
     "ok": false,
     "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "nemaxe-300-ec-eabcl",
+    "source": "https://www.eabcl.co.ke/product/nemaxe-300ppm/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/nemaxe-300-ec-eabcl_HTEaywhTN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/nemaxe-300-ec-eabcl_HTEaywhTN.jpg",
+    "width": 2361,
+    "height": 2367,
+    "bytes": 330648,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2026/07/Nemaxe.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
