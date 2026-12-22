@@ -113,3 +113,5 @@ if (process.env.STM_CHECK_GENERATED_PRODUCT_PAGES === '1') {
   assert.deepEqual(bad, [], bad.join('\n'));
   console.log('OK: category, product and editorial product links use canonical /p/ URLs across ' + htmlFiles.length + ' HTML files; functional checkout actions retain the mobile-shell route');
 }
+
+// Version 8 rebuild trigger after the 2026-12-22 Supabase product activation.
