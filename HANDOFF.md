@@ -236,3 +236,11 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Photo evidence: EABCL's official literature/catalogue includes the branded product pack, but the unresolved pack-price mapping means no image was queued.
 - Result: SKIPPED before photo queue and database insertion because the available Kenyan price cannot be tied to an exact pack size. No database or photo queue changes made.
 - Remaining: obtain the exact Agroduka price/stock variant or a dated EABCL quotation for a selected pack size, then proceed with V8 image and content checks.
+
+
+## Continued discovery — candidate 9: Nimbecidine 500ml pack
+- Duplicate/family check: Nimbecidine already exists in Supabase and the live sitemap as 100ml (`SA-AG-PSCPPA`) and 1L (`SA-AG-AA6G2L`). The 100ml listing is already present in `product-names.json`; the 1L listing is also present. This is an existing product family, not a new base product.
+- Commercial evidence: Arise & Shine lists the exact 500ml pack at KSh 1,100 with 53 in stock; Farm Rescue lists 500ml at KSh 1,060 and shows the product available. Osho's official shop lists multiple pack options.
+- Regulatory/identity evidence: the BioProtection Portal identifies Nimbecidine PCPB(CR)0471, azadirachtin 0.03% EC, manufacturer/registrant T. Stanes & Company, and lists 500ml among the Kenyan pack sizes.
+- Result: NOT ADDED as a new product. Existing records are split across two listing structures (100ml has no variant_group; 1L uses `nimbecidine`). Adding another independent product row without resolving the canonical variant parent would risk a duplicate family/poor variant grouping. No database or photo queue changes made.
+- Remaining: if this family is later consolidated, confirm the canonical listing/variant parent first, then add the verified 500ml pack as a missing variant rather than creating a third unrelated listing.
