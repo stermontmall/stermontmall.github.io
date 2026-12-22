@@ -17,7 +17,7 @@
       }
       window.__ppWa = 1;
       var s = document.createElement('script');
-      s.src = '/mobile-shell/pp-whatsapp.js?v=4';
+      s.src = '/mobile-shell/pp-whatsapp.js?v=5';
       s.defer = true;
       document.head.appendChild(s);
     };
