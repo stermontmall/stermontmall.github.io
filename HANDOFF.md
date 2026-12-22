@@ -362,3 +362,11 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - New 100 ml row: id `bc2ba203-a783-4d7d-b022-8489035f02f1`; slug `campostella-330-sc-100-ml`; code `SA-AG-6CTJ3N`; benchmark KSh730 from Agropests exact 100 ml page, in stock; second exact-pack listing from Imagine Care at KSh2,500 with Add to Cart available; Version 8 price KSh1,500; stock 1000; low_at 50; active true.
 - The 1 litre size remains unpriced and unpublished because exact-pack current price/stock evidence is not sufficiently mapped. No price was inferred from another pack.
 - Separate insert, price update and activation completed. One `admin_audit_log` entry per new product inserted. Product-page rebuild/deployment and canonical URL verification are pending.
+
+
+## Version 8 continuation — Contest 5.7 WDG 250g added
+- Added active Supabase row `4b08bf24-baaa-4cf8-846c-34e4148d97c1`: EABCL Contest 5.7 WDG 250g, code `SA-AG-JXFKEY`, benchmark cost KSh1,700, retail KSh2,999, stock 1000, low_at 50.
+- 1,572-word description; verified EABCL ImageKit JPEG `https://ik.imagekit.io/w6hxfnwmw/products/contest-57-wdg-250g-v8-20261222_pLQHp_vt3.jpg` (HTTP 200, 1032×1032). PCPB(CR)1459; emamectin benzoate 57g/kg; IRAC 6; WHO Class III.
+- Exact 250g benchmark: M-Tolori KSh1,700 with add-to-order control. EABCL official page confirms product in stock; pack-size source is EABCL's February 2026 small-scale brochure. Single exact-pack shop price source; no supplier-invoice claim.
+- Audit log row 4922. Canonical page pending rebuild: https://stermontarcade.co.ke/p/eabcl-contest-5-7-wdg-250g.html.
+- Correction to the earlier unused-photo note: this verified Contest image has now been used for the published 250g row.
