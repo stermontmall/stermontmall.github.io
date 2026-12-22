@@ -340,3 +340,14 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
   - New Admire 5g row now has base name/SEO name `EABCL Admire 70 WDG`; unit/variant label remains 5g.
 - Only the two new rows were updated. Existing Nimbecidine 100ml and 1L rows were not changed.
 - Product-page generator rebuild is being retriggered to regenerate the two titles and metadata; the previous five-page build and deployment had already succeeded.
+
+
+## Final title and delivery verification — 2026-12-22
+- The title-normalization rebuild completed SUCCESS: Build product pages run `51094075111`.
+- The two new pack rows now have clean base names with the pack label shown once:
+  - Nimbecidine title: `Buy Nimbecidine Botanical Insecticide 500ml`; page H1 base: `Buy Nimbecidine Botanical Insecticide`.
+  - Admire title: `Buy EABCL Admire 70 WDG 5g`; page H1 base: `Buy EABCL Admire 70 WDG`.
+- Existing Nimbecidine 100ml and 1L rows remain untouched.
+- Final GitHub Pages deployment after title normalization completed SUCCESS: run `51094501707`.
+- Cloudflare cache purge and live catalogue/product-delivery verification completed SUCCESS: run `51094404222`.
+- The five canonical product pages, product-names entries and sitemap URLs remain present after the final rebuild.
