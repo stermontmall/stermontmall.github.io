@@ -28,8 +28,7 @@ function safeRow(p) {
     workflow_version: 8,
     description_word_count: Number(p.attributes.description_word_count) || String(p.description || '').trim().split(/\s+/).filter(Boolean).length,
     description_minimum_words: 800,
-    publication_target: 'supabase',
-    publication_state: 'pending_activation'
+    publication_target: 'supabase'
   };
   return row;
 }
@@ -62,10 +61,8 @@ function makeApi(baseUrl, key, fetchImpl) {
 
 async function verifyImage(url, fetchImpl) {
   if (typeof url !== 'string' || !url.startsWith(IMAGEKIT_PREFIX)) throw new Error('Image URL is not on the approved Stermont ImageKit product path.');
-  let r = await fetchImpl(url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) });
-  if (r.status === 405 || r.status === 501) {
-    r = await fetchImpl(url, { method: 'GET', headers: { Range: 'bytes=0-32' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
-  }
+  const r = await fetchImpl(url, { method: 'GET', headers: { Range: 'bytes=0-32' }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+  if (new URL(r.url || url).hostname !== 'ik.imagekit.io') throw new Error('ImageKit verification redirected away from the approved CDN.');
   const type = (r.headers.get('content-type') || '').split(';')[0].toLowerCase();
   if (r.status !== 200 && r.status !== 206) throw new Error(`ImageKit image check failed (HTTP ${r.status}).`);
   if (type !== 'image/jpeg') throw new Error(`ImageKit image is not verified JPEG (received ${type || 'no content-type'}).`);
@@ -96,7 +93,10 @@ export async function publishBatch(rows, { baseUrl, key, fetchImpl = fetch, onLo
     if (!found.length || found[0].active !== true) throw new Error(`Category ${categoryId} is missing or inactive; no database writes were made.`);
   }
   // Check the database and static catalogue before any write.
+  const sitemap = readFileSync('sitemap-products.xml', 'utf8');
+  const productNames = readFileSync('product-names.json', 'utf8');
   for (const p of rows) {
+    if (sitemap.includes(`/p/${p.slug}.html`) || productNames.includes(JSON.stringify(p.slug))) throw new Error(`Duplicate product already appears in the static catalogue: ${p.slug}. No database writes were made.`);
     const bySlug = await api.request(`products?slug=eq.${enc(p.slug)}&select=id,slug,name,active&limit=2`);
     if (bySlug.length) throw new Error(`Duplicate slug already exists in Supabase: ${p.slug}. No database writes were made.`);
     const byName = await api.request(`products?name=ilike.${enc(p.name)}&select=id,slug,name,variant_group,variant_label&limit=2`);
