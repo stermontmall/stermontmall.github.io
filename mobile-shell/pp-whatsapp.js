@@ -1,6 +1,6 @@
 /* Stermont Arcade - WhatsApp buttons inside the mobile shell product view (owner 2026-11-08: "I don't have the WhatsApp button inside the mobile shell product description").
    Adds, on the full-screen product page (#page-product):
-     1. round Safaricom (purple), Airtel (gold) and Call (blue-pink) buttons at the top of Product details, and
+     1. round Safaricom (gold-pink), Airtel (yellow-blue-red) and Call (red-pink-purple) buttons at the top of Product details, and
      2. a round WhatsApp button next to Add to cart / Buy now in the bottom bar,
    and the same round buttons under the quick-buy sheet's details (#sheet-quickbuy).
    The message names the product, the selected pack size, the price and the customer-facing mobile-shell product link (/?product=<slug>), and it updates when the pack size changes. Canonical /p/ metadata remains in the page itself.
@@ -15,14 +15,19 @@
     var txt = function (el) { return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : ''; };
     var OK = /^[A-Za-z0-9._%~-]+$/;
 
+    /* owner 2026-12-22: Safaricom gold to pink; Airtel yellow, blue, red; Call red, pink, purple */
+    var SAF = 'linear-gradient(135deg,#d4a017,#ec4899)';
+    var AIR = 'linear-gradient(135deg,#facc15,#2563eb,#dc2626)';
+    var CALL = 'linear-gradient(135deg,#dc2626,#ec4899,#7c3aed)';
     var st = document.createElement('style');
     st.textContent =
-      '.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#6d28d9;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+      '.pp-wa-round{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:' + SAF + ';text-decoration:none;-webkit-tap-highlight-color:transparent}' +
       '.pp-wa-row{display:flex;justify-content:center;align-items:flex-start;gap:22px;margin:12px 0 14px}' +
       '.pp-wa-row>a{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;border-radius:12px;color:#111827;font:600 12px/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;text-decoration:none}' +
-      '.pp-wa-row .pp-wa-c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#6d28d9;color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
-      '.pp-wa-row>a:nth-child(2) .pp-wa-c{background:#b7791f}' +
-      '.pp-wa-row>a:nth-child(3) .pp-wa-c{background:linear-gradient(135deg,#2563eb,#ec4899)}' +
+      '.pp-wa-row .pp-wa-c{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:' + SAF + ';color:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.2)}' +
+      '.pp-wa-row>a:nth-child(2) .pp-wa-c{background:' + AIR + '}' +
+      '.pp-wa-row>a:nth-child(3) .pp-wa-c{background:' + CALL + '}' +
+      '.pp-wa-row svg,.pp-wa-round svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}' +
       '.pp-wa-round:focus-visible,.pp-wa-row>a:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}';
     document.head.appendChild(st);
 
