@@ -209,3 +209,12 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - No new product records or prices were inserted/changed. The only photo-queue change was the insect-screen candidate line, whose workflow ran successfully but selected a generic manufacturer banner rather than a verified exact product pack photo. No other candidate was queued.
 - Website publication and canonical pages were not attempted for these five candidates because none passed every Version 8 hard gate.
 - Next action: continue discovery with a fresh batch of distinct products; require exact pack identity, qualifying price/stock evidence, PCPB status where applicable and an approved exact-product ImageKit photo before inserting anything.
+
+
+## Continued discovery — candidate 6: Olyset Plus LLIN mosquito net
+- Duplicate check: no Olyset/LLIN name in the active Supabase product search, `product-names.json`, or `sitemap-products.xml`. Existing Velcro window mosquito nets are different products and were not treated as duplicates.
+- Regulatory/product identity: PCPB's current public-health register lists OLYSET PLUS LLIN, PCPB(CR)1556, permethrin 2% + PBO 1%, manufacturer/registrant Sumitomo Chemical Co. Ltd and local agent Quest Chemicals Ltd. WHO's prequalification record lists Olyset Plus as actively prequalified; Sumitomo's official page confirms its formulation and design.
+- Commercial evidence: Kilimokona Trading lists Olyset Plus at KSh 999 and in stock, but the page does not state the exact net dimensions or retail pack configuration. A second site repeats the same copy/price and is not independent evidence.
+- Photo gate: Sumitomo's official page exposes a logo image and a technical diagram, not a verified photo of the actual Kenyan retail pack/net configuration. The distributor catalogue image found is marked “Not For Retail Sale” and is not suitable as the retail SKU photo.
+- Result: SKIPPED before photo queue and database insertion. No product row, price, stock, code, active status or photo queue changed.
+- Remaining: obtain a Kenya-market Olyset Plus retail pack with exact dimensions/pack contents, a reliable in-stock pack-specific price and an exact product photo suitable for ImageKit.
