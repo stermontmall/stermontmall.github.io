@@ -154,3 +154,16 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Completed products: 0/5.
 - Skipped candidates: 1 (Insect Screen Mesh 1m x 25m — exact product photo not verified).
 - Next candidate under review: Bromarat 0.005 RB 25g, PCPB(CR)2461; not yet queued, inserted or published.
+
+
+## Product attempt 2 — Bromarat 0.005 RB 25g
+- Duplicate check: no matching Bromarat product row in Supabase, `product-names.json`, or `sitemap-products.xml` in the checked exact-name queries.
+- Regulatory screen: PCPB public-health register lists Bromarat 0.005 RB, PCPB(CR)2461, bromadiolone 0.005%, for rat control in domestic environs; it is explicitly WHO Class Ib, highly hazardous, red band. The local agent is Ultravetis East Africa Ltd.
+- Price research: Kenyan listings ranged from KSh 200 per 25g at Arise & Shine to KSh 499–1,099 on Jumia and KSh 999 at Imagine Care; pricing varies widely and seller pack/stock evidence is inconsistent. Not a reliable single benchmark for an exact pack.
+- Photo check: found retail product images but no verified exact-pack photo source from manufacturer or authorised agent that can be processed under the current queue policy.
+- Result: SKIPPED before photo queue and database insertion. The elevated WHO hazard class and unverified authorised photo/benchmark make this a poor candidate for automated publication. No database or queue changes made for this product.
+
+## Batch progress update
+- Completed products: 0/5.
+- Skipped candidates: 2 (Insect Screen Mesh 1m x 25m — exact product photo not verified; Bromarat 0.005 RB 25g — WHO Class Ib highly hazardous plus exact authorised photo and benchmark not verified).
+- Next candidate: review current Kenyan PCPB-listed public-health products from manufacturers with official shop/catalogue assets; not yet inserted or queued.
