@@ -332,3 +332,11 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Nimbecidine 100ml and 1L records were not changed: 100ml remains code `SA-AG-PSCPPA`, KSh499, cost KSh172.55, stock 1000, active; 1L remains code `SA-AG-AA6G2L`, KSh2,999, cost KSh1,930, stock 1000, active.
 - Amigad 100g family row was normalized to the common base name/description required for variant grouping; its slug, code `SA-AG-NZNVXM`, price KSh2,200, cost KSh1,200, stock 1000, active status and ImageKit image were preserved.
 - No separate Admire 70 WDG sizes beyond the verified 5g pack were added. The unused Contest 5.7 WDG 250g ImageKit photo remains uploaded but no product row was created.
+
+
+## Post-build title cleanup — new pack rows only
+- Removed the embedded pack-size text from the two new base names to prevent duplicate labels beside the pack selector:
+  - New Nimbecidine 500ml row now has base name/SEO name `Nimbecidine Botanical Insecticide`; unit/variant label remains 500ml.
+  - New Admire 5g row now has base name/SEO name `EABCL Admire 70 WDG`; unit/variant label remains 5g.
+- Only the two new rows were updated. Existing Nimbecidine 100ml and 1L rows were not changed.
+- Product-page generator rebuild is being retriggered to regenerate the two titles and metadata; the previous five-page build and deployment had already succeeded.
