@@ -4308,7 +4308,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/nemaxe-300-ppm-1l.html": {
-  "hash": "bfdd14fde45bb5dc7426ff93bb2db0a31dd7c409",
+  "hash": "75d319f3b73f1919a0e725409e5efa2c84674862",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/maclik-plus-10kg.html": {
@@ -4344,7 +4344,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/bamako-700wg-insecticide-5g.html": {
-  "hash": "424a20a5149ac632668915578f90d9f9e0f143f0",
+  "hash": "0cabbf693ad8191316332065b3a06c6c9ec19dea",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/skana-super-grain-dust-25kg.html": {
@@ -4356,20 +4356,24 @@
   "lastmod": "2026-12-22T12:12:44.138Z"
  },
  "/p/escort-19ec-250-ml.html": {
-  "hash": "982cf21114b0cb913ddef1d27f9d7ec36ead3df6",
+  "hash": "55375ce559cce8a072db31082bacc57d399668f6",
   "lastmod": "2026-12-22T13:06:34.834Z"
  },
  "/p/escort-19ec-500-ml.html": {
-  "hash": "391fbf4fdef463ded4f651303a28fa32e089eeb6",
+  "hash": "e09bdf8c246050cf6ae71698dda377edf69720dd",
   "lastmod": "2026-12-22T13:06:34.834Z"
  },
  "/p/escort-19ec-1-litre.html": {
-  "hash": "914fce384cee6cde067880534173f1e1d0d3bc7d",
+  "hash": "19ec12a1e3d001721f678c34ef32faec80951ae5",
   "lastmod": "2026-12-22T13:06:34.834Z"
  },
  "/p/escort-19ec-100-ml.html": {
-  "hash": "1f830858336b1e1663c627d09d789b9ffd7c0c6b",
+  "hash": "8a0200e508e1fb365a3bfcfabee1e7d9b4b394a8",
   "lastmod": "2026-12-22T13:06:34.834Z"
+ },
+ "/p/campostella-330-sc-25-ml.html": {
+  "hash": "4a73808bbc3ecb0f2c772bd6dbc5f6b32a527253",
+  "lastmod": "2026-12-22T13:26:29.425Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4416,7 +4420,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/crop-insecticides.html": {
-  "hash": "b3a4ebc3e978b9d28329210ff4e511b3e8f7c9fb",
+  "hash": "2bf26c54ed0ed531a32be69255ca361dcafbc418",
   "lastmod": "2026-12-22"
  },
  "/c/pest-control-fumigation.html": {
@@ -4428,7 +4432,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrovet.html": {
-  "hash": "a8f0bf9318edc6c90991818383441c09c8a4eed9",
+  "hash": "093296b3f13467ad8180028589f7fd8c985ffb56",
   "lastmod": "2026-12-22"
  },
  "/c/appliances.html": {
@@ -4492,7 +4496,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrochemicals.html": {
-  "hash": "374422d16967f7411db09b8602ab8f3ef914740f",
+  "hash": "4ebe8c89e8e1959cb650587dda94baacc4d024cc",
   "lastmod": "2026-12-22"
  },
  "/c/tv-audio-video.html": {
@@ -4512,11 +4516,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "a691c34cdbf072c0b65f16e89d4e9f03adb540f1",
+  "hash": "5432300ea2f5601cde10fdbf73a678fd8c6bf5b7",
   "lastmod": "2026-12-22"
  },
  "/products.html": {
-  "hash": "d1f81620b2d108540a84a469ecbbbf350fdd9cb0",
+  "hash": "4b2cc3f9d41da072b2b3f3958ee3aba280fdc249",
   "lastmod": "2026-12-22"
  }
 }
