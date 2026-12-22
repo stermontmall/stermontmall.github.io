@@ -1,3 +1,11 @@
+## 2026-12-22 — product SEO override length guard (in progress)
+
+- Branch: `wip-product-meta-override-guard-2026-12-22` from latest `main`.
+- Finding: `seo-overrides.json` contains 297 owner-authored overrides; 9 titles exceed the 60-character target and 59 descriptions fall below 120 characters after price substitution. The existing override runner clipped these values but did not reject short descriptions, allowing weak snippets to replace stronger generated product-specific metadata.
+- Change in progress: validate override lengths after filling `{price}`; keep valid owner copy and otherwise preserve the generator's existing product-specific title/description. No product records or generated pages are edited.
+- Next: run `node seo-override-guard.test.mjs`, the SEO metadata tests and the full PR quality gate; inspect the generated-page audit before merge.
+- Protected: `.github/workflows/product-pages.yml`, generated pages, sitemap files and product data remain untouched.
+
 ## 2026-12-22 — category SEO metadata guard (in progress)
 
 - Branch: `wip-category-seo-metadata-guard-2026-12-22` from latest `main`.
