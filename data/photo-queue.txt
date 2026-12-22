@@ -27,3 +27,7 @@ campostella-330sc-v8-20261222|https://www.greenlife.co.ke/product/campostella-33
 kilatix-dual-action-v8-20261222|https://kapiltd.co.ke/kilatix/
 emerald-200sl-v8-20261222|https://www.greenlife.co.ke/product/emerald-200sl/
 lexus-247sc-v8-20261222|https://www.greenlife.co.ke/product/lexus-247sc/
+kilatix-dual-action-v8-20261222-pack|https://kapiltd.co.ke/wp-content/uploads/2025/01/Kilatix-100ml-Kenya-Tanzania.png
+emerald-200sl-v8-20261222-pack|https://www.greenlife.co.ke/wp-content/uploads/2022/03/Emerald_200sl.png
+lexus-247sc-v8-20261222-pack|https://www.greenlife.co.ke/wp-content/uploads/2022/03/Lexus-247SC.png
+defender-25ec-v8-20261222-pack|https://www.greenlife.co.ke/wp-content/uploads/2022/03/Defender-25EC.png
