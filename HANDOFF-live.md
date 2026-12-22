@@ -1,3 +1,10 @@
+## 2026-12-22 — category SEO metadata guard (in progress)
+
+- Branch: `wip-category-seo-metadata-guard-2026-12-22` from latest `main`.
+- Change in progress: preserve valid category metadata overrides, but fall back to the shared category title/description generator when stored overrides exceed limits; pass the category slug into title generation so priority category wording is used.
+- Generated pages and sitemaps are not edited directly. `.github/workflows/product-pages.yml` remains untouched.
+- Next: run `node seo-meta.test.mjs`, `node category-editorial.test.mjs`, and `node no-static-share-links.test.mjs`; then inspect diff and open a PR. Do not merge until checks pass.
+
 ## 2026-12-17 15:35 (Africa/Nairobi) — owner saw "Page not found"
 
 - Screenshot shows the 404 page; address not visible. Widened 404.html fallback (no .html, trailing punctuation, /product/). not-found-fallback.test.mjs passes.

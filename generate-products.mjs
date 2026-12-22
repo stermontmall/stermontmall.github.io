@@ -79,7 +79,7 @@ const shellProductLink = productLinks.shellProductLink || productLinks;
 const crawlProductLink = productLinks.crawlProductLink;
 const imageKitUrl = createRequire(import.meta.url)('./imagekit-url.js');
 import { createHash } from 'node:crypto';
-import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
+import { pdpTitle, pdpDescription, catTitle, catDescription, trustName, hasLeadWord, pdpH1, pdpTagline, pdpHeadings, isPcpb, isPest, pdpVariantUrl, buyName, productType, fitStoredTitle, fitCategoryTitle, fitCategoryDescription, DESC_MIN, DESC_MAX } from './seo-meta.mjs';   // Kenya SEO wording lives in seo-meta.mjs
 import { productIdentifiers } from './seo-product-identifiers.mjs';
 import { productDescriptionHtml, extractProductFaq, cleanProductDescriptionText } from './product-description-html.mjs';
 import { selectTitleVariant } from './product-variant-selection.mjs';
@@ -985,8 +985,8 @@ for (const [slug, c] of Object.entries(byCat)) {
   const oldPath = `/c/${encodeURIComponent(slug)}.html`;
   const path = categoryPath(slug);
   const info = INFO[slug] || {};
-  const title = info.title || c.meta_title || catTitle(c.name);   // approved category metadata takes precedence over generated fallback
-  const desc = info.desc || c.meta_description || catDescription(c.name, slug);
+  const title = fitCategoryTitle(info.title || c.meta_title, catTitle(c.name, slug)); // retain valid approved metadata; regenerate overlong titles
+  const desc = fitCategoryDescription(info.desc || c.meta_description, catDescription(c.name, slug)); // enforce complete 120–155 character snippets
   const categoryIntro = buildCategoryIntro(c, info.intro || c.description || 'Browse the products listed below and compare the exact model, pack size or variant before ordering.');
   const categoryFaq = buildCategoryFaq(c, info.faq || []);
   const helpCta = isPest(slug) ? '<div class="box"><b>Need help choosing a pest-control product?</b><p>Tell us the pest, treatment site and pack size you are considering. We can help confirm the product listing, stock and delivery fee before you order.</p><a class="btn" href="https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hello Stermont Arcade, please help me choose a ' + c.name.toLowerCase() + ' product. Please confirm its listed use, pack size, stock and delivery fee.') + '">Ask on WhatsApp</a></div>' : '';
