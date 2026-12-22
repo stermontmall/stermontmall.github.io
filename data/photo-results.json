@@ -20702,5 +20702,11 @@
     "image_source": "https://ultravetis.com/resize/upload/4/331/Valbazen%20photo-PRODUCTSLIDER.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bamako-700wg-5g",
+    "source": "https://imaginecare.co.ke/wp-content/uploads/2019/07/bamako-700-wg-600x798.jpeg?v=1684479464",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
