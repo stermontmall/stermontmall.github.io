@@ -258,6 +258,18 @@ export function catTitle(catName, catSlug = '') {
   return tiers.find(t => t.length <= TITLE_MAX) || clip(`Shop ${c} in Kenya`, TITLE_MAX);
 }
 
+// Category title/description overrides are owner-authored metadata. Keep valid overrides,
+// but fall back to the shared category generator when they exceed Google snippet limits.
+export function fitCategoryTitle(stored, generated, max = TITLE_MAX) {
+  const value = String(stored || '').replace(/\\s+/g, ' ').trim();
+  return value && value.length <= max ? value : generated;
+}
+
+export function fitCategoryDescription(stored, generated, min = 120, max = DESC_MAX) {
+  const value = String(stored || '').replace(/\\s+/g, ' ').trim();
+  return value.length >= min && value.length <= max ? value : generated;
+}
+
 // Category meta description. Keep the snippet complete; never clip the final call to action.
 export function catDescription(catName, catSlug) {
   const c = String(catName || '').replace(/\s+/g, ' ').trim();
