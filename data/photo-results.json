@@ -20714,5 +20714,11 @@
     "source": "https://www.jumia.co.ke/coopers-bamako-700wg-insecticide-5gm-70261336.html",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "bamako-700wg-5g-kihysoco",
+    "source": "https://kihysoco.com/product/5g-bamako-700wg-insecticide/",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
