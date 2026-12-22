@@ -193,3 +193,19 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 ## Batch progress update
 - Completed products: 0/5.
 - Skipped candidates: 4 (Insect Screen Mesh 1m x 25m; Bromarat 0.005 RB 25g; Baiton Paste; GreenNet LLIN).
+
+
+## Product attempt 5 — SC Johnson Guardian Spatial Emanator
+- Duplicate check: no matching spatial-emanator product row found in Supabase. The two Guardian rows in Supabase are rodent bait stations, a different product. Product-name and sitemap checks did not surface a Guardian spatial emanator listing.
+- Regulatory/identity check: PCPB public-health register lists SC Johnson Guardian Spatial Emanator, PCPB(CR)2680, transfluthrin 2.5 g/unit, formulated by SC Johnson and Son Kenya Ltd; WHO prequalification identifies the Guardian product as a passive spatial emanator. Do not confuse it with the older similarly named aerosol entry or Mosquito Shield.
+- Commercial verification: no current Kenyan online shop listing with exact unit price and stock status was found. Public manufacturer/WHO sources establish product identity but do not provide a Kenyan retail price. International unit-cost references are not a valid Kenyan COGS benchmark.
+- Photo verification: official product imagery is available in SC Johnson materials, but no exact locally packaged Kenya retail SKU image was verified for ImageKit upload.
+- Result: SKIPPED before photo queue and database insertion. No data changed.
+- Remaining: obtain a Kenyan authorised-channel quotation with pack/unit, live availability and a suitable exact product image.
+
+## Batch outcome at five candidates reviewed
+- Fully published: 0/5.
+- Skipped: 5 candidates (Insect Screen Mesh 1m x 25m; Bromarat 0.005 RB 25g; Baiton Paste; GreenNet LLIN; SC Johnson Guardian Spatial Emanator).
+- No new product records or prices were inserted/changed. The only photo-queue change was the insect-screen candidate line, whose workflow ran successfully but selected a generic manufacturer banner rather than a verified exact product pack photo. No other candidate was queued.
+- Website publication and canonical pages were not attempted for these five candidates because none passed every Version 8 hard gate.
+- Next action: continue discovery with a fresh batch of distinct products; require exact pack identity, qualifying price/stock evidence, PCPB status where applicable and an approved exact-product ImageKit photo before inserting anything.
