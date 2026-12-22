@@ -316,3 +316,19 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - An additional EABCL Contest 5.7 WDG 250g photo was successfully uploaded and verified in ImageKit workflow run 51092439342 (JPEG 1032x1032, HTTP 200), but that candidate was not inserted because the five-addition target was reached with the better multi-source Amigad 50g variant. The unused verified asset remains in ImageKit and photo-results.json.
 - Intended canonical URL for this 50g pack: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-50g.html
 - Static page status for the new rows: pending product-pages rebuild and canonical URL checks. The workflow runs daily at 07:00 UTC and also on repository_dispatch type `catalog-changed` or manual workflow dispatch. This connection has no workflow-dispatch action. A comment-only commit to `generate-products.mjs` is planned to trigger the protected workflow's allowed push path without changing its runtime logic.
+
+
+## Final verification — five additions published and deployed (2026-12-22)
+- Product-pages workflow run `51092985882` completed SUCCESS. Its catalogue build, SEO metadata, Version 8 static link graph, 3+ inbound product links, escaped-HTML checks, mobile-shell routing, link check, active-product-built-page guard and IndexNow step all completed successfully.
+- GitHub Pages deployment run `51093418371` completed SUCCESS. Cloudflare purge/verification run `51093317854` completed SUCCESS; its step "Verify live catalogue and product delivery through Cloudflare" also completed SUCCESS.
+- Generated HTML files exist for all five new canonical pages. Each file was read from the main branch and checked for its exact canonical URL, Supabase product ID, pack label, SA code, KSh price and ImageKit Open Graph image:
+  - `/p/nimbecidine-botanical-insecticide-500ml.html` — SA-AG-2LE3XW — KSh2,200
+  - `/p/eabcl-admire-70-wdg-5g.html` — SA-AG-BHYXHD — KSh499
+  - `/p/amigad-5-7-wdg-insecticide-250g.html` — SA-AG-XMS98Y — KSh2,999
+  - `/p/amigad-5-7-wdg-insecticide-500g.html` — SA-AG-S3AJQW — KSh4,580
+  - `/p/amigad-5-7-wdg-insecticide-50g.html` — SA-AG-PNZL72 — KSh1,300
+- All five IDs are present in `product-names.json`; all five canonical URLs are present in `sitemap-products.xml`.
+- Final Supabase audit: all five new rows active=true, stock=1000, low_at=50, one ImageKit image, no duplicate SA product codes. All five have separate price-override and activation updates plus one audit log entry each.
+- Nimbecidine 100ml and 1L records were not changed: 100ml remains code `SA-AG-PSCPPA`, KSh499, cost KSh172.55, stock 1000, active; 1L remains code `SA-AG-AA6G2L`, KSh2,999, cost KSh1,930, stock 1000, active.
+- Amigad 100g family row was normalized to the common base name/description required for variant grouping; its slug, code `SA-AG-NZNVXM`, price KSh2,200, cost KSh1,200, stock 1000, active status and ImageKit image were preserved.
+- No separate Admire 70 WDG sizes beyond the verified 5g pack were added. The unused Contest 5.7 WDG 250g ImageKit photo remains uploaded but no product row was created.
