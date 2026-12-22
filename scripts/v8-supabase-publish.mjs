@@ -3,11 +3,12 @@
 // Requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Never prints credentials.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { validateBatch } from './v8-validate-batch.mjs';
+import { validateBatch, wordCount } from './v8-validate-batch.mjs';
 
 const PROJECT_REF = 'wuuufrmsngawrmgxzlfm';
 const IMAGEKIT_PREFIX = 'https://ik.imagekit.io/w6hxfnwmw/products/';
 const REQUIRED = ['name','slug','category_id','description','price','cost','unit','meta_title','meta_description','keywords','alt_text','images','attributes'];
+const OPTIONAL = ['variant_group','variant_label','seo_name','seo_title','stock_status','gtin','mpn'];
 const enc = (s) => encodeURIComponent(String(s));
 const inFilter = (ids) => `in.(${ids.map((x) => String(x).replace(/[(),"]/g, '')).join(',')})`;
 
@@ -19,6 +20,7 @@ function assertBatchPath(path) {
 function safeRow(p) {
   const row = {};
   for (const key of REQUIRED) row[key] = p[key];
+  for (const key of OPTIONAL) if (p[key] !== undefined && p[key] !== null && p[key] !== '') row[key] = p[key];
   row.stock = 1000;
   row.low_at = 50;
   row.active = false;
@@ -87,6 +89,25 @@ export async function publishBatch(rows, { baseUrl, key, fetchImpl = fetch, onLo
   const api = makeApi(baseUrl, key, fetchImpl);
   const slugs = [...new Set(rows.map((p) => p.slug))];
   if (slugs.length !== rows.length) throw new Error('Duplicate slugs in batch; no database writes were made.');
+  const familyNames = new Map();
+  const familyGroups = new Map();
+  for (const p of rows) {
+    const nameKey = String(p.name).trim().toLowerCase();
+    const groupKey = p.variant_group || '';
+    if (familyGroups.has(groupKey) && familyGroups.get(groupKey) !== nameKey) throw new Error('A variant_group cannot be shared by different product names.');
+    if (groupKey) familyGroups.set(groupKey, nameKey);
+    if (!familyNames.has(nameKey)) familyNames.set(nameKey, []);
+    familyNames.get(nameKey).push(p);
+  }
+  for (const [name, family] of familyNames) {
+    if (family.length > 1) {
+      const group = family[0].variant_group;
+      const labels = new Set(family.map((p) => String(p.variant_label || '').trim().toLowerCase()));
+      if (!group || family.some((p) => p.variant_group !== group || !p.variant_label) || labels.size !== family.length || family.some((p) => p.description !== family[0].description)) {
+        throw new Error('Repeated product names in a batch must share one variant_group, unique pack labels and one identical family description.');
+      }
+    }
+  }
   const categories = [...new Set(rows.map((p) => p.category_id))];
   for (const categoryId of categories) {
     const found = await api.request(`categories?id=eq.${enc(categoryId)}&select=id,active&limit=1`);
@@ -99,8 +120,12 @@ export async function publishBatch(rows, { baseUrl, key, fetchImpl = fetch, onLo
     if (sitemap.includes(`/p/${p.slug}.html`) || productNames.includes(JSON.stringify(p.slug))) throw new Error(`Duplicate product already appears in the static catalogue: ${p.slug}. No database writes were made.`);
     const bySlug = await api.request(`products?slug=eq.${enc(p.slug)}&select=id,slug,name,active&limit=2`);
     if (bySlug.length) throw new Error(`Duplicate slug already exists in Supabase: ${p.slug}. No database writes were made.`);
-    const byName = await api.request(`products?name=ilike.${enc(p.name)}&select=id,slug,name,variant_group,variant_label&limit=2`);
-    if (byName.length) throw new Error(`Product name already exists in Supabase; check for a missing pack variant before publishing: ${p.name}. No database writes were made.`);
+    const byName = await api.request(`products?name=ilike.${enc(p.name)}&select=id,slug,name,variant_group,variant_label&limit=100`);
+    if (byName.length) {
+      const sameFamily = p.variant_group && byName.every((x) => x.variant_group === p.variant_group);
+      const packExists = byName.some((x) => String(x.variant_label || '').trim().toLowerCase() === String(p.variant_label || '').trim().toLowerCase());
+      if (!sameFamily || !p.variant_label || packExists) throw new Error(`Product name already exists in Supabase; only a genuinely missing pack in the same variant_group may be added: ${p.name}. No database writes were made.`);
+    }
     for (const image of p.images) await verifyImage(image, fetchImpl);
   }
 
