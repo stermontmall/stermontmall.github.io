@@ -1231,3 +1231,5 @@ alto-100sl-syngenta-v8-20261222|https://agrijibu.co.ke/alto-100-sl-250ml/
 artea-330ec-syngenta-v8-official-20261222|https://www.syngenta.co.ke/product/crop-protection/artea-330-ec
 engeo-247sc-syngenta-v8-official-20261222|https://www.syngenta.co.ke/product/crop-protection/engeo-247-sc
 alto-100sl-syngenta-v8-official-20261222|https://www.syngenta.co.ke/product/crop-protection/alto-100-sl
+artea-330ec-syngenta-v8-official-image-20261222|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/v2_image_default/public/media/image/2016/09/15/artea-330ec_5l.png?itok=lOOJm4Oj
+alto-100sl-syngenta-v8-official-image-20261222|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/syn_full_width_scale/public/media/image/2017/01/26/alto-100sl.png?itok=yzqdKhBx
