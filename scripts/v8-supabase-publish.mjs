@@ -94,7 +94,7 @@ export async function publishBatch(rows, { baseUrl, key, fetchImpl = fetch, onLo
   for (const p of rows) {
     const nameKey = String(p.name).trim().toLowerCase();
     const groupKey = p.variant_group || '';
-    if (familyGroups.has(groupKey) && familyGroups.get(groupKey) !== nameKey) throw new Error('A variant_group cannot be shared by different product names.');
+    if (groupKey && familyGroups.has(groupKey) && familyGroups.get(groupKey) !== nameKey) throw new Error('A variant_group cannot be shared by different product names.');
     if (groupKey) familyGroups.set(groupKey, nameKey);
     if (!familyNames.has(nameKey)) familyNames.set(nameKey, []);
     familyNames.get(nameKey).push(p);
