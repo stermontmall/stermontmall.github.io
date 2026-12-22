@@ -4372,8 +4372,8 @@
   "lastmod": "2026-12-22T13:06:34.834Z"
  },
  "/p/campostella-330-sc-25-ml.html": {
-  "hash": "ba7450163c3002d4415d9319cf90f6e49571fcbb",
-  "lastmod": "2026-12-22T13:26:29.425Z"
+  "hash": "7e11b04e86ddb1b1003d81a7fe2052a80ac2d8f0",
+  "lastmod": "2026-12-22T18:16:30.716Z"
  },
  "/p/emerald-200sl-50ml.html": {
   "hash": "83d7fa3f9d05ab5e7a89d7515fdb0aab480c0adb",
@@ -4388,27 +4388,27 @@
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/kilatix-dual-action-500ml.html": {
-  "hash": "1a2676cef2117e3c024747f24bcda6f9bf67b3cf",
+  "hash": "5daae096773009626d03de321705593464967040",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/kilatix-dual-action-100ml.html": {
-  "hash": "6ffbe121c16c2f175836662fe51f91c85c7d06bd",
+  "hash": "998e50a237a5ea05e1647fc3dc7a54dd4588ffc2",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/emerald-200sl-250ml.html": {
-  "hash": "de23430f4ff4dc2357bfcea616f685d0ec4a7281",
+  "hash": "154664f7f158e36f420194cbaf248fd4e2474919",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/emerald-200sl-1-litre.html": {
-  "hash": "4f6acc83223848f755719d82335a5d68074b9678",
+  "hash": "192e7ea20ff6053b5750b83e565c9375ef493f28",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/kilatix-dual-action-1-litre.html": {
-  "hash": "ee43695541f5b28db3bee24466664bae0d47e06b",
+  "hash": "a1b69da1cc9e6a7d8e5a777169ef2436652ff5ff",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/lexus-247sc-1-litre.html": {
-  "hash": "5e3b3b981f8f1dd563ed886e2bc13e4ceb890101",
+  "hash": "d3ec6a0708dd40563f69b4438cc4ede36dd92f91",
   "lastmod": "2026-12-22T13:31:53.975Z"
  },
  "/p/tatua-zyrox-fly-bait-granules-500g.html": {
@@ -4416,24 +4416,52 @@
   "lastmod": "2026-12-22T14:41:36.070Z"
  },
  "/p/nimbecidine-botanical-insecticide-500ml.html": {
-  "hash": "9c71460b9b34912f469193221056af6f0720b580",
+  "hash": "b2e4fe5342b732e55d93f6e0393c4c8797e12a75",
   "lastmod": "2026-12-22T15:04:29.776Z"
  },
  "/p/eabcl-admire-70-wdg-5g.html": {
-  "hash": "cf319d93539981b996e9dbd7428adbd281f7b61b",
+  "hash": "f4f92544fb2b56a62bd83d580aeb742d6f56f2a8",
   "lastmod": "2026-12-22T15:10:05.212Z"
  },
  "/p/amigad-5-7-wdg-insecticide-250g.html": {
-  "hash": "b660e5a17bdc158e272aa4632b90039324a3cbab",
+  "hash": "654746573194585d9f19e90aaf5793c20f856076",
   "lastmod": "2026-12-22T15:11:32.526Z"
  },
  "/p/amigad-5-7-wdg-insecticide-500g.html": {
-  "hash": "ea66f6d21e5cd2289acd913f5c0727da1412bf29",
+  "hash": "371db6cc084e839cafbf9280542c3477c1a5c64d",
   "lastmod": "2026-12-22T15:12:17.684Z"
  },
  "/p/amigad-5-7-wdg-insecticide-50g.html": {
-  "hash": "aaaf77aaab896f783e65c560d1488f89edc06f47",
+  "hash": "57cff4685aaaf946996daee186bbf916a8b34c4c",
   "lastmod": "2026-12-22T15:14:35.401Z"
+ },
+ "/p/eabcl-contest-5-7-wdg-250g.html": {
+  "hash": "a731d7db4824616d0ba27e51017830ac9a7bdefa",
+  "lastmod": "2026-12-22T18:14:05.836Z"
+ },
+ "/p/campostella-330-sc-50-ml.html": {
+  "hash": "1193256cc01d859dafe0f8e25283766e385b67a5",
+  "lastmod": "2026-12-22T18:16:30.716Z"
+ },
+ "/p/campostella-330-sc-100-ml.html": {
+  "hash": "8c6497dee1a9063fcded77ebac973f504c5bf4fa",
+  "lastmod": "2026-12-22T18:16:30.716Z"
+ },
+ "/p/decis-forte-ec100-50ml.html": {
+  "hash": "4e380eb264b9c7f49758a1e97b0999aeab32d6dd",
+  "lastmod": "2026-12-22T18:16:42.594Z"
+ },
+ "/p/decis-forte-ec100-1-litre.html": {
+  "hash": "deef59523588fb6ddb0f62b944e925e72bbe9877",
+  "lastmod": "2026-12-22T18:16:42.594Z"
+ },
+ "/p/decis-forte-ec100-250ml.html": {
+  "hash": "2c796b57793a3f8f9fa325186b6a40c3ed982850",
+  "lastmod": "2026-12-22T18:16:42.594Z"
+ },
+ "/p/calypso-480-sc-1-litre.html": {
+  "hash": "7b45cf8137c43c2420dc98d92e740e75710f575b",
+  "lastmod": "2026-12-22T18:16:42.594Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4480,7 +4508,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/crop-insecticides.html": {
-  "hash": "e0aa1449375c51ae2468543387b8304b7f086629",
+  "hash": "a28a04bfa2a2ef3ad2a15b0f83d83f9a7edc421c",
   "lastmod": "2026-12-22"
  },
  "/c/pest-control-fumigation.html": {
@@ -4492,7 +4520,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrovet.html": {
-  "hash": "ddd433688d98e4e77922c04f0b85d8d59f1def82",
+  "hash": "31986258bd0d0c7cb4a09cd3d8cb4ed114ebb204",
   "lastmod": "2026-12-22"
  },
  "/c/appliances.html": {
@@ -4556,7 +4584,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrochemicals.html": {
-  "hash": "2ecb5ea6048e554dad19545b6dc2ae9409715d07",
+  "hash": "c7c3d1a006f2e277e9cd730c2705d66430e069d4",
   "lastmod": "2026-12-22"
  },
  "/c/tv-audio-video.html": {
@@ -4576,11 +4604,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "8c3be06f32c7ee22c4e629530c16b8d8c298eca7",
+  "hash": "7c9c87625000de5879a9823396a24304dc959ef8",
   "lastmod": "2026-12-22"
  },
  "/products.html": {
-  "hash": "14fb30fb530adce733b4406204251b1cbca50209",
+  "hash": "8470d32883a59653f132e3e38745b2f17737f5d8",
   "lastmod": "2026-12-22"
  }
 }
