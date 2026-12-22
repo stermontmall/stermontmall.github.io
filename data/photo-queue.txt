@@ -1,3 +1,4 @@
 # Photo queue: file-name|https://source-url, one per line, max 40 new lines per push.
 # Older lines: data/photo-queue-archive.txt
 bio-magic-1-5lf-1l|https://agroduka.ke/bio-magic-1-5lf-1l/
+bio-magic-1-5lf-1l-official|https://shop.oshochem.com/wp-content/uploads/2023/10/Bio-Magic%C2%AE1.5LF-600x600.png
