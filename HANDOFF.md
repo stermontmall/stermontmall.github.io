@@ -167,3 +167,16 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Completed products: 0/5.
 - Skipped candidates: 2 (Insect Screen Mesh 1m x 25m — exact product photo not verified; Bromarat 0.005 RB 25g — WHO Class Ib highly hazardous plus exact authorised photo and benchmark not verified).
 - Next candidate: review current Kenyan PCPB-listed public-health products from manufacturers with official shop/catalogue assets; not yet inserted or queued.
+
+
+## Product attempt 3 — Baiton Paste (pack size not confirmed)
+- PCPB register check: BAITON Paste, PCPB(CR)1202, boric acid 30% w/w, Osho Chemicals Industries Ltd; local agent Cardus (K) Ltd; registered for cockroach control in dwelling places.
+- Duplicate check: no Baiton-named Supabase product row found in the targeted exact-name query. Existing Cockrakill and other boric-acid products are not the same formulation/trade identity and were not treated as duplicates.
+- Commercial verification: no current exact Baiton pack size, in-stock Kenyan shop listing or exact-pack price benchmark located. Search results for generic boric acid and Cockrakill are not valid substitutes for Baiton.
+- Photo verification: no exact Baiton pack image from Osho or its named agent verified.
+- Result: SKIPPED before photo queue and database insertion. No data changed.
+- Remaining: obtain a current pack-specific quotation and authorised exact-pack image before reconsidering.
+
+## Batch progress update
+- Completed products: 0/5.
+- Skipped candidates: 3 (Insect Screen Mesh 1m x 25m; Bromarat 0.005 RB 25g; Baiton Paste).
