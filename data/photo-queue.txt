@@ -1240,3 +1240,7 @@ orondis-ultra-280sc-syngenta-official-v8-20261222|https://www.syngenta.co.ke/sit
 artea-330ec-syngenta-v8-dawn-20261222|https://dawnfarmers.com/shop/artea-330-ec/
 orondis-ultra-280sc-syngenta-official-retry-v8-20261222|https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/brand_logo/public/media/image/2026/02/03/orondis_ultra_100ml_2.png?itok=cHmA356S
 culexon-10wp-ultravetis-v8-20261222|https://ultravetis.com/hygiene-products/culexon/culexon/culexon
+cruiser-350-fs-syngenta-official-v8-20261222|https://www.syngenta.co.ke/product/crop-protection/cruiser-350-fs
+arima-30sc-syngenta-official-v8-20261222|https://www.syngenta.co.ke/product/crop-protection/arima-30sc
+pirimor-50dg-syngenta-official-v8-20261222|https://www.syngenta.co.ke/product/crop-protection/pirimor-50-dg
+celest-top-3125fs-syngenta-official-v8-20261222|https://www.syngenta.co.ke/product/crop-protection/celest-top-3125fs
