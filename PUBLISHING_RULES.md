@@ -106,3 +106,8 @@ ABSOLUTE EXECUTION MANDATE (ZERO HINDRANCES / ZERO QUESTIONS / ZERO STOPPING):
 - A valid SA code is permanent. On Supabase the trigger assigns it; leave product_code NULL in the INSERT.
 - The earlier code is kept in attributes.legacy_product_code.
 - When Neon or Aiven becomes writable, copy the Supabase SA codes to the same product ids.
+
+10. NAIROBI SEARCH PRIORITY (OWNER RULE, 2026-12-22)
+(Section 25 of the live Supabase rule.)
+- Pick products Nairobi buyers search for first, using Google Search Console queries where available.
+- Put "Nairobi" or "Kenya" naturally in `seo_title` and `meta_description`, without repeating or keyword stuffing.
