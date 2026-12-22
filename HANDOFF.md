@@ -244,3 +244,11 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Regulatory/identity evidence: the BioProtection Portal identifies Nimbecidine PCPB(CR)0471, azadirachtin 0.03% EC, manufacturer/registrant T. Stanes & Company, and lists 500ml among the Kenyan pack sizes.
 - Result: NOT ADDED as a new product. Existing records are split across two listing structures (100ml has no variant_group; 1L uses `nimbecidine`). Adding another independent product row without resolving the canonical variant parent would risk a duplicate family/poor variant grouping. No database or photo queue changes made.
 - Remaining: if this family is later consolidated, confirm the canonical listing/variant parent first, then add the verified 500ml pack as a missing variant rather than creating a third unrelated listing.
+
+
+## Owner-directed continuation — Admire 70 WDG pack-size verification
+- Requested check: find a Kenyan source that explicitly ties Admire 70 WDG to a pack size; if none, skip.
+- EABCL official product page confirms identity and in-stock status but does not state a retail pack size. EABCL literature PDF lists 200g/ha spray and 600g/ha drench application quantities; these are application rates, not retail pack sizes.
+- Agroduka's current listing shows KSh 8,443 and in-stock status but no pack-size selector/value in the captured listing. The official EABCL literature also gives 4g/20L application directions, not a retail SKU size.
+- Result: SKIPPED. No product row, price, stock, code, image queue or existing catalogue record changed.
+- Reconsider only when an authorised Kenyan source names an exact retail pack size and ties a current in-stock price to that size.
