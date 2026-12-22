@@ -1,3 +1,4 @@
+// V8 Supabase catalogue rebuild after activating Nemaxe 300 PPM 500 ml and 1 L variants (2026-12-22); no generator logic changed.
 // V8 Supabase catalogue rebuild trigger after publishing Bio Magic 1.5LF 1L (2026-12-22); no generator logic changed.
 // V8 SEO final rebuild: apply corrected product meta titles and descriptions to all canonical PDPs — 2026-12-21
 // Supabase Version 8 Tedda Extra 325SC and Trinity Gold 452WP publication rebuild — 2026-12-21
