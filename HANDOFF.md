@@ -370,3 +370,9 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Exact 250g benchmark: M-Tolori KSh1,700 with add-to-order control. EABCL official page confirms product in stock; pack-size source is EABCL's February 2026 small-scale brochure. Single exact-pack shop price source; no supplier-invoice claim.
 - Audit log row 4922. Canonical page pending rebuild: https://stermontarcade.co.ke/p/eabcl-contest-5-7-wdg-250g.html.
 - Correction to the earlier unused-photo note: this verified Contest image has now been used for the published 250g row.
+
+
+## Version 8 continuation — Decis Forte EC100 50ml added
+- Added active Supabase row `209cc015-538b-4339-94c6-36b398522779`, code `SA-AG-A2VU3Y`, cost benchmark KSh575, retail KSh1,300, stock 1000, low_at 50.
+- Shared 1,452-word family description with the 250ml and 1L rows; verified ImageKit JPEG reused across same-formulation packs: `https://ik.imagekit.io/w6hxfnwmw/products/decis-forte-ec100-250ml-v8-20261221_JAtsUAUv_.jpg` (HTTP 200, 240×240). PCPB(CR)0479; deltamethrin 100g/L; IRAC 3A.
+- Exact 50ml price and in-stock evidence: Farm Rescue KSh575. Audit log row 4928. Canonical page pending rebuild: https://stermontarcade.co.ke/p/decis-forte-ec100-50ml.html.
