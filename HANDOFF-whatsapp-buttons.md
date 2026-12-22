@@ -2,9 +2,9 @@
 
 ## Done
 - wa-float.js: on /p/ and /c/ pages, wait for #page-product before loading pp-whatsapp.js (?v=4). Likely cause of the missing buttons; not reproduced in a browser.
+- mobile-shell/pp-whatsapp.js: round buttons, Safaricom purple, Airtel gold, Call blue-pink; bottom bar button purple.
 
 ## Left
-- Colours in mobile-shell/pp-whatsapp.js: Safaricom purple, Airtel gold, Call blue-pink.
 - Run CI, test on a phone, merge only after that.
 
 ## Decisions
