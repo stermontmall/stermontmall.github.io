@@ -20556,5 +20556,11 @@
     "source": "https://www.syngenta.co.ke/product/crop-protection/celest-top-3125fs",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "bio-magic-1-5lf-1l",
+    "source": "https://agroduka.ke/bio-magic-1-5lf-1l/",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.ke"
   }
 ]
