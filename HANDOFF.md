@@ -272,3 +272,14 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Photo gate: official FarmFix source page was queued, but ImageKit upload workflow run 51090890379 failed because the source page returned HTTP 403. No verified ImageKit JPEG was produced. The existing 100g image originated from a retailer source and was not reused as a substitute for a clean manufacturer/authorised-source photo.
 - Result: SKIPPED before database insertion. No Amigad 250g row, price, stock, code or activation changed. The append-only photo queue retains the failed source line and the workflow result records the exact error.
 - Remaining: obtain an accessible manufacturer/authorised-distributor image for Amigad 5.7 WDG, or use another eligible candidate with a verified image.
+
+
+## Owner-directed continuation — Admire 70 WDG 5g added
+- Pack-size requirement satisfied by EABCL's official Small Scale Brochure (2026 edition), which explicitly lists 5g among the available EABCL Admire 70 WDG packs. This is a retail pack size, not the application rate.
+- Exact-pack commercial source: Simlaw Seeds lists "Admire 700 WDG 5g" at KSh110 and shows 13 units in stock. One qualifying shop benchmark retained; EABCL's own product page confirms the product is in stock but does not publish a price.
+- Product identity: imidacloprid 700g/kg WDG; PCPB(CR)1298; East African Business Company Limited local agent. PCPB's current crop register limits the registered use to thrips, aphids and whitefly nymphs on roses; description and SEO copy were constrained to that use. WHO Class II.
+- Official EABCL product page photo successfully uploaded and verified by ImageKit workflow run 51091468952: JPEG 1010x1010, HTTP 200, URL `https://ik.imagekit.io/w6hxfnwmw/products/admire-70-wdg-5g-v8-20261222_F0Cng-lt3.jpg`.
+- New Supabase row: id `a17496c1-7774-48f2-b46c-def508d2c087`; slug `eabcl-admire-70-wdg-5g`; code `SA-AG-BHYXHD`; variant group `admire-70-wdg`; 5g; cost KSh110; selling price KSh499 (section 4 band for KSh100–200); stock 1000; low_at 50; active true; description 1,440 words.
+- Price was separately updated and verified before separate activation. Audit log row 4918 created.
+- Intended canonical URL: https://stermontarcade.co.ke/p/eabcl-admire-70-wdg-5g.html
+- Static page status: NOT YET VERIFIED. The protected product-pages workflow has not run since these database additions; do not claim the canonical page is live until the product page generator/build and canonical URL are verified.
