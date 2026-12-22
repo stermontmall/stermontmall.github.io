@@ -23,11 +23,11 @@ const packLabels = [...termitopPage.matchAll(/class="pack-option-title"[^>]*>([^
 assert.deepEqual(packLabels, ['100ml', '500ml', '1L'], 'Termitop pack options must be labelled and ordered by size');
 const packPrices = [...termitopPage.matchAll(/class="pack-option-price"[^>]*>([^<]+)/g)].map(m => m[1]);
 assert.equal(packPrices.length, packLabels.length, 'every Termitop pack option must show a price');
-for (const p of packPrices) assert.match(p, /^KSh [\\d,]+$/, 'pack price must be formatted as KSh amount, got: ' + p);
+for (const p of packPrices) assert.match(p, /^KSh [\d,]+$/, 'pack price must be formatted as KSh amount, got: ' + p);
 assert.match(termitopPage, /max-width:359px/);
 assert.match(termitopPage, /min-width:768px/);
 assert.match(termitopPage, /class="pack-option-title"/);
-assert.match(termitopPage, /\\.pack-option>\\*/);
+assert.match(termitopPage, /\.pack-option>\*/);
 assert.doesNotMatch(termitopPage, /pack-selected-badge/, 'selected state must not inject a floating badge into the pack card');
 assert.match(termitopPage, /text-decoration:none!important;text-decoration-line:none!important/, 'pack labels must explicitly disable inherited strikethrough');
 // Single-listing multi-pack families must use parent-level SEO copy and describe all selectable sizes.
