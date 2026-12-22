@@ -1,3 +1,13 @@
+## 2026-12-22 — direct Version 8 Supabase publisher (in progress)
+
+- Branch: `wip-v8-supabase-publisher-2026-12-22`; PR #2025: https://github.com/stermontmall/stermontmall.github.io/pull/2025.
+- Done: added a dedicated Supabase-only publisher, PR/push test gate, explicit `publish_now=false` default, live duplicate/category/ImageKit preflight, inactive insert followed by separate activation, post-write verification, per-product audit log and catalogue dispatch.
+- Safety: no production DB rows written; no Neon/Supabase/Aiven failover, Cloudflare, M-Pesa, ImageKit upload workflow, protected product-pages workflow or legacy sync changed.
+- Live schema inspected read-only: Supabase products has text id, unique slug, UUID category_id, stock/low_at/active, images, pack variant fields, SEO columns and JSONB attributes; admin_audit_log uses action/entity_type/entity_id/details. Product table has only its SKU before-write trigger.
+- Test note: initial publisher test failed because the mock did not recognise explicit GET; corrected. Existing V8 tests and publisher tests passed on intermediate commit `1a9fe7afb47cc80ad8937590e9872fc6b0136acc`. Subsequent pack-family preservation checks and the safer manual-dispatch gate are awaiting a fresh CI result.
+- Next: inspect the latest PR workflow run; fix any failure; merge only after latest-head tests and workflow guard are green. Do not run the publisher with `publish_now=true` until a fully verified batch exists.
+- Exact local test command: `node scripts/v8-publishing.test.mjs && node scripts/v8-supabase-publish.test.mjs`.
+
 ## 2026-12-22 — category SEO metadata guard (in progress)
 
 - Branch: `wip-category-seo-metadata-guard-2026-12-22` from latest `main`.
