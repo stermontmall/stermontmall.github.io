@@ -388,3 +388,11 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Added active Supabase row `850beeed-905a-4b4e-a71b-dd277825868c`, code `SA-AG-ZG9HHY`, cost benchmark KSh9,265, retail KSh11,550, stock 1000, low_at 50.
 - Shared 1,452-word Decis family description and verified ImageKit JPEG reused across same-formulation packs. Exact 1L price and in-stock evidence: Farm Rescue KSh9,265. Audit log row 4926.
 - Canonical page pending rebuild: https://stermontarcade.co.ke/p/decis-forte-ec100-1-litre.html.
+
+
+## Version 8 continuation — Calypso 480 SC 1 litre added; remaining candidates screened
+- Added active Supabase row `f9192288-22a8-4178-9f67-ec7189df4cfb`, code `SA-AG-GRRNKB`, cost benchmark KSh28,200, retail KSh34,200, stock 1000, low_at 50.
+- 1,384-word description; verified ImageKit JPEG `https://ik.imagekit.io/w6hxfnwmw/products/calypso-480sc-1l-v8-20261221_wszXg5GEc.jpg` (HTTP 200, 240×240). PCPB(CR)0291; thiacloprid 480g/L; IRAC 4A. Exact 1L prices: AgriJibu KSh28,200 in stock and Agroduka KSh28,244 in stock; lowest benchmark used. Audit log row 4925.
+- Canonical page pending rebuild: https://stermontarcade.co.ke/p/calypso-480-sc-1-litre.html.
+- Candidate skips: Escort 19EC 50ml (KSh385 falls in legacy 301–399 pricing band; legacy fallback helper unavailable); Abalone 18EC (UPL page photo was a generic placeholder and Farm Rescue photo source is blocked); Campostella 50/100ml and 1L (no exact-pack price mapping); Emerald 200SL 500ml (no exact-pack price); Lexus 247SC remaining packs (no exact-pack prices); Defender 25EC 1L and Doberman 150OD 1L (available stock not confirmed by qualifying exact-pack source). No rows were inserted for these skipped candidates.
+- Five new pack listings are now active in Supabase in this continuation: Contest 250g, Decis Forte 50ml, Decis Forte 250ml, Decis Forte 1L and Calypso 1L. Static pages, sitemap and live delivery remain pending rebuild and verification.
