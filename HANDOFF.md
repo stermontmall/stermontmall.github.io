@@ -283,3 +283,14 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Price was separately updated and verified before separate activation. Audit log row 4918 created.
 - Intended canonical URL: https://stermontarcade.co.ke/p/eabcl-admire-70-wdg-5g.html
 - Static page status: NOT YET VERIFIED. The protected product-pages workflow has not run since these database additions; do not claim the canonical page is live until the product page generator/build and canonical URL are verified.
+
+
+## Owner-directed continuation — Amigad 5.7 WDG 250g added to existing family
+- Duplicate check: existing family row was the 100g pack only; no 250g slug in product-names.json or sitemap-products.xml.
+- Shared-family normalization: updated the existing 100g row's base name and shared description/SEO fields so the family now uses base name `Amigad 5.7 WDG Insecticide` and the common 1,493-word product description. Existing 100g row's slug, code `SA-AG-NZNVXM`, price KSh2,200, cost KSh1,200, stock 1000, active status and verified image were not changed.
+- New 250g row: id `f897b6e8-0c6d-4bec-a8d3-5eb415e7cfb8`; slug `amigad-5-7-wdg-insecticide-250g`; code `SA-AG-XMS98Y`; family `amigad-57-wdg`; 250g; benchmark cost KSh1,860; selling price KSh2,999 (section 4 band for KSh1,500–2,000); stock 1000; low_at 50; active true.
+- Price evidence: M-Tolori exact 250g pack KSh1,860 with Add to Tolori available; Arise & Shine exact 250g pack KSh1,900 and marked available in stock. Lowest exact-pack benchmark used: KSh1,860; source_count 2.
+- Photo: reused the already verified shared-family ImageKit photo from the 100g row, URL `https://ik.imagekit.io/w6hxfnwmw/products/amigad-57-wdg-100g-v8-20261214-b5_VSGtCT6Yo.jpg`; no new source page was queued for this variant.
+- Product identity: emamectin benzoate 57g/kg WDG; PCPB(CR)2074; approved-use claims in the shared description are bounded by the Kenyan label. Audit log row 4919 created.
+- Intended canonical URL: https://stermontarcade.co.ke/p/amigad-5-7-wdg-insecticide-250g.html
+- Static page status: NOT YET VERIFIED; the protected product-pages generator/build has not run after the current Supabase insertions.
