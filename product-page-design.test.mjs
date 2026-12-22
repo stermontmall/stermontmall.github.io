@@ -12,6 +12,8 @@ assert.ok(css.includes('.pg>div:first-child') && css.includes('border-radius:24p
 assert.ok(css.includes('grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)'), 'desktop product layout uses a balanced two-column grid');
 assert.ok(css.includes('backdrop-filter:blur(12px)') && css.includes('.stk'), 'mobile sticky purchase bar remains styled');
 assert.ok(css.includes('aspect-ratio:auto;max-height:none;object-fit:contain'), 'generated product photos retain their full natural proportions');
+assert.ok(generator.includes('.pack-option-title,.pack-option-price,.pack-option-code{ text-decoration:none!important;text-decoration-line:none!important'), 'all pack labels, prices and codes explicitly disable strikethrough');
+assert.ok(generator.includes('class="pack-option-title" style="text-decoration:none!important;text-decoration-line:none!important"'), 'pack labels carry an inline anti-strikethrough guard against inherited mobile-shell styles');
 assert.ok(shellHtml.includes('aspect-ratio:auto;max-height:none;overflow:visible'), 'mobile product photo stage does not clip tall images');
 assert.ok(shellApp.includes('fullPhoto ? "display:block;width:auto;height:auto;max-width:100%;max-height:60dvh;object-fit:contain'), 'mobile product detail images show the complete source photo');
 assert.ok(!css.includes('background:#faf9fd') && !css.includes('max-width:920px'), 'legacy narrow classic-HTML styling is removed');
