@@ -20774,5 +20774,21 @@
     "source": "https://www.greenlife.co.ke/product/escort-19ec/",
     "ok": false,
     "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "escort-19ec-v8-20261222-official-direct",
+    "source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Escort.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/escort-19ec-v8-20261222-official-direct_vCQns5tZx.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/escort-19ec-v8-20261222-official-direct_vCQns5tZx.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 24779,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Escort.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
