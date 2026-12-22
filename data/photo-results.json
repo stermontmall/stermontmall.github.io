@@ -20562,5 +20562,21 @@
     "source": "https://agroduka.ke/bio-magic-1-5lf-1l/",
     "ok": false,
     "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "bio-magic-1-5lf-1l-official",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Bio-Magic%C2%AE1.5LF-600x600.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bio-magic-1-5lf-1l-official__t6B4NjlE.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bio-magic-1-5lf-1l-official__t6B4NjlE.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 26367,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Bio-Magic%C2%AE1.5LF-600x600.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
