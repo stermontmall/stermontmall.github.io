@@ -263,3 +263,12 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Separate post-insert price update verified KSh2,200 without changing cost or stock. Separate activation update verified active=true and low_at=50. Audit log row 4917 recorded.
 - Canonical URL intended: https://stermontarcade.co.ke/p/nimbecidine-botanical-insecticide-500ml.html
 - Static page status: NOT YET VERIFIED. The latest successful Build product pages workflow run predates this insertion. This environment exposes no GitHub workflow-dispatch/repository-dispatch action, and HANDOFF-only commits do not trigger the protected product-pages workflow. The workflow schedule is daily at 07:00 UTC; until a catalog-changed dispatch or scheduled build completes, do not claim the new canonical page is live.
+
+
+## Continued discovery — candidate 10: Amigad 5.7 WDG 250g
+- Duplicate check: active Supabase contains only the 100g variant (`SA-AG-NZNVXM`); no 250g slug in product-names.json or sitemap-products.xml.
+- PCPB check: PCPB(CR)2074; Emamectin benzoate 57g/kg; FarmFix Africa is the local agent. The official FarmFix product page explicitly lists 250g among its pack sizes.
+- Price check: Arise & Shine Agrovet lists the exact 250g pack at KSh1,900 and marks it available in stock. A second M-Tolori listing shows 250g at KSh1,860 with an add-to-cart control, but does not clearly show a current in-stock status; it was not used to lower the benchmark. One qualifying source retained.
+- Photo gate: official FarmFix source page was queued, but ImageKit upload workflow run 51090890379 failed because the source page returned HTTP 403. No verified ImageKit JPEG was produced. The existing 100g image originated from a retailer source and was not reused as a substitute for a clean manufacturer/authorised-source photo.
+- Result: SKIPPED before database insertion. No Amigad 250g row, price, stock, code or activation changed. The append-only photo queue retains the failed source line and the workflow result records the exact error.
+- Remaining: obtain an accessible manufacturer/authorised-distributor image for Amigad 5.7 WDG, or use another eligible candidate with a verified image.
