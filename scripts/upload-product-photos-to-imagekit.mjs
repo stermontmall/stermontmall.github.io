@@ -265,5 +265,5 @@ say('RESULTS_JSON_BEGIN');
 say(JSON.stringify(results, null, 2));
 say('RESULTS_JSON_END');
 const failed = results.filter((x) => !x.ok).length;
-say(`Done: ${results.length - failed} verified JPEG uploads, ${failed} failed. Skipped ${uniqueLines.length - pendingLines.length} previously verified product images.`);
+say(`Done: ${results.length - failed} verified JPEG uploads, ${failed} failed. Skipped ${uniqueLines.length - pendingNames.length} previously verified product images.`);
 process.exit(failed ? 1 : 0);

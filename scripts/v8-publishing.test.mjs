@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { groupByName, isNonProductImage, fetchRetry } from './photo-candidates.mjs';
 import { priceFor, validateBatch } from './v8-validate-batch.mjs';
 
@@ -15,4 +16,10 @@ const good = { name: 'X', slug: 'x', cost: 500, price: 1300, attributes: { sourc
 assert.ok(validateBatch([good])[0].ok);
 assert.ok(!validateBatch([{ ...good, description: good.description + ' from Jumia' }])[0].ok);
 assert.ok(!validateBatch([{ ...good, description: 'short' }])[0].ok);
+
+// Regression guard: uploader must not reference the removed pendingLines variable.
+const uploaderSource = readFileSync(new URL('./upload-product-photos-to-imagekit.mjs', import.meta.url), 'utf8');
+assert.match(uploaderSource, /pendingNames\.length/);
+assert.doesNotMatch(uploaderSource, /pendingLines/);
+
 console.log('v8 publishing tests passed');
