@@ -20500,5 +20500,21 @@
     "image_source": "https://dawnfarmers.com/wp-content/uploads/2025/08/796-1.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "orondis-ultra-280sc-syngenta-official-retry-v8-20261222",
+    "source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/brand_logo/public/media/image/2026/02/03/orondis_ultra_100ml_2.png?itok=cHmA356S",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/orondis-ultra-280sc-syngenta-official-retry-v8-20261222_a_CNvEw1_.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/orondis-ultra-280sc-syngenta-official-retry-v8-20261222_a_CNvEw1_.jpg",
+    "width": 400,
+    "height": 775,
+    "bytes": 44892,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/brand_logo/public/media/image/2026/02/03/orondis_ultra_100ml_2.png?itok=cHmA356S",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
