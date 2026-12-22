@@ -1,3 +1,10 @@
+## 2026-12-23 — mobile product related-card cleanup (in progress)
+
+- Branch: `wip-product-page-mobile-cleanup-2026-12-23` from `main`.
+- Done: confirmed generated `/p/` documents hydrate the shared mobile storefront; direct edits to generated product HTML/CSS would not reliably affect the visible product overlay and are prohibited by repo rules.
+- In progress: limit the mobile product detail related-products row from 8 to 4 cards and clamp related-product titles to one line; bump the shared app script cache version. No product data, SEO metadata, generated pages, pricing, pack selection, checkout, image URLs, or database failover files are touched.
+- Next: run JavaScript syntax and relevant mobile-shell tests in a repository checkout, inspect diff, then open PR. Do not merge until checks pass.
+
 ## 2026-12-22 15:30 (Africa/Nairobi) — round WhatsApp buttons
 
 - Done: owner asked for circle buttons; product view and quick-buy now show round Safaricom, Airtel and Call buttons (mobile-shell/pp-whatsapp.js, loader ?v=3). Tested in a local phone-size browser. Not checked on the live site.
