@@ -1,0 +1,2 @@
+Stermont Version 8 connectivity test.
+This file is isolated on test-v8-connectivity-20261222 and must not be merged into main.
