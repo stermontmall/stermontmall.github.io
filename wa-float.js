@@ -16,6 +16,14 @@
         return;
       }
       window.__ppWa = 1;
+      /* 2026-12-22: pack size boxes (product page and quick-buy) grow to fit their text, so size, price and "Selected" stay inside. */
+      var k = document.createElement('style');
+      k.textContent =
+        '#pp-sizes>*,#qb-sizes>*{box-sizing:border-box!important;height:auto!important;min-height:64px!important;min-width:0!important;' +
+        'display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;' +
+        'padding:10px 14px!important;border-radius:14px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important;text-align:left!important}' +
+        '#pp-sizes>*>*,#qb-sizes>*>*{position:static!important;margin:0!important;max-width:100%!important;line-height:1.3!important;transform:none!important}';
+      document.head.appendChild(k);
       /* 2026-12-22: moving 3D line above the round WhatsApp buttons (.pp-wa-row from pp-whatsapp.js). To undo: delete these lines. */
       var t = document.createElement('style');
       t.textContent =
