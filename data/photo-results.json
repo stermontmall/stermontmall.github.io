@@ -20578,5 +20578,21 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Bio-Magic%C2%AE1.5LF-600x600.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "halt-neo-5wp-1kg",
+    "source": "https://oshochem.com/oshoproduct/halt-neo/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/halt-neo-5wp-1kg_mLtkpNwr8.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/halt-neo-5wp-1kg_mLtkpNwr8.jpg",
+    "width": 379,
+    "height": 500,
+    "bytes": 48156,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Halt-Neo.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
