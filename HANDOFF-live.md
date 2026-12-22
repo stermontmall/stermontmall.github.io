@@ -1,7 +1,8 @@
-## 2026-12-22 15:20 (Africa/Nairobi) — publishing Actellic Gold Dust (Version 8, Supabase)
+## 2026-12-22 (Africa/Nairobi) — publishing Skana Super Grain Dust (Version 8, Supabase)
 
-- In progress: 1 pest control product, 7 pack sizes (50g-25kg), cost source agroduka.ke. Photo queued in data/photo-queue.txt.
-- Next: read data/photo-results.json, insert into Supabase wuuufrmsngawrmgxzlfm (inactive), price, activate, dispatch catalog-changed.
+- Actellic Gold Dust dropped: already listed under Agrovet (50g-500g). Skana Super Grain Dust chosen instead.
+
+- Next: read data/photo-results.json, insert 100g + 25kg into Supabase (inactive), price, activate, dispatch catalog-changed.
 
 ## 2026-12-22 — category SEO metadata guard (in progress)
 
