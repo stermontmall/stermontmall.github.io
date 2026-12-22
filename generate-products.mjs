@@ -1560,3 +1560,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: publish Syngenta Revus 250 SC and Amistar Xtra variants added to active Supabase catalogue (2026-12-22); generator logic unchanged.
 
 // Version 8 rebuild trigger: publish Score 250 EC 20 ml and 1 litre packs; grouped with existing 100 ml row; 1,535-word shared description (2026-12-22).
+
+// V8 price correction rebuild: Score 250 EC 1 litre pack price rounded upward to KSh 10,250 under the storefront price-ending rule (2026-12-22).
