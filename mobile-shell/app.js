@@ -183,7 +183,7 @@ function buildCatalog(rows, cats, names) {
     if (explicit && explicit.toLowerCase() !== 'standard') return explicit;
     const unit = String(r.unit || '').trim();
     if (unit && unit.toLowerCase() !== 'standard') return unit;
-    const match = String(r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
+    const match = String((names && names[r.id]) || r.name || '').match(/(\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?))\b/i);
     return match ? match[1].replace(/\s+/g, ' ').trim() : '';
   };
   const packSizeKey = label => {
