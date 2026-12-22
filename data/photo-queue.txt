@@ -1,2 +1,3 @@
 # Photo queue: file-name|https://source-url, one per line, max 40 new lines per push.
 # Older lines: data/photo-queue-archive.txt
+bio-magic-1-5lf-1l|https://agroduka.ke/bio-magic-1-5lf-1l/
