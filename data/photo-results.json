@@ -20928,5 +20928,21 @@
     "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Defender-25EC.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "insect-screen-mesh-1m-x-25m-v8-20261222",
+    "source": "https://sanpac.com/nets-meshes/insect-screen-mesh/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-screen-mesh-1m-x-25m-v8-20261222_fT4ITE9sT.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-screen-mesh-1m-x-25m-v8-20261222_fT4ITE9sT.jpg",
+    "width": 600,
+    "height": 400,
+    "bytes": 19318,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://sanpac.com/wp-content/uploads/2025/09/SANPAC-WEB.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
