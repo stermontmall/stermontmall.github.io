@@ -16,21 +16,24 @@ for (const file of files) {
 console.log('seo-generated-rendering: ' + checked + ' generated product pages passed escaped-HTML and Markdown-link checks.');
 
 
-// Pack selector regression: the live Bolt Odourless family must expose verified pack sizes in ascending size order.
-const boltPage = readFileSync('p/bolt-odourless-insecticide-spray-280ml.html', 'utf8');
-assert.ok(boltPage.includes('data-pack-selector'), 'Bolt Odourless must render a pack selector');
-const boltLabels = [...boltPage.matchAll(/class="pack-option-title">([^<]+)</g)].map(m => m[1]);
-assert.deepEqual(boltLabels, ['280ml can', '400ml can', '600ml can'], 'Bolt pack options must be labelled and ordered by size');
-// Prices are live catalogue data and change whenever the owner edits them, so assert the format, not a fixed amount.
-const boltPrices = [...boltPage.matchAll(/class="pack-option-price">([^<]+)</g)].map(m => m[1]);
-assert.equal(boltPrices.length, boltLabels.length, 'every Bolt pack option must show a price');
-for (const p of boltPrices) assert.match(p, /^KSh [\d,]+$/, 'Bolt pack price must be formatted as KSh amount, got: ' + p);
-assert.match(boltPage, /max-width:359px/);
-
+// Pack selector regression: Termitop 450 EC must expose all three active pack sizes in ascending order.
+const termitopPage = readFileSync('p/termitop-450ec-100ml.html', 'utf8');
+assert.ok(termitopPage.includes('data-pack-selector'), 'Termitop must render a pack selector');
+const packLabels = [...termitopPage.matchAll(/class="pack-option-title"[^>]*>([^<]+)/g)].map(m => m[1]);
+assert.deepEqual(packLabels, ['100ml', '500ml', '1L'], 'Termitop pack options must be labelled and ordered by size');
+const packPrices = [...termitopPage.matchAll(/class="pack-option-price"[^>]*>([^<]+)/g)].map(m => m[1]);
+assert.equal(packPrices.length, packLabels.length, 'every Termitop pack option must show a price');
+for (const p of packPrices) assert.match(p, /^KSh [\\d,]+$/, 'pack price must be formatted as KSh amount, got: ' + p);
+assert.match(termitopPage, /max-width:359px/);
+assert.match(termitopPage, /min-width:768px/);
+assert.match(termitopPage, /class="pack-option-title"/);
+assert.match(termitopPage, /\\.pack-option>\\*/);
+assert.doesNotMatch(termitopPage, /pack-selected-badge/, 'selected state must not inject a floating badge into the pack card');
+assert.match(termitopPage, /text-decoration:none!important;text-decoration-line:none!important/, 'pack labels must explicitly disable inherited strikethrough');
 // Single-listing multi-pack families must use parent-level SEO copy and describe all selectable sizes.
 const shenkePage = readFileSync('p/shenke-electric-mosquito-mats.html', 'utf8');
 assert.ok(shenkePage.includes('data-pack-selector'), 'Shenke mats must render one shared pack selector');
-assert.deepEqual([...shenkePage.matchAll(/class="pack-option-title">([^<]+)</g)].map(m => m[1]), ['30 mats', '60 mats', '90 mats', '120 mats']);
+assert.deepEqual([...shenkePage.matchAll(/class="pack-option-title"[^>]*>([^<]+)</g)].map(m => m[1]), ['30 mats', '60 mats', '90 mats', '120 mats']);
 assert.match(shenkePage, /Available pack sizes: 30 mats, 60 mats, 90 mats, 120 mats\./);
 const shenkeVisibleCopy = shenkePage.replace(/<script[\s\S]*?<\/script>/gi, '');
 assert.doesNotMatch(shenkeVisibleCopy, /Pack contains 30 mats\.|30 mats only; no heater is included\./);
