@@ -2,3 +2,4 @@
 # Older lines: data/photo-queue-archive.txt
 bio-magic-1-5lf-1l|https://agroduka.ke/bio-magic-1-5lf-1l/
 bio-magic-1-5lf-1l-official|https://shop.oshochem.com/wp-content/uploads/2023/10/Bio-Magic%C2%AE1.5LF-600x600.png
+halt-neo-5wp-1kg|https://oshochem.com/oshoproduct/halt-neo/
