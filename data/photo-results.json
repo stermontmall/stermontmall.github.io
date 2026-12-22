@@ -20486,25 +20486,19 @@
     "error": "source page HTTP 403"
   },
   {
-    "name": "ortiva-250sc-syngenta-v8-20261222",
-    "source": "https://chantosq.nillavee.co.ke/imgs/products/Ortiva-250-SC.jpg",
+    "name": "artea-330ec-syngenta-v8-dawn-20261222",
+    "source": "https://dawnfarmers.com/shop/artea-330-ec/",
     "ok": true,
-    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ortiva-250sc-syngenta-v8-20261222_3yZVufM3h.jpg",
-    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ortiva-250sc-syngenta-v8-20261222_3yZVufM3h.jpg",
-    "width": 500,
-    "height": 500,
-    "bytes": 16601,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/artea-330ec-syngenta-v8-dawn-20261222_jSA9H5LxU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/artea-330ec-syngenta-v8-dawn-20261222_jSA9H5LxU.jpg",
+    "width": 240,
+    "height": 240,
+    "bytes": 7801,
     "content_type": "image/jpeg",
     "original_format": "jpg",
-    "converted_from": "image/jpeg",
-    "image_source": "https://chantosq.nillavee.co.ke/imgs/products/Ortiva-250-SC.jpg",
+    "converted_from": "image/png",
+    "image_source": "https://dawnfarmers.com/wp-content/uploads/2025/08/796-1.png",
     "http_status": 200,
-    "image_found_via": "direct"
-  },
-  {
-    "name": "orondis-ultra-280sc-syngenta-v8-20261222",
-    "source": "https://agroduka.com/images/product/Orondis%20Ultra.jpeg",
-    "ok": false,
-    "error": "blocked competitor photo source: agroduka.com"
+    "image_found_via": "product-page"
   }
 ]
