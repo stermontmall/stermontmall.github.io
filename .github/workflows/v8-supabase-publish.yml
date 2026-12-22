@@ -33,6 +33,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Run Version 8 regression tests
+        run: |
+          node scripts/v8-publishing.test.mjs
+          node scripts/v8-supabase-publish.test.mjs
   publish:
     if: github.event_name == 'workflow_dispatch'
     needs: test
@@ -59,11 +63,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Run Version 8 regression tests
-        run: |
-          node scripts/v8-publishing.test.mjs
-          node scripts/v8-supabase-publish.test.mjs
 
       - name: Validate the complete batch before database access
         env:
