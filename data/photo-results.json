@@ -20686,5 +20686,21 @@
     "image_source": "https://www.ckl.africa/wp-content/uploads/2018/02/CKL-Maclik-PLUS-2.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "valbazen-10-drench",
+    "source": "https://ultravetis.com/dewormers/valbazen/valbazen-drench-10/valbazen-drench-10",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/valbazen-10-drench_krz9zejjU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/valbazen-10-drench_krz9zejjU.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 68307,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://ultravetis.com/resize/upload/4/331/Valbazen%20photo-PRODUCTSLIDER.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
