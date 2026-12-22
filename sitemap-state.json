@@ -4048,15 +4048,15 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/pentagon-50-ec-100ml.html": {
-  "hash": "6fb1fd163c6eb310875aec9e87f0cdd9d6f74213",
+  "hash": "9409d80892f1d63f91de6f417311161425acd973",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/indox-150-sc-250ml.html": {
-  "hash": "d76836f3628e3db1aaab5475ccc8abe8dd026e98",
+  "hash": "6b338c16191e794e2cbbb743d0c07723eb5b8d95",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/konzano-50-ec-1l.html": {
-  "hash": "ac0db7a76021c4cb2cad4d58da0faede2840e2db",
+  "hash": "e4270ca3033cae060e0db2b32ef83bf1d5f4c97b",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/buffalo-100-od-500ml.html": {
@@ -4264,7 +4264,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/culexon-10wp-insecticide-12-5g.html": {
-  "hash": "bdbbf9ec6bfab3abfd650eda8587e6bb15593ace",
+  "hash": "753ce9830322a5b9f5b43664dd5eaf8adcdaf499",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/zazafly-fly-bait-20g.html": {
@@ -4272,11 +4272,11 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/punisher-85-ta-500g.html": {
-  "hash": "386b0de43014d793bc4e66bcb561623c789efda5",
+  "hash": "98ad8fd685fc801dfdcb816859ba44be78c5ad5f",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/punisher-85-ta-20g.html": {
-  "hash": "ca68b5c7258a24f7a166ee0bdffc402cbb7556a5",
+  "hash": "15614cdaa2f29f7c3eebaaf01e7f46dc69b6f219",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/bio-magic-1-5lf-biological-insecticide-1l.html": {
@@ -4347,6 +4347,14 @@
   "hash": "671c1de2532cf9e64be412663a7e16fb578c2627",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
+ "/p/skana-super-grain-dust-25kg.html": {
+  "hash": "23279df56fc044b691199340096d27a1af22b141",
+  "lastmod": "2026-12-22T12:12:44.138Z"
+ },
+ "/p/skana-super-grain-dust-100g.html": {
+  "hash": "573b51fe3ada29e372e9814c87cedd65442db8cc",
+  "lastmod": "2026-12-22T12:12:44.138Z"
+ },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
   "lastmod": "2026-12-22"
@@ -4396,7 +4404,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "8168d3893762ce818fb301efba192e51cb864b42",
+  "hash": "c72efe18c4a1bd111b5b079d70bf03a5f5b22654",
   "lastmod": "2026-12-22"
  },
  "/c/herbicides.html": {
@@ -4488,11 +4496,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "5c4f325676aa0e5c974ab6e268f388ee988db308",
+  "hash": "2f571f8383486dc0344cb4b4bc886141c3c6d574",
   "lastmod": "2026-12-22"
  },
  "/products.html": {
-  "hash": "fa311e1697e83633a3df7630480cc1fcbcc46661",
+  "hash": "85b0969b84b213cf366c34b314d12f306d024691",
   "lastmod": "2026-12-22"
  }
 }
