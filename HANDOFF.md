@@ -252,3 +252,14 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Agroduka's current listing shows KSh 8,443 and in-stock status but no pack-size selector/value in the captured listing. The official EABCL literature also gives 4g/20L application directions, not a retail SKU size.
 - Result: SKIPPED. No product row, price, stock, code, image queue or existing catalogue record changed.
 - Reconsider only when an authorised Kenyan source names an exact retail pack size and ties a current in-stock price to that size.
+
+
+## Owner-directed continuation — Nimbecidine 500ml added as existing-family pack
+- Added only one new 500ml row under the existing `variant_group='nimbecidine'`; no separate base product created.
+- Existing 100ml row was re-read after insertion and remains unchanged: id `55f9f02b-ab7c-4943-b13f-714bf7f7c324`, code `SA-AG-PSCPPA`, price KSh499, stock 1000, active. Existing 1L row remains unchanged: id `53130dfd-caaa-47f8-96bb-3b6afc865369`, code `SA-AG-AA6G2L`, price KSh2,999, stock 1000, active.
+- New row: id `58b83dc5-2ca3-4bad-8deb-cfcf20ffe28a`; slug `nimbecidine-botanical-insecticide-500ml`; code `SA-AG-2LE3XW`; variant group `nimbecidine`; variant label/unit `500ml`; baseline cost KSh1,100; selling price KSh2,200 (section 4 band for KSh1,000–1,200); stock 1000; low_at 50; active true.
+- Cost verification: Arise & Shine Agrovet lists the exact 500ml pack at KSh1,100 and 53 in stock. Kuza Agrochem lists Nimbecidine 500ml at KSh1,150 with Add to Cart available. Lowest qualifying benchmark used: KSh1,100; source_count 2; source_type online_shop_price_benchmark.
+- Product identity: Azadirachtin 0.03% (300 ppm), EC formulation, PCPB(CR)0471. New description is 1,380 words. Official Osho product-pack image was reused from the already verified ImageKit photo-results entry (1080x1080, image/jpeg, HTTP 200); the 500ml variant is in the same formulation family.
+- Separate post-insert price update verified KSh2,200 without changing cost or stock. Separate activation update verified active=true and low_at=50. Audit log row 4917 recorded.
+- Canonical URL intended: https://stermontarcade.co.ke/p/nimbecidine-botanical-insecticide-500ml.html
+- Static page status: NOT YET VERIFIED. The latest successful Build product pages workflow run predates this insertion. This environment exposes no GitHub workflow-dispatch/repository-dispatch action, and HANDOFF-only commits do not trigger the protected product-pages workflow. The workflow schedule is daily at 07:00 UTC; until a catalog-changed dispatch or scheduled build completes, do not claim the new canonical page is live.
