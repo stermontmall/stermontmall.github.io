@@ -411,3 +411,5 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Halt Neo 5% WP 50 g published: `SA-AG-SCMWQD`, KSh2,200, benchmark KSh1,199 from Cheapthings exact 50 g in-stock listing, PCPB(CR)1959, verified ImageKit family image `https://ik.imagekit.io/w6hxfnwmw/products/halt-neo-5wp-1kg-v8-20261207_sx2Si_6Y_.jpg`, stock 1000, active true, low_at 50, audit entry created. Canonical page build pending. The 100 g manufacturer-listed pack remains unpriced pending exact-size price evidence.
 
 - Halt Neo 5% WP 500 g published: `SA-AG-DG65JK`, KSh8,249, benchmark KSh5,999 from Cheapthings exact 500 g in-stock listing; shares the verified official ImageKit family image and 1,100+ word family description; stock 1000, active true, low_at 50, audit entry created. Canonical page build pending.
+
+- Halt Neo 5% WP 1 kg published: `SA-AG-Y9XVGW`, KSh13,499, benchmark KSh9,999 from Cheapthings exact 1 kg in-stock listing; shares the verified official ImageKit family image and 1,100+ word family description; stock 1000, active true, low_at 50, audit entry created. Canonical page build pending.
