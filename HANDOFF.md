@@ -413,3 +413,7 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Halt Neo 5% WP 500 g published: `SA-AG-DG65JK`, KSh8,249, benchmark KSh5,999 from Cheapthings exact 500 g in-stock listing; shares the verified official ImageKit family image and 1,100+ word family description; stock 1000, active true, low_at 50, audit entry created. Canonical page build pending.
 
 - Halt Neo 5% WP 1 kg published: `SA-AG-Y9XVGW`, KSh13,499, benchmark KSh9,999 from Cheapthings exact 1 kg in-stock listing; shares the verified official ImageKit family image and 1,100+ word family description; stock 1000, active true, low_at 50, audit entry created. Canonical page build pending.
+
+- Twiga Ace 20SL 100 ml published: `SA-AG-2ZEJG5`, KSh1,500, exact Agropests 100 ml benchmark KSh720 in stock; PCPB(CR)0489 and manufacturer label verified; image reused from verified ImageKit family photo. 
+- Twiga Ace 20SL 500 ml activated: `SA-AG-E5HCBT`, KSh4,820, Agropests exact 500 ml benchmark KSh3,470 in stock; image and shared 1,200+ word family description verified.
+- Twiga Ace 20SL 1 litre activated: `SA-AG-92FA9J`, KSh8,150, Agropests KSh5,900 in stock plus AgriGuard KSh6,500; manufacturer label and registration PCPB(CR)0489 verified. All three variants stock 1000, low_at 50, active true; separate price/activation steps and audit entries completed. The 5 litre pack remains unpriced pending exact current price evidence.
