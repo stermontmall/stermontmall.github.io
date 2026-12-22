@@ -130,3 +130,27 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - 2026-12-15: merged `wip-hermetic-shell-test` (PR #1787) - mobile-shell browser test serves production asset URLs from the checkout. Details in HANDOFF-live.md.
 
 - 2026-12-22: new cart logo and app icons live (branch wip-new-logo).
+
+
+---
+
+# Stermont Arcade Version 8 pest-control publishing batch — 2026-12-22
+
+## Scope and rule precedence
+- Owner requested 5 Pest Control products, one fully completed before starting the next, with this file updated after each product.
+- Read `PUBLISHING_RULES.md` on main (blob SHA `914b161fd4eceb1f9da7b7e322aec0e4353434f9`) and re-read Supabase `public.publishing_rules`, key `publish_products`, project `wuuufrmsngawrmgxzlfm` (version 8; updated 2026-12-22 12:47:20 UTC).
+- The repository file contains only sections 1–10 and retains older Neon-primary and product-code instructions. The live Supabase rule contains the later owner overrides (sections 23–25): publish directly to Supabase while Neon is over quota; use Supabase's SA-code trigger; prioritize Nairobi SEO. These later live overrides govern conflicts.
+- Supabase remains the selected publishing target. Protected product-page and photo-upload workflows were not edited.
+
+## Product attempt 1 — Insect Screen Mesh 1m x 25m
+- Duplicate checks: no matching row in Supabase `public.products`, `product-names.json`, or `sitemap-products.xml` for the exact 1m x 25m mesh listing.
+- Price research: FMK Agrovet listing; homepage search result showed KSh 5,500 and product page showed KSh 6,500. Other mesh listings found had different materials/dimensions, so no exact-pack competitor comparison was established. The lowest indicated FMK price would require reconfirmation before use.
+- Manufacturer page: Sanpac Africa insect screen mesh. The uploader extracted `SANPAC-WEB.png` (600×400), a generic site/banner image rather than a clearly verified image of the exact 1m x 25m retail product.
+- Photo queue commit: `1d77b4f64a4c25ebb5039a4884ce9b284f142991`; ImageKit run #51086029204 completed successfully, but its selected image did not satisfy the exact-product photo gate.
+- Result: SKIPPED before database insertion. No product row, price, stock, code or active status was changed. No customer-facing product page was created.
+- Remaining: find a clear exact-product manufacturer/authorised-supplier photo and verify exact pack price/stock before reconsidering this listing.
+
+## Batch progress
+- Completed products: 0/5.
+- Skipped candidates: 1 (Insect Screen Mesh 1m x 25m — exact product photo not verified).
+- Next candidate under review: Bromarat 0.005 RB 25g, PCPB(CR)2461; not yet queued, inserted or published.
