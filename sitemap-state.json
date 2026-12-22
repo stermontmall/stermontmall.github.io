@@ -4292,23 +4292,23 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/evisect-s-50-sp-100g.html": {
-  "hash": "f8f4df064d344dac9198d63b9008087f653bd999",
+  "hash": "6649240cdc96545ad7226a1463d7925c43272210",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/evisect-s-50-sp-50g.html": {
-  "hash": "57d2ed94959f58dd385afd5654d8cda4f18902f7",
+  "hash": "d49cd43e6aa99c6cc58eb2ba33dbab41c5f95ed8",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/evisect-s-50-sp-1kg.html": {
-  "hash": "d365cc6c3f72e3deee39852e173a581b5c71e47d",
+  "hash": "af665637535c2bac8d54d0a98db89312d9891a94",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/nemaxe-300-ppm-500ml.html": {
-  "hash": "8e82dd290b32fa567ec364d3687f4fcfeea88974",
+  "hash": "fab192a3ea6bf839cf5742ccfbf89d4036a05c05",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/nemaxe-300-ppm-1l.html": {
-  "hash": "4a7deaab1be7127f764fef8cec58a8643618c909",
+  "hash": "e9ac65e30ca8c949bcac9aa5c754c47cc1edaf04",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/maclik-plus-10kg.html": {
@@ -4344,7 +4344,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/bamako-700wg-insecticide-5g.html": {
-  "hash": "671c1de2532cf9e64be412663a7e16fb578c2627",
+  "hash": "77c5e3d2a7433f96d33209949b65a1b13da78fee",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/skana-super-grain-dust-25kg.html": {
@@ -4354,6 +4354,38 @@
  "/p/skana-super-grain-dust-100g.html": {
   "hash": "573b51fe3ada29e372e9814c87cedd65442db8cc",
   "lastmod": "2026-12-22T12:12:44.138Z"
+ },
+ "/p/escort-19ec-250-ml.html": {
+  "hash": "38dcab4babfb3a38929637ac69bf3edf7f606c36",
+  "lastmod": "2026-12-22T13:06:34.834Z"
+ },
+ "/p/escort-19ec-500-ml.html": {
+  "hash": "05afcd23133fc27f3cfd4cca93e7b3f225d0f496",
+  "lastmod": "2026-12-22T13:06:34.834Z"
+ },
+ "/p/escort-19ec-1-litre.html": {
+  "hash": "03c4d6f73483ce29d8daec5f1c62a894796e987b",
+  "lastmod": "2026-12-22T13:06:34.834Z"
+ },
+ "/p/escort-19ec-100-ml.html": {
+  "hash": "ac51954fd82b96d9d22bdc53767d6570814d720a",
+  "lastmod": "2026-12-22T13:06:34.834Z"
+ },
+ "/p/escort-19ec-100ml.html": {
+  "hash": "e0e57db33e98705703ec955df416590cd991def8",
+  "lastmod": "2026-12-22T13:07:47.207Z"
+ },
+ "/p/escort-19ec-1l.html": {
+  "hash": "3e6b0e75a9d49943125ad9aa08ad425fb00620d8",
+  "lastmod": "2026-12-22T13:07:47.207Z"
+ },
+ "/p/escort-19ec-250ml.html": {
+  "hash": "44d9e6bf4038bd201667814f6cb7c9b1ec8f1ecb",
+  "lastmod": "2026-12-22T13:07:47.207Z"
+ },
+ "/p/escort-19ec-500ml.html": {
+  "hash": "dcd4f56d9417acd72acef7d9a12acce4bbcce19b",
+  "lastmod": "2026-12-22T13:07:47.207Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4400,7 +4432,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/crop-insecticides.html": {
-  "hash": "6c4af0a59a4f45d6cea877a684429f6f954b35c9",
+  "hash": "4e90539db6b56f2d75f939f0e78a4da9482881d0",
   "lastmod": "2026-12-22"
  },
  "/c/pest-control-fumigation.html": {
@@ -4412,7 +4444,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrovet.html": {
-  "hash": "0e2c357490111437b18a844f984734c09d7cb9e3",
+  "hash": "eb49feba54797b1505df8da64c11d55397ca0c86",
   "lastmod": "2026-12-22"
  },
  "/c/appliances.html": {
@@ -4476,7 +4508,7 @@
   "lastmod": "2026-12-22"
  },
  "/c/agrochemicals.html": {
-  "hash": "1b0ef12b52f42248a010c76ca8ec9778286a4223",
+  "hash": "108ae940a6d17a30631ed99f216969c7f8b2a514",
   "lastmod": "2026-12-22"
  },
  "/c/tv-audio-video.html": {
@@ -4496,11 +4528,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "2f571f8383486dc0344cb4b4bc886141c3c6d574",
+  "hash": "fff4e24455427bb7574e7f25586da4cdf8c17ade",
   "lastmod": "2026-12-22"
  },
  "/products.html": {
-  "hash": "85b0969b84b213cf366c34b314d12f306d024691",
+  "hash": "f7dcf981ec380971ad7810698f858a536f3865d9",
   "lastmod": "2026-12-22"
  }
 }
