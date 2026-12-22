@@ -1,0 +1,25 @@
+name: tmp-deals-fix
+on:
+  push:
+    branches: [wip-deals-images]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and verify
+        run: |
+          set -euo pipefail
+          sed -i 's/items\.map(cardHTML)\.join/items.map(p => cardHTML(p)).join/' mobile-shell/app.js
+          sed -i 's#mobile-shell/app\.js?v=72#mobile-shell/app.js?v=73#g' index.html shell-route-loader.js
+          ! grep -q 'items\.map(cardHTML)' mobile-shell/app.js
+          grep -q 'app\.js?v=73' index.html
+          grep -q 'app\.js?v=73' shell-route-loader.js
+          node --check mobile-shell/app.js
+          node --check shell-route-loader.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Fix: Deals tab loaded nearly every image eagerly"
+          git push
