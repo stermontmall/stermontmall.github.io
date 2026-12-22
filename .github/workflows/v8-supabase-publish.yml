@@ -1,0 +1,62 @@
+name: Version 8 direct Supabase publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_file:
+        description: 'Validated product JSON under data/v8-batches/'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v8-supabase-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Refuse non-main dispatch and unsafe batch paths
+        env:
+          REQUESTED_BATCH: ${{ inputs.batch_file }}
+          DISPATCH_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$DISPATCH_REF" = "refs/heads/main" || { echo "::error::Publisher can run only from main."; exit 1; }
+          [[ "$REQUESTED_BATCH" =~ ^data/v8-batches/[A-Za-z0-9][A-Za-z0-9._-]*\.json$ ]] || { echo "::error::Batch must be under data/v8-batches/."; exit 1; }
+          test -f "$REQUESTED_BATCH" || { echo "::error::Batch file does not exist."; exit 1; }
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run Version 8 regression tests
+        run: node scripts/v8-publishing.test.mjs
+
+      - name: Validate the complete batch before database access
+        env:
+          BATCH_FILE: ${{ inputs.batch_file }}
+        run: node scripts/v8-validate-batch.mjs "$BATCH_FILE"
+
+      - name: Publish directly to the approved Supabase fallback
+        env:
+          SUPABASE_URL: https://wuuufrmsngawrmgxzlfm.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BATCH_FILE: ${{ inputs.batch_file }}
+        run: node scripts/v8-supabase-publish.mjs "$BATCH_FILE"
+
+      - name: Trigger catalogue rebuild and snapshot refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" -f event_type=catalog-changed
