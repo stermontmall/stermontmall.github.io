@@ -20516,5 +20516,21 @@
     "image_source": "https://www.syngenta.co.ke/sites/g/files/kgtney986/files/styles/brand_logo/public/media/image/2026/02/03/orondis_ultra_100ml_2.png?itok=cHmA356S",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "culexon-10wp-ultravetis-v8-20261222",
+    "source": "https://ultravetis.com/hygiene-products/culexon/culexon/culexon",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/culexon-10wp-ultravetis-v8-20261222_oq43upK8D.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/culexon-10wp-ultravetis-v8-20261222_oq43upK8D.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 71555,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ultravetis.com/resize/upload/3/274/Culexon-PRODUCTSLIDER.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
