@@ -98,6 +98,6 @@
 (function () {
   try {
     if (/^\/(admin|upload-photos|checkout)(\/|$)/.test(location.pathname) || document.getElementById('wa-float')) return;
-    var w = document.createElement('script'); w.src = '/wa-float.js?v=3'; w.defer = true; document.head.appendChild(w);
+    var w = document.createElement('script'); w.src = '/wa-float.js?v=4'; w.defer = true; document.head.appendChild(w);
   } catch (e) {}
 })();

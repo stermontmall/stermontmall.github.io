@@ -24,22 +24,8 @@
         'padding:10px 14px!important;border-radius:14px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important;text-align:left!important}' +
         '#pp-sizes>*>*,#qb-sizes>*>*{position:static!important;margin:0!important;max-width:100%!important;line-height:1.3!important;transform:none!important}';
       document.head.appendChild(k);
-      /* 2026-12-22: moving 3D line above the round WhatsApp buttons (.pp-wa-row from pp-whatsapp.js). To undo: delete these lines. */
-      var t = document.createElement('style');
-      t.textContent =
-        '.pp-wa-row{flex-wrap:wrap}' +
-        '.pp-wa-row::before{content:"For Inquiries, Send WhatsApp Message";flex:0 0 100%;box-sizing:border-box;padding:6px 8px 4px;text-align:center;' +
-        'font:900 18px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;letter-spacing:.2px;' +
-        'background:linear-gradient(90deg,#6d28d9,#db2777,#d97706,#2563eb,#6d28d9);background-size:200% 100%;' +
-        '-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;' +
-        'filter:drop-shadow(0 1px 0 rgba(76,29,149,.55)) drop-shadow(0 2px 0 rgba(59,7,100,.3)) drop-shadow(0 5px 4px rgba(0,0,0,.18));' +
-        'animation:ppWaShine 5s linear infinite,ppWaFloat 2.8s ease-in-out infinite}' +
-        '@keyframes ppWaShine{to{background-position:-200% 0}}' +
-        '@keyframes ppWaFloat{0%,100%{transform:perspective(500px) rotateX(0deg) translateY(0) scale(1)}50%{transform:perspective(500px) rotateX(16deg) translateY(-4px) scale(1.03)}}' +
-        '@media(prefers-reduced-motion:reduce){.pp-wa-row::before{animation:none}}';
-      document.head.appendChild(t);
       var s = document.createElement('script');
-      s.src = '/mobile-shell/pp-whatsapp.js?v=5';
+      s.src = '/mobile-shell/pp-whatsapp.js?v=6';
       s.defer = true;
       document.head.appendChild(s);
     };
