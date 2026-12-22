@@ -20594,5 +20594,37 @@
     "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Halt-Neo.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "automatic-poultry-bell-drinker-36cm",
+    "source": "https://agrijibu.co.ke/wp-content/uploads/2025/03/Poultry-bell-drinker-4.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/automatic-poultry-bell-drinker-36cm_Af0Qp3Ush.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/automatic-poultry-bell-drinker-36cm_Af0Qp3Ush.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 23283,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://agrijibu.co.ke/wp-content/uploads/2025/03/Poultry-bell-drinker-4.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "automatic-drenching-gun-70ml",
+    "source": "https://everlandkilimo.online/wp-content/uploads/2021/07/Automatic-Drenching-Gun-70ml-1.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/automatic-drenching-gun-70ml_fDiIMW_5n.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/automatic-drenching-gun-70ml_fDiIMW_5n.jpg",
+    "width": 500,
+    "height": 591,
+    "bytes": 9996,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://everlandkilimo.online/wp-content/uploads/2021/07/Automatic-Drenching-Gun-70ml-1.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
