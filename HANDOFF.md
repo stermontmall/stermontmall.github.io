@@ -180,3 +180,16 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 ## Batch progress update
 - Completed products: 0/5.
 - Skipped candidates: 3 (Insect Screen Mesh 1m x 25m; Bromarat 0.005 RB 25g; Baiton Paste).
+
+
+## Product attempt 4 — GreenNet LLIN mosquito net
+- Duplicate checks: no GreenNet-named row in the targeted Supabase query and no GreenNet reference in current `product-names.json` or `sitemap-products.xml` checks.
+- Regulatory/product identity: PCPB public-health register shows GREENNET insecticide-treated net PCPB(CR)2754, deltamethrin 1.4 g/kg (56 mg/m²), with Shobikaa Impex as formulator and Access Alliance Ltd as local agent. WHO product information confirms the Shobikaa GreenNet line is an LLIN; exact Kenyan pack identity still needs to match the PCPB record.
+- Commercial verification: no exact GreenNet Kenyan retail listing with pack dimensions, live stock and price was found. Generic treated nets or other brands are not valid price comparators.
+- Photo verification: manufacturer product imagery exists for the GreenNet family, but no exact Kenya-registered pack image was verified.
+- Result: SKIPPED before photo queue and database insertion. No data changed.
+- Remaining: confirm exact Kenya-registered product packaging, available size, exact-pack in-stock price from a Kenyan shop and an authorised product-pack image.
+
+## Batch progress update
+- Completed products: 0/5.
+- Skipped candidates: 4 (Insect Screen Mesh 1m x 25m; Bromarat 0.005 RB 25g; Baiton Paste; GreenNet LLIN).
