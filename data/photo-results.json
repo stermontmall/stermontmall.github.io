@@ -20752,5 +20752,21 @@
     "image_source": "https://shop.agribora.com/files/actellic%20gold%20dust.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "skana-super-grain-dust",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Skana%C2%AE-Super.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/skana-super-grain-dust_xP68gW_Ee.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/skana-super-grain-dust_xP68gW_Ee.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 133155,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Skana%C2%AE-Super.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
