@@ -382,3 +382,9 @@ Neon scan of descriptions (2026-11-24): bad targets found: pest-control-and-fumi
 - Added active Supabase row `f25621d8-9d07-41fb-8551-1229b70b7776`, code `SA-AG-MF3PLG`, cost benchmark KSh2,358, retail KSh3,750, stock 1000, low_at 50.
 - Shared 1,452-word Decis family description and verified ImageKit JPEG above. Exact 250ml prices: Agroduka KSh2,358 in stock and Farm Rescue KSh2,365 in stock; lowest exact-pack benchmark used. Dawn Farmers also lists KSh2,700.
 - Audit log row 4927. Canonical page pending rebuild: https://stermontarcade.co.ke/p/decis-forte-ec100-250ml.html.
+
+
+## Version 8 continuation — Decis Forte EC100 1 litre added
+- Added active Supabase row `850beeed-905a-4b4e-a71b-dd277825868c`, code `SA-AG-ZG9HHY`, cost benchmark KSh9,265, retail KSh11,550, stock 1000, low_at 50.
+- Shared 1,452-word Decis family description and verified ImageKit JPEG reused across same-formulation packs. Exact 1L price and in-stock evidence: Farm Rescue KSh9,265. Audit log row 4926.
+- Canonical page pending rebuild: https://stermontarcade.co.ke/p/decis-forte-ec100-1-litre.html.
