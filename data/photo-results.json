@@ -21536,5 +21536,11 @@
     "image_source": "https://media.licdn.com/dms/image/v2/D4D22AQHpIpFttdxZwQ/feedshare-shrink_800/feedshare-shrink_800/0/1704708350919?e=2147483647&t=1z5eOGeCx3W7lmWBvM-sZErpj86rgp0hMuIjJCnxWoI&v=beta",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "aster-extrim-20sl-bottle-20261223",
+    "source": "https://shambaza.com/acetamiprid",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
