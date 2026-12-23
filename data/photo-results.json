@@ -21692,5 +21692,21 @@
     "image_source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/de362938d3733808ecb61b80800202278c3aa562/owner-photos/anta-speed-racer-kids-sneakers.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "ourstart-olive-square-quartz-20261223",
+    "source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/main/44689.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ourstart-olive-square-quartz-20261223_N0g1ZNQCy.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ourstart-olive-square-quartz-20261223_N0g1ZNQCy.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 59805,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/main/44689.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
