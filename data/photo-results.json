@@ -21283,8 +21283,18 @@
   },
   {
     "name": "biograde-300sl-1l-v8-20261223",
-    "source": "https://totaleaseventures.co.ke/product/biograde-300sl/",
-    "ok": false,
-    "error": "source page HTTP 403"
+    "source": "https://www.greenlife.co.ke/wp-content/uploads/2023/06/Biograde.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/biograde-300sl-1l-v8-20261223_EuwpEe7z1.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/biograde-300sl-1l-v8-20261223_EuwpEe7z1.jpg",
+    "width": 4000,
+    "height": 4000,
+    "bytes": 488759,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2023/06/Biograde.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
