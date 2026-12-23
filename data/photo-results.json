@@ -21676,5 +21676,21 @@
     "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2025/07/Billionarie.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "anta-speed-racer-kids-sneakers-20261223",
+    "source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/de362938d3733808ecb61b80800202278c3aa562/owner-photos/anta-speed-racer-kids-sneakers.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/anta-speed-racer-kids-sneakers-20261223_XE_JjmwLe.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/anta-speed-racer-kids-sneakers-20261223_XE_JjmwLe.jpg",
+    "width": 895,
+    "height": 1120,
+    "bytes": 132963,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/de362938d3733808ecb61b80800202278c3aa562/owner-photos/anta-speed-racer-kids-sneakers.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
