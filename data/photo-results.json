@@ -21631,20 +21631,40 @@
   },
   {
     "name": "beauvitech-wp-v8-20261223",
-    "source": "https://bioprotectionportal.com/productdetails/beauvitech-wp-wettable-powder-28021278/?country=ke",
+    "source": "https://www.elgonkenya.com/wp-content/uploads/2020/05/Beauvitech-1000ml-bottle-238x179-1.png",
     "ok": false,
-    "error": "source page returned HTML but no product image was found"
+    "error": "fetch failed"
   },
   {
     "name": "baciguard-16wdg-v8-20261223",
-    "source": "https://www.greenlife.co.ke/product/baciguard-16wdg/",
-    "ok": false,
-    "error": "source page returned HTML but no product image was found"
+    "source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Baciguard_1600WDG.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/baciguard-16wdg-v8-20261223_ioGKWiYae.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/baciguard-16wdg-v8-20261223_ioGKWiYae.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 44216,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Baciguard_1600WDG.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   },
   {
     "name": "billionaire-500wp-v8-20261223",
-    "source": "https://www.jumia.co.ke/greenlife-billionaire-500wp-1kg-322480905.html",
-    "ok": false,
-    "error": "source page HTTP 403"
+    "source": "https://www.greenlife.co.ke/wp-content/uploads/2025/07/Billionarie.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/billionaire-500wp-v8-20261223_X4kKrqEWmK.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/billionaire-500wp-v8-20261223_X4kKrqEWmK.jpg",
+    "width": 1920,
+    "height": 1920,
+    "bytes": 317141,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2025/07/Billionarie.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
