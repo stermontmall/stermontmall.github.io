@@ -21100,5 +21100,11 @@
     "image_source": "https://vohsuppliers.co.ke/_next/image/?url=https%3A%2F%2Fvohsuppliers.co.ke%2Fwp-content%2Fuploads%2F2026%2F04%2F2e8dbfda-a826-4fdc-a97a-0a69523701e4.jpg&w=1600&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bedlam-200sl-1l-kenagro-20261223b",
+    "source": "https://kenagrosuppliers.co.ke/product/bedlam/",
+    "ok": false,
+    "error": "fetch failed"
   }
 ]
