@@ -21283,18 +21283,40 @@
   },
   {
     "name": "biograde-300sl-1l-v8-20261223",
-    "source": "https://www.greenlife.co.ke/wp-content/uploads/2023/06/Biograde.png",
+    "source": "https://totaleaseventures.co.ke/product/biograde-300sl/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "astramilano-am767-4-25l-v8-20261223",
+    "source": "https://vohsuppliers.co.ke/home/farm-equipment/astramilano-am767-4-knapsack-power-sprayer-4-stroke-25l/",
     "ok": true,
-    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/biograde-300sl-1l-v8-20261223_EuwpEe7z1.jpg",
-    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/biograde-300sl-1l-v8-20261223_EuwpEe7z1.jpg",
-    "width": 4000,
-    "height": 4000,
-    "bytes": 488759,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/astramilano-am767-4-25l-v8-20261223_w1vQ_vegg.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/astramilano-am767-4-25l-v8-20261223_w1vQ_vegg.jpg",
+    "width": 960,
+    "height": 1087,
+    "bytes": 47121,
     "content_type": "image/jpeg",
     "original_format": "jpg",
     "converted_from": "image/webp",
-    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2023/06/Biograde.png",
+    "image_source": "https://vohsuppliers.co.ke/_next/image/?url=https%3A%2F%2Fvohsuppliers.co.ke%2Fwp-content%2Fuploads%2F2026%2F02%2Fe947be6c-8026-403b-abc5-c3b7ab757a13.jpg&w=1600&q=75",
     "http_status": 200,
-    "image_found_via": "direct"
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "premier-774-4-25l-v8-20261223",
+    "source": "https://vohtools.co.ke/product/premier-774-4-knapsack-power-sprayer-25-liter/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/premier-774-4-25l-v8-20261223_xeaF3JZb9.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/premier-774-4-25l-v8-20261223_xeaF3JZb9.jpg",
+    "width": 850,
+    "height": 816,
+    "bytes": 89808,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://vohtools.co.ke/_next/image/?url=https%3A%2F%2Fvohtools.co.ke%2Fwp-content%2Fuploads%2F2026%2F11%2F3541086a-e388-4cd6-b98c-5a75ff6a4945.jpg&w=1600&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
