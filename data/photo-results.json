@@ -21628,5 +21628,23 @@
     "image_source": "https://oshochem.com/wp-content/uploads/2023/11/Tremor-New-Concept-1kg-01-319x1024.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "beauvitech-wp-v8-20261223",
+    "source": "https://bioprotectionportal.com/productdetails/beauvitech-wp-wettable-powder-28021278/?country=ke",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "baciguard-16wdg-v8-20261223",
+    "source": "https://www.greenlife.co.ke/product/baciguard-16wdg/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "billionaire-500wp-v8-20261223",
+    "source": "https://www.jumia.co.ke/greenlife-billionaire-500wp-1kg-322480905.html",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
