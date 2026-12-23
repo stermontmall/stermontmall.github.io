@@ -21112,5 +21112,49 @@
     "source": "https://nairobipestcontrol.co.ke/product/bedlam-200sl/",
     "ok": false,
     "error": "source page HTTP 404"
+  },
+  {
+    "name": "insect-net-irrihub-3m-x-50m",
+    "source": "https://shop.irrihub.com/products/pro-insect-net",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-net-irrihub-3m-x-50m_THor8Pi67.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-net-irrihub-3m-x-50m_THor8Pi67.jpg",
+    "width": 380,
+    "height": 380,
+    "bytes": 6815,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://shop.irrihub.com/cdn/shop/files/insect_net_53cc4b4a-e966-481b-869a-ca770c9c72ae.png?v=1774351331&width=3840",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "bird-net-4m-x-50m",
+    "source": "https://www.fmk.co.ke/product/bird-net-450-meters/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "plastic-poultry-mesh-1m-x-25m",
+    "source": "https://agrovet.fmk.co.ke/product/plastic-poultry-mesh/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "fibreglass-mosquito-net-1-2m-x-25m",
+    "source": "https://shabbirihardware.co.ke/products/fibreglass-mosquito-net-black-12m-x-25m-roll",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/fibreglass-mosquito-net-1-2m-x-25m_XKQbXB5nz.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/fibreglass-mosquito-net-1-2m-x-25m_XKQbXB5nz.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 92975,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://shabbirihardware.co.ke/_next/image?url=https%3A%2F%2Fshabbirihardware.co.ke%2Fproducts%2Ffibreglass-mosquito-net-black-12m-x-25m-roll-1795367229169.jpg&w=3840&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
