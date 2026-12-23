@@ -20988,5 +20988,21 @@
     "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2025/02/Contest.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "insect-screen-mesh-1m-x-25m",
+    "source": "https://agrovet.fmk.co.ke/product/insect-screen-mesh-1m-x-25m/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-screen-mesh-1m-x-25m_71dzc_dF_T.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/insect-screen-mesh-1m-x-25m_71dzc_dF_T.jpg",
+    "width": 726,
+    "height": 726,
+    "bytes": 117588,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://agrovet.fmk.co.ke/wp-content/uploads/2026/01/Insect-screen-726x726-1.jpeg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
