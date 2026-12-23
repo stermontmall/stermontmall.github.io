@@ -21356,5 +21356,17 @@
     "image_source": "https://shopnbuy.co.ke/wp-content/uploads/2025/06/1678877225_fogging.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "aico-ac608-8hp-60l-trolley-sprayer-alt-lajay-v8-20261223",
+    "source": "https://lajaymachines.com/product/details/109/ac608-aico-japan-trolley-sprayer-%2A60-litres",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "benford-bf114sp-petrol-trolley-sprayer-v8-20261223",
+    "source": "https://www.test.studer.co.ke/product/benford-uk-gasoline-sprayer-with-pipe-and-reel-stand-bf114sp/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
