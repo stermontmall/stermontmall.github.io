@@ -21004,5 +21004,21 @@
     "image_source": "https://agrovet.fmk.co.ke/wp-content/uploads/2026/01/Insect-screen-726x726-1.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bromarat-0-005-rb-100g-jumia",
+    "source": "https://ke.jumia.is/unsafe/fit-in/150x150/filters%3Afill%28white%29/product/71/8793923/1.jpg?8218=",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bromarat-0-005-rb-100g-jumia_biB5xs6UW4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bromarat-0-005-rb-100g-jumia_biB5xs6UW4.jpg",
+    "width": 200,
+    "height": 200,
+    "bytes": 4939,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ke.jumia.is/unsafe/fit-in/150x150/filters%3Afill%28white%29/product/71/8793923/1.jpg?8218=",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
