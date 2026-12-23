@@ -21207,13 +21207,23 @@
   },
   {
     "name": "lusqi-xjj3wz-30-30m-dual-sprayer-v8-20261223",
-    "source": "https://macire.co.ke/product/30m-lusqi-agricultural-sprayer-2-spray-guns-model-xjj3wz-30/",
-    "ok": false,
-    "error": "source page HTTP 403"
+    "source": "https://www.kreatives.co.ke/product/lusqi-agricultural-power-sprayer-2-guns-30m-pipe-PgDYy",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/lusqi-xjj3wz-30-30m-dual-sprayer-v8-20261223__qD1U-pxo.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/lusqi-xjj3wz-30-30m-dual-sprayer-v8-20261223__qD1U-pxo.jpg",
+    "width": 938,
+    "height": 1000,
+    "bytes": 121675,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://kreatives.co.ke/public/uploads/ext/6897.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   },
   {
     "name": "joendong-ls-26-50m-power-sprayer-v8-20261223",
-    "source": "https://ecochickspoultry.com/shop/50m-joendong-agricultural-power-sprayer-long-range-farm-beast-ls-26/",
+    "source": "https://ecochickspoultry.com/product-category/agriculture-farm-equipment/knapsack-sprayers/",
     "ok": false,
     "error": "fetch failed"
   },
