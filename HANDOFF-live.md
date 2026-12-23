@@ -5,6 +5,10 @@
 - In progress: limit the mobile product detail related-products row from 8 to 4 cards and clamp related-product titles to one line; bump the shared app script cache version. No product data, SEO metadata, generated pages, pricing, pack selection, checkout, image URLs, or database failover files are touched.
 - Next: run JavaScript syntax and relevant mobile-shell tests in a repository checkout, inspect diff, then open PR. Do not merge until checks pass.
 
+## 2026-12-23 11:25 (Africa/Nairobi) - Bedlam 200SL 1L photo replaced
+- Done: the 1L listing (Supabase id 3d97d010-b38a-4d76-b3a8-80123f0ae496) now uses the 50ml listing's photo instead of the agropests.com one. Backup: `archive.bedlam_1l_photo_backup_20261223`. New 1L source photos failed to fetch.
+- Next: confirm the product page shows the new photo; replace with a genuine 1L photo if the owner supplies one.
+
 ## 2026-12-22 15:30 (Africa/Nairobi) — round WhatsApp buttons
 
 - Done: owner asked for circle buttons; product view and quick-buy now show round Safaricom, Airtel and Call buttons (mobile-shell/pp-whatsapp.js, loader ?v=3). Tested in a local phone-size browser. Not checked on the live site.
