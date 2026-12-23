@@ -21318,5 +21318,43 @@
     "image_source": "https://vohtools.co.ke/_next/image/?url=https%3A%2F%2Fvohtools.co.ke%2Fwp-content%2Fuploads%2F2026%2F11%2F3541086a-e388-4cd6-b98c-5a75ff6a4945.jpg&w=1600&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "astramilano-am730ps-7-5hp-trolley-sprayer-v8-20261223",
+    "source": "https://vohsuppliers.co.ke/home/garden-tools/ps-astramilano-trolley-sprayer-petrol-7-5hp-engine-with-hose-pipe/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/astramilano-am730ps-7-5hp-trolley-sprayer-v8-20261223_cv8PGnrQd.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/astramilano-am730ps-7-5hp-trolley-sprayer-v8-20261223_cv8PGnrQd.jpg",
+    "width": 1280,
+    "height": 1088,
+    "bytes": 195100,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://vohsuppliers.co.ke/_next/image/?url=https%3A%2F%2Fvohsuppliers.co.ke%2Fwp-content%2Fuploads%2F2026%2F04%2F4ed64550-1f6d-4e08-b6cc-8477f0285bae.jpg&w=1600&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "aico-ac608-8hp-60l-trolley-sprayer-v8-20261223",
+    "source": "https://macire.co.ke/product/ac608-8hp-60l-aico-japan-trolley-sprayer-yellow-50m-pipe/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "thermal-fogging-machine-16l-v8-20261223",
+    "source": "https://shopnbuy.co.ke/product/thermal-fogging-machine/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/thermal-fogging-machine-16l-v8-20261223_u2vXaOd4R.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/thermal-fogging-machine-16l-v8-20261223_u2vXaOd4R.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 23426,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://shopnbuy.co.ke/wp-content/uploads/2025/06/1678877225_fogging.jpeg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
