@@ -21283,8 +21283,8 @@
   },
   {
     "name": "biograde-300sl-1l-v8-20261223",
-    "source": "https://www.greenlife.co.ke/product/biograde-300sl/",
+    "source": "https://totaleaseventures.co.ke/product/biograde-300sl/",
     "ok": false,
-    "error": "source page returned HTML but no product image was found"
+    "error": "source page HTTP 403"
   }
 ]
