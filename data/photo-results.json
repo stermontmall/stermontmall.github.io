@@ -21188,5 +21188,65 @@
     "image_source": "https://ke.jumia.is/unsafe/fit-in/680x680/filters:fill(white)/product/32/2251923/1.jpg?0400=",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "kato-germany-kt767-4-25l-v8-20261223",
+    "source": "https://vohsuppliers.co.ke/home/farm-equipment/kato-germany-kt767-4-knapsack-power-sprayer/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kato-germany-kt767-4-25l-v8-20261223_HHSsggn1m.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kato-germany-kt767-4-25l-v8-20261223_HHSsggn1m.jpg",
+    "width": 960,
+    "height": 1167,
+    "bytes": 75608,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://vohsuppliers.co.ke/_next/image/?url=https%3A%2F%2Fvohsuppliers.co.ke%2Fwp-content%2Fuploads%2F2026%2F02%2F0e85873a-7bdf-4bb3-9a1b-070171703538.jpg&w=1600&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "lusqi-xjj3wz-30-30m-dual-sprayer-v8-20261223",
+    "source": "https://macire.co.ke/product/30m-lusqi-agricultural-sprayer-2-spray-guns-model-xjj3wz-30/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "joendong-ls-26-50m-power-sprayer-v8-20261223",
+    "source": "https://ecochickspoultry.com/shop/50m-joendong-agricultural-power-sprayer-long-range-farm-beast-ls-26/",
+    "ok": false,
+    "error": "fetch failed"
+  },
+  {
+    "name": "benevia-10-od-50ml-v8-20261223",
+    "source": "https://ag.fmc.com/ke/en/insecticides/benevia-10-od-insecticide",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/benevia-10-od-50ml-v8-20261223_Ur05xFHJ4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/benevia-10-od-50ml-v8-20261223_Ur05xFHJ4.jpg",
+    "width": 1440,
+    "height": 468,
+    "bytes": 78755,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://ag.fmc.com/ke/sites/default/files/styles/full_margined_width/public/2020-11/ProductDetailPages-Benevia1440x468.jpg?itok=YA5EzrKZ",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "testcon-2-3-ec-350ml-v8-20261223",
+    "source": "https://www.eabcl.co.ke/product/testcon-2-3-ec/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/testcon-2-3-ec-350ml-v8-20261223_ccKmTi7c4.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/testcon-2-3-ec-350ml-v8-20261223_ccKmTi7c4.jpg",
+    "width": 1010,
+    "height": 1010,
+    "bytes": 63578,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2025/02/Testcon-1.jpeg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
