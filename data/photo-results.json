@@ -21087,8 +21087,18 @@
   },
   {
     "name": "aico-japan-ac1609-160l-trolley",
-    "source": "https://gramax.co.ke/shop/farm-equipments/aico-japan-petrol-engine-trolley-sprayer-tank-capacity-160-litres/",
-    "ok": false,
-    "error": "The operation was aborted due to timeout"
+    "source": "https://vohsuppliers.co.ke/home/garden-tools/aico-japan-petrol-engine-trolley-sprayer-tank-capacity-160-litres/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/aico-japan-ac1609-160l-trolley_b9ai0-XSz.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/aico-japan-ac1609-160l-trolley_b9ai0-XSz.jpg",
+    "width": 1068,
+    "height": 885,
+    "bytes": 108057,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://vohsuppliers.co.ke/_next/image/?url=https%3A%2F%2Fvohsuppliers.co.ke%2Fwp-content%2Fuploads%2F2026%2F04%2F2e8dbfda-a826-4fdc-a97a-0a69523701e4.jpg&w=1600&q=75",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
