@@ -21542,5 +21542,21 @@
     "source": "https://shambaza.com/acetamiprid",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "aster-extrim-20sl-jumia-20261223",
+    "source": "https://ke.jumia.is/unsafe/fit-in/300x300/filters:fill(white)/product/40/8340923/1.jpg?5188",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/aster-extrim-20sl-jumia-20261223_-IO-AHSuw.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/aster-extrim-20sl-jumia-20261223_-IO-AHSuw.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 8141,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ke.jumia.is/unsafe/fit-in/300x300/filters:fill(white)/product/40/8340923/1.jpg?5188",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
