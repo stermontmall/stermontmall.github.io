@@ -21106,5 +21106,11 @@
     "source": "https://kenagrosuppliers.co.ke/product/bedlam/",
     "ok": false,
     "error": "fetch failed"
+  },
+  {
+    "name": "bedlam-200sl-1l-new-20261223",
+    "source": "https://nairobipestcontrol.co.ke/product/bedlam-200sl/",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
