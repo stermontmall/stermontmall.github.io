@@ -21561,9 +21561,9 @@
   },
   {
     "name": "ozoneem-1-ec-v8-20261223",
-    "source": "https://bioprotectionportal.com/productdetails/ozoneem-1-ec-89700729/?country=ke",
+    "source": "https://www.elgonkenya.com/bio-pesticides/",
     "ok": false,
-    "error": "source page returned HTML but no product image was found"
+    "error": "fetch failed"
   },
   {
     "name": "siyappa-240sc-v8-20261223",
