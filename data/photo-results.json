@@ -21520,5 +21520,21 @@
     "source": "https://kuzaagrochem.co.ke/media/user_35/Aster_Extrim_U6u4ik.jpeg",
     "ok": false,
     "error": "fetch failed"
+  },
+  {
+    "name": "aster-extrim-20sl-v8-20261223-amiran",
+    "source": "https://media.licdn.com/dms/image/v2/D4D22AQHpIpFttdxZwQ/feedshare-shrink_800/feedshare-shrink_800/0/1704708350919?e=2147483647&t=1z5eOGeCx3W7lmWBvM-sZErpj86rgp0hMuIjJCnxWoI&v=beta",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/aster-extrim-20sl-v8-20261223-amiran_MLNPS4nQZ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/aster-extrim-20sl-v8-20261223-amiran_MLNPS4nQZ.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 87534,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://media.licdn.com/dms/image/v2/D4D22AQHpIpFttdxZwQ/feedshare-shrink_800/feedshare-shrink_800/0/1704708350919?e=2147483647&t=1z5eOGeCx3W7lmWBvM-sZErpj86rgp0hMuIjJCnxWoI&v=beta",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
