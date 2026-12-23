@@ -21156,5 +21156,37 @@
     "image_source": "https://shabbirihardware.co.ke/_next/image?url=https%3A%2F%2Fshabbirihardware.co.ke%2Fproducts%2Ffibreglass-mosquito-net-black-12m-x-25m-roll-1795367229169.jpg&w=3840&q=75",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "gel-bait-gun-35g-v8-20261223",
+    "source": "https://arbudaagrochemicals.com/product/gel-applicator-plastic/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/gel-bait-gun-35g-v8-20261223_flGTPGoTH.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/gel-bait-gun-35g-v8-20261223_flGTPGoTH.jpg",
+    "width": 781,
+    "height": 781,
+    "bytes": 29606,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://arbudaagrochemicals.com/wp-content/uploads/2024/09/Gel-Applicator-Plastic-Steel-1.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "solar-mosquito-killer-wall-light-v8-20261223",
+    "source": "https://ke.jumia.is/unsafe/fit-in/680x680/filters:fill(white)/product/32/2251923/1.jpg?0400=",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/solar-mosquito-killer-wall-light-v8-20261223_9vOSfamgP.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/solar-mosquito-killer-wall-light-v8-20261223_9vOSfamgP.jpg",
+    "width": 680,
+    "height": 680,
+    "bytes": 79176,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ke.jumia.is/unsafe/fit-in/680x680/filters:fill(white)/product/32/2251923/1.jpg?0400=",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
