@@ -21631,9 +21631,19 @@
   },
   {
     "name": "beauvitech-wp-v8-20261223",
-    "source": "https://dawnfarmers.com/shop/crop-production/insecticides/beauvitech-20-grams/",
-    "ok": false,
-    "error": "source page HTTP 404"
+    "source": "https://dawnfarmers.com/product-category/crop-production/page/39/?orderby=price-desc",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/beauvitech-wp-v8-20261223_2GgqVZoUd.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/beauvitech-wp-v8-20261223_2GgqVZoUd.jpg",
+    "width": 240,
+    "height": 240,
+    "bytes": 11502,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://dawnfarmers.com/wp-content/uploads/2025/08/924.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   },
   {
     "name": "baciguard-16wdg-v8-20261223",
