@@ -5,6 +5,10 @@
 - In progress: limit the mobile product detail related-products row from 8 to 4 cards and clamp related-product titles to one line; bump the shared app script cache version. No product data, SEO metadata, generated pages, pricing, pack selection, checkout, image URLs, or database failover files are touched.
 - Next: run JavaScript syntax and relevant mobile-shell tests in a repository checkout, inspect diff, then open PR. Do not merge until checks pass.
 
+## 2026-12-23 13:40 (Africa/Nairobi) - Aster Extrim 20 SL photo replaced
+- Done: all four pack sizes use the Jumia product image (aster-extrim-20sl-jumia-20261223). Old images backed up in `archive.aster_photo_backup_20261223`.
+- Next: owner to confirm the new photo has no other business's name or contacts.
+
 ## 2026-12-23 11:25 (Africa/Nairobi) - Bedlam 200SL 1L photo replaced
 - Done: the 1L listing (Supabase id 3d97d010-b38a-4d76-b3a8-80123f0ae496) now uses the 50ml listing's photo instead of the agropests.com one. Backup: `archive.bedlam_1l_photo_backup_20261223`. New 1L source photos failed to fetch.
 - Next: confirm the product page shows the new photo; replace with a genuine 1L photo if the owner supplies one.
