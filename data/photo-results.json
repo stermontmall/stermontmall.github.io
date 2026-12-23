@@ -21258,5 +21258,11 @@
     "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2025/02/Testcon-1.jpeg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "artic-10-sc-500ml-v8-20261223",
+    "source": "https://www.eabcl.co.ke/product/artic-10-sc/",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
