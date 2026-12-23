@@ -21280,5 +21280,11 @@
     "image_source": "https://www.eabcl.co.ke/wp-content/uploads/2025/11/Bioaza-10000-ppm-EC-scaled.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "biograde-300sl-1l-v8-20261223",
+    "source": "https://www.greenlife.co.ke/product/biograde-300sl/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
