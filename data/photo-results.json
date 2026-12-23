@@ -21384,5 +21384,55 @@
     "image_source": "https://overtech.co.ke/wp-content/uploads/2026/11/Untitled-design-2026-06-15T203646.434-800x800.jpg.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "windsor-1ft-insect-killer-v8-20261223",
+    "source": "https://kihysoco.com/product/windsor-1ft-insect-killers/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "windsor-15ft-insect-killer-v8-20261223",
+    "source": "https://kihysoco.com/product/windsor-1-5ft-insect-killers/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "windsor-2ft-insect-killer-v8-20261223",
+    "source": "https://kihysoco.com/product/windsor-2ft-insect-killers/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "3m-6000-series-respirator-v8-20261223",
+    "source": "https://www.reenkasafety.co.ke/respirators_masks/3m-reusable-half-face-respirator-mask-6300/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/3m-6000-series-respirator-v8-20261223_aS0yo74Ub.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/3m-6000-series-respirator-v8-20261223_aS0yo74Ub.jpg",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 98809,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.reenkasafety.co.ke/wp-content/uploads/2026/26_10_26/3m_6300_mask.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "safety-boy-s6200-respirator-v8-20261223",
+    "source": "https://www.reenkasafety.co.ke/shop-by-category/respiratory-protection/half-face-masks/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/safety-boy-s6200-respirator-v8-20261223_s5K7EMgdD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/safety-boy-s6200-respirator-v8-20261223_s5K7EMgdD.jpg",
+    "width": 1080,
+    "height": 1080,
+    "bytes": 142041,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.reenkasafety.co.ke/wp-content/uploads/application-images/safety-boy-half-face-mask-double-cartridge-s6700-v69-a26a224912-application-01.webp?v=f0b1a3bbd7d2",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
