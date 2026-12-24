@@ -22892,5 +22892,37 @@
     "source": "https://www.hp.com/us-en/products/laptops/product-details/2101000805",
     "ok": false,
     "error": "source page HTTP 404"
+  },
+  {
+    "name": "epson-ecotank-l5290-wifi-adf-4in1-v8-retry2-20261224",
+    "source": "https://www.epson.co.ke/_next/image?q=75&url=https%3A%2F%2Fcdn.pdx.stibosystems.com%2Fsubmitted%2Fassets%2F73fc40d2-58cf-334d-a8ab-be4ebec69b2e%2F43b9fd0f-46d6-5e88-8449-88d58a592440%2F43b9fd0f-46d6-5e88-8449-88d58a592440_m_jpg_1.jpg%3Fv%3D1762978679728&w=3840",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/epson-ecotank-l5290-wifi-adf-4in1-v8-retry2-20261224_U974d71cH.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/epson-ecotank-l5290-wifi-adf-4in1-v8-retry2-20261224_U974d71cH.jpg",
+    "width": 3840,
+    "height": 3520,
+    "bytes": 598858,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.epson.co.ke/_next/image?q=75&url=https%3A%2F%2Fcdn.pdx.stibosystems.com%2Fsubmitted%2Fassets%2F73fc40d2-58cf-334d-a8ab-be4ebec69b2e%2F43b9fd0f-46d6-5e88-8449-88d58a592440%2F43b9fd0f-46d6-5e88-8449-88d58a592440_m_jpg_1.jpg%3Fv%3D1762978679728&w=3840",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "canon-i-sensys-mf3010-5252b004ab-v8-retry2-20261224",
+    "source": "https://asia.canon/media/migration/shared/live/products/EN/ic-mf3010-b1.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-retry2-20261224_DLEfFm5yA.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-retry2-20261224_DLEfFm5yA.jpg",
+    "width": 362,
+    "height": 320,
+    "bytes": 9950,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://asia.canon/media/migration/shared/live/products/EN/ic-mf3010-b1.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
