@@ -420,3 +420,5 @@ if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).
     process.exitCode = 1;
   });
 }
+
+// V8 catalogue sync trigger 2026-12-24: sync the newly published Version 8 bee-management products to the Aiven standby; comment-only, no sync logic changed.
