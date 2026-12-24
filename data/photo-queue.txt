@@ -160,3 +160,5 @@ casio-f91w-1dg-v8-mea-20261224|https://www.casio.com/content/dam/casio/product-i
 casio-aq230a-1dhdf-v8-mea-20261224|https://www.casio.com/content/dam/casio/product-info/locales/za/en/timepiece/product/watch/A/AQ/AQ2/AQ-230A-1D/assets/AQ-230A-1D_Seq1.png.transform/main-visual-sp/image.png
 casio-aq240e-3adf-v8-europe-20261224|https://www.casio.com/content/dam/casio/product-info/locales/europe/en/timepiece/product/watch/A/AQ/AQ2/aq-240e-3a/assets/AQ-240E-3A.png.transform/main-visual-sp/image.png
 casio-w219h-1avdf-v8-mea-20261224|https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg
+
+flower-liquid-mosquito-repellent-45ml-v8-20261224|https://kapiltd.co.ke/wp-content/uploads/2025/02/Flower-Liquid.jpg
