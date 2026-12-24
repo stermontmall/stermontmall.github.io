@@ -22886,5 +22886,11 @@
     "image_source": "https://i1.adis.ws/i/canon/5252B012_i-SENSYS-MF3010_1?aspect=1%3A1&bg=rgb%28245%2C246%2C246%29&fmt=webp&qlt=100&sm=aspect&w=940",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-retry2-20261224",
+    "source": "https://www.hp.com/us-en/products/laptops/product-details/2101000805",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
