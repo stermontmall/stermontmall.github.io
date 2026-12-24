@@ -22278,5 +22278,21 @@
     "image_source": "https://shop.oshochem.com/wp-content/uploads/2025/06/BOOST-IT-1-Litrepng-01.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "exocutor-16w-white-ex16w-v8-20261224",
+    "source": "https://www.pelsis-ilt.com/app/uploads/sites/5/2023/05/EX16W.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/exocutor-16w-white-ex16w-v8-20261224_yeRMVm84s.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/exocutor-16w-white-ex16w-v8-20261224_yeRMVm84s.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 10467,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.pelsis-ilt.com/app/uploads/sites/5/2023/05/EX16W.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
