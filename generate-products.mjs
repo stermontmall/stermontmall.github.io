@@ -1602,3 +1602,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 rebuild trigger: 2026-12-24 laptops and printers batch 1; no runtime logic changed.
 
 // V8 rebuild refresh: include HP LaserJet M111w activation and 120-160 character meta descriptions, 2026-12-24.
+// V8 catalogue rebuild trigger 2026-12-24: publish HP M236sdw, HP 4103fdw, Helix Oxford set, Kasuku mathematical set, Casio FX-991CW and resume HP EliteBook 840 G9; comment-only, no generator logic changed.
