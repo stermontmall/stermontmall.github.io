@@ -21736,5 +21736,21 @@
     "source": "https://agroduka.ke/talistar-10wp-62-5-grams/",
     "ok": false,
     "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "farmjet-pressure-sprayer-white-5l-v8-20261224",
+    "source": "https://image.made-in-china.com/202f0j00AYabLrcqCeok/5L-Manual-Pressure-Sprayer-TM-5A-.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/farmjet-pressure-sprayer-white-5l-v8-20261224_Nomu1ja8U.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/farmjet-pressure-sprayer-white-5l-v8-20261224_Nomu1ja8U.jpg",
+    "width": 550,
+    "height": 550,
+    "bytes": 18550,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://image.made-in-china.com/202f0j00AYabLrcqCeok/5L-Manual-Pressure-Sprayer-TM-5A-.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
