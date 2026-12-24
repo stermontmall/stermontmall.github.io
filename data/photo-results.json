@@ -22044,5 +22044,35 @@
     "image_source": "https://ag.fmc.com/gr/sites/default/files/2025-12/Coragen%20Benefits%20Hero%20Image%201400x468.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "casio-aq-230a-1dhdf-v8-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/AQ-230A-1DMQ/assets/AQ-230A-1DMQ_01.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "casio-aq-240e-3adf-v8-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/aq-240e-3a/assets/AQ-240E-3A.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "casio-a168wa-8aydf-v8-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "casio-f91w-1dg-v8-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_Seq1.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "casio-w219h-1avdf-v8-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
