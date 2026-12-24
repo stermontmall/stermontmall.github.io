@@ -145,3 +145,8 @@ coragen-20sc-1l-official-pack-v8-20261224|https://fmcagro.ro/storage/ss5WpD07uCX
 coragen-20sc-1l-official-fmc-svg-v8-20261224|https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg
 coragen-20sc-1l-fmc-official-product-page-v8-20261224|https://ag.fmc.com/ro/ro/node/28002
 coragen-20sc-official-fmc-bottle-banner-v8-20261224|https://ag.fmc.com/gr/sites/default/files/2025-12/Coragen%20Benefits%20Hero%20Image%201400x468.png
+casio-aq-230a-1dhdf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/AQ-230A-1DMQ/assets/AQ-230A-1DMQ_01.png.transform/main-visual-sp/image.png
+casio-aq-240e-3adf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/aq-240e-3a/assets/AQ-240E-3A.png.transform/main-visual-sp/image.png
+casio-a168wa-8aydf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png
+casio-f91w-1dg-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_Seq1.png.transform/main-visual-sp/image.png
+casio-w219h-1avdf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg
