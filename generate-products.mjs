@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild requested 2026-12-24 after five verified electronics listings were activated in Supabase.
 // Version 8 rebuild after publishing Emerald 200SL, Lexus 247SC and Kilatix Dual Action to Supabase (2026-12-22); no generator logic changed.
 // Version 8 catalogue publication trigger for Campostella 330 SC 25 ml (2026-12-22); no generator logic changed.
 // V8 Supabase catalogue rebuild trigger after publishing Bio Magic 1.5LF 1L (2026-12-22); no generator logic changed.
