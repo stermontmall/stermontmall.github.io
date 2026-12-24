@@ -22294,5 +22294,37 @@
     "image_source": "https://www.pelsis-ilt.com/app/uploads/sites/5/2023/05/EX16W.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "jacto-pm-12-snip-v8-20261224",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2026/04/JACTO-PM-12-scaled-e1776062833735.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-pm-12-snip-v8-20261224_Bltist3bD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-pm-12-snip-v8-20261224_Bltist3bD.jpg",
+    "width": 2560,
+    "height": 1920,
+    "bytes": 133041,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2026/04/JACTO-PM-12-scaled-e1776062833735.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "jacto-pm-20-shears-v8-20261224",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2026/04/JACTO-PM-20-scaled-e1776063356813.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-pm-20-shears-v8-20261224_yTah_3ixY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jacto-pm-20-shears-v8-20261224_yTah_3ixY.jpg",
+    "width": 2560,
+    "height": 1920,
+    "bytes": 101451,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2026/04/JACTO-PM-20-scaled-e1776063356813.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
