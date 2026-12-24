@@ -22230,5 +22230,53 @@
     "image_source": "https://kapiltd.co.ke/wp-content/uploads/2025/02/Flower-Liquid.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "siyappa-240sc-1l-v8-20261224",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2025/07/Siyappa.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/siyappa-240sc-1l-v8-20261224_g4I0hgwyc3.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/siyappa-240sc-1l-v8-20261224_g4I0hgwyc3.jpg",
+    "width": 500,
+    "height": 500,
+    "bytes": 23843,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2025/07/Siyappa.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "osho-coco-peat-5kg-v8-20261224",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Coco-peat.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-coco-peat-5kg-v8-20261224_LqNPmi6wK.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/osho-coco-peat-5kg-v8-20261224_LqNPmi6wK.jpg",
+    "width": 376,
+    "height": 266,
+    "bytes": 29543,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2023/10/Coco-peat.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "boost-it-1l-v8-20261224",
+    "source": "https://shop.oshochem.com/wp-content/uploads/2025/06/BOOST-IT-1-Litrepng-01.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/boost-it-1l-v8-20261224_o3xLHerEN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/boost-it-1l-v8-20261224_o3xLHerEN.jpg",
+    "width": 700,
+    "height": 700,
+    "bytes": 38339,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://shop.oshochem.com/wp-content/uploads/2025/06/BOOST-IT-1-Litrepng-01.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
