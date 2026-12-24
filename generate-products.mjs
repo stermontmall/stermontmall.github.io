@@ -1588,3 +1588,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger 2026-12-24: publish Honey Harvesting Suit and Bee Catcher Box; comment-only, no generator logic changed.
 
 // V8 catalogue rebuild trigger 2026-12-24: publish Bee Smoker, Beekeeping Brush and Leather Beekeeping Gloves; comment-only, no generator logic changed.
+
+// V8 catalogue rebuild trigger 2026-12-24: refresh market-checked Version 8 prices for Beekeeping Brush and Leather Beekeeping Gloves; comment-only, no generator logic changed.
