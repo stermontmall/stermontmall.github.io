@@ -22788,5 +22788,65 @@
     "image_source": "https://cl-files.hptiendaenlinea.com/landings/seguridad/productos/7MD68A.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-20261224",
+    "source": "https://support.hp.com/us-en/product/setup-user-guides/hp-elitebook-840-14-inch-g9-notebook-pc/2101000805",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "lenovo-thinkpad-t14-gen-2-i5-11th-16gb-512gb-refurbished-v8-20261224",
+    "source": "https://p2-ofp.static.pub/fes/cms/2023/05/31/d0a4swxko3jbl70ubarh6nyu78ncm7663941.png?height=584&width=584",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/lenovo-thinkpad-t14-gen-2-i5-11th-16gb-512gb-refurbished-v8-20261224_H_3LKpTjX.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/lenovo-thinkpad-t14-gen-2-i5-11th-16gb-512gb-refurbished-v8-20261224_H_3LKpTjX.jpg",
+    "width": 584,
+    "height": 415,
+    "bytes": 21054,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://p2-ofp.static.pub/fes/cms/2023/05/31/d0a4swxko3jbl70ubarh6nyu78ncm7663941.png?height=584&width=584",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "epson-ecotank-l5290-wifi-adf-4in1-v8-20261224",
+    "source": "https://mediaserver.goepson.com/ImConvServlet/imconv/e7373b29e407d3243df8326f94128823f137dc5f/original?assetDescr=EcoTank+L5290_ENG_alta.pdf",
+    "ok": false,
+    "error": "source returned non-image, non-HTML content-type: application/pdf"
+  },
+  {
+    "name": "hp-laserjet-pro-mfp-3103fdw-3g632a-v8-20261224",
+    "source": "https://www.hp.com/ph-en/products/printers/product-details/35801060",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/hp-laserjet-pro-mfp-3103fdw-3g632a-v8-20261224_5JGY1DVBC.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/hp-laserjet-pro-mfp-3103fdw-3g632a-v8-20261224_5JGY1DVBC.jpg",
+    "width": 800,
+    "height": 600,
+    "bytes": 23621,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://hp.widen.net/content/uixqirbre8/png/uixqirbre8.png?w=800&h=600&dpi=72&color=ffffff00",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "canon-i-sensys-mf3010-5252b004ab-v8-20261224",
+    "source": "https://sfcc-service.canon-europe.com/5252B004/5252B004.html",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-20261224_73kmO17QG.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-20261224_73kmO17QG.jpg",
+    "width": 1036,
+    "height": 252,
+    "bytes": 20718,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://sfcc-service.canon-europe.com/on/demandware.static/Sites-canon-ae-Site/-/default/dwb1c079ce/images/logo.svg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
