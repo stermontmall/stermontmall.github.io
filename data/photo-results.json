@@ -22028,5 +22028,21 @@
     "image_source": "https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "coragen-20sc-official-fmc-bottle-banner-v8-20261224",
+    "source": "https://ag.fmc.com/gr/sites/default/files/2025-12/Coragen%20Benefits%20Hero%20Image%201400x468.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-official-fmc-bottle-banner-v8-20261224_Jpsa3YP45.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-official-fmc-bottle-banner-v8-20261224_Jpsa3YP45.jpg",
+    "width": 1440,
+    "height": 468,
+    "bytes": 47961,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://ag.fmc.com/gr/sites/default/files/2025-12/Coragen%20Benefits%20Hero%20Image%201400x468.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
