@@ -21964,5 +21964,11 @@
     "source": "https://www.syngenta.co.ke/product/crop-protection/touchdown-forte-500-sl",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "touchdown-forte-500sl-official-retry2-v8-20261224",
+    "source": "https://www.syngenta.co.ke/non-selective-herbicides",
+    "ok": false,
+    "error": "source page HTTP 403"
   }
 ]
