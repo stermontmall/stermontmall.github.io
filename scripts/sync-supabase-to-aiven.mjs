@@ -321,7 +321,14 @@ async function reconcileAivenWrites(client) {
         [item.id, String(error?.message || error).slice(0, 500)]);
     }
   }
-  return { pending: pending.rowCount, reconciled };
+  const remainingResult = await client.query(
+    "SELECT count(*)::bigint AS remaining FROM public.aiven_failover_outbox WHERE reconciled_at IS NULL"
+  );
+  const remaining = Number(remainingResult.rows[0].remaining);
+  if (!Number.isSafeInteger(remaining) || remaining !== 0) {
+    throw new Error("Failback blocked: " + remaining + " Aiven outbox records remain unreconciled (batch=" + pending.rowCount + ", reconciled=" + reconciled + "). Retry only after investigating failed records; do not route writes to Supabase.");
+  }
+  return { pending: pending.rowCount, reconciled, remaining };
 }
 async function assertAivenPromoted(client) {
   const result = await client.query("SELECT subname FROM pg_subscription WHERE subenabled = true");
