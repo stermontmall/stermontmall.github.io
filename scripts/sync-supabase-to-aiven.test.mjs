@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, getIdentityColumns, remapOrderNotificationForeignKeys, TABLES } from "./sync-supabase-to-aiven.mjs";
+import { replicaUrl, connectionConfig, same, parseCountRange, upsertBatch, assertAivenPromoted, advanceSequences, getIdentityColumns, remapOrderNotificationForeignKeys, reconcileAivenWrites, failbackBlockReason, TABLES } from "./sync-supabase-to-aiven.mjs";
 
 class FakeClient {
   calls = [];
@@ -11,6 +11,35 @@ class FakeClient {
   }
 }
 
+function outboxClient(items) {
+  const calls = [];
+  let remaining = items.length;
+  return {
+    calls,
+    async query(sql, values) {
+      calls.push({ sql, values });
+      if (sql.startsWith("SELECT id,kind")) return { rowCount: items.length, rows: items };
+      if (sql.startsWith("SELECT count(*)")) return { rows: [{ remaining: String(remaining) }] };
+      return { rowCount: 1, rows: [] };
+    }
+  };
+}
+
+test("failing outbox records do not throw early and all of them are attempted beyond 100", async () => {
+  // A payload without updated_at fails before any network request.
+  const items = Array.from({ length: 150 }, (_, i) => ({ id: i + 1, kind: "orders", row_key: "R" + i, payload: {} }));
+  const client = outboxClient(items);
+  const result = await reconcileAivenWrites(client);
+  assert.deepEqual(result, { pending: 150, reconciled: 0, remaining: 150 });
+  assert.equal(client.calls.filter(c => c.sql.includes("SET last_error")).length, 150);
+  assert.doesNotMatch(client.calls[0].sql, /LIMIT/);
+});
+
+test("failback is blocked unless zero records remain", () => {
+  assert.equal(failbackBlockReason({ remaining: 0 }), null);
+  assert.match(failbackBlockReason({ remaining: 2 }), /Failback blocked: 2/);
+  assert.match(failbackBlockReason({ remaining: NaN }), /Failback blocked/);
+});
 
 test("replica allowlist covers every source application table except local sync bookkeeping and source outbox", () => {
   const names = new Set(TABLES.map(spec => spec.table));
