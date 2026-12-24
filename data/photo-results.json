@@ -22012,5 +22012,21 @@
     "image_source": "https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "coragen-20sc-1l-fmc-official-product-page-v8-20261224",
+    "source": "https://ag.fmc.com/ro/ro/node/28002",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-fmc-official-product-page-v8-20261224_xBZPZKxhu.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-fmc-official-product-page-v8-20261224_xBZPZKxhu.jpg",
+    "width": 1247,
+    "height": 223,
+    "bytes": 1143,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
