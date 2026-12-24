@@ -1584,3 +1584,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 
 // Version 8 catalogue rebuild requested after the five agrochemical equipment listings published to Supabase on 2026-12-24. Comment-only trigger; generator logic unchanged.
 // Version 8 catalogue rebuild requested after final INGCO 16L/20L variants were verified and HAI draft skipped on 2026-12-24.
+
+// V8 catalogue rebuild trigger 2026-12-24: publish Honey Harvesting Suit and Bee Catcher Box; comment-only, no generator logic changed.
