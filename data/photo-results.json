@@ -21936,5 +21936,21 @@
     "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Beekeeping-Brush-300x300.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "leather-beekeeping-gloves-1-pair-v8-20261224",
+    "source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Leather-Beekeeping-Glove-300x300.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/leather-beekeeping-gloves-1-pair-v8-20261224_0iLnhyQ4V.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/leather-beekeeping-gloves-1-pair-v8-20261224_0iLnhyQ4V.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 5091,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Leather-Beekeeping-Glove-300x300.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
