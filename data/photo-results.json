@@ -21752,5 +21752,21 @@
     "image_source": "https://image.made-in-china.com/202f0j00AYabLrcqCeok/5L-Manual-Pressure-Sprayer-TM-5A-.webp",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "drip-tech-manual-knapsack-sprayer-v8-20261224",
+    "source": "https://www.dripstech.co.ke/products/accessories/drip-tech-manual-knapsack-sprayer-20l-16l-86c43841",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-manual-knapsack-sprayer-v8-20261224_cInLnkH6s.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-manual-knapsack-sprayer-v8-20261224_cInLnkH6s.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 13630,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.dripstech.co.ke/images/gmc/86c43841.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
