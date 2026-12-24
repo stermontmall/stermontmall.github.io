@@ -201,3 +201,8 @@ brother-dcp-t420w-wireless-ink-tank-printer-v8-20261224|https://www.brother.com.
 epson-ecotank-l3210-a4-wired-all-in-one-printer-v8-20261224|https://bf1af2.akinoncloudcdn.com/products/2024/09/09/37664/abf8ac7c-fd19-4f39-a631-a1fa588c5ab2_size3840_cropCenter.jpg
 hp-laserjet-m111w-wireless-mono-laser-printer-v8-20261224|https://microglobalpromos.com.ar/2024/img/082024/7MD68A_02.jpg
 hp-laserjet-m111w-wireless-mono-laser-printer-retry1-v8-20261224|https://cl-files.hptiendaenlinea.com/landings/seguridad/productos/7MD68A.png
+hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-20261224|https://support.hp.com/us-en/product/setup-user-guides/hp-elitebook-840-14-inch-g9-notebook-pc/2101000805
+lenovo-thinkpad-t14-gen-2-i5-11th-16gb-512gb-refurbished-v8-20261224|https://p2-ofp.static.pub/fes/cms/2023/05/31/d0a4swxko3jbl70ubarh6nyu78ncm7663941.png?height=584&width=584
+epson-ecotank-l5290-wifi-adf-4in1-v8-20261224|https://mediaserver.goepson.com/ImConvServlet/imconv/e7373b29e407d3243df8326f94128823f137dc5f/original?assetDescr=EcoTank+L5290_ENG_alta.pdf
+hp-laserjet-pro-mfp-3103fdw-3g632a-v8-20261224|https://www.hp.com/ph-en/products/printers/product-details/35801060
+canon-i-sensys-mf3010-5252b004ab-v8-20261224|https://sfcc-service.canon-europe.com/5252B004/5252B004.html
