@@ -1,3 +1,4 @@
+// Version 8 Supabase-to-Aiven sync requested 2026-12-24 after publishing five verified electronics listings; sync logic unchanged.
 // Version 8 Supabase-to-Aiven incremental sync trigger after new product publication (2026-12-22); no sync logic changed.
 // Version 8 catalogue sync trigger after Campostella 330 SC 25 ml publication (2026-12-22); no sync logic changed.
 // V8 Aiven replica refresh after redirecting exact Mortein Doom LED and Moskill vaporizer duplicate slugs (2026-12-18).
