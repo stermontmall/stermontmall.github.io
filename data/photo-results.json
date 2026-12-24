@@ -21966,9 +21966,19 @@
     "error": "source page HTTP 403"
   },
   {
-    "name": "touchdown-forte-500sl-official-retry2-v8-20261224",
-    "source": "https://www.syngenta.co.ke/non-selective-herbicides",
-    "ok": false,
-    "error": "source page HTTP 403"
+    "name": "coragen-20sc-1l-official-v8-20261224",
+    "source": "https://ag.fmc.com/ke/en/insecticides/coragen-20-sc-insecticide",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-official-v8-20261224_qUUhD92Mx.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-official-v8-20261224_qUUhD92Mx.jpg",
+    "width": 1440,
+    "height": 468,
+    "bytes": 83557,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://ag.fmc.com/ke/sites/default/files/styles/full_margined_width/public/2020-11/ProductDetailPages-Coragen1440x468.jpg?itok=9Lw1Hu7z",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
