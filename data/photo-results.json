@@ -22686,5 +22686,21 @@
     "image_source": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/latitude-notebooks/14-7480/non-touch/hero/laptop-latitude-14-7480-non-touch-pol-hero-504x350.psd?fmt=png-alpha&hei=350&wid=504",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "xiaomi-redmi-15c-4gb-128gb-moonlight-blue-v8-20261224-imagekit",
+    "source": "https://www.mi.com/ke/product/redmi-15c/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/xiaomi-redmi-15c-4gb-128gb-moonlight-blue-v8-20261224-imagekit_gGLQxZLe3.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/xiaomi-redmi-15c-4gb-128gb-moonlight-blue-v8-20261224-imagekit_gGLQxZLe3.jpg",
+    "width": 2560,
+    "height": 1400,
+    "bytes": 175618,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-15c/pc/header12.webp",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
