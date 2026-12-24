@@ -22154,5 +22154,65 @@
     "image_source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "casio-a168wa-8aydf-v8-mea-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/za/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-a168wa-8aydf-v8-mea-20261224_CNFBnkQQA.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-a168wa-8aydf-v8-mea-20261224_CNFBnkQQA.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 75896,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.casio.com/content/dam/casio/product-info/locales/za/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "casio-f91w-1dg-v8-mea-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_Seq1.png.transform/main-visual-sp/image.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-f91w-1dg-v8-mea-20261224_WKLIZaSNG.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-f91w-1dg-v8-mea-20261224_WKLIZaSNG.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 79591,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_Seq1.png.transform/main-visual-sp/image.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "casio-aq230a-1dhdf-v8-mea-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/za/en/timepiece/product/watch/A/AQ/AQ2/AQ-230A-1D/assets/AQ-230A-1D_Seq1.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "casio-aq240e-3adf-v8-europe-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/europe/en/timepiece/product/watch/A/AQ/AQ2/aq-240e-3a/assets/AQ-240E-3A.png.transform/main-visual-sp/image.png",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "casio-w219h-1avdf-v8-mea-20261224",
+    "source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-w219h-1avdf-v8-mea-20261224_mVJthHcbz.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/casio-w219h-1avdf-v8-mea-20261224_mVJthHcbz.jpg",
+    "width": 1200,
+    "height": 1440,
+    "bytes": 167284,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
