@@ -4756,32 +4756,36 @@
   "lastmod": "2026-12-24T05:17:59.422Z"
  },
  "/p/farmjet-pressure-sprayer-white.html": {
-  "hash": "242bcfce0ded26d30481c1189ce19b326f9d669f",
+  "hash": "c1f1c01465a9b606514e397bdd104ca259ad843e",
   "lastmod": "2026-12-24T08:12:06.911Z"
  },
  "/p/drip-tech-manual-knapsack-sprayer-20l.html": {
-  "hash": "805d4d065130bb791ee63aa12717814b10df7d2d",
+  "hash": "dd3fd606160ba15d0af0c453f85e37dad59476f0",
   "lastmod": "2026-12-24T08:12:06.911Z"
  },
  "/p/drip-tech-manual-knapsack-sprayer-16l.html": {
-  "hash": "4c5970183013817a6d0b8b7cb9ed16f445979144",
+  "hash": "276f3ba8e6525b9674967c38f614e7620577ac45",
   "lastmod": "2026-12-24T08:12:06.911Z"
  },
  "/p/drip-tech-battery-knapsack-sprayer-20l.html": {
-  "hash": "29b9886a52252c4e99f7d8fe50dd30f5251d414b",
+  "hash": "3d30236165daaaf69a8dd2198f81c6bc3a2a5522",
   "lastmod": "2026-12-24T08:12:06.911Z"
  },
  "/p/drip-tech-battery-knapsack-sprayer-16l.html": {
-  "hash": "fca7ee810b632d13298b3a905381c1a56342847d",
+  "hash": "d4db8957066f86e8271bc610bef200be87776697",
   "lastmod": "2026-12-24T08:12:06.911Z"
  },
  "/p/drip-tech-md768-motorized-gasoline-knapsack-sprayer.html": {
-  "hash": "d6e4917b411df1fcc0e70583723ffeff308f7e9e",
-  "lastmod": "2026-12-24T08:12:06.911Z"
+  "hash": "f452bb55692e2ec6e575a10f01171a4f34c74481",
+  "lastmod": "2026-12-24T08:14:25.874Z"
  },
- "/p/hai-rechargeable-electric-battery-knapsack-sprayer-16l.html": {
-  "hash": "0690415fa92f0289c0a2368ca54d2c9e7f2be300",
-  "lastmod": "2026-12-24T08:12:06.911Z"
+ "/p/ingco-hspp41602-knapsack-sprayer-16l.html": {
+  "hash": "2c75ee32f6b292d9af19c0350cf36971de47fa55",
+  "lastmod": "2026-12-24T08:16:06.470Z"
+ },
+ "/p/ingco-hspp42002-knapsack-sprayer-20l.html": {
+  "hash": "117b671fd317bc68cb60f15aa5f336d4f6cd32a7",
+  "lastmod": "2026-12-24T08:16:06.470Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4796,7 +4800,7 @@
   "lastmod": "2026-12-18"
  },
  "/c/sprayers-equipment.html": {
-  "hash": "2968cf6474a7c074fa47a43c8719a55a36fd2948",
+  "hash": "1681892bf56f3cb8c7f4dfc405b1ccf93c151cd0",
   "lastmod": "2026-12-24"
  },
  "/c/printers-office-machines.html": {
@@ -4832,7 +4836,7 @@
   "lastmod": "2026-12-23"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "8f6897ec49293cd5bf88885a9174f2efaad990f3",
+  "hash": "aae3bf115f6a763b263fb062a5d45df57e459d92",
   "lastmod": "2026-12-24"
  },
  "/c/herbicides.html": {
@@ -4932,11 +4936,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "c1e59f35d766d5bb2e2295625f6bfa7ed7d0bb4b",
+  "hash": "3b2301f236b537c17a75119ab0dbe79049178073",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "fb0a232acac04e00c857e0d06a048d0cceda6c3f",
+  "hash": "eec812af9e1fb2a5de840c5a17f34bfd00327796",
   "lastmod": "2026-12-24"
  }
 }
