@@ -142,3 +142,4 @@ touchdown-forte-500sl-official-retry1-v8-20261224|https://www.syngenta.co.ke/pro
 touchdown-forte-500sl-official-retry2-v8-20261224|https://www.syngenta.co.ke/non-selective-herbicides
 coragen-20sc-1l-official-v8-20261224|https://ag.fmc.com/ke/en/insecticides/coragen-20-sc-insecticide
 coragen-20sc-1l-official-pack-v8-20261224|https://fmcagro.ro/storage/ss5WpD07uCXfnpLgtKC4W8Kaq.jpg
+coragen-20sc-1l-official-fmc-svg-v8-20261224|https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg
