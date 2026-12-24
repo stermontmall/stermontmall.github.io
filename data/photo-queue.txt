@@ -206,3 +206,6 @@ lenovo-thinkpad-t14-gen-2-i5-11th-16gb-512gb-refurbished-v8-20261224|https://p2-
 epson-ecotank-l5290-wifi-adf-4in1-v8-20261224|https://mediaserver.goepson.com/ImConvServlet/imconv/e7373b29e407d3243df8326f94128823f137dc5f/original?assetDescr=EcoTank+L5290_ENG_alta.pdf
 hp-laserjet-pro-mfp-3103fdw-3g632a-v8-20261224|https://www.hp.com/ph-en/products/printers/product-details/35801060
 canon-i-sensys-mf3010-5252b004ab-v8-20261224|https://sfcc-service.canon-europe.com/5252B004/5252B004.html
+hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-retry1-20261224|https://support.hp.com/za-en/product/product-specs/model/2101000805
+epson-ecotank-l5290-wifi-adf-4in1-v8-retry1-20261224|https://i8.amplience.net/i/epsonemear/30255-productpicture-hires-en-l5290_main?%24product-xlarge%24=&fmt=auto
+canon-i-sensys-mf3010-5252b004ab-v8-retry1-20261224|https://i1.adis.ws/i/canon/5252B012_i-SENSYS-MF3010_1?aspect=1%3A1&bg=rgb%28245%2C246%2C246%29&fmt=webp&qlt=100&sm=aspect&w=940
