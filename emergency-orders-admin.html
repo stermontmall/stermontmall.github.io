@@ -75,7 +75,7 @@ async function apply(o,state,x,btns){
     if(!data||!data.ok)throw new Error((data&&data.reason)||"The order was not updated.");
     const changed=stateOf(o)!==state||["courier","tracking_code","eta","note"].some(k=>x[k]!==undefined&&x[k]!==String((k==="note"?o.tracking_note:o[k])||""));
     await load();
-    const extra=state==="confirmed"?"\\nNext: press 'Record sale & update stock' on this order so stock is deducted.":"";
+    const extra=state==="confirmed"?"\nNext: press 'Record sale & update stock' on this order so stock is deducted.":"";
     const msg="Order "+o.ref+" is now "+(LABEL[state]||state).toLowerCase()+". It will be copied to Neon automatically."+extra;
     if(!changed){say(msg+" No new tracking change; no email sent.",true);return;}
     if(!o.email){say(msg+" No customer email on this order.","warn");return;}
