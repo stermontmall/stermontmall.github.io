@@ -22214,5 +22214,21 @@
     "image_source": "https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "flower-liquid-mosquito-repellent-45ml-v8-20261224",
+    "source": "https://kapiltd.co.ke/wp-content/uploads/2025/02/Flower-Liquid.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/flower-liquid-mosquito-repellent-45ml-v8-20261224_dvY3fIgwO.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/flower-liquid-mosquito-repellent-45ml-v8-20261224_dvY3fIgwO.jpg",
+    "width": 600,
+    "height": 450,
+    "bytes": 33714,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://kapiltd.co.ke/wp-content/uploads/2025/02/Flower-Liquid.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
