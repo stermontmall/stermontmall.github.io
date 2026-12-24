@@ -18,7 +18,7 @@ details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools
 <section id="login" class="card"><h2>Emergency admin sign in</h2><p class="muted">Use the email and password you set for the backup admin in Supabase. These are separate from the Neon admin login.</p>
 <form id="loginform"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="signin">Sign in</button></div></form><div id="loginmsg" class="msg err hidden"></div></section>
 <div id="app" class="hidden">
-<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="muted">Approve or reject orders, record sales and update delivery details. Customer emails are not sent from here: message customers on WhatsApp.</div><button id="refresh" class="sec">Refresh</button></div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="muted">Approve or reject orders, record sales and update delivery details. Customer emails are sent when tracking status or delivery details change. Email failures are reported separately.</div><button id="refresh" class="sec">Refresh</button></div>
 <details class="card tools" id="tools"><summary>Stock &amp; expenses</summary>
 <label>Find product</label><div class="row"><input id="psearch" type="search" placeholder="Name or product code" style="flex:1" autocomplete="off"><button id="psbtn" class="sec" type="button">Search</button></div>
 <select id="pick" class="hidden" style="margin-top:8px"></select>
@@ -34,6 +34,7 @@ details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools
 <div id="notice" class="msg hidden"></div>
 <div id="orders"><p class="muted">Loading…</p></div></div>
 </main>
+<script src="/order-emails.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SUPABASE_URL="https://wuuufrmsngawrmgxzlfm.supabase.co";
@@ -72,9 +73,15 @@ async function apply(o,state,x,btns){
       p_note:x.note===undefined?null:x.note});
     if(error)throw new Error(error.message);
     if(!data||!data.ok)throw new Error((data&&data.reason)||"The order was not updated.");
+    const changed=stateOf(o)!==state||["courier","tracking_code","eta","note"].some(k=>x[k]!==undefined&&x[k]!==String((k==="note"?o.tracking_note:o[k])||""));
     await load();
-    const extra=state==="confirmed"?"\nNext: press 'Record sale & update stock' on this order so stock is deducted.":"";
-    say("Order "+o.ref+" is now "+(LABEL[state]||state).toLowerCase()+". It will be copied to Neon automatically."+extra,extra?"warn":true);
+    const extra=state==="confirmed"?"\\nNext: press 'Record sale & update stock' on this order so stock is deducted.":"";
+    const msg="Order "+o.ref+" is now "+(LABEL[state]||state).toLowerCase()+". It will be copied to Neon automatically."+extra;
+    if(!changed){say(msg+" No new tracking change; no email sent.",true);return;}
+    if(!o.email){say(msg+" No customer email on this order.","warn");return;}
+    let sent=false;
+    try{sent=await window.STMOrderEmails.status(o,state,x);}catch(e){console.error("Order email failed",e);}
+    say(msg+(sent?" Customer email sent to "+o.email+".":" Customer email FAILED. Order was saved; contact the customer on WhatsApp."),sent?true:"warn");
   }catch(e){say(e.message);btns.forEach(b=>b.disabled=false)}
 }
 function approve(o,btns){
