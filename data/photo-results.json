@@ -21784,5 +21784,21 @@
     "image_source": "https://www.dripstech.co.ke/images/gmc/c9ca9f2b.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "drip-tech-md768-motorized-gasoline-knapsack-sprayer-v8-20261224",
+    "source": "https://www.dripstech.co.ke/products/accessories",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-md768-motorized-gasoline-knapsack-sprayer-v8-20261224_Tk8A7-R6J.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-md768-motorized-gasoline-knapsack-sprayer-v8-20261224_Tk8A7-R6J.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 19332,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.dripstech.co.ke/images/gmc/1f977db5.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
