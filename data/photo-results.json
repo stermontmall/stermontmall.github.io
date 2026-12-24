@@ -21882,5 +21882,59 @@
     "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Bee-Catcher-Box-300x300.webp",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "exocutor-16w-insect-trap-white-retry2-v8-20261224",
+    "source": "https://www.edialux-pro.eu/fr-be/ex16w-eu-exocutortm-16w-blanc",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/exocutor-16w-insect-trap-white-retry2-v8-20261224_WZdpo6RPO.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/exocutor-16w-insect-trap-white-retry2-v8-20261224_WZdpo6RPO.jpg",
+    "width": 3153,
+    "height": 800,
+    "bytes": 7753,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://www.edialux-pro.eu/static/version1797362296/frontend/Pelsis/default/fr_FR/images/logo-white.svg",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "horiver-blue-insect-traps-10-pack-retry2-v8-20261224",
+    "source": "https://www.koppert.co.ke/content/_processed_/f/d/csm_Horiver_Wetstick_dab3f22e00.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "bee-smoker-locally-made-v8-20261224",
+    "source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/11/Bee-Smokers-Locally-Made-1-300x300.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bee-smoker-locally-made-v8-20261224_oZ6q2c36H.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bee-smoker-locally-made-v8-20261224_oZ6q2c36H.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 7652,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/11/Bee-Smokers-Locally-Made-1-300x300.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "beekeeping-brush-v8-20261224",
+    "source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Beekeeping-Brush-300x300.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/beekeeping-brush-v8-20261224_r6hDj54fv.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/beekeeping-brush-v8-20261224_r6hDj54fv.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 5135,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Beekeeping-Brush-300x300.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
