@@ -22848,5 +22848,43 @@
     "image_source": "https://sfcc-service.canon-europe.com/on/demandware.static/Sites-canon-ae-Site/-/default/dwb1c079ce/images/logo.svg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-retry1-20261224",
+    "source": "https://support.hp.com/za-en/product/product-specs/model/2101000805",
+    "ok": false,
+    "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "epson-ecotank-l5290-wifi-adf-4in1-v8-retry1-20261224",
+    "source": "https://i8.amplience.net/i/epsonemear/30255-productpicture-hires-en-l5290_main?%24product-xlarge%24=&fmt=auto",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/epson-ecotank-l5290-wifi-adf-4in1-v8-retry1-20261224_BWlxrHX13.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/epson-ecotank-l5290-wifi-adf-4in1-v8-retry1-20261224_BWlxrHX13.jpg",
+    "width": 527,
+    "height": 388,
+    "bytes": 30946,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://i8.amplience.net/i/epsonemear/30255-productpicture-hires-en-l5290_main?%24product-xlarge%24=&fmt=auto",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "canon-i-sensys-mf3010-5252b004ab-v8-retry1-20261224",
+    "source": "https://i1.adis.ws/i/canon/5252B012_i-SENSYS-MF3010_1?aspect=1%3A1&bg=rgb%28245%2C246%2C246%29&fmt=webp&qlt=100&sm=aspect&w=940",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-retry1-20261224_MH8oi47Qh.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/canon-i-sensys-mf3010-5252b004ab-v8-retry1-20261224_MH8oi47Qh.jpg",
+    "width": 940,
+    "height": 940,
+    "bytes": 51071,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://i1.adis.ws/i/canon/5252B012_i-SENSYS-MF3010_1?aspect=1%3A1&bg=rgb%28245%2C246%2C246%29&fmt=webp&qlt=100&sm=aspect&w=940",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
