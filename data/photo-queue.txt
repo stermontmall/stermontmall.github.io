@@ -212,3 +212,9 @@ canon-i-sensys-mf3010-5252b004ab-v8-retry1-20261224|https://i1.adis.ws/i/canon/5
 hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-retry2-20261224|https://www.hp.com/us-en/products/laptops/product-details/2101000805
 epson-ecotank-l5290-wifi-adf-4in1-v8-retry2-20261224|https://www.epson.co.ke/_next/image?q=75&url=https%3A%2F%2Fcdn.pdx.stibosystems.com%2Fsubmitted%2Fassets%2F73fc40d2-58cf-334d-a8ab-be4ebec69b2e%2F43b9fd0f-46d6-5e88-8449-88d58a592440%2F43b9fd0f-46d6-5e88-8449-88d58a592440_m_jpg_1.jpg%3Fv%3D1762978679728&w=3840
 canon-i-sensys-mf3010-5252b004ab-v8-retry2-20261224|https://asia.canon/media/migration/shared/live/products/EN/ic-mf3010-b1.png
+hp-laserjet-mfp-m236sdw-9yg09a-v8-20261224|https://www.hp.com/content/dam/sites/it/worldwide/printers/business-printers/redesign-04-2022/hp-laserjet%402x.png
+hp-laserjet-pro-mfp-4103fdw-2z629a-v8-20261224|https://sa-media.apjonlinecdn.com/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/2/Z/2Z629A-1_T1772770522.png
+helix-oxford-mathematical-set-v8-20261224|https://shop.ekitabu.com/_next/image?q=80&url=https%3A%2F%2Fekitabu-test.s3.us-west-2.amazonaws.com%2Fproducts%2FHelix%2520Oxford%2520Mathematical%2520Set-01M9FQVWD66ECNFBGZ0QNR98ZP.png&w=3840
+kasuku-mathematical-set-clear-v8-20261224|https://d16zmt6hgq1jhj.cloudfront.net/product/40247/Kasuku-Mathematical-Set-Clear-1951766520.webp
+casio-fx-991cw-classwiz-scientific-calculator-v8-20261224|https://okcunpjlwisxiwqhecrk.supabase.co/storage/v1/object/public/products/0fc902c1-d703-46d9-b207-caf9a9d9971e/9b132440-fd6c-4d62-9c1f-4707f838fd5f.jpg
+hp-elitebook-840-g9-i5-16gb-512gb-refurbished-v8-retry3-20261224|https://mx-media.hptiendaenlinea.com/catalog/product/6/Z/6Z2W2LT-1_T1679655940.png
