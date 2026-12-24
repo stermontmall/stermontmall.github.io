@@ -1,3 +1,8 @@
+## 2026-12-24 18:00 (Africa/Nairobi) - A4 paper reams: owner set price KSh 980
+
+- Done: owner asked for KSh 980. Updated price, description and meta_description on Supabase for the 5 A4 80gsm reams (A-One, JK Copier, Paperline, Azhar, ProPrint); attributes.price_override=980. Do not reprice from the Version 8 bands.
+- Left (publishing session): verify photos, activate, rebuild, check /p/ pages; confirm text still says KSh 980.
+
 ## 2026-12-24 (Africa/Nairobi) - Version 8 run: 5 products published on Supabase
 - Done: Siyappa 240SC 1L (KSh 7,299, PCPB(CR)1995), Osho Coco Peat 5kg (1,500), Boost It 1L (5,900), Jacto PM-12 (3,399), Jacto PM-20 (5,650). Cost = official shop.oshochem.com price. All /p/ pages built and in sitemap.
 - Fixed: page build was failing on Exocutor 16W (non-ImageKit photo). Moved to ImageKit; old link in attributes.previous_image_url.
