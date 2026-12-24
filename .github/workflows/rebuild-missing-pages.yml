@@ -1,0 +1,61 @@
+# Starts "Build product pages" when a recently added active product has no /p/ page yet.
+# Does not build or edit pages itself.
+name: Rebuild missing product pages
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rebuild-missing-pages.yml'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: rebuild-missing-pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the site files
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Look for new active products without a page
+        id: check
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          cat > "$RUNNER_TEMP/check.mjs" <<'JS'
+          import { existsSync, appendFileSync } from 'node:fs';
+          const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+          const since = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
+          const url = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/products?select=id,slug&active=is.true&created_at=gte.' + since + '&limit=1000';
+          const res = await fetch(url, { headers: { apikey: key, Authorization: 'Bearer ' + key } });
+          if (!res.ok) throw new Error('Supabase read failed: ' + res.status);
+          const rows = await res.json();
+          const missing = rows.filter(p => ![p.slug, p.id].some(v => v && existsSync('p/' + v + '.html')));
+          console.log(missing.length + ' of ' + rows.length + ' recent active products have no page');
+          for (const p of missing.slice(0, 30)) console.log(p.slug || p.id);
+          appendFileSync(process.env.GITHUB_OUTPUT, 'missing=' + missing.length + '\n');
+          JS
+          node "$RUNNER_TEMP/check.mjs"
+
+      - name: Start the existing page build
+        if: steps.check.outputs.missing != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run product-pages.yml --ref main
