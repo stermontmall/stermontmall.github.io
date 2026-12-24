@@ -22772,5 +22772,21 @@
     "source": "https://microglobalpromos.com.ar/2024/img/082024/7MD68A_02.jpg",
     "ok": false,
     "error": "The operation was aborted due to timeout"
+  },
+  {
+    "name": "hp-laserjet-m111w-wireless-mono-laser-printer-retry1-v8-20261224",
+    "source": "https://cl-files.hptiendaenlinea.com/landings/seguridad/productos/7MD68A.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/hp-laserjet-m111w-wireless-mono-laser-printer-retry1-v8-20261224_VKvwp5mIW.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/hp-laserjet-m111w-wireless-mono-laser-printer-retry1-v8-20261224_VKvwp5mIW.jpg",
+    "width": 1200,
+    "height": 901,
+    "bytes": 34186,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://cl-files.hptiendaenlinea.com/landings/seguridad/productos/7MD68A.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
