@@ -4884,15 +4884,15 @@
   "lastmod": "2026-12-24T14:46:31.308Z"
  },
  "/p/epson-103-ecotank-magenta-ink-bottle-65ml.html": {
-  "hash": "bba92fa9dcea14215b67c4fcf5de5c20e782ba59",
+  "hash": "468e63c81c6819b2e7d192e55cc5bd9057708dd9",
   "lastmod": "2026-12-24T14:46:31.308Z"
  },
  "/p/epson-103-ecotank-black-ink-bottle-65ml.html": {
-  "hash": "722cfea727bd7a7a25dac301ba122997049a1a5b",
+  "hash": "64fadee68b6ac30f8c5e0b1e0ce66688458c0f6b",
   "lastmod": "2026-12-24T14:46:31.308Z"
  },
  "/p/epson-103-ecotank-yellow-ink-bottle-65ml.html": {
-  "hash": "71a1c39a5a79b7fbb5e192b2745635b3abfaca2e",
+  "hash": "d8401874aa0e8cf04eda4226a6144a7e39dc1e8d",
   "lastmod": "2026-12-24T14:46:31.308Z"
  },
  "/p/jk-copier-a4-80gsm-photocopy-paper-ream-500-sheets.html": {
@@ -4916,24 +4916,44 @@
   "lastmod": "2026-12-24T15:01:55.400Z"
  },
  "/p/epson-ecotank-l4260-wifi-duplex-all-in-one-printer.html": {
-  "hash": "d1b4404931feb37307bbaefa0daa924726b7ab23",
-  "lastmod": "2026-12-24T19:01:09.535Z"
+  "hash": "8decdb95d963607704bbb674edf18181f6b34fa1",
+  "lastmod": "2026-12-24T19:01:16.788Z"
  },
  "/p/canon-pixma-ts3640-wireless-all-in-one-printer-6670c007.html": {
-  "hash": "28a5d0565ba50b2e73e1752d8b406b5a79726cad",
+  "hash": "19baf6a29d1254f64dccb0b6f04bfdc2bc82edc0",
   "lastmod": "2026-12-24T19:01:09.535Z"
  },
  "/p/hp-deskjet-2320-all-in-one-printer-7wn42b.html": {
-  "hash": "cd37f91ca19c36804263e394e3357c0f6913868d",
+  "hash": "3dba0d645e8ef1561bae9bcc3c32104c77b356ee",
   "lastmod": "2026-12-24T19:01:09.535Z"
  },
  "/p/dell-latitude-7480-i5-7th-8gb-256gb-refurbished-laptop.html": {
-  "hash": "aa33324c609d6eadce6d758e0a9b37e5291155f1",
-  "lastmod": "2026-12-24T19:01:09.535Z"
+  "hash": "45802c3f737de4282794d47c11a8fbbda18def05",
+  "lastmod": "2026-12-24T19:01:16.788Z"
  },
  "/p/hp-elitebook-830-g8-i5-8gb-256gb-refurbished-laptop.html": {
-  "hash": "c0a6a5071c8194751cf159c0961ebcc3c5aad6f7",
-  "lastmod": "2026-12-24T19:01:09.535Z"
+  "hash": "c98a3e5f08accae69115c600943c148c19829b30",
+  "lastmod": "2026-12-24T19:01:16.788Z"
+ },
+ "/p/epson-ecotank-l3210-a4-wired-all-in-one-printer.html": {
+  "hash": "33a250bc699ff0894fa06326acca038db9bedd78",
+  "lastmod": "2026-12-24T19:21:11.491Z"
+ },
+ "/p/brother-dcp-t420w-wireless-ink-tank-printer.html": {
+  "hash": "21aa0379e632d71fa9a351424c2e24d73dfaa65a",
+  "lastmod": "2026-12-24T19:21:11.491Z"
+ },
+ "/p/dell-latitude-5420-i5-11th-8gb-256gb-refurbished-laptop.html": {
+  "hash": "7bfca5dddc9681f456e60ae9e122075e8a7c6edf",
+  "lastmod": "2026-12-24T19:21:11.491Z"
+ },
+ "/p/hp-laserjet-m111w-wireless-mono-laser-printer-7md68a.html": {
+  "hash": "544eaf213818efa33e9b23c28b392d9bbc274876",
+  "lastmod": "2026-12-24T19:22:03.482Z"
+ },
+ "/p/lenovo-thinkpad-t480-i5-8th-8gb-256gb-refurbished-laptop.html": {
+  "hash": "cf017c2bd6f42572a28f9cb496725e928bde5857",
+  "lastmod": "2026-12-24T19:21:11.491Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4952,7 +4972,7 @@
   "lastmod": "2026-12-24"
  },
  "/c/printers-office-machines.html": {
-  "hash": "0afd8e44601e754c821758b3b055ab1922a1dc51",
+  "hash": "e823d40d5ef083c38289380ebc317d005d23cbf5",
   "lastmod": "2026-12-24"
  },
  "/c/fertilizers.html": {
@@ -5079,6 +5099,10 @@
   "hash": "df1b4d9f63b68259f1d1da050b3d350621e81555",
   "lastmod": "2026-12-24"
  },
+ "/c/computers-accessories.html": {
+  "hash": "249883a89fc87e1fd5d1332cf86494defb6654ff",
+  "lastmod": "2026-12-24"
+ },
  "/c/tv-audio-video.html": {
   "hash": "295ecff981facb385bf35aa9c822f2b160d78189",
   "lastmod": "2026-12-18"
@@ -5091,20 +5115,16 @@
   "hash": "3eb513b05f03ad0c78ab39edda0c7d521b191e70",
   "lastmod": "2026-12-24"
  },
- "/c/computers-accessories.html": {
-  "hash": "875d74d475153e9e288519c5f61d7c170941fdb1",
-  "lastmod": "2026-12-24"
- },
  "/c/home-kitchen.html": {
   "hash": "38f144e61915595f79169063e23a84c3adea6043",
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "931e14f5caf87749644e6ed9eb6dd748bec12a6c",
+  "hash": "574f91569e881d2d4ed72899fe0bcdbb9e45130c",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "2549612ef257f2098413d238ee1e2bfa46a0cd09",
+  "hash": "ea3e81a12cdfe47af0396322ec8343a13c01d04d",
   "lastmod": "2026-12-24"
  }
 }
