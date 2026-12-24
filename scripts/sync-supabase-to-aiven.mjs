@@ -1,13 +1,6 @@
-// Version 8 Supabase-to-Aiven incremental sync trigger after new product publication (2026-12-22); no sync logic changed.
-// Version 8 catalogue sync trigger after Campostella 330 SC 25 ml publication (2026-12-22); no sync logic changed.
-// V8 Aiven replica refresh after redirecting exact Mortein Doom LED and Moskill vaporizer duplicate slugs (2026-12-18).
-// V8 Aiven sync after consolidating duplicate Bolt Original 280ml and 400ml pack URLs (2026-12-18).
-// V8 Aiven replica refresh after consolidating duplicate Bolt Original 400ml pack URL (2026-12-18).
-// V8 replication refresh includes pack-specific Tajiri 720 WP SEO metadata (2026-12-18).
-// Version 8 Supabase-to-Aiven replication refresh requested after publishing Apron Star 42 WS, Tajiri 720 WP and Victory 72 WP (2026-12-18).
-// Version 8 sync reliability update 2026-12-18: allow 120s for Aiven replica bulk catch-up queries after the prior 30s read timeout.
-// Version 8 Aiven mirror requested 2026-12-18 after publishing the 10-product pest-control batch; Supabase remains source of truth.
-// Version 8 sync run requested 2026-12-18 after publishing Tuta Lure Pheromone 1pc; preserve Supabase as source and Aiven stermont_replica as fallback.
+// Supabase -> Aiven (stermont_replica) incremental sync. Supabase is the source of truth.
+// Unreconciled Aiven failover writes are protected from being overwritten. The copy still runs
+// so the fallback stays fresh, but the run is reported as FAILED until every record is reconciled.
 import pg from "pg";
 
 const { Client } = pg;
@@ -307,8 +300,9 @@ async function pushOutboxRow(client, item) {
   }
 }
 async function reconcileAivenWrites(client) {
+  // No LIMIT: permanently failing records must not stop later ones from being processed.
   const pending = await client.query(
-    "SELECT id,kind,row_key,payload FROM public.aiven_failover_outbox WHERE reconciled_at IS NULL ORDER BY id LIMIT 100"
+    "SELECT id,kind,row_key,payload FROM public.aiven_failover_outbox WHERE reconciled_at IS NULL ORDER BY id"
   );
   let reconciled = 0;
   for (const item of pending.rows) {
@@ -321,7 +315,15 @@ async function reconcileAivenWrites(client) {
         [item.id, String(error?.message || error).slice(0, 500)]);
     }
   }
-  return { pending: pending.rowCount, reconciled };
+  const remainingResult = await client.query(
+    "SELECT count(*)::bigint AS remaining FROM public.aiven_failover_outbox WHERE reconciled_at IS NULL"
+  );
+  const remaining = Number(remainingResult.rows[0].remaining);
+  return { pending: pending.rowCount, reconciled, remaining };
+}
+function failbackBlockReason(failback) {
+  if (failback?.remaining === 0) return null;
+  return "Failback blocked: " + failback?.remaining + " Aiven outbox records remain unreconciled. Investigate them; do not route writes to Supabase.";
 }
 async function assertAivenPromoted(client) {
   const result = await client.query("SELECT subname FROM pg_subscription WHERE subenabled = true");
@@ -365,6 +367,7 @@ async function main() {
     await client.connect();
     await assertAivenPromoted(client);
     summary.failback = await reconcileAivenWrites(client);
+    const blocked = failbackBlockReason(summary.failback);
     const tableNames = TABLES.map(x => x.table);
     const jsonbColumns = await getJsonbColumns(client, tableNames);
     const identityColumns = await getIdentityColumns(client, tableNames);
@@ -383,7 +386,8 @@ async function main() {
         const time = new Date(value);
         return !max || time > max ? time : max;
       }, null);
-      if (latest) await saveWatermark(client, spec.table, latest.toISOString());
+      // Protected rows may have been skipped, so keep their watermark until reconciliation completes.
+      if (latest && !(blocked && spec.protectOutbox)) await saveWatermark(client, spec.table, latest.toISOString());
       const sourceRows = await supabaseCount(spec.table);
       const replicaRows = await replicaCount(client, spec.table);
       if (replicaRows < sourceRows) {
@@ -398,6 +402,10 @@ async function main() {
       console.log("[Aiven sync] " + spec.table + ": source=" + sourceRows + " replica=" + replicaRows);
     }
     summary.sequencesAdvanced = await advanceSequences(client);
+    if (blocked) {
+      currentTable = "failback";
+      throw new Error(blocked);
+    }
     await client.query("INSERT INTO public.sync_log(job,ok,detail) VALUES ($1,true,$2)",
       ["supabase_to_aiven_failover", JSON.stringify(summary)]);
     process.stdout.write(JSON.stringify({ ok: true, ...summary }) + "\n");
@@ -412,7 +420,7 @@ async function main() {
     try { await client.end(); } catch {}
   }
 }
-export { replicaUrl, connectionConfig, stable, same, parseCountRange, getIdentityColumns, upsertBatch, remapOrderNotificationForeignKeys, pushOutboxRow, reconcileAivenWrites, assertAivenPromoted, advanceSequences, TABLES };
+export { replicaUrl, connectionConfig, stable, same, parseCountRange, getIdentityColumns, upsertBatch, remapOrderNotificationForeignKeys, pushOutboxRow, reconcileAivenWrites, failbackBlockReason, assertAivenPromoted, advanceSequences, TABLES };
 
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   main().catch(error => {

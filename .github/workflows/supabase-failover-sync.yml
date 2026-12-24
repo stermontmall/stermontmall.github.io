@@ -1,8 +1,7 @@
-# LEGACY RECOVERY ONLY — Neon → Supabase reverse sync is disabled for automatic runs while the owner order is Supabase → Aiven → Neon.
-# Do not run this workflow until Neon quota recovery, schema/rule parity, catalogue completeness and safe reconciliation have been explicitly validated.
-# This manual workflow is retained as a controlled recovery tool; it is not part of normal product publishing.
+# DISABLED: Supabase is the source of truth. This reverse sync (Neon -> Supabase) can overwrite newer data.
+# The job is hard-blocked with `if: false`. Removing that block needs a reviewed pull request.
 # SUPABASE_SERVICE_ROLE_KEY is a GitHub Actions secret and is never used by browser code.
-name: Sync Neon catalogue to Supabase failover
+name: Sync Neon catalogue to Supabase failover (disabled)
 
 on:
   workflow_dispatch:
@@ -16,6 +15,7 @@ concurrency:
 
 jobs:
   sync:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
