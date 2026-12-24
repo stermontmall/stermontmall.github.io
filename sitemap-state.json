@@ -428,7 +428,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/stainless-steel-pruning-shears-secateurs.html": {
-  "hash": "dcaf2811e20b119088ccde888ab6f57ab9bc4f4b",
+  "hash": "9a135be34d513ead9d82503ea868891e08f73b2e",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/promax-20ec-insecticide-1-litre.html": {
@@ -3092,7 +3092,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/seedling-tray-200-holes.html": {
-  "hash": "c48088b167ac542b8d8e3dabc38bc499779913a8",
+  "hash": "40b6f119d8ccd56995f9901659b823b86cf5367a",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/macropro-npk-foliar-fertilizer-1l.html": {
@@ -3164,7 +3164,7 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/sprinkler-5-arm-irrigation-tool.html": {
-  "hash": "a145798dd9d1a03108b0a416d22fae2134dbba77",
+  "hash": "5d0f1c4ae54106543ab9090122cc6200f4542c8c",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/40-litre-poultry-drinker-with-automatic-cup-drinkers.html": {
@@ -3340,15 +3340,15 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/wq-heavy-duty-garden-spade-with-stainless-handle.html": {
-  "hash": "48592018ec6c6caa899bd47c40c3e4e5db806d5f",
+  "hash": "c11c7121f24c176339f09f27c13b2d149c44b358",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/ingco-3-piece-garden-shears-set-hlt78033.html": {
-  "hash": "70892b3ece4399e1590cc13ba07b093561f7c541",
+  "hash": "eeb751381b8c7113b5ec1c63dfe5f74e30c9a930",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/wq-bypass-secateurs-20mm.html": {
-  "hash": "34a9ad01cee78fb216c8c0865c597c793bc66067",
+  "hash": "48d6f09d31f994bac2d097d585324f6269c1a7b1",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/pyrimite-200ec-insecticide-100ml.html": {
@@ -4847,6 +4847,14 @@
   "hash": "f144d25f8971ce06c9753822ae6ff7e69e7b98d5",
   "lastmod": "2026-12-24T11:35:37.347Z"
  },
+ "/p/jacto-pm-12-picking-trimming-snip.html": {
+  "hash": "d00857ea4d4e940b17e66425115b15436f844a62",
+  "lastmod": "2026-12-24T11:50:24.030Z"
+ },
+ "/p/jacto-pm-20-bypass-pruning-shears.html": {
+  "hash": "b6ca473c0faf8d9164269e71a1d1abbcb1b4ec68",
+  "lastmod": "2026-12-24T11:50:24.030Z"
+ },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
   "lastmod": "2026-12-22"
@@ -4928,8 +4936,8 @@
   "lastmod": "2026-12-18"
  },
  "/c/farm-garden-tools.html": {
-  "hash": "c85cf9865729b33a5e05761a4e14a72892b6ea7d",
-  "lastmod": "2026-12-18"
+  "hash": "88d4f87180a5d16f3410e8bb3a729ef9c1271092",
+  "lastmod": "2026-12-24"
  },
  "/c/termite-control.html": {
   "hash": "45ad9451c956ca72c2a936067db1a453a68026d4",
@@ -5000,11 +5008,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "780052f506a5fd87f08fb80e542f0c9075670c87",
+  "hash": "e844b3db5b5a41a9b5b615668e083706b195cd17",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "fd0147aa447950d10c314e2c395e0c0c383b6329",
+  "hash": "ea0dc0983dc657b4bb921cd9f4cae7d49494d93e",
   "lastmod": "2026-12-24"
  }
 }
