@@ -9,7 +9,7 @@
 
 ## Left
 - Confirm the new check ran green in Actions and that `/p/kungunil-200sl-insecticide-50ml.html` opens.
-- Owner to say which Version 8 text is theirs: the live rule was cut from about 53,000 to 8,300 characters on 2026-12-24 (long text in `archive.publishing_rules_backup_20261224_section10` is NOT it; see `..._rewrite`). Keep all backups.
+- Owner to say which Version 8 text is theirs. The live rule was cut from about 53,000 to 8,300 characters on 2026-12-24. The last long text is in `archive.publishing_rules_backup_20261224_rewrite`; the short one before section 10 is in `..._section10`. Keep all backups.
 - Owner decisions: word count (800 minimum or 600-800) and car pricing (10% markup or 10% margin). The live rule currently says at least 500 words and 10% markup.
 - Then clean the remaining old lines in `CLAUDE.md`, `PUBLISHING_RULES.md` and the admin rulebook page (still reads Neon).
 - Both order numbers confirmed correct by the owner: +254 789 514 060 and +254 748 888 230.
