@@ -21708,5 +21708,21 @@
     "image_source": "https://raw.githubusercontent.com/stermontmall/stermontmall.github.io/main/44689.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "kungunil-200sl-insecticide-50ml-v8-20261224",
+    "source": "https://www.greenlife.co.ke/product/kungu-nil-200sl/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/kungunil-200sl-insecticide-50ml-v8-20261224_MdSUYrBLa.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/kungunil-200sl-insecticide-50ml-v8-20261224_MdSUYrBLa.jpg",
+    "width": 1000,
+    "height": 1000,
+    "bytes": 70786,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Kungu-Nil.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
