@@ -150,3 +150,8 @@ casio-aq-240e-3adf-v8-20261224|https://www.casio.com/content/dam/casio/product-i
 casio-a168wa-8aydf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png
 casio-f91w-1dg-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_Seq1.png.transform/main-visual-sp/image.png
 casio-w219h-1avdf-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg
+casio-a168wa-8aydf-fallback-mea-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/A/A1/A16/a168wa-8ay/assets/A168WA-8AY.png.transform/main-visual-sp/image.png
+casio-f91w-1dg-fallback-mea-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/F/F9/F91/F-91W-1/assets/F-91W-1_kv.jpg.transform/main-visual-sp/image.jpg
+casio-aq230a-1dhdf-official-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/AQ-230A-1DMQ/assets/AQ-230A-1DMQ_01.png.transform/main-visual-sp/image.png
+casio-aq240e-3adf-official-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/intl/en/timepiece/product/watch/A/AQ/AQ2/aq-240e-3a/assets/AQ-240E-3A.png.transform/main-visual-sp/image.png
+casio-w219h-1avdf-official-mea-v8-20261224|https://www.casio.com/content/dam/casio/product-info/locales/mea/en/timepiece/product/watch/W/W2/W21/W-219H-1AV/assets/W-219H-1AV_Seq1.jpg.transform/main-visual-sp/image.jpg
