@@ -1600,3 +1600,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild requested 2026-12-24 after Redmi 15C 4GB/128GB was activated in Supabase.
 
 // V8 rebuild trigger: 2026-12-24 laptops and printers batch 1; no runtime logic changed.
+
+// V8 rebuild refresh: include HP LaserJet M111w activation and 120-160 character meta descriptions, 2026-12-24.
