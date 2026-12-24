@@ -21768,5 +21768,21 @@
     "image_source": "https://www.dripstech.co.ke/images/gmc/86c43841.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "drip-tech-battery-knapsack-sprayer-v8-20261224",
+    "source": "https://www.dripstech.co.ke/products/accessories/battery-knapsack-sprayer-20l-16l-c9ca9f2b",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-battery-knapsack-sprayer-v8-20261224_of9ZxkPB7.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/drip-tech-battery-knapsack-sprayer-v8-20261224_of9ZxkPB7.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 35576,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.dripstech.co.ke/images/gmc/c9ca9f2b.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
