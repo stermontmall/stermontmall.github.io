@@ -22568,5 +22568,21 @@
     "source": "https://textbookcentre.com/storage/2025/05/pro-print_imresizer.jpg",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "azhar-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-carlkyle",
+    "source": "https://carlnkyle.co.ke/wp-content/uploads/2023/12/1-14.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/azhar-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-carlkyle_CUBaYnYfM.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/azhar-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-carlkyle_CUBaYnYfM.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 17045,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://carlnkyle.co.ke/wp-content/uploads/2023/12/1-14.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
