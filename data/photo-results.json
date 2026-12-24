@@ -21724,5 +21724,11 @@
     "image_source": "https://www.greenlife.co.ke/wp-content/uploads/2022/03/Kungu-Nil.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "talstar-10-wp-62-5g-v8-20261224",
+    "source": "https://mkulimasupply.store/product/talstar-10wsp-1-pc-561554",
+    "ok": false,
+    "error": "https://mkulimasupply.store/og-default.jpg: image download HTTP 404 (text/html)"
   }
 ]
