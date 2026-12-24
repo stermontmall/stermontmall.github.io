@@ -1,3 +1,8 @@
+## 2026-12-24 (Africa/Nairobi) - Version 8 run: 5 products published on Supabase
+- Done: Siyappa 240SC 1L (KSh 7,299, PCPB(CR)1995), Osho Coco Peat 5kg (1,500), Boost It 1L (5,900), Jacto PM-12 (3,399), Jacto PM-20 (5,650). Cost = official shop.oshochem.com price. All /p/ pages built and in sitemap.
+- Fixed: page build was failing on Exocutor 16W (non-ImageKit photo). Moved to ImageKit; old link in attributes.previous_image_url.
+- Open: public.price_4tier() is not in Supabase, so costs 301-399, 801-999 and above 100,000 cannot be priced there.
+
 ## 2026-12-23 — mobile product related-card cleanup (in progress)
 
 - Branch: `wip-product-page-mobile-cleanup-2026-12-23` from `main`.
