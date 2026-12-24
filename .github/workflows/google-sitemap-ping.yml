@@ -92,6 +92,8 @@ jobs:
         run: node seo-google-sitemaps.mjs
       - name: Store Google sitemap submission results in Neon
         if: always() && steps.gate.outputs.go == 'true' && hashFiles('google-sitemap-results.json') != ''
+        # Neon is only a record of the results. An outage or quota limit there must not fail the ping.
+        continue-on-error: true
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
         run: |
