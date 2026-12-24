@@ -22670,5 +22670,21 @@
     "image_source": "https://www.epson.co.ke/_next/image?q=75&url=https%3A%2F%2Fcdn.pdx.stibosystems.com%2Fsubmitted%2Fassets%2F73fc40d2-58cf-334d-a8ab-be4ebec69b2e%2F3fd15b81-691a-5724-bd25-abc72735503d%2F3fd15b81-691a-5724-bd25-abc72735503d_m_png_1.png%3Fv%3D1796210812134&w=3840",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "dell-latitude-7480-i5-7th-8gb-256gb-v8-20261224-official",
+    "source": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/latitude-notebooks/14-7480/non-touch/hero/laptop-latitude-14-7480-non-touch-pol-hero-504x350.psd?fmt=png-alpha&hei=350&wid=504",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/dell-latitude-7480-i5-7th-8gb-256gb-v8-20261224-official_N4w-kQV_1.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/dell-latitude-7480-i5-7th-8gb-256gb-v8-20261224-official_N4w-kQV_1.jpg",
+    "width": 504,
+    "height": 350,
+    "bytes": 26532,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://i.dell.com/is/image/DellContent/content/dam/ss2/product-images/dell-client-products/notebooks/latitude-notebooks/14-7480/non-touch/hero/laptop-latitude-14-7480-non-touch-pol-hero-504x350.psd?fmt=png-alpha&hei=350&wid=504",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
