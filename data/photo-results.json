@@ -22584,5 +22584,21 @@
     "image_source": "https://carlnkyle.co.ke/wp-content/uploads/2023/12/1-14.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "proprint-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-dolphin",
+    "source": "https://dolphin-stationers-odoo.odoo.com/web/image/product.template/48477/image_1920?unique=460585d",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/proprint-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-dolphin_FspLc0ELQ.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/proprint-a4-80gsm-photocopy-paper-ream-500-sheets-v8-20261224-dolphin_FspLc0ELQ.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 50606,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://dolphin-stationers-odoo.odoo.com/web/image/product.template/48477/image_1920?unique=460585d",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
