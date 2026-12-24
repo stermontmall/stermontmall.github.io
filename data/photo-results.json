@@ -21832,5 +21832,55 @@
     "image_source": "https://www.ingco.cn/old2/products/HSPP42002.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "greenlife-rodent-bait-station-1pc-v8-20261224",
+    "source": "https://imaginecare.co.ke/product/rodent-bait-station/",
+    "ok": false,
+    "error": "source page HTTP 403"
+  },
+  {
+    "name": "exocutor-16w-insect-trap-white-v8-20261224",
+    "source": "https://www.pelsis-ilt.com/app/webp-express/webp-images/doc-root/app/uploads/sites/5/2023/05/Exocutor-New-72dpi.jpg.webp",
+    "ok": false,
+    "error": "https://www.pelsis-ilt.com/app/webp-express/webp-images/doc-root/app/uploads/sites/5/2023/05/Exocutor-New-72dpi.jpg.webp: source image is 595x142; both source sides must be at least 150px"
+  },
+  {
+    "name": "horiver-blue-insect-traps-10-pack-v8-20261224",
+    "source": "https://www.koppert.mx/content/_processed_/7/f/csm_Horiver_Blue_S_-_Wetstick_-_Chrysant_-_Product_-_Koppert-2-2_07a07d18a1.jpg",
+    "ok": false,
+    "error": "source page HTTP 404"
+  },
+  {
+    "name": "honey-harvesting-suit-v8-20261224",
+    "source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Honey-Harvesting-Suit.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/honey-harvesting-suit-v8-20261224_OMtKWpkRD.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/honey-harvesting-suit-v8-20261224_OMtKWpkRD.jpg",
+    "width": 720,
+    "height": 720,
+    "bytes": 15721,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Honey-Harvesting-Suit.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "bee-catcher-box-v8-20261224",
+    "source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Bee-Catcher-Box-300x300.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bee-catcher-box-v8-20261224_inSdNoYDM.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bee-catcher-box-v8-20261224_inSdNoYDM.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 7525,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://sidgetsafety.co.ke/wp-content/uploads/2024/09/Bee-Catcher-Box-300x300.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
