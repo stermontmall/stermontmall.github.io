@@ -1594,3 +1594,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild trigger 2026-12-24: publish Coragen 20SC 1L after ImageKit verification; comment-only, no generator logic changed.
 
 // Version 8 catalogue rebuild trigger 2026-12-24: refresh Coragen 20SC product code and verified FMC bottle image; comment-only, no generator logic changed.
+
+// Version 8 catalogue rebuild trigger 2026-12-24: publish five Casio watches after official ImageKit photo verification; comment-only, no generator logic changed.
