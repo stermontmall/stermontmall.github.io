@@ -4648,19 +4648,19 @@
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/degree-max-200-ec-250ml.html": {
-  "hash": "e01b46f809ee518aedfbd25d38e28ac61b424e81",
+  "hash": "66db47699544095ebee0bd28af756c71e3755ff7",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/aster-extrim-20-sl-250ml.html": {
-  "hash": "032811576128612a16389be72be923a8ab19882b",
+  "hash": "a024bc2e6bb7e48ff429e25a47b6e22312d5ff4d",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/degree-max-200-ec-1l.html": {
-  "hash": "f71255a17ca44884f773e468922a187a2e531086",
+  "hash": "f365218178385f676cb2c08ff607917531bddd50",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/president-gold-20-dp-25kg.html": {
-  "hash": "acdc82cb46fa8d13b4b98c3a718a878102624549",
+  "hash": "7dd5f2c37dfbb6405ef258d63404e4a250968461",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/beauvitech-wp-250g.html": {
@@ -4788,12 +4788,24 @@
   "lastmod": "2026-12-24T08:16:06.470Z"
  },
  "/p/bee-catcher-box.html": {
-  "hash": "ff54de12ca86e5d4ab9fd074a5d677f29aceb387",
+  "hash": "62e3b61787dd38774e18ae95038b0884cac42989",
   "lastmod": "2026-12-24T08:22:40.866Z"
  },
  "/p/honey-harvesting-suit.html": {
-  "hash": "39ec693b1000765db6add348cecae7a2f8f8c170",
+  "hash": "eab3f2a9c5f64849cb14103d0a28e1bcaa0bf824",
   "lastmod": "2026-12-24T08:22:40.866Z"
+ },
+ "/p/beekeeping-brush.html": {
+  "hash": "cc6d7daf16adbcf4557a4f1f07f1d64d3e595aff",
+  "lastmod": "2026-12-24T08:26:51.113Z"
+ },
+ "/p/bee-smoker-locally-made.html": {
+  "hash": "aba288fd84e6233794b59cffe1b0bfbacb842ad6",
+  "lastmod": "2026-12-24T08:26:51.113Z"
+ },
+ "/p/leather-beekeeping-gloves-1-pair.html": {
+  "hash": "5a73dbe189a86906bc4b84d2db2641df53cda39c",
+  "lastmod": "2026-12-24T08:28:43.509Z"
  },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
@@ -4844,7 +4856,7 @@
   "lastmod": "2026-12-23"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "8eea99d6114951ac07cbc797935a3b8f3e0ecbc4",
+  "hash": "816eb202a9d0f5aab3094c9220340841c8a21156",
   "lastmod": "2026-12-24"
  },
  "/c/herbicides.html": {
@@ -4944,11 +4956,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "3701c68cd164dc40a5bbf070d97b6e6a08b6253b",
+  "hash": "c60d2f8696ee2a32891cca52c69e1d766f11811a",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "2bd5fdb619d442317e4cf1eba544c6cbac933330",
+  "hash": "fab945c71070d16ab2f66eff3eeab70355f4af11",
   "lastmod": "2026-12-24"
  }
 }
