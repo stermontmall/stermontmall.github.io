@@ -1026,7 +1026,8 @@
         "/c/seeds-seedlings.html",
         "/c/agrovet.html"
       ],
-      "status": "pending"
+      "status": "published",
+      "note": "Published as /blog/planting-fertilizer-vs-top-dressing-kenya.html on 2026-12-24."
     },
     {
       "slug": "protective-gear-for-spraying-chemicals-kenya",
@@ -1803,6 +1804,26 @@
       ],
       "status": "published",
       "published": "2026-11-06"
+    },
+    {
+      "slug": "omex-calmax-price-kenya",
+      "title": "Omex CalMax price in Kenya: what to check before buying",
+      "angle": "Buyer guide to identifying the exact Omex CalMax foliar calcium formulation, pack size, nutrient analysis, current availability and label requirements. Clearly distinguish it from Stermont's separately listed Omex Foliar Feed 1L; do not invent a CalMax price or claim it is stocked.",
+      "keywords": [
+        "Omex CalMax price Kenya",
+        "Omex CalMax foliar fertilizer Kenya",
+        "foliar calcium fertilizer Kenya"
+      ],
+      "facts": [
+        "Stermont currently lists Omex Foliar Feed Fertilizer 1L; that product listing is not labelled Omex CalMax.",
+        "Current price and availability must be checked on the exact live product page or confirmed before ordering."
+      ],
+      "links": [
+        "/c/fertilizers.html",
+        "/p/omex-foliar-feed-fertilizer-1l.html"
+      ],
+      "status": "published",
+      "note": "Published as /blog/omex-calmax-price-kenya.html on 2026-12-24; do not draft a duplicate."
     }
   ]
 }
