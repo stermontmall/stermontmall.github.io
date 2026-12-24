@@ -22406,5 +22406,11 @@
     "image_source": "https://cdn-img.oraimo.com/MA/product/2026/01/23/OCW-5451uCC.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "redmi-15c-4gb-128gb-moonlight-blue-v8-20261224",
+    "source": "https://i02.appmifile.com/mi-com-product/fly-birds/redmi-15c/pc/715e6144a61e42c26c0211130864ae39.jpg",
+    "ok": false,
+    "error": "source returned non-image, non-HTML content-type: application/octet-stream"
   }
 ]
