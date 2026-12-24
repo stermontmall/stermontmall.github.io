@@ -3276,19 +3276,19 @@
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/pressure-sprayer-pump-8l.html": {
-  "hash": "9b5c674a04ffc82ac5c91dc1a691f1197bb87a84",
+  "hash": "96092d916d6f934fcf66b760b71d55fdaa488d04",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/hand-sprayer-pump-1l.html": {
-  "hash": "c91c63f69309240c1d1c7a7749cc62ef0758e9b6",
+  "hash": "2d86e3f698d65a5969dbc100a6ce6b38832662f3",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/premier-knapsack-sprayer-pump-16l.html": {
-  "hash": "0e160973a728a1813c8a2cfa6427fe9eac1b4891",
+  "hash": "860c5987e7fe6a46de7b8c4692e695f428abc980",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/snow-knapsack-sprayer-pump-16l.html": {
-  "hash": "01f60508f9f6c40c4356fcdf5da4d6d39d5b1399",
+  "hash": "357710aae762e03516d3bdbee352bea1d0d2d984",
   "lastmod": "2026-12-22T11:47:30.548Z"
  },
  "/p/chicken-wire-mesh-1-2-inch-30m-x-3m-roll.html": {
@@ -4540,7 +4540,7 @@
   "lastmod": "2026-12-23T08:41:21.444Z"
  },
  "/p/kato-germany-kt767-4-25l-knapsack-sprayer.html": {
-  "hash": "49917ce6be0129b1f8b719f284026532ed4b63d7",
+  "hash": "22e5009b44c5e5ac7c8646b1cf93410846052fd3",
   "lastmod": "2026-12-23T09:25:49.569Z"
  },
  "/p/biograde-300sl-1l.html": {
@@ -4556,7 +4556,7 @@
   "lastmod": "2026-12-23T09:25:49.569Z"
  },
  "/p/lusqi-xjj3wz-30-30m-dual-spray-gun.html": {
-  "hash": "d65b0174ad08abda6a37f667d6040b221d2b6eb5",
+  "hash": "f66c2bb8e3d2d2f431524468ccc95c6ae2fe6611",
   "lastmod": "2026-12-23T09:25:49.569Z"
  },
  "/p/benford-bf114sp-petrol-trolley-sprayer-hose-reel.html": {
@@ -4755,6 +4755,34 @@
   "hash": "f2c7a5a4e35393e54f1b396eee98c2a5eef6462e",
   "lastmod": "2026-12-24T05:17:59.422Z"
  },
+ "/p/farmjet-pressure-sprayer-white.html": {
+  "hash": "242bcfce0ded26d30481c1189ce19b326f9d669f",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/drip-tech-manual-knapsack-sprayer-20l.html": {
+  "hash": "805d4d065130bb791ee63aa12717814b10df7d2d",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/drip-tech-manual-knapsack-sprayer-16l.html": {
+  "hash": "4c5970183013817a6d0b8b7cb9ed16f445979144",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/drip-tech-battery-knapsack-sprayer-20l.html": {
+  "hash": "29b9886a52252c4e99f7d8fe50dd30f5251d414b",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/drip-tech-battery-knapsack-sprayer-16l.html": {
+  "hash": "fca7ee810b632d13298b3a905381c1a56342847d",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/drip-tech-md768-motorized-gasoline-knapsack-sprayer.html": {
+  "hash": "d6e4917b411df1fcc0e70583723ffeff308f7e9e",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
+ "/p/hai-rechargeable-electric-battery-knapsack-sprayer-16l.html": {
+  "hash": "0690415fa92f0289c0a2368ca54d2c9e7f2be300",
+  "lastmod": "2026-12-24T08:12:06.911Z"
+ },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
   "lastmod": "2026-12-22"
@@ -4768,8 +4796,8 @@
   "lastmod": "2026-12-18"
  },
  "/c/sprayers-equipment.html": {
-  "hash": "24a69a1e4f6d5059bafc8cb8298310611fd97c77",
-  "lastmod": "2026-12-23"
+  "hash": "2968cf6474a7c074fa47a43c8719a55a36fd2948",
+  "lastmod": "2026-12-24"
  },
  "/c/printers-office-machines.html": {
   "hash": "fc3e9bb4b8e3645e674a7f909591b93113bba2da",
@@ -4804,7 +4832,7 @@
   "lastmod": "2026-12-23"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "f32068fe2b94baf80d0313e7f9ea41b145729405",
+  "hash": "8f6897ec49293cd5bf88885a9174f2efaad990f3",
   "lastmod": "2026-12-24"
  },
  "/c/herbicides.html": {
@@ -4904,11 +4932,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "13a6133c3f9356d182c6f49eeeb3b714277f0e96",
+  "hash": "c1e59f35d766d5bb2e2295625f6bfa7ed7d0bb4b",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "390a33289395ff9dd7128ad953891a8513795e33",
+  "hash": "fb0a232acac04e00c857e0d06a048d0cceda6c3f",
   "lastmod": "2026-12-24"
  }
 }
