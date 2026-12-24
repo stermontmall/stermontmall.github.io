@@ -144,3 +144,4 @@ coragen-20sc-1l-official-v8-20261224|https://ag.fmc.com/ke/en/insecticides/corag
 coragen-20sc-1l-official-pack-v8-20261224|https://fmcagro.ro/storage/ss5WpD07uCXfnpLgtKC4W8Kaq.jpg
 coragen-20sc-1l-official-fmc-svg-v8-20261224|https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg
 coragen-20sc-1l-fmc-official-product-page-v8-20261224|https://ag.fmc.com/ro/ro/node/28002
+coragen-20sc-official-fmc-bottle-banner-v8-20261224|https://ag.fmc.com/gr/sites/default/files/2025-12/Coragen%20Benefits%20Hero%20Image%201400x468.png
