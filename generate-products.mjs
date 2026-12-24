@@ -1581,3 +1581,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild trigger 2026-12-22: publish five newly activated Supabase pack listings recorded in HANDOFF.md. Comment-only; no generator logic changed.
 
 // V8 ten-item batch trigger 2026-12-22: publish Campostella, Halt Neo, Twiga Ace and Fireworks variants; comment-only, no generator logic changed.
+
+// Version 8 catalogue rebuild requested after the five agrochemical equipment listings published to Supabase on 2026-12-24. Comment-only trigger; generator logic unchanged.
