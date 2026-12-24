@@ -21800,5 +21800,37 @@
     "image_source": "https://agriguardagrovet.co.ke/wp-content/uploads/2025/12/HAI-Rechargeable-Electric-Battery.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "ingco-hspp41602-knapsack-sprayer-16l-v8-20261224",
+    "source": "https://www.ingco.cn/old2/products/HSPP41602.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hspp41602-knapsack-sprayer-16l-v8-20261224_ETx5WmMx7.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hspp41602-knapsack-sprayer-16l-v8-20261224_ETx5WmMx7.jpg",
+    "width": 547,
+    "height": 713,
+    "bytes": 38490,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.ingco.cn/old2/products/HSPP41602.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "ingco-hspp42002-knapsack-sprayer-20l-v8-20261224",
+    "source": "https://www.ingco.cn/old2/products/HSPP42002.jpg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hspp42002-knapsack-sprayer-20l-v8-20261224_zriOaIF-j.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hspp42002-knapsack-sprayer-20l-v8-20261224_zriOaIF-j.jpg",
+    "width": 546,
+    "height": 713,
+    "bytes": 38773,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.ingco.cn/old2/products/HSPP42002.jpg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
