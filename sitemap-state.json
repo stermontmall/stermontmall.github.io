@@ -4640,27 +4640,27 @@
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/presento-200-sp-20g.html": {
-  "hash": "50ad8006d66a9800214954b9f39da7509ad035c5",
+  "hash": "f9262035ebfc9b4e925d00a990b4389b88576b0f",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/oshothion-50-ec-500ml.html": {
-  "hash": "5388afa291470bd2864f6478d6852863ff4553fd",
+  "hash": "dd68907298a973695ed08bf9665379a2c6ff3184",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/degree-max-200-ec-250ml.html": {
-  "hash": "a26ec6a180e8c2f2481f245818b2f4d459a41c21",
+  "hash": "e01b46f809ee518aedfbd25d38e28ac61b424e81",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/aster-extrim-20-sl-250ml.html": {
-  "hash": "e54308717f7e638ca3939bac9b3f3aa64ae3dd77",
+  "hash": "032811576128612a16389be72be923a8ab19882b",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/degree-max-200-ec-1l.html": {
-  "hash": "79f538ea721e6cb84a9c629766183d5a352cd443",
+  "hash": "f71255a17ca44884f773e468922a187a2e531086",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/president-gold-20-dp-25kg.html": {
-  "hash": "f06b5725bdab088ffba612a5cebf0a865fa438e9",
+  "hash": "acdc82cb46fa8d13b4b98c3a718a878102624549",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/beauvitech-wp-250g.html": {
@@ -4787,6 +4787,14 @@
   "hash": "117b671fd317bc68cb60f15aa5f336d4f6cd32a7",
   "lastmod": "2026-12-24T08:16:06.470Z"
  },
+ "/p/bee-catcher-box.html": {
+  "hash": "ff54de12ca86e5d4ab9fd074a5d677f29aceb387",
+  "lastmod": "2026-12-24T08:22:40.866Z"
+ },
+ "/p/honey-harvesting-suit.html": {
+  "hash": "39ec693b1000765db6add348cecae7a2f8f8c170",
+  "lastmod": "2026-12-24T08:22:40.866Z"
+ },
  "/c/televisions.html": {
   "hash": "9442923dc72edb25cfcb24dc53078a50fa362fe9",
   "lastmod": "2026-12-22"
@@ -4836,7 +4844,7 @@
   "lastmod": "2026-12-23"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "aae3bf115f6a763b263fb062a5d45df57e459d92",
+  "hash": "8eea99d6114951ac07cbc797935a3b8f3e0ecbc4",
   "lastmod": "2026-12-24"
  },
  "/c/herbicides.html": {
@@ -4936,11 +4944,11 @@
   "lastmod": "2026-12-18"
  },
  "/c/": {
-  "hash": "3b2301f236b537c17a75119ab0dbe79049178073",
+  "hash": "3701c68cd164dc40a5bbf070d97b6e6a08b6253b",
   "lastmod": "2026-12-24"
  },
  "/products.html": {
-  "hash": "eec812af9e1fb2a5de840c5a17f34bfd00327796",
+  "hash": "2bd5fdb619d442317e4cf1eba544c6cbac933330",
   "lastmod": "2026-12-24"
  }
 }
