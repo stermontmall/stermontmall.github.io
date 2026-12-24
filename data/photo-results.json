@@ -21996,5 +21996,21 @@
     "image_source": "https://ag.fmc.com/ro/sites/default/files/styles/card_50_25_25_x25_768x576/public/2026-08/260728%20Scan%20It%20-%20Website%20Banner%20v2_1440x468px_0.jpg?itok=ReorzS4W",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "coragen-20sc-1l-official-fmc-svg-v8-20261224",
+    "source": "https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-official-fmc-svg-v8-20261224_l3IorKthv.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/coragen-20sc-1l-official-fmc-svg-v8-20261224_l3IorKthv.jpg",
+    "width": 1247,
+    "height": 223,
+    "bytes": 1143,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/svg+xml",
+    "image_source": "https://ag.fmc.com/ro/sites/default/files/2026-01/Coragen.svg",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
