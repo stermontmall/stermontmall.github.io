@@ -95,7 +95,7 @@ jobs:
           test -n "$FINGERPRINT"
           echo "FINGERPRINT=$FINGERPRINT" >> "$GITHUB_ENV"
           mkdir -p .well-known
-          python3 - <<'PY'
+          FINGERPRINT="$FINGERPRINT" python3 - <<'PY'
           import json, os
           path = ".well-known/assetlinks.json"
           data = []
