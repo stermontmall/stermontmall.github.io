@@ -9,17 +9,40 @@ details.trk{margin-top:12px;border-top:1px solid #f0ecf6;padding-top:10px}detail
 .tl{margin:12px 0 0;padding:0;list-style:none}.tl li{padding:5px 0 5px 12px;border-left:3px solid #d9d2e5;font-size:13px}.tl li.last{border-color:#7c2d12}.tl .when{color:#716982}
 .reason{background:#fff0f0;color:#a11;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}
 details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools h2{margin-top:14px}
+/* Stermont technology dashboard refresh */
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8eefc;background:#080f1e;color-scheme:dark}
+body{background:radial-gradient(ellipse at 12% -10%,#172c50 0,transparent 42%),#080f1e;color:#e8eefc;min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:rgba(8,15,30,.92);backdrop-filter:blur(16px);border-bottom:1px solid #263752;padding:13px max(16px,calc((100% - 1220px)/2)}
+header h1{font-size:16px;letter-spacing:.02em}header .muted{color:#a8bbd8!important}
+main{max-width:1220px;margin:26px auto;padding:0 18px 50px}
+.card{background:linear-gradient(145deg,rgba(20,34,57,.96),rgba(13,24,42,.96));border:1px solid #263b5b;border-radius:18px;padding:19px;margin-bottom:16px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+h2{color:#f2f6ff;font-size:17px}.muted{color:#9eb0ca}.msg{background:#172944;color:#dceaff;border:1px solid #2b4569;border-radius:12px}
+.ok{background:#10352d;color:#a9f3d1}.err,.reason{background:#3b1b28;color:#ffc3ce}.warn{background:#3b2d17;color:#ffdfa0}
+label{color:#c6d4e9}input,select,textarea{background:#0b1729;border:1px solid #344b6c;color:#f1f5fb;border-radius:11px}input:focus,select:focus,textarea:focus{outline:2px solid #36b6d8;outline-offset:1px}
+button,a.b{background:linear-gradient(135deg,#087eaa,#2563eb);border-radius:11px;box-shadow:0 5px 16px rgba(8,126,170,.16)}button.sec,a.sec{background:#1a2b45;color:#d9e8ff;box-shadow:none}button.red{background:#a8324b}button.green{background:#087f68}
+.pill{background:#233653;color:#d8e8ff}.p-pending{background:#47351a;color:#ffdf9c}.p-confirmed,.p-delivered{background:#123e34;color:#aaf0d0}.p-packed{background:#19365c;color:#b8d7ff}.p-dispatched{background:#34275c;color:#dacaff}.p-declined{background:#4b202c;color:#ffc2cf}
+.tabs{gap:8px}.tab{background:#172944;color:#b9cbe5;border:1px solid #2a4161}.tab.on{background:#087eaa;color:white;border-color:#1ab2d2}
+.it{border-color:#273c59}.tl li{border-color:#344b6c}.tl li.last{border-color:#19a6c8}details.trk>summary,details.tools>summary{color:#58c9e5}
+#login{max-width:470px;margin:9vh auto}.dashboard-intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:18px 0 20px}.dashboard-intro h2{font-size:25px;margin:0 0 5px}.eyebrow{color:#5bd0e8;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}.admin-nav a{color:#cce6ff;text-decoration:none;background:#12233b;border:1px solid #2b4262;padding:10px 13px;border-radius:12px;font-size:13px;font-weight:700}.admin-nav a:hover{border-color:#25b7d4;background:#173653}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}.kpi{background:linear-gradient(145deg,#142943,#102037);border:1px solid #294462;border-radius:16px;padding:16px}.kpi span{display:block;color:#9fb5d2;font-size:12px}.kpi strong{display:block;font-size:25px;margin-top:7px;color:#f2f8ff;font-variant-numeric:tabular-nums}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 10px}.section-heading h2{margin:0}
+#orders>.card{border-color:#2a4161}#tools{scroll-margin-top:90px}#orders{scroll-margin-top:90px}
+@media(max-width:720px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{position:relative}main{padding:0 12px 36px}.dashboard-intro h2{font-size:21px}}
+@media(max-width:380px){.kpi-grid{gap:8px}.kpi{padding:12px}.kpi strong{font-size:21px}}
 </style>
 <link rel="apple-touch-icon" href="/icon-admin-192.png"><meta name="mobile-web-app-capable" content="yes">
 </head><body>
-<header><h1>Stermont Arcade · Emergency admin</h1><div class="row"><a href="/reviews-admin.html" style="color:#fff;font-weight:700">Review approvals</a><span id="who" class="muted" style="color:#fde8d8"></span><button id="logout" class="sec hidden">Sign out</button></div></header>
+<header><h1>◈ STERMONT ARCADE <span style="color:#59cce5">/ CONTROL CENTRE</span></h1><div class="row"><span id="who" class="muted"></span><button id="logout" class="sec hidden">Sign out</button></div></header>
 <main>
-<div class="msg warn">Backup admin for when the main admin cannot reach Neon. Orders, sales and stock, restocks, losses and expenses work here. Your changes are copied back to Neon automatically within about 5 minutes once Neon is reachable. Product edits and photos are not available here yet.</div>
 <section id="login" class="card"><h2>Emergency admin sign in</h2><p class="muted">Use the email and password you set for the backup admin in Supabase. These are separate from the Neon admin login.</p>
 <form id="loginform"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="signin">Sign in</button></div></form><div id="loginmsg" class="msg err hidden"></div></section>
 <div id="app" class="hidden">
-<div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="muted">Approve or reject orders, record sales and update delivery details. Customer emails are sent when tracking status or delivery details change. Email failures are reported separately.</div><button id="refresh" class="sec">Refresh</button></div>
-<details class="card tools" id="tools"><summary>Stock &amp; expenses</summary>
+<div class="dashboard-intro"><div><div class="eyebrow">OPERATIONS OVERVIEW · STERMONT ARCADE</div><h2>Good to have you back.</h2><div class="muted">Manage orders, inventory, customer feedback and daily operations.</div></div><button id="refresh" class="sec">↻ Refresh data</button></div>
+<nav class="admin-nav" aria-label="Admin sections"><a href="#orders">▣ Orders &amp; fulfilment</a><a href="#tools">▤ Inventory &amp; stock</a><a href="#expenses">◫ Expenses</a><a href="/reviews-admin.html">★ Reviews</a><a href="/" target="_blank" rel="noopener">↗ View storefront</a></nav>
+<div id="overview" class="kpi-grid"><div class="kpi"><span>Total orders loaded</span><strong id="k-all">—</strong></div><div class="kpi"><span>Awaiting approval</span><strong id="k-pending">—</strong></div><div class="kpi"><span>In fulfilment</span><strong id="k-active">—</strong></div><div class="kpi"><span>Delivered</span><strong id="k-delivered">—</strong></div></div>
+<div class="section-heading"><h2>Orders &amp; fulfilment</h2><span class="muted">Payment checks · dispatch · customer updates</span></div>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="muted">Approve only after confirming the M-Pesa payment. Saved order and stock changes sync to Neon when available.</div></div>
+<details class="card tools" id="tools"><summary>▤ Inventory, stock &amp; expenses workspace</summary>
 <label>Find product</label><div class="row"><input id="psearch" type="search" placeholder="Name or product code" style="flex:1" autocomplete="off"><button id="psbtn" class="sec" type="button">Search</button></div>
 <select id="pick" class="hidden" style="margin-top:8px"></select>
 <div id="pinfo" class="muted" style="margin-top:6px"></div>
@@ -27,7 +50,7 @@ details.tools>summary{cursor:pointer;font-weight:700;color:#7c2d12}details.tools
 <form id="restockform"><h2>Restock</h2><label>Quantity</label><input name="qty" type="number" min="1" max="100000" required><label>Unit cost (optional)</label><input name="cost" type="number" min="0" step="0.01"><label>Supplier (optional)</label><input name="supplier" maxlength="160"><button style="margin-top:10px">Add stock</button></form>
 <form id="lossform"><h2>Loss</h2><label>Quantity</label><input name="qty" type="number" min="1" max="100000" required><label>Reason</label><input name="reason" minlength="2" maxlength="60" placeholder="e.g. Expired, damaged, stolen" required><label>Note (optional)</label><input name="note" maxlength="500"><button class="red" style="margin-top:10px">Remove stock</button></form>
 </div>
-<form id="expform"><h2>Expense</h2><div class="grid2"><div><label>Category</label><input name="category" minlength="2" maxlength="40" placeholder="e.g. Transport" required></div><div><label>Amount (KSh)</label><input name="amount" type="number" min="1" step="0.01" required></div></div><label>Date</label><input name="spent_on" type="date"><label>Note (optional)</label><input name="note" maxlength="200"><button style="margin-top:10px">Save expense</button></form>
+<form id="expform"><h2 id="expenses">Expense management</h2><div class="grid2"><div><label>Category</label><input name="category" minlength="2" maxlength="40" placeholder="e.g. Transport" required></div><div><label>Amount (KSh)</label><input name="amount" type="number" min="1" step="0.01" required></div></div><label>Date</label><input name="spent_on" type="date"><label>Note (optional)</label><input name="note" maxlength="200"><button style="margin-top:10px">Save expense</button></form>
 <div id="toolmsg" class="msg hidden"></div></details>
 <input id="search" type="search" placeholder="Search order ref, name, phone or M-Pesa code" autocomplete="off">
 <div id="tabs" class="tabs"></div>
@@ -158,6 +181,10 @@ function render(){
   const tabs=$("#tabs");tabs.textContent="";
   TABS.forEach(([k,label])=>{const b=el("button","tab"+(FILTER===k?" on":""),label);b.append(el("b",null,String(counts[k]||0)));b.onclick=()=>{FILTER=k;render()};tabs.append(b)});
   document.title=(counts.pending?"("+counts.pending+") ":"")+"Emergency admin - Stermont Admin";
+  $("#k-all").textContent=String(ALL.length);
+  $("#k-pending").textContent=String(counts.pending||0);
+  $("#k-active").textContent=String((counts.confirmed||0)+(counts.packed||0)+(counts.dispatched||0));
+  $("#k-delivered").textContent=String(counts.delivered||0);
   const box=$("#orders");box.textContent="";
   const list=ALL.filter(matches);
   if(!ALL.length){box.append(el("p","muted","No orders yet."));return}
