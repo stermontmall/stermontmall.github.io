@@ -133,3 +133,13 @@ jobs:
           path: Stermont-Supabase-Admin-1.0.0.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish downloadable signed APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: supabase-admin-v1.0.${{ github.run_number }}
+          name: Stermont Backup Admin Android App v1.0.${{ github.run_number }}
+          body: Official signed Android APK for the Stermont Arcade Supabase Backup Admin. Install on Android. Future updates must use the same signing key.
+          files: Stermont-Supabase-Admin-1.0.0.apk
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
