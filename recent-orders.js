@@ -1,6 +1,4 @@
-/* Recent purchases popup: shows only REAL paid and verified orders.
-   Data comes from public.recent_purchases() (first name, county, first item, time). Never a surname, phone, email or address.
-   If there are no recent orders, nothing is shown. Loaded from /img-protect.js. Loading it twice is harmless. */
+/* Customer activity banner: verified purchases from recent_purchases() plus approved customer reviews from public.reviews. Reviewers are never described as buyers unless a separate verified order exists. */
 (function () {
   'use strict';
   if (window.__stmBuyPop) return;
@@ -47,10 +45,18 @@
     curProd = findProd(p.item);
     ic.textContent = '';
     if (curProd && curProd.img) { var im = new Image(); im.src = curProd.img; im.alt = ''; ic.appendChild(im); }
-    else ic.textContent = '\uD83D\uDECD\uFE0F';
-    head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
-    nm.textContent = 'bought ' + p.item;
-    tm.textContent = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
+    else ic.textContent = p.kind === 'review' ? '\u2B50' : '\uD83D\uDECD\uFE0F';
+    if (p.kind === 'review') {
+      head.textContent = (p.reviewer || 'A customer') + ' shared a review';
+      nm.textContent = 'Rated ' + '★'.repeat(Math.max(1, Math.min(5, Number(p.rating) || 5))) + ' · ' + p.item;
+      var excerpt = String(p.body || '').trim();
+      if (excerpt.length > 105) excerpt = excerpt.slice(0, 102).trim() + '…';
+      tm.textContent = '“' + excerpt + '” · ' + new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
+    } else {
+      head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
+      nm.textContent = 'bought ' + p.item;
+      tm.textContent = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
+    }
     box.classList.toggle('lnk', !!curProd);
   }
   box.addEventListener('click', function () {
@@ -65,23 +71,32 @@
     timer = setTimeout(cycle, SHOW_FOR);
   }
 
-  fetch(SB + '/rest/v1/rpc/recent_purchases', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
+  var purchaseRequest = fetch(SB + '/rest/v1/rpc/recent_purchases', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) {
-      list = (rows || []).filter(function (p) { return p && p.item && p.created_at; });
-      if (!list.length) return;
-      D.head.appendChild(css); D.body.appendChild(box);
-      var names = list.map(function (p) { return '"' + String(p.item).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
-      return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&name=in.(' + encodeURIComponent(names) + ')', { headers: { apikey: KEY } })
-        .then(function (r) { return r.ok ? r.json() : []; })
-        .then(function (ps) {
-          (ps || []).forEach(function (p) {
-            var keys = [norm(p.name)]; if (p.variant_label) keys.push(norm(p.name + ' - ' + p.variant_label));
-            prods.push({ slug: p.slug || p.id, keys: keys, img: p.images && p.images[0] });
-          });
-        })
-        .catch(function () {})
-        .then(function () { cycle(); });
-    })
-    .catch(function () {});
+    .then(function (rows) { return (rows || []).filter(function (p) { return p && p.item && p.created_at; }).map(function (p) { p.kind = 'purchase'; return p; }); })
+    .catch(function () { return []; });
+  var reviewRequest = fetch(SB + '/rest/v1/reviews?select=product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=100', { headers: { apikey: KEY }, cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) { return (rows || []).filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at }; }); })
+    .catch(function () { return []; });
+
+  Promise.all([purchaseRequest, reviewRequest]).then(function (sets) {
+    var purchases = sets[0], reviews = sets[1];
+    list = purchases.concat(reviews).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+    if (!list.length) return;
+    D.head.appendChild(css); D.body.appendChild(box);
+    var names = list.map(function (p) { return p.item; }).filter(Boolean);
+    names = names.filter(function (name, index) { return names.indexOf(name) === index; }).slice(0, 100);
+    var quoted = names.map(function (name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
+    return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&name=in.(' + encodeURIComponent(quoted) + ')', { headers: { apikey: KEY }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (ps) {
+        (ps || []).forEach(function (p) {
+          var keys = [norm(p.name)]; if (p.variant_label) keys.push(norm(p.name + ' - ' + p.variant_label));
+          prods.push({ slug: p.slug || p.id, keys: keys, img: p.images && p.images[0] });
+        });
+      })
+      .catch(function () {})
+      .then(function () { cycle(); });
+  }).catch(function () {});
 })();
