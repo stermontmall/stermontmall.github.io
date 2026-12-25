@@ -298,15 +298,31 @@ for (const warning of readiness.warnings) console.warn('[index-readiness] ' + wa
 if (readiness.errors.length) throw new Error('Product indexing readiness failed: ' + readiness.errors.join('; '));
 await verifyImageKitImages(rows);
 console.log('[index-readiness] ' + readiness.count + ' product rows passed structural publishing checks.');
-// Reviews are included only when an explicitly supplied, approved local export exists.
-// No legacy Supabase API is queried; absent verified review data means no rating/review markup.
-function getReviews() {
-  try { return process.env.REVIEWS_JSON ? JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8')) : []; }
-  catch { return []; }
+// Load only approved customer reviews from Supabase for visible product review content
+// and Google's Product review structured data. Never publish pending or hidden submissions.
+async function getReviews() {
+  if (process.env.REVIEWS_JSON) {
+    try {
+      const parsed = JSON.parse(readFileSync(process.env.REVIEWS_JSON, 'utf8'));
+      return Array.isArray(parsed) ? parsed.filter(r => r && r.status === 'approved') : [];
+    } catch (error) {
+      throw new Error('REVIEWS_JSON could not be read: ' + error.message);
+    }
+  }
+  const endpoint = 'https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=1000';
+  const publishableKey = 'sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
+  const response = await fetch(endpoint, {
+    headers: { apikey: publishableKey, Authorization: 'Bearer ' + publishableKey, accept: 'application/json' },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error('Could not load approved reviews from Supabase: HTTP ' + response.status);
+  const parsed = await response.json();
+  if (!Array.isArray(parsed)) throw new Error('Supabase approved reviews response was not an array');
+  return parsed;
 }
 const normName = n => tidy(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const reviewMap = {};
-getReviews().forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
+(await getReviews()).forEach(r => { if (r && r.product_name && Number(r.rating) >= 1 && Number(r.rating) <= 5) (reviewMap[normName(r.product_name)] = reviewMap[normName(r.product_name)] || []).push(r); });
 const reviewsFor = p => [...new Set([p.name, ...(p.variants || []).map(v => v.name)].map(normName))].flatMap(k => reviewMap[k] || []);
 const reviewLd = list => list.length ? {
   aggregateRating: { '@type': 'AggregateRating', ratingValue: (list.reduce((a, r) => a + Number(r.rating), 0) / list.length).toFixed(1), reviewCount: String(list.length), bestRating: '5', worstRating: '1' },
