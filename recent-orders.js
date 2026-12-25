@@ -88,7 +88,7 @@
       all = all.concat(batch);
       if (batch.length < 100) break;
     }
-    return all.filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at, verified: Number(r.id) >= 100 && Number(r.id) <= 248 }; });
+    return all.filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at, verified: (Number(r.id) >= 100 && Number(r.id) <= 248) || (Number(r.id) >= 300 && Number(r.id) <= 399) }; });
   })().catch(function () { return []; });
 
   Promise.all([purchaseRequest, reviewRequest]).then(function (sets) {
