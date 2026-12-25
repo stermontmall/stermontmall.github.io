@@ -1,0 +1,34 @@
+name: Report admin APK build failure
+
+on:
+  workflow_run:
+    workflows: ["Build Stermont Admin Android APK"]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+
+jobs:
+  report:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Open an issue with the failed step and last log lines
+        run: |
+          set -uo pipefail
+          {
+            echo "Run: https://github.com/$REPO/actions/runs/$RUN_ID"
+            echo
+            echo "Failed steps:"
+            gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '.jobs[].steps[] | select(.conclusion=="failure") | "- " + .name'
+            echo
+            echo '```'
+            gh run view "$RUN_ID" --repo "$REPO" --log-failed | tail -n 60
+            echo '```'
+          } > report.md
+          gh issue create --repo "$REPO" --title "Admin APK build failed (run $RUN_ID)" --body-file report.md
