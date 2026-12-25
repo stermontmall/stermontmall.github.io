@@ -57,3 +57,6 @@
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
   } catch (e) {}
 })();
+
+/* Load the same customer app invitation on the shared static-page shell. */
+(function(){if(document.querySelector('script[data-stm-pwa-install]'))return;var s=document.createElement('script');s.src='/pwa-install.js';s.defer=true;s.setAttribute('data-stm-pwa-install','1');document.head.appendChild(s)})();
