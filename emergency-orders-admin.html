@@ -38,8 +38,17 @@ button,a.b{background:linear-gradient(135deg,#087eaa,#2563eb);border-radius:11px
 <form id="loginform"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="signin">Sign in</button></div></form><div id="loginmsg" class="msg err hidden"></div></section>
 <div id="app" class="hidden">
 <div class="dashboard-intro"><div><div class="eyebrow">OPERATIONS OVERVIEW · STERMONT ARCADE</div><h2>Good to have you back.</h2><div class="muted">Manage orders, inventory, customer feedback and daily operations.</div></div><button id="refresh" class="sec">↻ Refresh data</button></div>
-<nav class="admin-nav" aria-label="Admin sections"><a href="#orders">▣ Orders &amp; fulfilment</a><a href="#tools">▤ Inventory &amp; stock</a><a href="#expenses">◫ Expenses</a><a href="/reviews-admin.html">★ Reviews</a><a href="/" target="_blank" rel="noopener">↗ View storefront</a></nav>
+<nav class="admin-nav" aria-label="Admin sections"><a href="#orders">▣ Orders &amp; fulfilment</a><a href="#tools">▤ Inventory &amp; stock</a><a href="#expenses">◫ Expenses</a><a href="/reviews-admin.html">★ Reviews</a><a href="#reports">▥ Sales reports</a><a href="#customers">♙ Customers</a><a href="#catalog">▦ Catalog</a><a href="/" target="_blank" rel="noopener">↗ View storefront</a></nav>
 <div id="overview" class="kpi-grid"><div class="kpi"><span>Total orders loaded</span><strong id="k-all">—</strong></div><div class="kpi"><span>Awaiting approval</span><strong id="k-pending">—</strong></div><div class="kpi"><span>In fulfilment</span><strong id="k-active">—</strong></div><div class="kpi"><span>Delivered</span><strong id="k-delivered">—</strong></div></div>
+<div class="section-heading" id="reports"><h2>Business intelligence</h2><span class="muted">Live summaries from Supabase records</span></div>
+<div class="kpi-grid">
+<div class="kpi"><span>Sales recorded · last 30 days</span><strong id="k-sales">—</strong></div>
+<div class="kpi"><span>Expenses · last 30 days</span><strong id="k-expenses">—</strong></div>
+<div class="kpi"><span>Active products</span><strong id="k-products">—</strong></div>
+<div class="kpi"><span>Active categories</span><strong id="k-categories">—</strong></div>
+</div>
+<div class="card" id="customers"><div class="section-heading"><h2>Customer overview</h2><span class="muted">Based on recent orders loaded below</span></div><div class="muted" id="customer-summary">Loading customer summary…</div></div>
+<div class="card" id="catalog"><div class="section-heading"><h2>Product &amp; category catalogue</h2><span class="muted">Live active catalogue counts</span></div><p class="muted">Catalog writes are not enabled in this admin yet. Product creation, editing, image upload and category changes need dedicated admin-secure endpoints before activation.</p><div class="row"><a class="b sec" href="/#shop">Open storefront catalogue</a></div></div>
 <div class="section-heading"><h2>Orders &amp; fulfilment</h2><span class="muted">Payment checks · dispatch · customer updates</span></div>
 <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="muted">Approve only after confirming the M-Pesa payment. Saved order and stock changes sync to Neon when available.</div></div>
 <details class="card tools" id="tools"><summary>▤ Inventory, stock &amp; expenses workspace</summary>
@@ -190,11 +199,29 @@ function render(){
   if(!ALL.length){box.append(el("p","muted","No orders yet."));return}
   if(!list.length){box.append(el("p","muted","No orders match this filter."));return}
   list.forEach(o=>box.append(card(o)))}
+async function loadOpsSummary(){
+  const since=new Date(Date.now()-30*86400000).toISOString();
+  const tasks=await Promise.allSettled([
+    sb.from("sales").select("line_total,sold_at").gte("sold_at",since),
+    sb.from("expenses").select("amount,spent_on").gte("spent_on",since.slice(0,10)),
+    sb.from("products").select("id",{count:"exact",head:true}).eq("active",true),
+    sb.from("categories").select("id",{count:"exact",head:true}).eq("active",true)
+  ]);
+  const val=i=>tasks[i].status==="fulfilled"&&!tasks[i].value.error?tasks[i].value:null;
+  const sales=val(0),expenses=val(1),products=val(2),categories=val(3);
+  $("#k-sales").textContent=sales?money(sales.data.reduce((n,x)=>n+Number(x.line_total||0),0)):"Unavailable";
+  $("#k-expenses").textContent=expenses?money(expenses.data.reduce((n,x)=>n+Number(x.amount||0),0)):"Unavailable";
+  $("#k-products").textContent=products?String(products.count??"—"):"Unavailable";
+  $("#k-categories").textContent=categories?String(categories.count??"—"):"Unavailable";
+  const phones=new Set(ALL.map(o=>String(o.phone||"").trim()).filter(Boolean));
+  $("#customer-summary").textContent=phones.size+" distinct customer phone numbers across the latest "+ALL.length+" orders loaded. This is an order-based estimate, not a full customer account directory.";
+}
 async function load(){
   const {data,error}=await sb.rpc("admin_list_orders",{p_limit:200});
   if(error)throw new Error(error.message);
   ALL=(data&&data.orders)||[];EVENTS={};((data&&data.events)||[]).forEach(e=>{(EVENTS[e.order_id]||(EVENTS[e.order_id]=[])).push(e)});
-  render()}
+  render();
+  await loadOpsSummary()}
 
 /* Stock and expenses */
 function picked(){return PRODUCTS.find(p=>p.id===$("#pick").value)||null}
