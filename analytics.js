@@ -111,6 +111,6 @@
     st.textContent = 'body:has(#bottom-nav) #stm-buy,body:has(#stm-nav) #stm-buy{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}' +
       'body.no-scroll #stm-buy{display:none!important}';
     document.head.appendChild(st);
-    var s = document.createElement('script'); s.src = '/recent-orders.js?v=7'; s.defer = true; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = '/recent-orders.js?v=9'; s.defer = true; document.head.appendChild(s);
   } catch (e) {}
 })();
