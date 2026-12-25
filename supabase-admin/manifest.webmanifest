@@ -1,8 +1,8 @@
 {
   "id": "/supabase-admin/",
-  "name": "Stermont Arcade Supabase Backup Admin",
-  "short_name": "Stermont Backup Admin",
-  "description": "Private Stermont Arcade Supabase backup admin for orders and store operations.",
+  "name": "Stermont Arcade Pro-Admin",
+  "short_name": "Pro-Admin",
+  "description": "Private Stermont Arcade Pro-Admin for orders and store operations.",
   "start_url": "/supabase-admin/",
   "scope": "/supabase-admin/",
   "display": "standalone",
