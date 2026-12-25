@@ -9,6 +9,8 @@ on:
       - 'supabase-admin/**'
       - 'icon-admin-*.png'
       - 'emergency-orders-admin.html'
+      - 'reviews-admin.html'
+      - 'android-supabase/**'
       - '.github/workflows/build-supabase-admin-apk.yml'
 
 permissions:
