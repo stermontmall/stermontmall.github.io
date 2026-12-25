@@ -72,9 +72,14 @@ jobs:
       - name: Verify deployed Supabase admin PWA
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error https://stermontarcade.co.ke/supabase-admin/manifest.webmanifest | jq -e '.start_url == "/supabase-admin/" and .scope == "/supabase-admin/" and .display == "standalone"'
-          curl --fail --silent --show-error https://stermontarcade.co.ke/supabase-admin/sw.js | grep -q "Cache-Control"
-          curl --fail --silent --show-error https://stermontarcade.co.ke/emergency-orders-admin.html | grep -q "SUPABASE_URL"
+          # Download to files first: piping into grep -q makes curl fail with exit 23.
+          base=https://stermontarcade.co.ke
+          curl --fail --silent --show-error "$base/supabase-admin/manifest.webmanifest" -o "$RUNNER_TEMP/manifest.json"
+          jq -e '.start_url == "/supabase-admin/" and .scope == "/supabase-admin/" and .display == "standalone"' "$RUNNER_TEMP/manifest.json"
+          curl --fail --silent --show-error "$base/supabase-admin/sw.js" -o "$RUNNER_TEMP/sw.js"
+          grep -q "Cache-Control" "$RUNNER_TEMP/sw.js"
+          curl --fail --silent --show-error "$base/emergency-orders-admin.html" -o "$RUNNER_TEMP/orders.html"
+          grep -q "SUPABASE_URL" "$RUNNER_TEMP/orders.html"
       - name: Build signed APK
         env:
           ADMIN_ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-supabase/app/admin-release.keystore
@@ -86,7 +91,7 @@ jobs:
       - name: Publish matching Digital Asset Links fingerprint
         run: |
           set -euo pipefail
-          FINGERPRINT="$(keytool -list -v -keystore android-supabase/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/SHA256:/{print $2; exit}')"
+          FINGERPRINT="$(keytool -list -v -keystore android-supabase/app/admin-release.keystore -alias "$ADMIN_ANDROID_KEY_ALIAS" -storepass "$ADMIN_ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/SHA256:/{print $2}')"
           test -n "$FINGERPRINT"
           echo "FINGERPRINT=$FINGERPRINT" >> "$GITHUB_ENV"
           mkdir -p .well-known
@@ -124,7 +129,7 @@ jobs:
           git add .well-known/assetlinks.json
           if ! git diff --cached --quiet; then
             git commit -m "Add Stermont Supabase Admin Android association"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
       - name: Rebuild Pages
