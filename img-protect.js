@@ -70,7 +70,7 @@
 
 /* "Someone just bought" popup showing real recent orders (see /recent-orders.js). Loading it twice is harmless. */
 (function () {
-  try { if (/admin|upload-photos/.test(location.pathname)) return; var b = document.createElement('script'); b.src = '/recent-orders.js?v=9'; b.defer = true; document.head.appendChild(b); } catch (e) {}
+  try { if (/admin|upload-photos/.test(location.pathname)) return; var b = document.createElement('script'); b.src = '/recent-orders.js?v=10'; b.defer = true; document.head.appendChild(b); } catch (e) {}
 })();
 
 /* Kilimall-style category pages: sticky sort + sub-category chips, two-column grid, products load as you scroll (see /cat-feel.js). Only runs on /c/ pages. */
