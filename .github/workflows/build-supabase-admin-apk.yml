@@ -54,15 +54,15 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
       - name: Install Android API 35 and build tools
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       - name: Restore release keystore
         run: |
           set -euo pipefail
@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           gradle -p android-supabase --no-daemon clean assembleRelease
           test -s android-supabase/app/build/outputs/apk/release/app-release.apk
-          cp android-supabase/app/build/outputs/apk/release/app-release.apk Stermont-Supabase-Admin-1.0.0.apk
+          cp android-supabase/app/build/outputs/apk/release/app-release.apk Stermont-Supabase-Admin-1.0.1.apk
       - name: Publish matching Digital Asset Links fingerprint
         run: |
           set -euo pipefail
@@ -146,7 +146,7 @@ jobs:
         with:
           tag_name: supabase-admin-v1.0.${{ github.run_number }}
           name: Stermont Backup Admin Android App v1.0.${{ github.run_number }}
-          body: Official signed Android APK for the Stermont Arcade Supabase Backup Admin. Install on Android. Future updates must use the same signing key.
+          body: Official signed Android APK for the Stermont Arcade Pro-Admin Supabase Backup App. Install on Android. Future updates must use the same signing key.
           files: Stermont-Supabase-Admin-1.0.0.apk
           fail_on_unmatched_files: true
         env:
