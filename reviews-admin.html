@@ -6,7 +6,7 @@
 <section id="app" class="hidden"><div class="card"><h2>Review moderation</h2><p class="muted">Only reviews you approve appear on product pages. New customer submissions always arrive as Pending.</p><div id="summary" class="status">Loading…</div><div id="tabs" class="tabs"></div><div id="list"></div></div></section></main>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.45.4";
-const sb=createClient("https://wuuufrmsngawrmgxzlfm.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1d3Vmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8",{auth:{persistSession:true,autoRefreshToken:true}});
+const sb=createClient("https://wuuufrmsngawrmgxzlfm.supabase.co","sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O",{auth:{persistSession:true,autoRefreshToken:true}});
 const $=s=>document.querySelector(s);let rows=[],filter="pending";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function say(t){$("#loginmsg").textContent=t;$("#loginmsg").classList.remove("hidden")}
