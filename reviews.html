@@ -75,7 +75,7 @@ footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}footer a
 <script>
 (function(){
 'use strict';
-const API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,reviewer,rating,body,product_name,created_at&status=eq.approved&order=created_at.desc&limit=500';
+const API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,reviewer,rating,body,product_name,created_at,verified_buyer&status=eq.approved&order=created_at.desc&limit=500';
 const KEY='sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
 const summary=document.getElementById('summary'),list=document.getElementById('reviews'),empty=document.getElementById('empty');
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -105,7 +105,7 @@ async function refreshReviews(){
   const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
   document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
   document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
-  document.getElementById('stat-verified').textContent=rows.length.toLocaleString('en-KE');
+  document.getElementById('stat-verified').textContent=rows.filter(x=>x.verified_buyer===true).length.toLocaleString('en-KE');
   summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
   list.replaceChildren();
   empty.hidden=rows.length>0;
