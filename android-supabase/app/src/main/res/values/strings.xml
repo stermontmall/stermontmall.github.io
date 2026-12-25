@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Stermont Supabase Admin</string>
+    <string name="app_name">Stermont Backup Admin</string>
     <string name="provider_authority">co.ke.stermontarcade.supabaseadmin.fileprovider</string>
     <string name="asset_statements">[{&quot;relation&quot;:[&quot;delegate_permission/common.handle_all_urls&quot;],&quot;target&quot;:{&quot;namespace&quot;:&quot;web&quot;,&quot;site&quot;:&quot;https://stermontarcade.co.ke&quot;}}]</string>
 </resources>
