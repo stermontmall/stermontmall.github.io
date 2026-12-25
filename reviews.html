@@ -93,9 +93,15 @@ document.getElementById('customer-review-form').addEventListener('submit',async 
 
 async function refreshReviews(){
  try{
-  const response=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});
-  if(!response.ok)throw new Error('Reviews are temporarily unavailable.');
-  const rows=await response.json();
+  const rows=[];
+  for(let offset=0;offset<500;offset+=100){
+   const response=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY,Range:offset+'-'+(offset+99),'Range-Unit':'items'},cache:'no-store'});
+   if(!response.ok)throw new Error('Reviews are temporarily unavailable.');
+   const batch=await response.json();
+   if(!Array.isArray(batch))throw new Error('Unexpected reviews response.');
+   rows.push(...batch);
+   if(batch.length<100)break;
+  }
   const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
   document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
   document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
