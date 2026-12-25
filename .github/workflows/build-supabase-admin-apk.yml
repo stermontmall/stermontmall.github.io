@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           gradle -p android-supabase --no-daemon clean assembleRelease
           test -s android-supabase/app/build/outputs/apk/release/app-release.apk
-          cp android-supabase/app/build/outputs/apk/release/app-release.apk Stermont-Supabase-Admin-1.0.1.apk
+          cp android-supabase/app/build/outputs/apk/release/app-release.apk Stermont-Supabase-Admin.apk
       - name: Publish matching Digital Asset Links fingerprint
         run: |
           set -euo pipefail
@@ -124,6 +124,7 @@ jobs:
           git add .well-known/assetlinks.json
           if ! git diff --cached --quiet; then
             git commit -m "Add Stermont Supabase Admin Android association"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
       - name: Rebuild Pages
@@ -138,7 +139,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: stermont-supabase-admin-android-apk
-          path: Stermont-Supabase-Admin-1.0.0.apk
+          path: Stermont-Supabase-Admin.apk
           if-no-files-found: error
           retention-days: 14
       - name: Publish downloadable signed APK release
@@ -147,7 +148,7 @@ jobs:
           tag_name: supabase-admin-v1.0.${{ github.run_number }}
           name: Stermont Backup Admin Android App v1.0.${{ github.run_number }}
           body: Official signed Android APK for the Stermont Arcade Pro-Admin Supabase Backup App. Install on Android. Future updates must use the same signing key.
-          files: Stermont-Supabase-Admin-1.0.0.apk
+          files: Stermont-Supabase-Admin.apk
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
