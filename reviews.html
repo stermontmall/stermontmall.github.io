@@ -43,7 +43,7 @@ fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
 .then(r=>{if(!r.ok)throw new Error('Reviews are temporarily unavailable.');return r.json()})
 .then(rows=>{
  const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
- summary.textContent=rows.length?rows.length+' customer '+(rows.length===1?'review':'reviews')+' · Average '+avg.toFixed(1)+'/5':'Customer feedback is reviewed before appearing here.';
+ summary.textContent=rows.length?rows.length+' customer '+(rows.length===1?'review':'reviews')+' · Average '+avg.toFixed(1)+'/5':'Be the first to share your experience.';
  if(!rows.length){empty.hidden=false;return}
  rows.forEach(x=>{
   const article=document.createElement('article');article.className='review';
