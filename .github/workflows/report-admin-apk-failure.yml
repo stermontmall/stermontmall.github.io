@@ -2,7 +2,7 @@ name: Report admin APK build failure
 
 on:
   workflow_run:
-    workflows: ["Build Stermont Admin Android APK"]
+    workflows: ["Build Stermont Admin Android APK", "Build Stermont Supabase Admin Android APK"]
     types: [completed]
 
 permissions:
