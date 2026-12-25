@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "android/**"
+      - "admin/**"
+      - "icon-admin-*.png"
       - ".github/workflows/build-admin-apk.yml"
 
 permissions:
@@ -67,12 +70,12 @@ jobs:
       - name: Install Android API 35 and build tools
         run: |
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
       - name: Restore the private release keystore
         run: |
@@ -95,7 +98,7 @@ jobs:
           set -euo pipefail
           gradle -p android --no-daemon clean assembleRelease
           test -s android/app/build/outputs/apk/release/app-release.apk
-          cp android/app/build/outputs/apk/release/app-release.apk Stermont-Admin-1.0.0.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Stermont-Admin-1.0.1.apk
 
       - name: Publish matching Digital Asset Links fingerprint
         run: |
@@ -143,6 +146,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: stermont-admin-android-apk
-          path: Stermont-Admin-1.0.0.apk
+          path: Stermont-Admin-1.0.1.apk
           if-no-files-found: error
           retention-days: 14
