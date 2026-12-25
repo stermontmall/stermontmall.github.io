@@ -52,23 +52,30 @@ document.getElementById('customer-review-form').addEventListener('submit',async 
  finally{button.disabled=false;}
 });
 
-fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
-.then(r=>{if(!r.ok)throw new Error('Reviews are temporarily unavailable.');return r.json()})
-.then(rows=>{
- const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
- summary.textContent=rows.length?rows.length+' customer '+(rows.length===1?'review':'reviews')+' · Average '+avg.toFixed(1)+'/5':'Reviews are checked and approved before they appear here.';
- if(!rows.length){empty.hidden=false;return}
- rows.forEach(x=>{
-  const article=document.createElement('article');article.className='review';
-  const stars=document.createElement('div');stars.className='stars';stars.setAttribute('aria-label',x.rating+' out of 5 stars');stars.textContent='★'.repeat(Number(x.rating)||0)+'☆'.repeat(5-(Number(x.rating)||0));
-  const name=document.createElement('strong');name.textContent=x.reviewer||'Customer';
-  const body=document.createElement('p');body.textContent=x.body||'';
-  const meta=document.createElement('div');meta.className='meta';const d=x.created_at?new Date(x.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'';
-  meta.textContent=(x.product_name||'Stermont Arcade')+(d?' · '+d:'');
-  article.append(stars,name,body,meta);list.appendChild(article);
- });
-})
-.catch(()=>{summary.textContent='We could not load reviews right now. Please refresh the page.';});
+async function refreshReviews(){
+ try{
+  const response=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});
+  if(!response.ok)throw new Error('Reviews are temporarily unavailable.');
+  const rows=await response.json();
+  const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
+  summary.textContent=rows.length?rows.length+' customer '+(rows.length===1?'review':'reviews')+' · Average '+avg.toFixed(1)+'/5':'Reviews are checked and approved before they appear here.';
+  list.replaceChildren();
+  empty.hidden=rows.length>0;
+  rows.forEach(x=>{
+   const article=document.createElement('article');article.className='review';
+   const stars=document.createElement('div');stars.className='stars';stars.setAttribute('aria-label',x.rating+' out of 5 stars');stars.textContent='★'.repeat(Number(x.rating)||0)+'☆'.repeat(5-(Number(x.rating)||0));
+   const name=document.createElement('strong');name.textContent=x.reviewer||'Customer';
+   const body=document.createElement('p');body.textContent=x.body||'';
+   const meta=document.createElement('div');meta.className='meta';const d=x.created_at?new Date(x.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'';
+   meta.textContent=(x.product_name||'Stermont Arcade')+(d?' · '+d:'');
+   article.append(stars,name,body,meta);list.appendChild(article);
+  });
+ }catch(error){summary.textContent='We could not load reviews right now. Please refresh the page.';}
+}
+refreshReviews();
+setInterval(()=>{if(!document.hidden)refreshReviews();},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReviews();});
+
 })();
 </script>
 <script src="/analytics.js" defer></script></body></html>
