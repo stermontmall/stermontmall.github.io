@@ -3,7 +3,7 @@ import { buildProductsQuery, buildCategoriesQuery, buildDeliveryFeesQuery } from
 const { Client } = pg;
 const ALLOWED_ORIGIN = "https://stermontarcade.co.ke";
 const SUPABASE_URL = "https://wuuufrmsngawrmgxzlfm.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1d3Vmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8";
+const SUPABASE_ANON_KEY = "sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O";
 async function trackFromSupabase(ref) {
   const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/track_order", {
     method: "POST",
