@@ -24,14 +24,14 @@
   css.textContent = '#stm-buy{box-sizing:border-box;position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;display:flex;align-items:center;gap:.7rem;max-width:min(340px,calc(100vw - 96px));padding:.65rem .8rem .65rem .65rem;border-radius:16px;background:#fff;color:#1b1230;border:1px solid #e6def8;box-shadow:0 10px 30px rgba(42,14,92,.22);font:500 13px/1.35 system-ui,sans-serif;transform:translateY(24px);opacity:0;visibility:hidden;transition:transform .45s,opacity .45s,visibility .45s}' +
     '#stm-buy.on{transform:none;opacity:1;visibility:visible}#stm-buy.lnk{cursor:pointer}' +
     '#stm-buy .bi{flex:none;width:46px;height:46px;border-radius:12px;background:#f1ecfc;display:grid;place-items:center;font-size:22px;overflow:hidden}#stm-buy .bi img{width:100%;height:100%;object-fit:cover}' +
-    '#stm-buy .bt{min-width:0}#stm-buy b{display:block;color:#5b21b6;font-size:15px}#stm-buy span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600}#stm-buy small{display:block;color:#5f5978;font-size:11.5px}' +
+    '#stm-buy .bt{min-width:0}#stm-buy b{display:block;color:#5b21b6;font-size:15px}#stm-buy span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600}#stm-buy .vmark{display:inline-flex;align-items:center;gap:3px;margin:3px 0 4px;padding:2px 7px;border-radius:999px;background:#eaf4ff;color:#1764b0;font-size:10px;font-weight:900;line-height:1.4}#stm-buy small{display:block;color:#5f5978;font-size:11.5px}' +
     '#stm-buy button{flex:none;border:0;background:none;color:#5f5978;font-size:20px;padding:4px;cursor:pointer;align-self:flex-start}' +
     '@media(prefers-reduced-motion:reduce){#stm-buy{transition:none;transform:none}}@media print{#stm-buy{display:none}}';
 
   var box = mk('div'), ic = mk('div', 'bi'), tx = mk('div', 'bt'), head = mk('b'), nm = mk('span'), tm = mk('small'), x = mk('button', '', '\u00D7');
   box.id = 'stm-buy';
   x.type = 'button'; x.setAttribute('aria-label', 'Close purchase notifications');
-  tx.appendChild(head); tx.appendChild(nm); tx.appendChild(tm);
+  tx.appendChild(head); tx.appendChild(verifiedMark); tx.appendChild(nm); tx.appendChild(tm);
   box.appendChild(ic); box.appendChild(tx); box.appendChild(x);
 
   x.onclick = function (e) { e.stopPropagation(); dead = true; clearTimeout(timer); box.classList.remove('on'); try { sessionStorage.setItem('stm_buypop_off', '1'); } catch (e2) {} };
@@ -47,12 +47,14 @@
     if (curProd && curProd.img) { var im = new Image(); im.src = curProd.img; im.alt = ''; ic.appendChild(im); }
     else ic.textContent = p.kind === 'review' ? '\u2B50' : '\uD83D\uDECD\uFE0F';
     if (p.kind === 'review') {
-      head.textContent = (p.reviewer || 'A customer') + (p.verified ? ' ✓ Verified Buyer' : ' shared a review');
+      head.textContent = (p.reviewer || 'A customer') + (p.verified ? '' : ' shared a review');
+      verifiedMark.hidden = !p.verified;
       nm.textContent = 'Rated ' + '★'.repeat(Math.max(1, Math.min(5, Number(p.rating) || 5))) + ' · ' + p.item;
       var excerpt = String(p.body || '').trim();
       if (excerpt.length > 105) excerpt = excerpt.slice(0, 102).trim() + '…';
       tm.textContent = '“' + excerpt + '” · ' + new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
     } else {
+      verifiedMark.hidden = true;
       head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
       nm.textContent = 'bought ' + p.item;
       tm.textContent = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
