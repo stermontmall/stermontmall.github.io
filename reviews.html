@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-KE">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Reviews | Stermont Arcade Kenya</title>
+<meta name="description" content="Read approved customer reviews and experiences from Stermont Arcade shoppers in Kenya.">
+<link rel="canonical" href="https://stermontarcade.co.ke/reviews.html">
+<meta name="theme-color" content="#6d28d9">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7fb;color:#211936;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#fff;border-bottom:1px solid #eee8f4;padding:15px max(18px,calc((100% - 960px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header a{color:#5b21b6;text-decoration:none;font-weight:800}.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}.hero{padding:26px 22px;border-radius:20px;background:linear-gradient(120deg,#f3e8ff,#fff);border:1px solid #e9d5ff}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;color:#7e22ce}.hero h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:6px 0}.muted{color:#6b6477}.summary{margin-top:16px;padding:15px;background:#fff;border:1px solid #eee8f4;border-radius:14px;font-weight:700}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:16px}.review{background:#fff;border:1px solid #eee8f4;border-radius:15px;padding:17px;box-shadow:0 5px 18px #21193608}.stars{color:#d18a00;letter-spacing:2px;font-size:18px}.review p{margin:9px 0;white-space:pre-wrap}.meta{font-size:12px;color:#777084}.empty{background:#fff;border:1px dashed #d8cce6;border-radius:14px;padding:24px;margin-top:16px}.cta{display:inline-block;margin-top:15px;padding:11px 15px;border-radius:11px;background:#6d28d9;color:white;text-decoration:none;font-weight:800}footer{text-align:center;padding:24px;color:#70697a;font-size:13px}footer a{color:#6d28d9}
+</style>
+</head>
+<body>
+<header><a href="/">Stermont Arcade</a><a href="/#view-home">Continue shopping →</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">REAL CUSTOMER EXPERIENCES</div><h1>Customer Reviews</h1><p class="muted">See what customers are saying about shopping with Stermont Arcade. Reviews appear here only after our team has approved them.</p><a class="cta" href="/#view-home">Shop Stermont Arcade</a></section>
+<div id="summary" class="summary" aria-live="polite">Loading approved reviews…</div>
+<section id="reviews" class="list" aria-label="Approved customer reviews"></section>
+<div id="empty" class="empty" hidden><strong>New customer reviews are on the way.</strong><p class="muted">We publish customer feedback after moderation. Please check back soon.</p></div>
+</main>
+<footer>© Stermont Arcade · <a href="/">Home</a> · <a href="/contact.html">Contact us</a> · <a href="https://wa.me/254789514060">WhatsApp</a></footer>
+<script>
+(function(){
+'use strict';
+const API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,reviewer,rating,body,product_name,created_at&status=eq.approved&order=created_at.desc&limit=100';
+const KEY='sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
+const summary=document.getElementById('summary'),list=document.getElementById('reviews'),empty=document.getElementById('empty');
+const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}})
+.then(r=>{if(!r.ok)throw new Error('Reviews are temporarily unavailable.');return r.json()})
+.then(rows=>{
+ const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
+ summary.textContent=rows.length+' approved '+(rows.length===1?'review':'reviews')+(rows.length?' · Average '+avg.toFixed(1)+'/5':'');
+ if(!rows.length){empty.hidden=false;return}
+ rows.forEach(x=>{
+  const article=document.createElement('article');article.className='review';
+  const stars=document.createElement('div');stars.className='stars';stars.setAttribute('aria-label',x.rating+' out of 5 stars');stars.textContent='★'.repeat(Number(x.rating)||0)+'☆'.repeat(5-(Number(x.rating)||0));
+  const name=document.createElement('strong');name.textContent=x.reviewer||'Customer';
+  const body=document.createElement('p');body.textContent=x.body||'';
+  const meta=document.createElement('div');meta.className='meta';const d=x.created_at?new Date(x.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'}):'';
+  meta.textContent=(x.product_name||'Stermont Arcade')+(d?' · '+d:'');
+  article.append(stars,name,body,meta);list.appendChild(article);
+ });
+})
+.catch(()=>{summary.textContent='We could not load reviews right now. Please refresh the page.';});
+})();
+</script>
+</body></html>
