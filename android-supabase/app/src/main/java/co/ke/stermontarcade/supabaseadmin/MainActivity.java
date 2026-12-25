@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private boolean resumedOnce = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -48,6 +49,9 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
+        // Always fetch the live admin shell and pages; do not show stale WebView cache.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
 
         web.setWebViewClient(new WebViewClient() {
@@ -81,9 +85,8 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (state == null || web.restoreState(state) == null) {
-            web.loadUrl(HOME);
-        }
+        // Start from the live entry point on every cold launch, preserving auth cookies.
+        web.loadUrl(HOME);
     }
 
     @Override
@@ -91,6 +94,13 @@ public class MainActivity extends Activity {
         if (request != PICK_FILE || fileCallback == null) return;
         fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
         fileCallback = null;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (resumedOnce && web != null) web.reload();
+        resumedOnce = true;
     }
 
     @Override
