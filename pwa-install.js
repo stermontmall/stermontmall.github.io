@@ -1,5 +1,7 @@
 /* Stermont Arcade customer-facing PWA install invitation. */
 (()=> {
+  if(window.__stmPwaInstallInitialized)return;
+  window.__stmPwaInstallInitialized=true;
   if(!('serviceWorker' in navigator))return;
   const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   if(isStandalone())return;
