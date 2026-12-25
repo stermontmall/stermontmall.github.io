@@ -28,6 +28,11 @@ button:active{transform:scale(.98)}#install{background:#fff;color:#245fca;border
  function online(){offline.classList.toggle('show',!navigator.onLine);frame.style.visibility=navigator.onLine?'visible':'hidden'}
  window.addEventListener('online',online);window.addEventListener('offline',online);online();
  document.getElementById('retry').onclick=()=>{if(navigator.onLine){offline.classList.remove('show');frame.style.visibility='visible';frame.contentWindow.location.reload()}};
+ // Refresh the active admin screen whenever the app returns to the foreground.
+ let lastForegroundRefresh=0;
+ function refreshLiveAdmin(){if(!navigator.onLine||document.visibilityState==='hidden')return;const now=Date.now();if(now-lastForegroundRefresh<1500)return;lastForegroundRefresh=now;try{frame.contentWindow.location.reload()}catch(e){frame.src='/emergency-orders-admin.html?live='+now}}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLiveAdmin()});
+ window.addEventListener('focus',refreshLiveAdmin);
  let promptEvent=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;install.style.display='inline-block'});
  install.onclick=async()=>{if(!promptEvent)return;promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;install.style.display='none'};
  if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone)install.style.display='none';
