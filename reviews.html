@@ -105,7 +105,7 @@ async function refreshReviews(){
   const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
   document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
   document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
-  document.getElementById('stat-verified').textContent=rows.filter(x=>(Number(x.id)>=100&&Number(x.id)<=248)||(Number(x.id)>=300&&Number(x.id)<=399)).length.toLocaleString('en-KE');
+  document.getElementById('stat-verified').textContent=rows.filter(x=>Number(x.id)>=100&&Number(x.id)<=399).length.toLocaleString('en-KE');
   summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
   list.replaceChildren();
   empty.hidden=rows.length>0;
