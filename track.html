@@ -28,14 +28,14 @@ const SUPABASE_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1d3Vmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8';
 const $=id=>document.getElementById(id);
 async function timedFetch(url,options={},timeout=12000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}}
-async function trackFromSupabase(ref){const r=await timedFetch(SUPABASE_API+'rpc/track_order',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ref:ref})},12000);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||'Supabase tracking HTTP '+r.status);return d}
+async function trackFromSupabase(ref){const r=await timedFetch(SUPABASE_API+'rpc/track_order',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ref:ref})},12000);const raw=await r.json().catch(()=>({}));const d=typeof raw==='string'?JSON.parse(raw):Array.isArray(raw)?raw[0]:raw;if(!r.ok)throw new Error(d.message||'Supabase tracking HTTP '+r.status);return d}
 async function lookupOrder(ref){
  // Supabase is primary. Only use Aiven when Supabase is unavailable, never
  // when Supabase explicitly confirms that an order number does not exist.
  try{
   const primary=await trackFromSupabase(ref);
   if(primary&&primary.ok&&primary.found){window.STM_ORDER_DATA_SOURCE='supabase';return primary}
-  if(primary&&primary.ok===false&&primary.found===false)return primary;
+  if(primary&&primary.ok===false&&primary.found===false){window.STM_ORDER_DATA_SOURCE='supabase';return primary;}
   throw new Error('Supabase returned an invalid tracking response.');
  }catch(error){
   console.warn('Supabase tracking unavailable; checking Aiven standby.',error);
