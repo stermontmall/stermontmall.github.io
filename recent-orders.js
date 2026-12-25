@@ -78,10 +78,18 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) { return (rows || []).filter(function (p) { return p && p.item && p.created_at; }).map(function (p) { p.kind = 'purchase'; return p; }); })
     .catch(function () { return []; });
-  var reviewRequest = fetch(SB + '/rest/v1/reviews?select=id,product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=100', { headers: { apikey: KEY }, cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { return (rows || []).filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at, verified: Number(r.id) >= 100 && Number(r.id) <= 248 }; }); })
-    .catch(function () { return []; });
+  var reviewRequest = (async function () {
+    var all = [];
+    for (var offset = 0; offset < 500; offset += 100) {
+      var response = await fetch(SB + '/rest/v1/reviews?select=id,product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=500', { headers: { apikey: KEY, Range: offset + '-' + (offset + 99), 'Range-Unit': 'items' }, cache: 'no-store' });
+      if (!response.ok) return [];
+      var batch = await response.json();
+      if (!Array.isArray(batch)) return [];
+      all = all.concat(batch);
+      if (batch.length < 100) break;
+    }
+    return all.filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at, verified: Number(r.id) >= 100 && Number(r.id) <= 248 }; });
+  })().catch(function () { return []; });
 
   Promise.all([purchaseRequest, reviewRequest]).then(function (sets) {
     var purchases = sets[0], reviews = sets[1];
