@@ -9,7 +9,7 @@
   try { if (sessionStorage.getItem('stm_buypop_off') === '1') return; } catch (e) {}
 
   var SB = 'https://wuuufrmsngawrmgxzlfm.supabase.co', KEY = 'sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
-  var D = document, FIRST_DELAY = 7000, SHOW_FOR = 7000, INTERVAL = 25000;
+  var D = document, FIRST_DELAY = 7000, SHOW_FOR = 10000, INTERVAL = 20000;
   var list = [], prods = [], i = 0, timer = null, dead = false, curProd = null;
 
   function ago(iso) {
@@ -50,7 +50,7 @@
     else ic.textContent = '\uD83D\uDECD\uFE0F';
     head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
     nm.textContent = 'bought ' + p.item;
-    tm.textContent = ago(p.created_at);
+    tm.textContent = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Africa/Nairobi' }).format(new Date(p.created_at));
     box.classList.toggle('lnk', !!curProd);
   }
   box.addEventListener('click', function () {
