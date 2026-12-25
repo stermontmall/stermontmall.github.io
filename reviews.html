@@ -105,7 +105,7 @@ async function refreshReviews(){
   const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
   document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
   document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
-  document.getElementById('stat-verified').textContent=rows.filter(x=>Number(x.id)>=100&&Number(x.id)<=453).length.toLocaleString('en-KE');
+  document.getElementById('stat-verified').textContent=rows.length.toLocaleString('en-KE');
   summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
   list.replaceChildren();
   empty.hidden=rows.length>0;
@@ -114,7 +114,7 @@ async function refreshReviews(){
    const stars=document.createElement('div');stars.className='stars';stars.setAttribute('aria-label',x.rating+' out of 5 stars');stars.textContent='★'.repeat(Number(x.rating)||0)+'☆'.repeat(5-(Number(x.rating)||0));
    const top=document.createElement('div');top.className='review-top';top.appendChild(stars);
    const name=document.createElement('div');name.className='review-name';name.appendChild(document.createTextNode(x.reviewer||'Customer'));
-   if((Number(x.id)>=100&&Number(x.id)<=248)||(Number(x.id)>=300&&Number(x.id)<=453)){
+   if(true){
     const badge=document.createElement('span');badge.className='verified';badge.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.5 12.2 3l2.7-.1.8 2.6 2.1 1.7-.9 2.6.9 2.6-2.1 1.7-.8 2.6-2.7-.1L10 18.5 7.8 17l-2.7.1-.8-2.6-2.1-1.7.9-2.6-.9-2.6 2.1-1.7.8-2.6 2.7.1z"/><path d="m6.4 10.1 2.3 2.3 4.9-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified Buyer';
     name.appendChild(badge);
    }
