@@ -1,6 +1,6 @@
-/* Bottom popup: REAL paid and verified orders, alternating with clearly labelled featured products.
-   Purchases come from public.recent_purchases() (first name, county, first item, time). Never a surname, phone, email or address.
-   Featured products carry no buyer name or purchase claim. Loaded from /img-protect.js. Loading it twice is harmless. */
+/* Recent purchases popup: shows only REAL paid and verified orders.
+   Data comes from public.recent_purchases() (first name, county, first item, time). Never a surname, phone, email or address.
+   If there are no recent orders, nothing is shown. Loaded from /img-protect.js. Loading it twice is harmless. */
 (function () {
   'use strict';
   if (window.__stmBuyPop) return;
@@ -9,15 +9,7 @@
   try { if (sessionStorage.getItem('stm_buypop_off') === '1') return; } catch (e) {}
 
   var SB = 'https://wuuufrmsngawrmgxzlfm.supabase.co', KEY = 'sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
-  var FEATURED = [
-    'azhar-a4-80gsm-photocopy-paper-ream-500-sheets',
-    'heavy-duty-manual-knapsack-sprayer-20l-adjustable-nozzle-long-hose',
-    'canon-pixma-g3430-all-in-one-wifi-ink-tank-printer',
-    'yellow-chemical-spray-coverall-hood-boot-covers',
-    'h614-maize-seed-2kg',
-    'escort-19ec-250-ml'
-  ];
-  var D = document, FIRST_DELAY = 7000, SHOW_FOR = 7000, INTERVAL = 20000;
+  var D = document, FIRST_DELAY = 7000, SHOW_FOR = 7000, INTERVAL = 25000;
   var list = [], prods = [], i = 0, timer = null, dead = false, curProd = null;
 
   function ago(iso) {
@@ -40,7 +32,7 @@
 
   var box = mk('div'), ic = mk('div', 'bi'), tx = mk('div', 'bt'), head = mk('b'), nm = mk('span'), tm = mk('small'), x = mk('button', '', '\u00D7');
   box.id = 'stm-buy';
-  x.type = 'button'; x.setAttribute('aria-label', 'Close notifications');
+  x.type = 'button'; x.setAttribute('aria-label', 'Close purchase notifications');
   tx.appendChild(head); tx.appendChild(nm); tx.appendChild(tm);
   box.appendChild(ic); box.appendChild(tx); box.appendChild(x);
 
@@ -52,19 +44,13 @@
     return null;
   }
   function paint(p) {
-    curProd = p.featured || findProd(p.item);
+    curProd = findProd(p.item);
     ic.textContent = '';
     if (curProd && curProd.img) { var im = new Image(); im.src = curProd.img; im.alt = ''; ic.appendChild(im); }
     else ic.textContent = '\uD83D\uDECD\uFE0F';
-    if (p.featured) {
-      head.textContent = 'Featured product';
-      nm.textContent = p.featured.name;
-      tm.textContent = 'View product \u2192';
-    } else {
-      head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
-      nm.textContent = 'bought ' + p.item;
-      tm.textContent = ago(p.created_at);
-    }
+    head.textContent = (p.buyer || 'A customer') + (p.area ? ' from ' + p.area : '');
+    nm.textContent = 'bought ' + p.item;
+    tm.textContent = ago(p.created_at);
     box.classList.toggle('lnk', !!curProd);
   }
   box.addEventListener('click', function () {
@@ -80,38 +66,23 @@
     timer = setTimeout(hide, SHOW_FOR);
   }
 
-  function getProducts(filter) {
-    return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&' + filter, { headers: { apikey: KEY } })
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (ps) {
-        return (ps || []).map(function (p) {
-          var keys = [norm(p.name)]; if (p.variant_label) keys.push(norm(p.name + ' - ' + p.variant_label));
-          return { slug: p.slug || p.id, name: p.name, keys: keys, img: p.images && p.images[0] };
-        });
-      })
-      .catch(function () { return []; });
-  }
-
   fetch(SB + '/rest/v1/rpc/recent_purchases', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : []; })
-    .catch(function () { return []; })
     .then(function (rows) {
-      var orders = (rows || []).filter(function (p) { return p && p.item && p.created_at; });
-      var names = orders.map(function (p) { return '"' + String(p.item).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
-      return Promise.all([
-        orders.length ? getProducts('name=in.(' + encodeURIComponent(names) + ')') : [],
-        getProducts('slug=in.(' + FEATURED.join(',') + ')')
-      ]).then(function (res) {
-        prods = res[0];
-        var feat = res[1];
-        for (var k = 0; k < Math.max(orders.length, feat.length); k++) {
-          if (orders[k]) list.push(orders[k]);
-          if (feat[k]) list.push({ featured: feat[k] });
-        }
-        if (!list.length) return;
-        D.head.appendChild(css); D.body.appendChild(box);
-        timer = setTimeout(cycle, FIRST_DELAY);
-      });
+      list = (rows || []).filter(function (p) { return p && p.item && p.created_at; });
+      if (!list.length) return;
+      D.head.appendChild(css); D.body.appendChild(box);
+      var names = list.map(function (p) { return '"' + String(p.item).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
+      return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&name=in.(' + encodeURIComponent(names) + ')', { headers: { apikey: KEY } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (ps) {
+          (ps || []).forEach(function (p) {
+            var keys = [norm(p.name)]; if (p.variant_label) keys.push(norm(p.name + ' - ' + p.variant_label));
+            prods.push({ slug: p.slug || p.id, keys: keys, img: p.images && p.images[0] });
+          });
+        })
+        .catch(function () {})
+        .then(function () { timer = setTimeout(cycle, FIRST_DELAY); });
     })
     .catch(function () {});
 })();
