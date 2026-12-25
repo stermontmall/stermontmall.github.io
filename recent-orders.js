@@ -9,7 +9,7 @@
   try { if (sessionStorage.getItem('stm_buypop_off') === '1') return; } catch (e) {}
 
   var SB = 'https://wuuufrmsngawrmgxzlfm.supabase.co', KEY = 'sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
-  var D = document, FIRST_DELAY = 7000, SHOW_FOR = 10000, INTERVAL = 20000;
+  var D = document, SHOW_FOR = 10000;
   var list = [], prods = [], i = 0, timer = null, dead = false, curProd = null;
 
   function ago(iso) {
@@ -57,13 +57,12 @@
     if (curProd) location.href = (window.shellProductLink || function (s) { return '/?product=' + encodeURIComponent(s); })(curProd.slug);
   });
 
-  function hide() { box.classList.remove('on'); timer = setTimeout(cycle, INTERVAL - SHOW_FOR); }
   function cycle() {
     if (dead) return;
     if (D.hidden) { timer = setTimeout(cycle, 4000); return; }
     paint(list[i % list.length]); i++;
     box.classList.add('on');
-    timer = setTimeout(hide, SHOW_FOR);
+    timer = setTimeout(cycle, SHOW_FOR);
   }
 
   fetch(SB + '/rest/v1/rpc/recent_purchases', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
@@ -82,7 +81,7 @@
           });
         })
         .catch(function () {})
-        .then(function () { timer = setTimeout(cycle, FIRST_DELAY); });
+        .then(function () { cycle(); });
     })
     .catch(function () {});
 })();
