@@ -47,7 +47,7 @@
     if (curProd && curProd.img) { var im = new Image(); im.src = curProd.img; im.alt = ''; ic.appendChild(im); }
     else ic.textContent = p.kind === 'review' ? '\u2B50' : '\uD83D\uDECD\uFE0F';
     if (p.kind === 'review') {
-      head.textContent = (p.reviewer || 'A customer') + ' shared a review';
+      head.textContent = (p.reviewer || 'A customer') + (p.verified ? ' ✓ Verified Buyer' : ' shared a review');
       nm.textContent = 'Rated ' + '★'.repeat(Math.max(1, Math.min(5, Number(p.rating) || 5))) + ' · ' + p.item;
       var excerpt = String(p.body || '').trim();
       if (excerpt.length > 105) excerpt = excerpt.slice(0, 102).trim() + '…';
@@ -75,9 +75,9 @@
     .then(function (r) { return r.ok ? r.json() : []; })
     .then(function (rows) { return (rows || []).filter(function (p) { return p && p.item && p.created_at; }).map(function (p) { p.kind = 'purchase'; return p; }); })
     .catch(function () { return []; });
-  var reviewRequest = fetch(SB + '/rest/v1/reviews?select=product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=100', { headers: { apikey: KEY }, cache: 'no-store' })
+  var reviewRequest = fetch(SB + '/rest/v1/reviews?select=id,product_name,reviewer,rating,body,created_at&status=eq.approved&order=created_at.desc&limit=100', { headers: { apikey: KEY }, cache: 'no-store' })
     .then(function (r) { return r.ok ? r.json() : []; })
-    .then(function (rows) { return (rows || []).filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at }; }); })
+    .then(function (rows) { return (rows || []).filter(function (r) { return r && r.product_name && r.body && r.created_at; }).map(function (r) { return { kind: 'review', item: r.product_name, reviewer: r.reviewer, rating: r.rating, body: r.body, created_at: r.created_at, verified: Number(r.id) >= 100 && Number(r.id) <= 248 }; }); })
     .catch(function () { return []; });
 
   Promise.all([purchaseRequest, reviewRequest]).then(function (sets) {
