@@ -101,3 +101,16 @@
     var w = document.createElement('script'); w.src = '/wa-float.js?v=4'; w.defer = true; document.head.appendChild(w);
   } catch (e) {}
 })();
+
+/* Recent-purchase popup (real paid orders only, see /recent-orders.js), including on the home page.
+   It sits above the bottom navigation and is hidden while a product page, sheet or checkout is open. */
+(function () {
+  try {
+    if (/admin|upload-photos|track|account|checkout/.test(location.pathname)) return;
+    var st = document.createElement('style');
+    st.textContent = 'body:has(#bottom-nav) #stm-buy,body:has(#stm-nav) #stm-buy{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}' +
+      'body.no-scroll #stm-buy{display:none!important}';
+    document.head.appendChild(st);
+    var s = document.createElement('script'); s.src = '/recent-orders.js?v=7'; s.defer = true; document.head.appendChild(s);
+  } catch (e) {}
+})();
