@@ -135,7 +135,7 @@ jobs:
             https://api.github.com/repos/stermontmall/stermontmall.github.io/dispatches \
             -d '{"event_type":"catalog-changed","client_payload":{"source":"supabase-admin-android-assetlinks"}}'
       - name: Upload signed APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stermont-supabase-admin-android-apk
           path: Stermont-Supabase-Admin-1.0.0.apk
