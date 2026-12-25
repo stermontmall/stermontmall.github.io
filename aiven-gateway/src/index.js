@@ -43,12 +43,29 @@ export async function handleRequest(request, env) {
   }
   let statement;
   try {
-    if (url.pathname === "/rest/v1/storefront_products") statement = buildProductsQuery(url.searchParams);
+    if (url.pathname === "/track") {
+      const ref = (url.searchParams.get("ref") || "").trim().toUpperCase();
+      if (!/^STM-[A-Z0-9-]{10,24}$/.test(ref)) return json({ok:false,found:false,reason:"Invalid order number."},400);
+      statement = { text: `
+        SELECT COALESCE((
+          SELECT jsonb_build_object(
+            'ok', true, 'found', true, 'ref', o.ref, 'status', o.status,
+            'stage', o.stage, 'method', o.method, 'county', o.county,
+            'subtotal', o.subtotal, 'created_at', o.created_at,
+            'items', COALESCE((SELECT jsonb_agg(jsonb_build_object('name', x->>'name', 'qty', x->'qty')) FROM jsonb_array_elements(o.items) x), '[]'::jsonb),
+            'tracking', jsonb_build_object('courier',o.courier,'tracking_code',o.tracking_code,'eta',o.eta,'note',o.tracking_note),
+            'reason', CASE WHEN o.status='declined' THEN o.decline_reason END,
+            'events', COALESCE((SELECT jsonb_agg(jsonb_build_object('stage',e.stage,'note',e.note,'at',e.created_at) ORDER BY e.created_at) FROM public.order_events e WHERE e.order_id=o.id AND e.public_visible), '[]'::jsonb)
+          ) FROM public.orders o WHERE upper(o.ref)=upper($1) LIMIT 1
+        ), jsonb_build_object('ok',false,'found',false,'reason','We could not find an order with that order number.')) AS payload
+      `, values:[ref] };
+    }
+    else if (url.pathname === "/rest/v1/storefront_products") statement = buildProductsQuery(url.searchParams);
     else if (url.pathname === "/rest/v1/categories") statement = buildCategoriesQuery(url.searchParams);
     else if (url.pathname === "/rest/v1/delivery_fees") statement = buildDeliveryFeesQuery(url.searchParams);
     else return json({error:"Not found"},404);
   } catch (error) { return json({error:error.message || "Invalid request"},400); }
-  try { const result = await readOnlyQuery(env,statement); return json(result.rows); }
+  try { const result = await readOnlyQuery(env,statement); if (url.pathname === "/track") return json(result.rows[0]?.payload || {ok:false,found:false,reason:"We could not find an order with that order number."}); return json(result.rows); }
   catch { return json({error:"Aiven read-only standby is temporarily unavailable"},503); }
 }
 export default { fetch: handleRequest };
