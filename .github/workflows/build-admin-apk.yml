@@ -2,6 +2,10 @@ name: Build Stermont Admin Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-admin-apk.yml"
 
 permissions:
   contents: write
