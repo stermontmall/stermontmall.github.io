@@ -71,6 +71,7 @@
       list = (rows || []).filter(function (p) { return p && p.item && p.created_at; });
       if (!list.length) return;
       D.head.appendChild(css); D.body.appendChild(box);
+      cycle(); // show at once; the product photo is added when it arrives
       var names = list.map(function (p) { return '"' + String(p.item).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
       return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&name=in.(' + encodeURIComponent(names) + ')', { headers: { apikey: KEY } })
         .then(function (r) { return r.ok ? r.json() : []; })
@@ -79,9 +80,9 @@
             var keys = [norm(p.name)]; if (p.variant_label) keys.push(norm(p.name + ' - ' + p.variant_label));
             prods.push({ slug: p.slug || p.id, keys: keys, img: p.images && p.images[0] });
           });
+          if (i && !dead) paint(list[(i - 1) % list.length]);
         })
-        .catch(function () {})
-        .then(function () { cycle(); });
+        .catch(function () {});
     })
     .catch(function () {});
 })();
