@@ -31,11 +31,14 @@
 - [Home Appliances in Kenya](https://stermontarcade.co.ke/c/appliances.html): Browse home appliances in Kenya at Stermont Arcade. Review listed cooking and household appliance details, prices and availability before checkout.
 - [Shop Automotive Online in Kenya](https://stermontarcade.co.ke/c/automotive.html): Shop Automotive online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Kids & Baby Products Online in Kenya](https://stermontarcade.co.ke/c/baby-products.html): Shop Kids & Baby Products online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Bags Online in Kenya](https://stermontarcade.co.ke/c/bags.html): Shop Bags online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Bed Bug Killers Online in Kenya](https://stermontarcade.co.ke/c/bed-bug-killers.html): Shop Bed Bug Killers in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa and Kenya-wide delivery.
 - [Shop Bird Control Online in Kenya](https://stermontarcade.co.ke/c/bird-control.html): Shop Bird Control online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Bluetooth Speakers in Kenya](https://stermontarcade.co.ke/c/bluetooth-speakers.html): Explore Bluetooth speakers in Kenya at Stermont Arcade. Check each listing for connectivity, speaker setup, price and availability before checkout.
 - [Shop Books & Stationery Online in Kenya](https://stermontarcade.co.ke/c/books-stationery.html): Shop Books & Stationery online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Building & Hardware Online in Kenya](https://stermontarcade.co.ke/c/building-hardware.html): Shop Building & Hardware online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Buy Car Accessories & Spare Parts in Kenya](https://stermontarcade.co.ke/c/car-accessories-parts.html): Shop Car Accessories & Spare Parts online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Cleaning & Laundry Online in Kenya](https://stermontarcade.co.ke/c/cleaning-laundry.html): Shop Cleaning & Laundry online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Cockroach & Ant Killers in Kenya](https://stermontarcade.co.ke/c/cockroach-ant-killers.html): Shop Cockroach & Ant Killers online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Computers & Accessories in Kenya](https://stermontarcade.co.ke/c/computers-accessories.html): Shop Computers & Accessories online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Computers & Computing in Kenya](https://stermontarcade.co.ke/c/computing.html): Shop computers and computing accessories in Kenya at Stermont Arcade. Compare the listed model, configuration and price before checkout.
@@ -64,6 +67,7 @@
 - [Shop Networking & Smart Home in Kenya](https://stermontarcade.co.ke/c/networking-smart-home.html): Shop Networking & Smart Home online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Pest Control & Fumigation Products in Kenya](https://stermontarcade.co.ke/c/pest-control-fumigation.html): Shop pest control and fumigation products in Kenya for cockroaches, bed bugs, termites and rodents. Compare options, pay by M-Pesa; nationwide delivery.
 - [Shop Pest Monitoring & Inspection Tools in Kenya](https://stermontarcade.co.ke/c/pest-monitoring-inspection-tools.html): Shop Pest Monitoring & Inspection Tools online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Pet Supplies Online in Kenya](https://stermontarcade.co.ke/c/pet-supplies.html): Shop Pet Supplies online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Phone Accessories Online in Kenya](https://stermontarcade.co.ke/c/phone-accessories.html): Shop Phone Accessories online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Phones & Accessories Online in Kenya](https://stermontarcade.co.ke/c/phones-accessories.html): Shop Phones & Accessories online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Phones & Tablets Online in Kenya](https://stermontarcade.co.ke/c/phones-tablets.html): Shop Phones & Tablets online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
@@ -80,6 +84,7 @@
 - [Cars for Sale in Kenya](https://stermontarcade.co.ke/c/stermont-cars-for-sale.html): Explore new cars for sale in Kenya. Compare model details, indicative prices and photos. Confirm availability and the final supplier quote before payment.
 - [Shop Televisions Online in Kenya](https://stermontarcade.co.ke/c/televisions.html): Shop Televisions online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Termite Control Products in Kenya](https://stermontarcade.co.ke/c/termite-control.html): Shop Termite Control online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Tools & Machinery Online in Kenya](https://stermontarcade.co.ke/c/tools-machinery.html): Shop Tools & Machinery online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop TV, Audio & Video Online in Kenya](https://stermontarcade.co.ke/c/tv-audio-video.html): Shop TV, Audio & Video online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop TV Mounts & Accessories in Kenya](https://stermontarcade.co.ke/c/tv-mounts-accessories.html): Shop TV Mounts & Accessories online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop TVs & Audio Online in Kenya](https://stermontarcade.co.ke/c/tvs-audio.html): Shop TVs & Audio online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
@@ -208,6 +213,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 1257 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 1262 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
