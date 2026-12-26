@@ -1624,3 +1624,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild trigger for the 2026-12-26 five-category publication batch; generation logic unchanged.
 
 // Version 8 rebuild trigger: publish Jadever JDRS1550 5L Pressure Sprayer SA-PC-NUFHN7 from active Supabase catalogue; comment-only.
+// Version 8 rebuild trigger: publish Oraimo BoomPop Lite OHP-317 Wireless Headphones SA-GM-8NW2TE from active Supabase catalogue; comment-only.
