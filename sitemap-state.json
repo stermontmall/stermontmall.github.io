@@ -4860,23 +4860,23 @@
   "lastmod": "2026-12-24T11:50:24.030Z"
  },
  "/p/oraimo-robustline-ocd-114cc-60w-usb-c-to-usb-c-cable-1-5m.html": {
-  "hash": "160412077a5add0eea5eb4be8df9e04c17567a34",
+  "hash": "6f59293a7507ac604a7c58f35ef3b1e2f5de3de8",
   "lastmod": "2026-12-24T13:44:18.549Z"
  },
  "/p/oraimo-powerflow-b11-10000mah-15w-power-bank-opb-1102.html": {
-  "hash": "3bc172ad49796f102838c59ba80d92634056b57d",
+  "hash": "47c0daabe97ab9d4dbfd7bd1b94dbda0f1d925ef",
   "lastmod": "2026-12-24T13:44:18.549Z"
  },
  "/p/oraimo-powergan-451-45w-gan-usb-c-charger-kit-ocw-5451ucc.html": {
-  "hash": "eb90fa939117c0fc0cda45f34551f8df611b47f5",
+  "hash": "fad5a93e4ccd9ea541ee326360b57eaa873c0240",
   "lastmod": "2026-12-24T13:44:18.549Z"
  },
  "/p/oraimo-spacebuds-neo-plus-otw-323p-anc-wireless-earbuds.html": {
-  "hash": "ec11c0224363e52c8c16cfeca3582a425bc3da8c",
+  "hash": "a79ec6b3f56c64c6cb6b006e90f5a163730c134f",
   "lastmod": "2026-12-24T13:44:18.549Z"
  },
  "/p/oraimo-powernova-l21-20000mah-30w-power-bank-opb-7203c.html": {
-  "hash": "3e077d561ba305030ae17f615a8109a4cab02cdd",
+  "hash": "49da8b2f341a3321f03214ecbb3498c74cde3ce7",
   "lastmod": "2026-12-24T13:44:18.549Z"
  },
  "/p/xiaomi-redmi-15c-4gb-128gb-moonlight-blue.html": {
@@ -5048,7 +5048,7 @@
   "lastmod": "2026-12-26T11:31:47.263Z"
  },
  "/p/anker-zolo-20000mah-22-5w-power-bank.html": {
-  "hash": "4ad5af868d56f4f887bcfc050838d64170f54093",
+  "hash": "10f00b808f420ecd5d95f97911f041c4e3bd6f13",
   "lastmod": "2026-12-26T11:31:47.263Z"
  },
  "/p/logitech-m185-wireless-mouse.html": {
@@ -5103,6 +5103,14 @@
   "hash": "78ab8fdabb9c3c2bda1c7eec260b95ca47f00a70",
   "lastmod": "2026-12-26T17:52:47.256Z"
  },
+ "/p/oraimo-highway-15-car-charger-3-in-1-cable-occ-1152d-x93.html": {
+  "hash": "1d023aa7c4acbcb1d407f97de75c3411195fb47d",
+  "lastmod": "2026-12-26T17:58:54.846Z"
+ },
+ "/p/oraimo-highway-15-dual-usb-car-charger-occ-1152d.html": {
+  "hash": "42d53ee3529aa1c6d9a902b5630353d4c9359330",
+  "lastmod": "2026-12-26T17:58:54.846Z"
+ },
  "/c/televisions.html": {
   "hash": "72839f39b7b0cfc0cbb283cc9125e54e56575dc6",
   "lastmod": "2026-12-25"
@@ -5144,7 +5152,7 @@
   "lastmod": "2026-12-25"
  },
  "/c/phone-accessories.html": {
-  "hash": "6c912002a9404da2227b68cd05626265d43dca3e",
+  "hash": "0481fcd4ccbfb250c38affc36a82045edabce96a",
   "lastmod": "2026-12-26"
  },
  "/c/adjuvants-growth-regulators.html": {
@@ -5260,7 +5268,7 @@
   "lastmod": "2026-12-25"
  },
  "/c/phones-accessories.html": {
-  "hash": "13c33a357d948f38d9afcab6f5ccf3d7afff2ea1",
+  "hash": "1e3177f0130081db8601a5f3cec450a901f5cd48",
   "lastmod": "2026-12-26"
  },
  "/c/home-kitchen.html": {
@@ -5268,11 +5276,11 @@
   "lastmod": "2026-12-26"
  },
  "/c/": {
-  "hash": "4cf8258c51322a4f707ba63e360cf165343ad78e",
+  "hash": "039bddcdafe45ed8ec312dca7aa470a29d72ce09",
   "lastmod": "2026-12-26"
  },
  "/products.html": {
-  "hash": "3fcc7f066fa1a6b600f59a538df1239448c8258b",
+  "hash": "3e55f70ea19ea20092a3270ed1f98c1c1ef59aea",
   "lastmod": "2026-12-26"
  }
 }
