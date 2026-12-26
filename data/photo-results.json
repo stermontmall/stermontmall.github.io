@@ -23170,5 +23170,21 @@
     "image_source": "https://storage.googleapis.com/images-lnb-prd-8936dd0.lnb.prd.v8.commerce.mi9cloud.com/product-images/zoom/00035585111216.png",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "ingco-hkthp21001-100-pcs-tools-set-v8-20261226-retry1",
+    "source": "https://portal.toolmania.ke/web/image/product.template/33900/image_1024?unique=55f5776",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hkthp21001-100-pcs-tools-set-v8-20261226-retry1_nqv5AP_9q.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hkthp21001-100-pcs-tools-set-v8-20261226-retry1_nqv5AP_9q.jpg",
+    "width": 1024,
+    "height": 1024,
+    "bytes": 137883,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://portal.toolmania.ke/web/image/product.template/33900/image_1024?unique=55f5776",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
