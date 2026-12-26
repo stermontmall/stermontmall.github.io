@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild trigger for verified Oraimo Highway 15 charger listings (2026-12-26); generator logic unchanged.
 // Version 8 catalogue rebuild trigger for four poultry equipment listings with ImageKit-hosted product photos (2026-12-26); generator logic unchanged.
 // Version 8 catalogue rebuild trigger after Horiver Blue Wetstick photo and listing completion (2026-12-26); generator logic unchanged.
 // Version 8 catalogue rebuild trigger for five-category batch 2026-12-26-3; generator logic unchanged.
