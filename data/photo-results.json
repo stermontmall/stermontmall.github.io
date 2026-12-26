@@ -23282,5 +23282,21 @@
     "image_source": "https://retail.koppert.ca/cdn/shop/files/blue-wet-sticky-cards-small.jpg?v=1735832583",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "jadever-jdrs1550-pressure-sprayer-5l-v8-20261226",
+    "source": "https://www.jadevermall.com/product/pressure-sprayer/JDRS1550",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/jadever-jdrs1550-pressure-sprayer-5l-v8-20261226_HtJuTVXUv.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/jadever-jdrs1550-pressure-sprayer-5l-v8-20261226_HtJuTVXUv.jpg",
+    "width": 500,
+    "height": 392,
+    "bytes": 13698,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://www.jadevermall.com/userfiles/1/images/photo/20240517180328324/JDRS1550.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
