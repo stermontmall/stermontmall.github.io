@@ -44,6 +44,7 @@
 - [Computers & Computing in Kenya](https://stermontarcade.co.ke/c/computing.html): Shop computers and computing accessories in Kenya at Stermont Arcade. Compare the listed model, configuration and price before checkout.
 - [Crop Insecticides in Kenya](https://stermontarcade.co.ke/c/crop-insecticides.html): Shop Crop Insecticides in Kenya. Compare labelled uses, pack sizes and prices. Check PCPB registration. M-Pesa and Kenya-wide delivery.
 - [Shop Disinfectants & Farm Hygiene in Kenya](https://stermontarcade.co.ke/c/disinfectants-hygiene.html): Shop Disinfectants & Farm Hygiene online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
+- [Shop Earphones & Headset Online in Kenya](https://stermontarcade.co.ke/c/earphones-headset.html): Shop Earphones & Headset online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Electrical & Lighting Online in Kenya](https://stermontarcade.co.ke/c/electrical-lighting.html): Shop Electrical & Lighting online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Shop Farm & Garden Tools Online in Kenya](https://stermontarcade.co.ke/c/farm-garden-tools.html): Shop Farm & Garden Tools online in Kenya. Compare products, pack sizes and prices. M-Pesa checkout, Sarit pickup and delivery nationwide.
 - [Clothing & Fashion in Kenya](https://stermontarcade.co.ke/c/fashion.html): Explore clothing and fashion in Kenya at Stermont Arcade. Check each item's style, available size details and price before ordering.
@@ -213,6 +214,6 @@
 - [Where to buy bed bug killer in Kenya: what to check first](https://stermontarcade.co.ke/blog/where-to-buy-bed-bug-killer-in-kenya.html): Buying bed bug killer in Kenya? Check the PCPB mark, pack size, label directions and delivery before you pay, plus when to call a licensed operator.
 
 ## Optional
-- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 1262 product pages
+- [Product sitemap](https://stermontarcade.co.ke/sitemap-products.xml): all 1267 product pages
 - [Image sitemap](https://stermontarcade.co.ke/sitemap-images.xml)
 - [Merchant feed](https://stermontarcade.co.ke/merchant-feed.xml)
