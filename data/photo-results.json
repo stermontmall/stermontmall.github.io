@@ -23458,5 +23458,37 @@
     "image_source": "https://www.fugaequipment.co.ke/assets/img/products/livestock/plastic-egg-tray.jpg",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "oraimo-highway-15-car-charger-occ-1152d",
+    "source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-highway-15-car-charger-occ-1152d_O6gFf7fDd.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-highway-15-car-charger-occ-1152d_O6gFf7fDd.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 13910,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "oraimo-highway-15-car-charger-3in1-occ-1152d-x93",
+    "source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D-x93.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-highway-15-car-charger-3in1-occ-1152d-x93_-8YTda6BX.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-highway-15-car-charger-3in1-occ-1152d-x93_-8YTda6BX.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 21559,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D-x93.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
