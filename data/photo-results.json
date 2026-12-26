@@ -23298,5 +23298,21 @@
     "image_source": "https://www.jadevermall.com/userfiles/1/images/photo/20240517180328324/JDRS1550.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "oraimo-boompop-lite-ohp-317-v8-20261226",
+    "source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2025/02/07/OHP-317-BLACK.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-boompop-lite-ohp-317-v8-20261226_2xzO1hFdb.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/oraimo-boompop-lite-ohp-317-v8-20261226_2xzO1hFdb.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 18005,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2025/02/07/OHP-317-BLACK.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
