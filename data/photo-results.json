@@ -23266,5 +23266,21 @@
     "image_source": "https://cdn.shopify.com/s/files/1/0652/8542/3344/files/OEB-E105D_FB_1.jpg?v=1676969792",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "horiver-blue-insect-traps-10-pack-v8-20261226",
+    "source": "https://retail.koppert.ca/cdn/shop/files/blue-wet-sticky-cards-small.jpg?v=1735832583",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-blue-insect-traps-10-pack-v8-20261226_F0mcsmHou.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/horiver-blue-insect-traps-10-pack-v8-20261226_F0mcsmHou.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 85482,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://retail.koppert.ca/cdn/shop/files/blue-wet-sticky-cards-small.jpg?v=1735832583",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
