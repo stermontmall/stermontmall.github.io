@@ -363,12 +363,7 @@ const comparePackVariants = (a, b) => {
   if (x.kind && x.kind === y.kind && Number.isFinite(x.value) && Number.isFinite(y.value) && x.value !== y.value) return x.value - y.value;
   return Number(a.price) - Number(b.price) || byAgeThenId(a, b);
 };
-const packIdentity = label => {
-  const size = packSizeKey(label);
-  return size.kind && Number.isFinite(size.value)
-    ? size.kind + ':' + size.value
-    : String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-};
+const packIdentity = label => String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const candidates = new Map();
 rows.forEach(p => {
   const group = String(p.variant_group || '').trim().toLowerCase();
@@ -393,6 +388,7 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
   'termitop-450ec-termiticide',
   'chariot-500sc',
   'doom-powergard-odourless-aerosol',
+  'mortein-doom-aerosol-v8',
   'moskill-aerosol-insecticide',
   'bugnil-20-ec-v8-20261218'
 ]);
@@ -417,7 +413,7 @@ for (const p of rows) {
   if (g && g.length > 1) {
     const variants = [...g].sort(comparePackVariants);
     const named = g.find(x => hasLeadWord(x.name)) || g[0];
-    const baseName = p.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'Shenke Electric Mosquito Mats' : (named.name.replace(/\s*\(?\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\)?\s*$/i, '').trim() || named.name);
+    const baseName = p.variant_group === 'shenke-electric-mosquito-mats-v8-20261211' ? 'Shenke Electric Mosquito Mats' : p.variant_group === 'mortein-doom-aerosol-v8' ? 'Mortein Doom Insect Killer' : (named.name.replace(/\s*\(?\d+(?:\.\d+)?\s*(?:millilitres?|milliliters?|ml|litres?|liters?|ltr|l|kilograms?|kg|grams?|g|pieces?|pcs?)\)?\s*$/i, '').trim() || named.name);
     if (SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group) && p.id !== variants[0].id) continue;
     const singleListing = SINGLE_LISTING_VARIANT_GROUPS.has(p.variant_group);
     // A pack size belongs in the variant selector and pack-specific H1, never in the shared family name.
