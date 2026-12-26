@@ -143,3 +143,4 @@ console.log(`Wrote ${FILE} from ${source}: ${products.length} products, ${catego
 
 // Version 8 snapshot refresh trigger after verified Supabase Evisect S 50 SP pack-family activation (2026-12-22); no snapshot logic changed.
 // Version 8 catalogue snapshot refresh after all-category product batch 2026-12-26; no snapshot logic changed.
+// Version 8 all-category product snapshot refresh for batch 2026-12-26-2; logic unchanged.
