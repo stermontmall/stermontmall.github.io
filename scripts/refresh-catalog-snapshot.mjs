@@ -1,3 +1,4 @@
+// Version 8 catalog snapshot refresh for five-category batch 2026-12-26-3; snapshot logic unchanged.
 // Version 8 catalog snapshot refresh after publishing Emerald 200SL, Lexus 247SC and Kilatix Dual Action (2026-12-22); no snapshot logic changed.
 // Version 8 catalogue snapshot refresh trigger after Campostella 330 SC 25 ml publication (2026-12-22); no snapshot logic changed.
 // V8 snapshot refresh after redirecting exact Mortein Doom LED and Moskill vaporizer duplicate slugs (2026-12-18).
