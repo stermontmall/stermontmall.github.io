@@ -246,3 +246,5 @@ fuga-chicken-feeder-12kg-yellow|https://www.fugaequipment.co.ke/assets/img/produ
 fuga-chicken-drinker-3l|https://www.fugaequipment.co.ke/assets/img/products/livestock/drinker-3-litre-fuga.jpg
 fuga-automatic-bell-drinker|https://www.fugaequipment.co.ke/assets/img/products/livestock/automatic-bell-drinker-fuga.jpg
 fuga-plastic-egg-tray|https://www.fugaequipment.co.ke/assets/img/products/livestock/plastic-egg-tray.jpg
+oraimo-highway-15-car-charger-occ-1152d|https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D.png
+oraimo-highway-15-car-charger-3in1-occ-1152d-x93|https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D-x93.png
