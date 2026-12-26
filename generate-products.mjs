@@ -1626,3 +1626,4 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 rebuild trigger: publish Jadever JDRS1550 5L Pressure Sprayer SA-PC-NUFHN7 from active Supabase catalogue; comment-only.
 // Version 8 rebuild trigger: publish Oraimo BoomPop Lite OHP-317 Wireless Headphones SA-GM-8NW2TE from active Supabase catalogue; comment-only.
 // Version 8 rebuild trigger: publish five active agrovet and measuring products (SA-AG-M8SV9V, SA-AG-Y75KW9, SA-AG-CE57RL, SA-AG-U4CLJG, SA-AG-S3HEGN) from active Supabase catalogue; comment-only.
+// Version 8 rebuild trigger: correct Horiver Blue Insect Traps ImageKit URL and finalize 145-155 character SEO descriptions for five new agrovet listings; comment-only.
