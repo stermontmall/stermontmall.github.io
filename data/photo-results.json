@@ -23670,5 +23670,37 @@
     "image_source": "https://ecobristo.com/wp-content/uploads/2024/06/IMG20241017162809-scaled.jpg",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bharat-cs-biofertilizer-official",
+    "source": "https://bbeal.com/product/bharat-cs/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-cs-biofertilizer-official_yeSyIZgSU.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-cs-biofertilizer-official_yeSyIZgSU.jpg",
+    "width": 262,
+    "height": 262,
+    "bytes": 6104,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2021/03/New-Project-5.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "bharat-bio-nourish-official",
+    "source": "https://bbeal.com/product/bharat-bio-nourish/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-bio-nourish-official_4QMhRpXfBC.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-bio-nourish-official_4QMhRpXfBC.jpg",
+    "width": 300,
+    "height": 300,
+    "bytes": 7884,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2024/03/Untitled-design-20-300x300.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
