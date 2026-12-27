@@ -23702,5 +23702,21 @@
     "image_source": "https://bbeal.com/wp-content/uploads/2024/03/Untitled-design-20-300x300.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bharat-prom-25kg-official",
+    "source": "https://bbeal.com/product/bharat-prom/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-prom-25kg-official_mqEyW3qpw.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bharat-prom-25kg-official_mqEyW3qpw.jpg",
+    "width": 475,
+    "height": 475,
+    "bytes": 34702,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2022/05/Bharat-Prom-1.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
