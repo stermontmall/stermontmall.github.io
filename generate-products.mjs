@@ -1629,3 +1629,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // V8 catalogue rebuild request 2026-12-27: publish SA-AG-SF8RV5 Matabi Super Green 16L Knapsack Sprayer from verified Supabase primary.
 
 // Version 8 catalogue rebuild 2026-12-27: publish verified BBEAL Data Trap Blue and Eco Bristo Chui products from Supabase primary; comment-only.
+
+// Version 8 catalogue rebuild 2026-12-27: publish verified Bharat CS, Bharat Bio Nourish and Bharat Prom from Supabase primary; comment-only.
