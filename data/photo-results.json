@@ -23600,5 +23600,37 @@
     "source": "https://www.redtop-flytraps.com/",
     "ok": false,
     "error": "source page HTTP 503"
+  },
+  {
+    "name": "bbeal-solar-insect-trap-official",
+    "source": "https://bbeal.com/product/solar-insect-trap/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-solar-insect-trap-official_tFgX3uX-c.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-solar-insect-trap-official_tFgX3uX-c.jpg",
+    "width": 512,
+    "height": 512,
+    "bytes": 66811,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
+  },
+  {
+    "name": "bbeal-data-trap-blue-official",
+    "source": "https://bbeal.com/product/data-trap-sticky-trap-blue/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-data-trap-blue-official_eW7edn_Q1q.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-data-trap-blue-official_eW7edn_Q1q.jpg",
+    "width": 200,
+    "height": 200,
+    "bytes": 9263,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue-1-150x150.png",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
