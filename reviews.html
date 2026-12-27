@@ -91,6 +91,45 @@ document.getElementById('customer-review-form').addEventListener('submit',async 
  finally{button.disabled=false;}
 });
 
+const STATS_API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,rating,verified_buyer&status=eq.approved&order=id.asc';
+let statsRefreshing=false;
+async function refreshStats(){
+ if(statsRefreshing)return;
+ statsRefreshing=true;
+ try{
+  const headers={apikey:KEY,Authorization:'Bearer '+KEY,Prefer:'count=exact'};
+  async function page(offset){
+   const response=await fetch(STATS_API+'&limit=1000&offset='+offset,{headers,cache:'no-store'});
+   if(!response.ok)throw new Error('Statistics unavailable');
+   const rows=await response.json();
+   if(!Array.isArray(rows))throw new Error('Invalid statistics');
+   const range=response.headers.get('Content-Range');
+   const totalText=range?range.split('/').pop():null;
+   return {rows,total:totalText!==null&&/^\d+$/.test(totalText)?Number(totalText):null};
+  }
+  const first=await page(0);
+  let rows=first.rows;
+  if(first.total!==null){
+   const offsets=[];
+   for(let offset=rows.length;offset<first.total;offset+=1000)offsets.push(offset);
+   const rest=await Promise.all(offsets.map(page));
+   rows=rows.concat(...rest.map(x=>x.rows));
+   if(rows.length!==first.total)throw new Error('Incomplete statistics');
+  }else{
+   while(rows.length&&rows.length%1000===0){
+    const next=await page(rows.length);
+    if(!next.rows.length)break;
+    rows=rows.concat(next.rows);
+   }
+  }
+  const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
+  document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
+  document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
+  document.getElementById('stat-verified').textContent=rows.filter(x=>x.verified_buyer===true).length.toLocaleString('en-KE');
+  summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
+ }catch(error){if(!list.children.length)summary.textContent='We could not load review statistics. Please refresh the page.';}
+ finally{statsRefreshing=false;}
+}
 let refreshing=false;
 async function refreshReviews(){
  if(refreshing)return;
@@ -109,11 +148,7 @@ async function refreshReviews(){
    if(batch.length<pageSize)break;
    if(!added)throw new Error('Review pagination did not advance.');
   }
-  const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
-  document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
-  document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
-  document.getElementById('stat-verified').textContent=rows.filter(x=>x.verified_buyer===true).length.toLocaleString('en-KE');
-  summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
+
   const fragment=document.createDocumentFragment();
   rows.forEach(x=>{
    const article=document.createElement('article');article.className='review';
@@ -132,12 +167,13 @@ async function refreshReviews(){
   });
   list.replaceChildren(fragment);
   empty.hidden=rows.length>0;
- }catch(error){if(!list.children.length)summary.textContent='We could not load reviews right now. Please refresh the page.';}
+ }catch(error){/* Keep independently loaded statistics visible. */}
  finally{refreshing=false;}
 }
+refreshStats();
 refreshReviews();
-setInterval(()=>{if(!document.hidden)refreshReviews();},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReviews();});
+setInterval(()=>{if(!document.hidden){refreshStats();refreshReviews();}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshStats();refreshReviews();}});
 
 })();
 </script>
