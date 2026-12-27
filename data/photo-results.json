@@ -23576,5 +23576,11 @@
     "source": "https://www.kenpoly.com/product/chick-drinker/",
     "ok": false,
     "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "fuga-turbo-feeder-5kg-official",
+    "source": "https://www.fugaequipment.co.ke/product-turbo-feeders-various-capacities.html",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
