@@ -4412,7 +4412,7 @@
   "lastmod": "2026-12-22T15:14:35.401Z"
  },
  "/p/eabcl-contest-5-7-wdg-250g.html": {
-  "hash": "292bfe90e7bc63632d7ebdbc339ba7949b9fe4f5",
+  "hash": "5e0b52f1f6a76568bf7bdb38bd7ae82bb4092a72",
   "lastmod": "2026-12-22T18:14:05.836Z"
  },
  "/p/campostella-330-sc-50-ml.html": {
@@ -4424,19 +4424,19 @@
   "lastmod": "2026-12-23T10:46:27.978Z"
  },
  "/p/decis-forte-ec100-50ml.html": {
-  "hash": "b8ca19edd6f11aa0cebb0c2c521b1045a0f316f3",
+  "hash": "f2c77e8978ab51db31d2f2c5ed8204824c089ee4",
   "lastmod": "2026-12-22T18:16:42.594Z"
  },
  "/p/decis-forte-ec100-1-litre.html": {
-  "hash": "d4370dc66d64ac15bfb7cacfeb3163b65d431a9f",
+  "hash": "c7a9a13967fddc840af5466994cf60b9ff9ee0ee",
   "lastmod": "2026-12-22T18:16:42.594Z"
  },
  "/p/decis-forte-ec100-250ml.html": {
-  "hash": "4804a367d740dcda7a195dcbb40663e6ea967bc7",
+  "hash": "6e4ed4cb965e7ee5b7df9c72fc721a40da62eeb4",
   "lastmod": "2026-12-22T18:16:42.594Z"
  },
  "/p/calypso-480-sc-1-litre.html": {
-  "hash": "96ff1523971a10cc54fb164975d05baafd99c8d8",
+  "hash": "8ecce2917768fc7606b217fa3478007afd4592ca",
   "lastmod": "2026-12-22T18:16:42.594Z"
  },
  "/p/halt-neo-5-wp-50g.html": {
@@ -5076,7 +5076,7 @@
   "lastmod": "2026-12-26T17:58:54.846Z"
  },
  "/p/matabi-super-green-16l-knapsack-sprayer.html": {
-  "hash": "2d043ca4fc403f83b89d591bedb1f5ff8ac8c335",
+  "hash": "8a1e11858e87119d1c7a5e03490fd731e9c9780c",
   "lastmod": "2026-12-27T14:00:38.529Z"
  },
  "/p/bbeal-data-trap-blue-sticky-trap-25-pack.html": {
@@ -5086,6 +5086,18 @@
  "/p/chui-solar-powered-insect-trap.html": {
   "hash": "d793b4c8644a6559b577b66f920dd7849aed9098",
   "lastmod": "2026-12-27T15:51:18.790Z"
+ },
+ "/p/bharat-bio-nourish-organic-liquid-fertilizer-1l.html": {
+  "hash": "e2a895bfe6939641872725c21fbee1a0709b9826",
+  "lastmod": "2026-12-27T15:56:59.308Z"
+ },
+ "/p/bharat-cs-biofertilizer-1l.html": {
+  "hash": "a8a8a2bef44ea90db26ce57ed9d1af08fba691b7",
+  "lastmod": "2026-12-27T15:56:59.308Z"
+ },
+ "/p/bharat-prom-25kg-phosphorus-fertilizer.html": {
+  "hash": "a53ca2f1b3d6cba3cc036e4e85d96856ba557d3c",
+  "lastmod": "2026-12-27T15:57:30.240Z"
  },
  "/c/televisions.html": {
   "hash": "72839f39b7b0cfc0cbb283cc9125e54e56575dc6",
@@ -5152,7 +5164,7 @@
   "lastmod": "2026-12-25"
  },
  "/c/agrovet.html": {
-  "hash": "8b4cef9e3acaac3a32717e09378720af37b6487e",
+  "hash": "499e835cce763f5cc78ddea18eef7cc1f25f0740",
   "lastmod": "2026-12-27"
  },
  "/c/appliances.html": {
@@ -5252,11 +5264,11 @@
   "lastmod": "2026-12-26"
  },
  "/c/": {
-  "hash": "11cb444ead75c8e25a37f26e56453b5bc67c27e4",
+  "hash": "328595bddf870376ca7470ebadbfac542b404847",
   "lastmod": "2026-12-27"
  },
  "/products.html": {
-  "hash": "30d8ba15078e8911ad07849c6e2b9e9746af0e07",
+  "hash": "47e8913c7d0047507a07b2e5acb3c3db08d0b56c",
   "lastmod": "2026-12-27"
  }
 }
