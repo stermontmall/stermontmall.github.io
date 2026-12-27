@@ -4624,7 +4624,7 @@
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/president-gold-20-dp-25kg.html": {
-  "hash": "c6bbe76c8051d2e8dcf8f506ab240f4299c2e9be",
+  "hash": "7bfa4d811b037103216fd3a4f983c609faba67ce",
   "lastmod": "2026-12-23T10:03:22.696Z"
  },
  "/p/beauvitech-wp-250g.html": {
@@ -4752,7 +4752,7 @@
   "lastmod": "2026-12-24T08:16:06.470Z"
  },
  "/p/bee-catcher-box.html": {
-  "hash": "78f243b59254c35813b62877f74998af983b96f7",
+  "hash": "57298991a3fdc2362a889a3eba3c0e2201e702ec",
   "lastmod": "2026-12-24T08:35:20.842Z"
  },
  "/p/horiver-blue-insect-traps-10-pack.html": {
@@ -4760,7 +4760,7 @@
   "lastmod": "2026-12-26T17:18:18.979Z"
  },
  "/p/honey-harvesting-suit.html": {
-  "hash": "3e5baac15b8f924bcd4fec7a91b30d8699860ee2",
+  "hash": "d939d6c3539ecad9cef1b189e428bceb2baa046d",
   "lastmod": "2026-12-24T08:35:12.067Z"
  },
  "/p/exocutor-16w-insect-trap-white.html": {
@@ -4768,15 +4768,15 @@
   "lastmod": "2026-12-24T11:47:05.644Z"
  },
  "/p/beekeeping-brush.html": {
-  "hash": "0b460fb913fafd50e1c95174d5bcfad16b756ff2",
+  "hash": "b4c76364d4f5670cb95b264b819a0f560cb326f6",
   "lastmod": "2026-12-24T08:35:12.067Z"
  },
  "/p/bee-smoker-locally-made.html": {
-  "hash": "9a2c7b0536a1bde742aa289ba0840efdf24c2f51",
+  "hash": "b733bb30fa7137f0d81dd84d78feb2c8fd3a5377",
   "lastmod": "2026-12-24T08:35:12.067Z"
  },
  "/p/leather-beekeeping-gloves-1-pair.html": {
-  "hash": "3a531d484ae505dd386fd1d3eb1414eae215e3af",
+  "hash": "7279e84c03bc5321ef07ca5f0df3dca8bdb033c7",
   "lastmod": "2026-12-24T08:35:12.067Z"
  },
  "/p/coragen-20sc-insecticide-1l.html": {
@@ -5079,6 +5079,14 @@
   "hash": "2d043ca4fc403f83b89d591bedb1f5ff8ac8c335",
   "lastmod": "2026-12-27T14:00:38.529Z"
  },
+ "/p/bbeal-data-trap-blue-sticky-trap-25-pack.html": {
+  "hash": "e755d836dc3b21adb127548b251773622e19c91a",
+  "lastmod": "2026-12-27T15:49:20.846Z"
+ },
+ "/p/chui-solar-powered-insect-trap.html": {
+  "hash": "d793b4c8644a6559b577b66f920dd7849aed9098",
+  "lastmod": "2026-12-27T15:51:18.790Z"
+ },
  "/c/televisions.html": {
   "hash": "72839f39b7b0cfc0cbb283cc9125e54e56575dc6",
   "lastmod": "2026-12-25"
@@ -5136,8 +5144,8 @@
   "lastmod": "2026-12-25"
  },
  "/c/pest-control-fumigation.html": {
-  "hash": "a862fc4be30187e6b7365555c91b57f6aa2ec953",
-  "lastmod": "2026-12-26"
+  "hash": "3868c2a2facf06d76e1e203452f504d94b6784e2",
+  "lastmod": "2026-12-27"
  },
  "/c/herbicides.html": {
   "hash": "b30c4dd1d0e10222808f644e6011f47d755394e8",
@@ -5244,11 +5252,11 @@
   "lastmod": "2026-12-26"
  },
  "/c/": {
-  "hash": "6c756a780272df18f60959f7d3f345e81c7e4ad9",
+  "hash": "11cb444ead75c8e25a37f26e56453b5bc67c27e4",
   "lastmod": "2026-12-27"
  },
  "/products.html": {
-  "hash": "b2bf2e8364155339e1ca6a14b5f160dc9d16f241",
+  "hash": "30d8ba15078e8911ad07849c6e2b9e9746af0e07",
   "lastmod": "2026-12-27"
  }
 }
