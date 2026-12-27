@@ -253,3 +253,4 @@ chicken-drinker-feeder-set-3l-1-5kg|https://www.myagrovet.co.ke/products.php?id=
 animal-weight-tape-250cm-retractable|https://www.myagrovet.co.ke/products.php?id=7028
 manual-sheep-goat-wool-shear-31cm|https://www.myagrovet.co.ke/product/scissor-type-wool-shear-wool-clipper-for-sheep-manual
 kenpoly-450ml-chick-drinker|https://www.myagrovet.co.ke/products.php?id=6996
+kenpoly-450ml-chick-drinker-official|https://www.kenpoly.com/product/chick-drinker/
