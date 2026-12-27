@@ -1627,3 +1627,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 rebuild trigger: correct Horiver Blue Insect Traps ImageKit URL and finalize 145-155 character SEO descriptions for five new agrovet listings; comment-only.
 
 // V8 catalogue rebuild request 2026-12-27: publish SA-AG-SF8RV5 Matabi Super Green 16L Knapsack Sprayer from verified Supabase primary.
+
+// Version 8 catalogue rebuild 2026-12-27: publish verified BBEAL Data Trap Blue and Eco Bristo Chui products from Supabase primary; comment-only.
