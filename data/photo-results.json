@@ -23632,5 +23632,43 @@
     "image_source": "https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue-1-150x150.png",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "bbeal-solar-insect-trap-official-retry-pdf",
+    "source": "https://bbeal.com/wp-content/uploads/2022/05/BBEAL_Solar-Insect-Trap.pdf",
+    "ok": false,
+    "error": "source returned non-image, non-HTML content-type: application/pdf"
+  },
+  {
+    "name": "bbeal-data-trap-blue-official-full",
+    "source": "https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-data-trap-blue-official-full_xOPcSnZYN.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/bbeal-data-trap-blue-official-full_xOPcSnZYN.jpg",
+    "width": 512,
+    "height": 512,
+    "bytes": 66811,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue.png",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "chui-solar-powered-insect-trap-official",
+    "source": "https://ecobristo.com/product/chui-solar-powered-insect-trap/",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/chui-solar-powered-insect-trap-official_qyyWzP-4D.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/chui-solar-powered-insect-trap-official_qyyWzP-4D.jpg",
+    "width": 1928,
+    "height": 2560,
+    "bytes": 1307521,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/jpeg",
+    "image_source": "https://ecobristo.com/wp-content/uploads/2024/06/IMG20241017162809-scaled.jpg",
+    "http_status": 200,
+    "image_found_via": "product-page"
   }
 ]
