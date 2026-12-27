@@ -248,3 +248,8 @@ fuga-automatic-bell-drinker|https://www.fugaequipment.co.ke/assets/img/products/
 fuga-plastic-egg-tray|https://www.fugaequipment.co.ke/assets/img/products/livestock/plastic-egg-tray.jpg
 oraimo-highway-15-car-charger-occ-1152d|https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D.png
 oraimo-highway-15-car-charger-3in1-occ-1152d-x93|https://cdn-img.oraimo.com/fit-in/600x600/KE/product/2024/07/10/OCC-1152D-x93.png
+automatic-poultry-water-cup-hens-ducks|https://www.myagrovet.co.ke/products.php?id=7020
+chicken-drinker-feeder-set-3l-1-5kg|https://www.myagrovet.co.ke/products.php?id=6967
+animal-weight-tape-250cm-retractable|https://www.myagrovet.co.ke/products.php?id=7028
+manual-sheep-goat-wool-shear-31cm|https://www.myagrovet.co.ke/product/scissor-type-wool-shear-wool-clipper-for-sheep-manual
+kenpoly-450ml-chick-drinker|https://www.myagrovet.co.ke/products.php?id=6996
