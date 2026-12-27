@@ -260,3 +260,6 @@ redtop-flycatcher-cup-trap-dudutech-no-www|https://dudutech.com/products/redtop-
 redtop-standard-reusable-flycatcher-official|https://www.redtop-flytraps.com/
 bbeal-solar-insect-trap-official|https://bbeal.com/product/solar-insect-trap/
 bbeal-data-trap-blue-official|https://bbeal.com/product/data-trap-sticky-trap-blue/
+bbeal-solar-insect-trap-official-retry-pdf|https://bbeal.com/wp-content/uploads/2022/05/BBEAL_Solar-Insect-Trap.pdf
+bbeal-data-trap-blue-official-full|https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue.png
+chui-solar-powered-insect-trap-official|https://ecobristo.com/product/chui-solar-powered-insect-trap/
