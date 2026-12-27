@@ -263,3 +263,5 @@ bbeal-data-trap-blue-official|https://bbeal.com/product/data-trap-sticky-trap-bl
 bbeal-solar-insect-trap-official-retry-pdf|https://bbeal.com/wp-content/uploads/2022/05/BBEAL_Solar-Insect-Trap.pdf
 bbeal-data-trap-blue-official-full|https://bbeal.com/wp-content/uploads/2022/04/BBEAL_Sticky-sheets_blue.png
 chui-solar-powered-insect-trap-official|https://ecobristo.com/product/chui-solar-powered-insect-trap/
+bharat-cs-biofertilizer-official|https://bbeal.com/product/bharat-cs/
+bharat-bio-nourish-official|https://bbeal.com/product/bharat-bio-nourish/
