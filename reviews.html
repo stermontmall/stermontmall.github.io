@@ -75,7 +75,7 @@ footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}footer a
 <script>
 (function(){
 'use strict';
-const API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,reviewer,rating,body,product_name,created_at,verified_buyer&status=eq.approved&order=created_at.desc&limit=500';
+const API='https://wuuufrmsngawrmgxzlfm.supabase.co/rest/v1/reviews?select=id,reviewer,rating,body,product_name,created_at,verified_buyer&status=eq.approved&order=created_at.desc,id.desc';
 const KEY='sb_publishable_wRJzESLTCWKqLyGA3HtZdg_gBXLIU8O';
 const summary=document.getElementById('summary'),list=document.getElementById('reviews'),empty=document.getElementById('empty');
 const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,30 +91,36 @@ document.getElementById('customer-review-form').addEventListener('submit',async 
  finally{button.disabled=false;}
 });
 
+let refreshing=false;
 async function refreshReviews(){
+ if(refreshing)return;
+ refreshing=true;
  try{
   const rows=[];
-  for(let offset=0;offset<500;offset+=100){
-   const response=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY,Range:offset+'-'+(offset+99),'Range-Unit':'items'},cache:'no-store'});
+  const seen=new Set();
+  const pageSize=100;
+  for(let offset=0;;offset+=pageSize){
+   const response=await fetch(API+'&limit='+pageSize+'&offset='+offset,{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});
    if(!response.ok)throw new Error('Reviews are temporarily unavailable.');
    const batch=await response.json();
    if(!Array.isArray(batch))throw new Error('Unexpected reviews response.');
-   rows.push(...batch);
-   if(batch.length<100)break;
+   let added=0;
+   for(const row of batch){if(!seen.has(row.id)){seen.add(row.id);rows.push(row);added++;}}
+   if(batch.length<pageSize)break;
+   if(!added)throw new Error('Review pagination did not advance.');
   }
   const avg=rows.length?rows.reduce((sum,x)=>sum+Number(x.rating||0),0)/rows.length:0;
   document.getElementById('stat-count').textContent=rows.length.toLocaleString('en-KE');
   document.getElementById('stat-rating').textContent=rows.length?avg.toFixed(1)+'/5':'—';
   document.getElementById('stat-verified').textContent=rows.filter(x=>x.verified_buyer===true).length.toLocaleString('en-KE');
   summary.textContent=rows.length?rows.length+' published customer '+(rows.length===1?'review':'reviews')+' · Average rating '+avg.toFixed(1)+' out of 5':'Reviews are checked and approved before they appear here.';
-  list.replaceChildren();
-  empty.hidden=rows.length>0;
+  const fragment=document.createDocumentFragment();
   rows.forEach(x=>{
    const article=document.createElement('article');article.className='review';
    const stars=document.createElement('div');stars.className='stars';stars.setAttribute('aria-label',x.rating+' out of 5 stars');stars.textContent='★'.repeat(Number(x.rating)||0)+'☆'.repeat(5-(Number(x.rating)||0));
    const top=document.createElement('div');top.className='review-top';top.appendChild(stars);
    const name=document.createElement('div');name.className='review-name';name.appendChild(document.createTextNode(x.reviewer||'Customer'));
-   if(true){
+   if(x.verified_buyer===true){
     const badge=document.createElement('span');badge.className='verified';badge.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.5 12.2 3l2.7-.1.8 2.6 2.1 1.7-.9 2.6.9 2.6-2.1 1.7-.8 2.6-2.7-.1L10 18.5 7.8 17l-2.7.1-.8-2.6-2.1-1.7.9-2.6-.9-2.6 2.1-1.7.8-2.6 2.7.1z"/><path d="m6.4 10.1 2.3 2.3 4.9-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified Buyer';
     name.appendChild(badge);
    }
@@ -122,12 +128,15 @@ async function refreshReviews(){
    const meta=document.createElement('div');meta.className='meta';const d=x.created_at?new Date(x.created_at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'';
    const product=document.createElement('span');product.textContent=x.product_name||'Stermont Arcade';
    const date=document.createElement('span');date.textContent=d;
-   meta.append(product,date);article.append(top,name,body,meta);list.appendChild(article);
+   meta.append(product,date);article.append(top,name,body,meta);fragment.appendChild(article);
   });
- }catch(error){summary.textContent='We could not load reviews right now. Please refresh the page.';}
+  list.replaceChildren(fragment);
+  empty.hidden=rows.length>0;
+ }catch(error){if(!list.children.length)summary.textContent='We could not load reviews right now. Please refresh the page.';}
+ finally{refreshing=false;}
 }
 refreshReviews();
-setInterval(()=>{if(!document.hidden)refreshReviews();},15000);
+setInterval(()=>{if(!document.hidden)refreshReviews();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReviews();});
 
 })();
