@@ -23582,5 +23582,11 @@
     "source": "https://www.fugaequipment.co.ke/product-turbo-feeders-various-capacities.html",
     "ok": false,
     "error": "source page returned HTML but no product image was found"
+  },
+  {
+    "name": "redtop-flycatcher-cup-trap-official-dudutech",
+    "source": "https://www.dudutech.com/products/redtop-fly-catcher-bag-and-cup-traps/",
+    "ok": false,
+    "error": "source page HTTP 404"
   }
 ]
