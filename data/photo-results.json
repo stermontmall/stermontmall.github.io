@@ -23570,5 +23570,11 @@
     "image_source": "https://www.myagrovet.co.ke/media/products/450ml-chick-drinker-for-chicken-duck-turkey-chicks/01-800-w1.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "kenpoly-450ml-chick-drinker-official",
+    "source": "https://www.kenpoly.com/product/chick-drinker/",
+    "ok": false,
+    "error": "source page returned HTML but no product image was found"
   }
 ]
