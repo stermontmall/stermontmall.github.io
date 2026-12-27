@@ -258,3 +258,5 @@ fuga-turbo-feeder-5kg-official|https://www.fugaequipment.co.ke/product-turbo-fee
 redtop-flycatcher-cup-trap-official-dudutech|https://www.dudutech.com/products/redtop-fly-catcher-bag-and-cup-traps/
 redtop-flycatcher-cup-trap-dudutech-no-www|https://dudutech.com/products/redtop-fly-catcher-bag-and-cup-traps/
 redtop-standard-reusable-flycatcher-official|https://www.redtop-flytraps.com/
+bbeal-solar-insect-trap-official|https://bbeal.com/product/solar-insect-trap/
+bbeal-data-trap-blue-official|https://bbeal.com/product/data-trap-sticky-trap-blue/
