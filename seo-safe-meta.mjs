@@ -67,6 +67,62 @@ export const SAFE_META = Object.freeze({
     id: 'fd56ccbf-4312-4d40-84b1-63db0343408d',
     canonical: 'https://stermontarcade.co.ke/p/waanzilish-mens-black-feather-casual-sneakers.html',
     description: 'Waanzilish men’s black feather casual sneakers with white sole. Check listing details and delivery options in Kenya; M-Pesa checkout.'
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-26.html': {
+    id: '061030a5-78b6-4b84-930c-44f4163dc16e',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-26.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 26 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 26. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-27.html': {
+    id: 'c75ac147-73b0-4a1f-abf4-5b04ea77c703',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-27.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 27 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 27. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-28.html': {
+    id: '6f2526c7-d666-4cc1-83b4-50c48f5575d8',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-28.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 28 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 28. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-29.html': {
+    id: '405a0949-4dd2-49c0-9470-85cb5647a3f7',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-29.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 29 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 29. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-30.html': {
+    id: '5cfb21a1-54d2-4415-9d2d-d83c719fe2a6',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-30.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 30 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 30. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-31.html': {
+    id: 'ba65b920-5fd1-4dae-953b-fcfa244619a2',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-31.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 31 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 31. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-32.html': {
+    id: '3f68f714-1f7c-4268-8223-6790eb915384',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-32.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 32 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 32. Review the sizing guidance and confirm fit before ordering in Kenya."
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-33.html': {
+    id: '53fa57e9-7ed5-4a09-989c-044bf791a63f',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-33.html',
+    expectedTitle: "Original ANTA Speed Racer Kids&#39; Sneakers… – Price in Kenya",
+    title: "ANTA Speed Racer Kids' Sneakers EU 33 | Stermont Arcade",
+    description: "ANTA Speed Racer kids' sneakers in black and grey, EU 33. Review the sizing guidance and confirm fit before ordering in Kenya."
   }
 });
 
@@ -159,6 +215,70 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     h1: 'Buy Waanzilish Men’s Black Feather Casual Sneakers',
     expectedLocationH2: 'Buy Premium Waanzilish Men&#39;s Black Feather Casual Sneakers in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
     locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-26.html': {
+    id: '061030a5-78b6-4b84-930c-44f4163dc16e',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-26.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 26',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 26",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 26 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-27.html': {
+    id: 'c75ac147-73b0-4a1f-abf4-5b04ea77c703',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-27.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 27',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 27",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 27 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-28.html': {
+    id: '6f2526c7-d666-4cc1-83b4-50c48f5575d8',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-28.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 28',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 28",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 28 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-29.html': {
+    id: '405a0949-4dd2-49c0-9470-85cb5647a3f7',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-29.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 29',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 29",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 29 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-30.html': {
+    id: '5cfb21a1-54d2-4415-9d2d-d83c719fe2a6',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-30.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 30',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 30",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 30 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-31.html': {
+    id: 'ba65b920-5fd1-4dae-953b-fcfa244619a2',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-31.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 31',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 31",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 31 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-32.html': {
+    id: '3f68f714-1f7c-4268-8223-6790eb915384',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-32.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 32',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 32",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 32 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
+  },
+  'anta-speed-racer-kids-sneakers-black-grey-eu-33.html': {
+    id: '53fa57e9-7ed5-4a09-989c-044bf791a63f',
+    canonical: 'https://stermontarcade.co.ke/p/anta-speed-racer-kids-sneakers-black-grey-eu-33.html',
+    expectedH1: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 33',
+    h1: "Buy ANTA Speed Racer Kids' Sneakers Black/Grey - EU 33",
+    expectedLocationH2: 'Buy ANTA Speed Racer Kids&#39; Sneakers Black/Grey - EU 26 EU 33 in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2
   }
 });
 
@@ -174,7 +294,13 @@ export function applySafeMeta(html, item) {
   if (!id || id !== item?.id || canonicalOf(html) !== item?.canonical ||
       !item.description || item.description.length < 70 || item.description.length > 155) return html;
   const d = esc(item.description);
-  return html
+  let next = html;
+  if (item.title) {
+    const titleTags = [...html.matchAll(/<title>([\\s\\S]*?)<\\/title>/gi)];
+    if (!item.expectedTitle || titleTags.length !== 1 || titleTags[0][1] !== item.expectedTitle) return html;
+    next = next.replace(titleTags[0][0], '<title>' + esc(item.title) + '</title>');
+  }
+  return next
     .replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + d + '">')
     .replace(/(<meta property="og:description" content=")[^"]*(">)/i, '$1' + d + '$2')
     .replace(/(<meta name="twitter:description" content=")[^"]*(">)/i, '$1' + d + '$2');
