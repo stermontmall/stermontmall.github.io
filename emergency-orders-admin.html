@@ -46,13 +46,32 @@ details.trk>summary,details.tools>summary{color:#245fca}
 #orders>.card{border-color:#dce8f6}#tools{scroll-margin-top:90px}#orders{scroll-margin-top:90px}
 @media(max-width:720px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{position:relative}main{padding:0 12px 36px}.dashboard-intro h2{font-size:21px}}
 @media(max-width:380px){.kpi-grid{gap:8px}.kpi{padding:12px}.kpi strong{font-size:21px}}
+/* Sign-in screen */
+body.auth{display:flex;flex-direction:column}body.auth header{display:none}
+body.auth main{width:100%;max-width:440px;margin:auto;padding:24px 16px}
+#login{margin:0;padding:30px 26px;border-radius:22px;box-shadow:0 18px 50px rgba(39,75,130,.14)}
+.brand{display:block;width:190px;max-width:70%;margin:0 auto 20px}
+#login h2{font-size:23px;text-align:center;margin:0 0 6px}#login .sub{text-align:center;margin:0 0 20px;line-height:1.5}
+#login input{min-height:50px;font-size:16px}#login label{margin-top:14px}
+.pw{position:relative}.pw input{padding-right:76px}
+#login .pw button{position:absolute;right:6px;top:6px;bottom:6px;padding:0 12px;background:#eaf1fb;color:#25466f;box-shadow:none;font-size:13px}
+#signin{width:100%;min-height:52px;margin-top:20px;font-size:16px}
+#checking{text-align:center;padding:14px 0 6px}
+.spin{width:34px;height:34px;margin:0 auto 14px;border:3px solid #d6e3f3;border-top-color:#245fca;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#retry{width:100%;margin-top:10px}
+.secure{text-align:center;font-size:12px;margin:18px 0 0}
 </style>
 <link rel="apple-touch-icon" href="/icon-admin-192.png"><meta name="mobile-web-app-capable" content="yes">
-</head><body>
+</head><body class="auth">
 <header><h1>◈ STERMONT ARCADE <span style="color:#59cce5">/ CONTROL CENTRE</span></h1><div class="row"><span id="who" class="muted"></span><button id="logout" class="sec hidden">Sign out</button></div></header>
 <main>
-<section id="login" class="card"><h2>Emergency admin sign in</h2><p class="muted">Use the email and password you set for the backup admin in Supabase. These are separate from the Neon admin login.</p>
-<form id="loginform"><label>Email</label><input name="email" type="email" autocomplete="username" required><label>Password</label><input name="password" type="password" autocomplete="current-password" required><div class="row" style="margin-top:12px"><button id="signin">Sign in</button></div></form><div id="loginmsg" class="msg err hidden"></div></section>
+<section id="login" class="card"><img class="brand" src="/logo-horizontal.png" alt="Stermont Arcade">
+<div id="checking" role="status"><div class="spin"></div><div id="checkmsg" class="muted">Checking your sign-in…</div></div>
+<div id="signinbox" class="hidden"><h2>Admin sign in</h2><p class="muted sub">Sign in to manage orders and store operations.</p>
+<form id="loginform" method="post"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button id="showpw" type="button" aria-pressed="false">Show</button></div><button id="signin" disabled>Sign in</button></form></div>
+<div id="loginmsg" class="msg err hidden" role="alert"></div><button id="retry" type="button" class="hidden">Try again</button>
+<p class="muted secure">Authorised staff only</p></section>
 <div id="app" class="hidden">
 <div class="dashboard-intro"><div><div class="eyebrow">OPERATIONS OVERVIEW · STERMONT ARCADE</div><h2>Good to have you back.</h2><div class="muted">Manage orders, inventory, customer feedback and daily operations.</div></div><button id="refresh" class="sec">↻ Refresh data</button></div>
 <nav class="admin-nav" aria-label="Admin sections"><a href="#orders">▣ Orders &amp; fulfilment</a><a href="#tools">▤ Inventory &amp; stock</a><a href="#expenses">◫ Expenses</a><a href="/reviews-admin.html">★ Reviews</a><a href="#reports">▥ Sales reports</a><a href="#customers">♙ Customers</a><a href="#catalog">▦ Catalog</a><a href="/" target="_blank" rel="noopener">↗ View storefront</a></nav>
@@ -85,11 +104,10 @@ details.trk>summary,details.tools>summary{color:#245fca}
 </main>
 <script src="/order-emails.js"></script>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SUPABASE_URL="https://wuuufrmsngawrmgxzlfm.supabase.co";
 // Public browser key (anon role). Orders are only reachable through admin functions that check the signed-in admin.
 const ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind1dXVmcm1zbmdhd3JtZ3h6bGZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTQzODksImV4cCI6MjExMjc5MDM4OX0.XSOXP-fQIYP1SmM8ResJrP_tOgrfcZbd0xB76c93vu8";
-const sb=createClient(SUPABASE_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+let sb;
 const $=s=>document.querySelector(s);
 let ALL=[],EVENTS={},FILTER="all",QUERY="",PRODUCTS=[];
 const OPEN=new Set();
@@ -240,8 +258,8 @@ async function load(){
   const ref=new URLSearchParams(location.search).get("ref");
   if(ref){QUERY=ref.trim().toLowerCase();$("#search").value=ref;FILTER="all";}
   render();
-  if(ref){const target=document.getElementById("o-"+ref);if(target)target.scrollIntoView({block:"center"});else say("Order "+ref+" was not found among the latest 200 Supabase orders. Contact support before approving.",false);}
-  await loadOpsSummary()}
+  loadOpsSummary().catch(e=>console.error("Summary failed",e));
+  if(ref){const target=document.getElementById("o-"+ref);if(target)target.scrollIntoView({block:"center"});else say("Order "+ref+" was not found among the latest 200 Supabase orders. Contact support before approving.",false);}}
 
 /* Stock and expenses */
 function picked(){return PRODUCTS.find(p=>p.id===$("#pick").value)||null}
@@ -281,20 +299,38 @@ $("#expform").addEventListener("submit",async e=>{e.preventDefault();const form=
     form.reset();tmsg("Expense saved: "+row.category+" "+money(row.amount)+". It will be copied to Neon automatically.",true);
   }catch(err){tmsg(err.message,false)}finally{btn.disabled=false}});
 
-function showLogin(msg){$("#login").classList.remove("hidden");$("#app").classList.add("hidden");$("#logout").classList.add("hidden");const m=$("#loginmsg");if(msg){m.textContent=msg;m.classList.remove("hidden")}else m.classList.add("hidden")}
+const show=(s,on)=>$(s).classList.toggle("hidden",!on);
+function authScreen(){document.body.classList.add("auth");show("#login",true);show("#app",false);show("#logout",false)}
+function note(msg){$("#loginmsg").textContent=msg||"";show("#loginmsg",!!msg)}
+function showChecking(text){authScreen();$("#checkmsg").textContent=text;show("#checking",true);show("#signinbox",false);show("#retry",false);note()}
+function showLogin(msg){authScreen();show("#checking",false);show("#signinbox",true);show("#retry",false);note(msg)}
+function showRetry(msg){authScreen();show("#checking",false);show("#signinbox",false);show("#retry",true);note(msg)}
+function within(promise,ms=15000){let t;return Promise.race([promise,new Promise((_,no)=>{t=setTimeout(()=>no(new Error("timeout")),ms)})]).finally(()=>clearTimeout(t))}
+const SLOW="We could not reach the server. Check your connection and try again.";
 async function start(){
-  const {data:{session}}=await sb.auth.getSession();
+  const {data:{session}}=await within(sb.auth.getSession());
   if(!session){showLogin();return}
-  try{await load()}catch(e){
-    await sb.auth.signOut();
-    showLogin(/approved/i.test(e.message)?"Your account is not approved as a store administrator.":e.message);return}
-  $("#who").textContent=session.user.email||"Admin";$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#logout").classList.remove("hidden");$("#loginmsg").classList.add("hidden")}
-$("#loginform").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);$("#signin").disabled=true;
-  try{const {error}=await sb.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))});if(error)throw new Error(error.message||"Sign in failed");await start()}
-  catch(err){showLogin(err.message)}finally{$("#signin").disabled=false}});
+  showChecking("Loading your dashboard…");
+  try{await within(load(),20000)}catch(e){
+    if(/approved/i.test(e.message)){await sb.auth.signOut();showLogin("Your account is not approved as a store administrator.");return}
+    if(/jwt|token/i.test(e.message)){await sb.auth.signOut();showLogin("Your session has expired. Please sign in again.");return}
+    showRetry(SLOW);return}
+  document.body.classList.remove("auth");$("#who").textContent=session.user.email||"Admin";show("#login",false);show("#app",true);show("#logout",true)}
+$("#loginform").addEventListener("submit",async e=>{e.preventDefault();if(!sb)return;const f=new FormData(e.currentTarget),btn=$("#signin");btn.disabled=true;btn.textContent="Signing in…";note();
+  try{const {error}=await within(sb.auth.signInWithPassword({email:String(f.get("email")).trim(),password:String(f.get("password"))}));
+    if(error){showLogin(/invalid login/i.test(error.message)?"Incorrect email or password.":error.message);return}
+    await start()}
+  catch(err){showLogin(SLOW)}finally{btn.disabled=false;btn.textContent="Sign in"}});
+$("#showpw").onclick=()=>{const i=$("#password"),on=i.type==="password";i.type=on?"text":"password";$("#showpw").textContent=on?"Hide":"Show";$("#showpw").setAttribute("aria-pressed",String(on))};
+$("#retry").onclick=()=>location.reload();
 $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#refresh").onclick=()=>load().then(()=>say("Orders refreshed.",true)).catch(e=>say(e.message));
 $("#search").addEventListener("input",e=>{QUERY=e.target.value.trim().toLowerCase();render()});
-start().catch(e=>showLogin(e.message));
+async function boot(){
+  const {createClient}=await within(import("https://esm.sh/@supabase/supabase-js@2.45.4"));
+  sb=createClient(SUPABASE_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  $("#signin").disabled=false;
+  await start()}
+boot().catch(e=>{console.error(e);showRetry(SLOW)});
 </script><script src="/analytics.js" defer></script>
 </body></html>
