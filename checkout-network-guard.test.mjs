@@ -71,16 +71,16 @@ assert.ok(workerSource.includes('"mpesa_stk_status_worker"') && workerSource.inc
 
 const trackingHtml = readFileSync('track.html', 'utf8');
 const trackingScripts = [...trackingHtml.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
-const trackingScript = trackingScripts.find(source => source.includes('rpc/track_order'));
-assert.ok(trackingScript, 'order tracking must contain its RPC script');
+const trackingScript = trackingScripts.find(source => source.includes('AIVEN_TRACK'));
+assert.ok(trackingScript, 'order tracking must contain its lookup script');
 new vm.Script(trackingScript, { filename: 'tracking-inline.js' });
-assert.ok(trackingScript.includes('async function trackFromSupabase(ref,phone)'), 'tracking must query Supabase when Neon is unavailable or has no matching order');
+assert.ok(trackingScript.includes("stermont-aiven-read-gateway.stermontarcade.workers.dev/track"), 'tracking must use the read gateway (Supabase primary, Aiven fallback)');
+assert.ok(trackingScript.includes('timedFetch(url'), 'tracking requests must be bounded');
+assert.ok(trackingScript.includes('if(!r.ok)throw'), 'tracking must report gateway errors');
 assert.doesNotMatch(trackingScript, /legacyGatewayFetch|LEGACY_GATEWAY_API/);
-assert.ok(trackingScript.includes('async function lookupOrder(ref,phone)'), 'tracking must have one ordered Neon-then-Supabase lookup path');
-assert.ok(trackingScript.includes("if(d&&d.ok&&d.found){window.STM_ORDER_DATA_SOURCE='neon';return d}"), 'tracking must prefer an existing Neon order');
-assert.ok(trackingScript.includes("window.STM_ORDER_DATA_SOURCE='supabase'"), 'tracking must identify Supabase when it serves an order');
-assert.ok(trackingScript.includes('if(successes<2)'), 'tracking must stop after Neon and Supabase');
-assert.ok(trackingScript.includes('timedFetch(SUPABASE_API'), 'Supabase tracking requests must be bounded');
+const gatewaySource = readFileSync('aiven-gateway/src/index.js', 'utf8');
+assert.ok(gatewaySource.includes('/rest/v1/rpc/track_order'), 'gateway must query the Supabase tracking function');
+assert.ok(gatewaySource.includes('url.pathname === "/track"'), 'gateway must expose the tracking route');
 
 const syncScript = readFileSync('scripts/sync-neon-to-supabase.mjs', 'utf8');
 assert.ok(syncScript.includes('FROM public.orders ORDER BY created_at,ref'), 'hourly backup must mirror existing Neon orders to Supabase');
