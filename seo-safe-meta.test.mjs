@@ -41,7 +41,7 @@ assert.equal(new Set(antaFiles.map(file => SAFE_META[file].title)).size, 8); n++
 for (const file of antaFiles) {
   const item = SAFE_META[file];
   const visible = SAFE_VISIBLE_COPY[file];
-  assert.ok(item.expectedTitle && item.title && item.description.includes(file.match(/eu-(\\d+)\\.html$/)[1])); n++;
+  assert.ok(item.expectedTitle && item.title && item.description.includes(file.match(/eu-(\d+)\.html$/)[1])); n++;
   const fixture = '<meta name="stm-id" content="' + item.id + '">' +
     '<link rel="canonical" href="' + item.canonical + '">' +
     '<title>' + item.expectedTitle + '</title>' +
