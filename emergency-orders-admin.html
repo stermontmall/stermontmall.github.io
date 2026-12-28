@@ -237,7 +237,10 @@ async function load(){
   const {data,error}=await sb.rpc("admin_list_orders",{p_limit:200});
   if(error)throw new Error(error.message);
   ALL=(data&&data.orders)||[];EVENTS={};((data&&data.events)||[]).forEach(e=>{(EVENTS[e.order_id]||(EVENTS[e.order_id]=[])).push(e)});
+  const ref=new URLSearchParams(location.search).get("ref");
+  if(ref){QUERY=ref.trim().toLowerCase();$("#search").value=ref;FILTER="all";}
   render();
+  if(ref){const target=document.getElementById("o-"+ref);if(target)target.scrollIntoView({block:"center"});else say("Order "+ref+" was not found among the latest 200 Supabase orders. Contact support before approving.",false);}
   await loadOpsSummary()}
 
 /* Stock and expenses */
