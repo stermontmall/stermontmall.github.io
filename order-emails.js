@@ -68,7 +68,7 @@
       }));
     }
 
-    var adm = CFG.site + '/neon-admin-orders.html?ref=' + encodeURIComponent(ref);
+    var adm = CFG.site + '/emergency-orders-admin.html?ref=' + encodeURIComponent(ref);
     var staffInner =
       '<tr><td style="padding:22px 24px 6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8f5ff;border:1px solid #e6dcfb;border-radius:16px;"><tr><td style="padding:14px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows(items) + '</table></td></tr>' +
       '<tr><td style="padding:6px 16px 16px;"><table role="presentation" width="100%"><tr><td style="' + F + 'font-size:16px;font-weight:700;color:#1b1230;">Order total</td><td align="right" style="' + F + 'font-size:22px;font-weight:900;color:#5b21b6;">' + esc(total) + '</td></tr></table></td></tr></table></td></tr>' +
