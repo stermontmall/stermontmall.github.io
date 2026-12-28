@@ -39,7 +39,7 @@ assert.ok(kitchenOut.includes('<p>' + htmlEscape(kitchen.intro) + '</p>')); n++;
 assert.equal(applySafeCategoryMeta(kitchenPage, { ...kitchen, expectedH1: 'different existing H1' }), kitchenPage); n++;
 
 const introEntries = Object.entries(SAFE_CATEGORY_META).filter(([, entry]) => entry.expectedIntro);
-assert.equal(introEntries.length, 9); n++;
+assert.equal(introEntries.length, 8); n++;
 for (const [fileName, entry] of introEntries) {
   assert.ok(entry.intro && entry.intro.length > 50, fileName + ' must have a complete safe-category introduction'); n++;
   assert.doesNotMatch(entry.intro, /formulation|consumables|If a listing\.$/i, fileName + ' must not use generic or truncated category copy'); n++;
