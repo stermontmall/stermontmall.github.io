@@ -272,3 +272,8 @@ amaya-apb-fd31-10000mah-20w-pd-power-bank|https://files.amayakenya.com/main/2025
 amaya-apb-fd50-10000mah-22-5w-power-bank|https://files.amayakenya.com/main/2025/02/Design_8_5363-595x595_20250201094522.webp
 amaya-apb-fd22-20000mah-65w-power-bank|https://files.amayakenya.com/main/2025/06/design_2_5970-595x595_20250603162328.webp
 amaya-apb-fd23-20000mah-145w-power-bank|https://files.amayakenya.com/main/2025/06/design_9_5968-595x595_20250603160528.webp
+amaya-acd-x51-4-in-1-data-cable-v8-20261228|https://amayakenya.com/product/acd-x51-zinc-alloy-4-in-1-data-cable/
+amaya-acc-t02-pd30w-car-charger-v8-20261228|https://amayakenya.com/product/amaya-acc-t02-pd30w-car-charger/
+amaya-awc-01-3-in-1-wireless-charger-v8-20261228|https://amayakenya.com/product/6974208800599/
+amaya-awc-02-3-in-1-fast-wireless-charger-v8-20261228|https://amayakenya.com/product/awc-02-3-in-1-fast-wireless-charger/
+amaya-awc-03-3-in-1-wireless-charger-v8-20261228|https://amayakenya.com/product/amaya-awc-03-3-in-1-wireless-charger/
