@@ -89,7 +89,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Premium Hisense REF205DR Double Door Fridge with Water',
     h1: 'Buy Hisense REF205DR Double Door Fridge with Water',
     expectedLocationH2: 'Buy Original Premium Hisense REF205DR Double Door Fridge with Water in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Premium Hisense REF205DR Double Door Fridge with Water',
+    faqName: 'Hisense REF205DR Double Door Fridge with Water',
+    expectedFaqOccurrences: 6
   },
   'samsung-galaxy-a06-4gb-ram-64gb.html': {
     id: '36286ea8-ff7d-44af-b21b-db7a29729469',
