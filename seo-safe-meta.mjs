@@ -296,7 +296,7 @@ export function applySafeMeta(html, item) {
   const d = esc(item.description);
   let next = html;
   if (item.title) {
-    const titleTags = [...html.matchAll(/<title>([\\s\\S]*?)<\\/title>/gi)];
+    const titleTags = [...html.matchAll(/<title>([\s\S]*?)<\/title>/gi)];
     if (!item.expectedTitle || titleTags.length !== 1 || titleTags[0][1] !== item.expectedTitle) return html;
     next = next.replace(titleTags[0][0], '<title>' + esc(item.title) + '</title>');
   }
