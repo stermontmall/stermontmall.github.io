@@ -38,10 +38,9 @@ assert.match(migration, /new\.active := false/);
 assert.match(oldPriceMigration, /new\.old_price := null/);
 assert.match(claude, /PUBLISHING_RULES\.md/);
 assert.match(agents, /PUBLISHING_RULES\.md/);
-assert.match(publishing, /price_4tier\(cost\)/);
-assert.match(publishing, /data\/photo-queue\.txt/);
-assert.match(publishing, /200 x 200/);
-assert.match(publishing, /JPG, JPEG, PNG, WebP and AVIF/);
-assert.match(publishing, /UPDATE public\.products SET active = true, low_at = 50/);
+// PUBLISHING_RULES.md is only a pointer to the live Version 8 rule in Supabase.
+assert.match(publishing, /Version 8 in Supabase/);
+assert.match(publishing, /`public\.publishing_rules`, key `publish_products`/);
+assert.match(publishing, /report the blocker/);
 
-console.log('PASS: admin rulebook and canonical Neon Version 6 publishing rules are aligned.');
+console.log('PASS: admin rulebook and the Version 8 publishing pointer are aligned.');
