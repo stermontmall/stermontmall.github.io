@@ -35,6 +35,27 @@ for (const [file, item] of Object.entries(SAFE_VISIBLE_COPY)) {
   n += 7;
 }
 
+const antaFiles = Object.keys(SAFE_META).filter(file => file.startsWith('anta-speed-racer-kids-sneakers-black-grey-eu-'));
+assert.equal(antaFiles.length, 8); n++;
+assert.equal(new Set(antaFiles.map(file => SAFE_META[file].title)).size, 8); n++;
+for (const file of antaFiles) {
+  const item = SAFE_META[file];
+  const visible = SAFE_VISIBLE_COPY[file];
+  assert.ok(item.expectedTitle && item.title && item.description.includes(file.match(/eu-(\d+)\.html$/)[1])); n++;
+  const fixture = '<meta name="stm-id" content="' + item.id + '">' +
+    '<link rel="canonical" href="' + item.canonical + '">' +
+    '<title>' + item.expectedTitle + '</title>' +
+    '<meta name="description" content="old"><meta property="og:description" content="old og"><meta name="twitter:description" content="old twitter">' +
+    '<h1>' + visible.expectedH1 + '</h1><h2>' + visible.expectedLocationH2 + '</h2>';
+  const metaOut = applySafeMeta(fixture, item);
+  assert.ok(metaOut.includes('<title>' + item.title + '</title>')); n++;
+  assert.ok(metaOut.includes('<meta name="description" content="' + item.description + '">')); n++;
+  assert.equal(applySafeMeta(fixture, { ...item, expectedTitle: 'different title' }), fixture); n++;
+  const visibleOut = applySafeVisibleCopy(metaOut, visible);
+  assert.ok(visibleOut.includes('<h1>' + visible.h1 + '</h1>')); n++;
+  assert.ok(visibleOut.includes('<h2>' + visible.locationH2 + '</h2>')); n++;
+}
+
 const file = 'samsung-galaxy-a06-4gb-ram-64gb.html';
 const item = SAFE_META[file];
 const visible = SAFE_VISIBLE_COPY[file];
