@@ -24,8 +24,6 @@ export const SAFE_CATEGORY_META = Object.freeze({
     canonical: 'https://stermontarcade.co.ke/c/fridges-freezers.html',
     title: 'Fridges & Freezers in Kenya | Stermont Arcade',
     description: 'Browse fridges and freezers in Kenya at Stermont Arcade. Review listed capacity, layout, features and delivery details before ordering.'
-    expectedIntro: "Double door fridges and freezers for homes, shops and small businesses. Compare the exact product name, model or formulation rather than relying on a broad category label. Product titles and pack sizes can differ, so open each listing to review its full description, current price, images and any stated variant details. Think about the job the item needs to do, the quantity required and the specifications that matter in your setting. For equipment, check dimensions, capacity, power requirements and included accessories where those details are provided. For consumables, compare unit size and the intended application shown on the product information. Before placing an order, confirm availability, the final amount and the delivery fee for your town or county. Stermont Arcade accepts M-Pesa and arranges delivery across Kenya; delivery charges and dispatch timing are confirmed for the order before payment. If a listing does not answer an important question, contact the store before checkout.",
-    intro: "Browse fridges and freezers listed here. Compare capacity, door layout, dimensions, finish and any listed dispenser features. Check the available space and confirm current price and delivery before ordering."
   },
   'fashion.html': {
     canonical: 'https://stermontarcade.co.ke/c/fashion.html',
