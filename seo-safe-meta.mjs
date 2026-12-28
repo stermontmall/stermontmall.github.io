@@ -68,6 +68,11 @@ export const SAFE_META = Object.freeze({
     canonical: 'https://stermontarcade.co.ke/p/waanzilish-mens-black-feather-casual-sneakers.html',
     description: 'Waanzilish men’s black feather casual sneakers with white sole. Check listing details and delivery options in Kenya; M-Pesa checkout.'
   }
+  'canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html': {
+    id: '0af52154-64c2-43ae-a179-21eac59f07e8',
+    canonical: 'https://stermontarcade.co.ke/p/canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html',
+    description: 'Buy Canon PIXMA G3430 All-in-One Wi-Fi Ink Tank Printer in Kenya at Stermont Arcade. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.'
+  },
 });
 
 const LOCATION_H2 = 'Product details and ordering information';
@@ -169,6 +174,17 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedLocationH2: 'Buy Premium Waanzilish Men&#39;s Black Feather Casual Sneakers in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
     locationH2: LOCATION_H2
   }
+  'canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html': {
+    id: '0af52154-64c2-43ae-a179-21eac59f07e8',
+    canonical: 'https://stermontarcade.co.ke/p/canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html',
+    expectedH1: 'Buy Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    h1: 'Buy Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    expectedLocationH2: 'Buy Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    faqName: 'Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    expectedFaqOccurrences: 6
+  },
 });
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
