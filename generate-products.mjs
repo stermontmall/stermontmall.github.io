@@ -390,7 +390,8 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
   'doom-powergard-odourless-aerosol',
   'mortein-doom-aerosol-v8',
   'moskill-aerosol-insecticide',
-  'bugnil-20-ec-v8-20261218'
+  'bugnil-20-ec-v8-20261218',
+  'kilpest-90sc-insecticide-v8'
 ]);
 const inS = x => Number(x.stock) > 0;
 // true when the name already ends with the variant label, or every word/number of the label is already in the name
