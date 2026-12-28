@@ -64,7 +64,8 @@ assert.equal(applySafeVisibleCopy(fixture, { ...visible, expectedLocationH2: 'no
 
 for (const faqFile of [
   'samsung-galaxy-a06-4gb-ram-64gb.html',
-  'hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html'
+  'hisense-55a6qken-4k-uhd-smart-tv-with-tv-guard-and-wall-mount-55-inch.html',
+  'hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html'
 ]) {
   const faqItem = SAFE_VISIBLE_COPY[faqFile];
   const faqFixture = '<meta name="stm-id" content="' + faqItem.id + '">' +
