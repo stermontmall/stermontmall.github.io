@@ -68,6 +68,11 @@ export const SAFE_META = Object.freeze({
     canonical: 'https://stermontarcade.co.ke/p/waanzilish-mens-black-feather-casual-sneakers.html',
     description: 'Waanzilish men’s black feather casual sneakers with white sole. Check listing details and delivery options in Kenya; M-Pesa checkout.'
   }
+  'canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html': {
+    id: '0af52154-64c2-43ae-a179-21eac59f07e8',
+    canonical: 'https://stermontarcade.co.ke/p/canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html',
+    description: 'Buy Canon PIXMA G3430 All-in-One Wi-Fi Ink Tank Printer in Kenya at Stermont Arcade. M-Pesa checkout, Nairobi pickup or delivery to all 47 counties.'
+  },
 });
 
 const LOCATION_H2 = 'Product details and ordering information';
@@ -78,7 +83,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle',
     h1: 'Buy Hisense 55A6QKEN 4K UHD Smart TV Bundle',
     expectedLocationH2: 'Buy Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Reliable Hisense 55A6QKEN 4K UHD Smart TV Bundle',
+    faqName: 'Hisense 55A6QKEN 4K UHD Smart TV Bundle',
+    expectedFaqOccurrences: 6
   },
   'hisense-ref205dr-double-door-fridge-with-water-dispenser-205-litres.html': {
     id: '07d7b8eb-8bd3-490c-b957-ef3d590247bc',
@@ -86,7 +94,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Premium Hisense REF205DR Double Door Fridge with Water',
     h1: 'Buy Hisense REF205DR Double Door Fridge with Water',
     expectedLocationH2: 'Buy Original Premium Hisense REF205DR Double Door Fridge with Water in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Premium Hisense REF205DR Double Door Fridge with Water',
+    faqName: 'Hisense REF205DR Double Door Fridge with Water',
+    expectedFaqOccurrences: 6
   },
   'samsung-galaxy-a06-4gb-ram-64gb.html': {
     id: '36286ea8-ff7d-44af-b21b-db7a29729469',
@@ -94,7 +105,10 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedH1: 'Buy Original Reliable Samsung Galaxy A06 4GB RAM 64GB',
     h1: 'Buy Samsung Galaxy A06 4GB RAM 64GB',
     expectedLocationH2: 'Buy Original Reliable Samsung Galaxy A06 4GB RAM 64GB in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
-    locationH2: LOCATION_H2
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Reliable Samsung Galaxy A06 4GB RAM 64GB',
+    faqName: 'Samsung Galaxy A06 4GB RAM 64GB',
+    expectedFaqOccurrences: 6
   },
   'von-twin-tub-semi-automatic-washing-machine-7-5kg-7-5-kg.html': {
     id: '845a4fb6-d3b7-4e47-8c7e-e1e15a2fa881',
@@ -160,6 +174,17 @@ export const SAFE_VISIBLE_COPY = Object.freeze({
     expectedLocationH2: 'Buy Premium Waanzilish Men&#39;s Black Feather Casual Sneakers in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
     locationH2: LOCATION_H2
   }
+  'canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html': {
+    id: '0af52154-64c2-43ae-a179-21eac59f07e8',
+    canonical: 'https://stermontarcade.co.ke/p/canon-pixma-g3430-all-in-one-wifi-ink-tank-printer.html',
+    expectedH1: 'Buy Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    h1: 'Buy Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    expectedLocationH2: 'Buy Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa',
+    locationH2: LOCATION_H2,
+    expectedFaqName: 'Original Premium Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    faqName: 'Canon PIXMA G3430 Wi-Fi Ink Tank Printer',
+    expectedFaqOccurrences: 6
+  },
 });
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -194,7 +219,13 @@ export function applySafeVisibleCopy(html, item) {
   const withH1 = replaceHeadingExact(html, 'h1', item.expectedH1, item.h1);
   if (withH1 === null) return html;
   const withH2 = replaceHeadingExact(withH1, 'h2', item.expectedLocationH2, item.locationH2);
-  return withH2 === null ? html : withH2;
+  if (withH2 === null) return html;
+  if (item.expectedFaqName) {
+    const occurrences = withH2.split(item.expectedFaqName).length - 1;
+    if (occurrences !== item.expectedFaqOccurrences || !item.faqName) return html;
+    return withH2.split(item.expectedFaqName).join(item.faqName);
+  }
+  return withH2;
 }
 
 export function runSafeMeta({ dir = 'p' } = {}) {
