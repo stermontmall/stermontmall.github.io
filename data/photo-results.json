@@ -23992,5 +23992,11 @@
     "source": "https://www.syngenta.com.ph/tl/product/professional-solutions/advion-cockroach-gel-bait",
     "ok": false,
     "error": "source page HTTP 403"
+  },
+  {
+    "name": "tatua-advion-cockroach-gel-120g-clean-pack-v8-20261229",
+    "source": "https://cdn.mafrservices.com/pim-content/UAE/media/product/1256485129067/1735630224/1256485129067_main.jpeg",
+    "ok": false,
+    "error": "blocked competitor photo source: cdn.mafrservices.com"
   }
 ]
