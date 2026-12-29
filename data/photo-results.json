@@ -23958,5 +23958,21 @@
     "image_source": "https://files.amayakenya.com/main/2025/12/1_3819_344.webp",
     "http_status": 200,
     "image_found_via": "product-page"
+  },
+  {
+    "name": "zipper-wetter-spreader-adjuvant-25ml-v8-20261229",
+    "source": "https://agribasegroup.com/wp-content/uploads/2024/01/Zipper-1-1.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/zipper-wetter-spreader-adjuvant-25ml-v8-20261229_jZdXu97KY.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/zipper-wetter-spreader-adjuvant-25ml-v8-20261229_jZdXu97KY.jpg",
+    "width": 264,
+    "height": 400,
+    "bytes": 12813,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://agribasegroup.com/wp-content/uploads/2024/01/Zipper-1-1.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
