@@ -394,6 +394,7 @@ const SINGLE_LISTING_VARIANT_GROUPS = new Set([
   'bugnil-20-ec-v8-20261218',
   'kilpest-90sc-insecticide-v8',
   // V8 pack-family rebuild: verified Tatua Advion 30g and 120g variants.
+// Use the verified Advion brand in product structured data and metadata.
   'tatua-advion-cockroach-gel-v8-20261229'
 ]);
 const inS = x => Number(x.stock) > 0;
