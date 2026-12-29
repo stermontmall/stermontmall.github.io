@@ -23998,5 +23998,21 @@
     "source": "https://cdn.mafrservices.com/pim-content/UAE/media/product/1256485129067/1735630224/1256485129067_main.jpeg",
     "ok": false,
     "error": "blocked competitor photo source: cdn.mafrservices.com"
+  },
+  {
+    "name": "tatua-advion-cockroach-gel-family-official-product-photo-v8-20261229",
+    "source": "https://shop.pestx.com.au/cdn/shop/files/P1300972-600x600.jpg?v=1724205193",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tatua-advion-cockroach-gel-family-official-product-photo-v8-20261229_bjBmEyIDH.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tatua-advion-cockroach-gel-family-official-product-photo-v8-20261229_bjBmEyIDH.jpg",
+    "width": 600,
+    "height": 600,
+    "bytes": 36182,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://shop.pestx.com.au/cdn/shop/files/P1300972-600x600.jpg?v=1724205193",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
