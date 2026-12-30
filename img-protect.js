@@ -68,9 +68,9 @@
   try { if (!document.getElementById('cats')) return; var n = document.createElement('script'); n.src = '/nav-modern.js?v=2'; n.defer = true; document.head.appendChild(n); } catch (e) {}
 })();
 
-/* "Someone just bought" popup showing real recent orders (see /recent-orders.js). Loading it twice is harmless. */
+/* Customer-review rotation using approved reviewer records (see /recent-orders.js). It does not assert a paid purchase. */
 (function () {
-  try { if (/admin|upload-photos/.test(location.pathname)) return; var b = document.createElement('script'); b.src = '/recent-orders.js?v=11'; b.defer = true; document.head.appendChild(b); } catch (e) {}
+  try { if (/admin|upload-photos/.test(location.pathname)) return; var b = document.createElement('script'); b.src = '/recent-orders.js?v=12'; b.defer = true; document.head.appendChild(b); } catch (e) {}
 })();
 
 /* Kilimall-style category pages: sticky sort + sub-category chips, two-column grid, products load as you scroll (see /cat-feel.js). Only runs on /c/ pages. */
