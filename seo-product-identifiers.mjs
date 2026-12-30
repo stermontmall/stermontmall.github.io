@@ -1,3 +1,4 @@
+// Version 8 catalogue rebuild requested 2026-12-30 for the XXL rat snap trap and Kungunil 1L ImageKit photos; no behavior change.
 // Optional manufacturer identifiers for Product structured data.
 // Only publish a GTIN when it is numeric, has a supported length and a valid check digit.
 // MPN is emitted only when explicitly supplied in the catalogue; never infer it from our SKU.
