@@ -11,9 +11,9 @@
   var SHOW_FOR = 10000, CYCLE_EVERY = 20000, rows = [], products = [], index = 0, timer = null, dismissed = false, D = document;
   function el(tag, cls, value) { var n = D.createElement(tag); if (cls) n.className = cls; if (value != null) n.textContent = value; return n; }
   function ago(value) { var mins = Math.max(1, Math.floor((Date.now() - new Date(value).getTime()) / 60000)); if (mins < 60) return mins + ' min ago'; if (mins < 1440) return Math.floor(mins / 60) + ' hr ago'; return Math.floor(mins / 1440) + ' days ago'; }
-  function norm(value) { return String(value || '').toLowerCase().replace(/\\s+/g, ' ').trim(); }
+  function norm(value) { return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function displayName(value) {
-    var parts = String(value || '').trim().split(/\\s+/).filter(Boolean);
+    var parts = String(value || '').trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return 'A customer';
     return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1].charAt(0).toUpperCase() + '.' : parts[0];
   }
@@ -50,10 +50,12 @@
         if (!key || !row.product_name || !row.created_at || seen[key]) return false;
         seen[key] = true;
         return true;
-      }).slice(0, 30);
+      }).slice(0, 30).map(function (row) {
+        return { reviewer: row.reviewer, item: row.product_name, created_at: row.created_at, rating: row.rating };
+      });
       if (!rows.length) return;
-      var names = rows.map(function (row) { return row.product_name; }).filter(function (name, i, all) { return all.indexOf(name) === i; });
-      var quoted = names.map(function (name) { return '"' + String(name).replace(/["\\\\]/g, '\\\\$&') + '"'; }).join(',');
+      var names = rows.map(function (row) { return row.item; }).filter(function (name, i, all) { return all.indexOf(name) === i; });
+      var quoted = names.map(function (name) { return '"' + String(name).replace(/["\\]/g, '\\$&') + '"'; }).join(',');
       return fetch(SB + '/rest/v1/products?active=eq.true&select=id,slug,name,variant_label,images&name=in.(' + encodeURIComponent(quoted) + ')', { headers: { apikey: KEY }, cache: 'no-store' })
         .then(function (response) { return response.ok ? response.json() : []; })
         .then(function (data) { (Array.isArray(data) ? data : []).forEach(function (product) { var keys = [norm(product.name)]; if (product.variant_label) keys.push(norm(product.name + ' - ' + product.variant_label)); products.push({ slug: product.slug, keys: keys, image: product.images && product.images[0] }); }); });
