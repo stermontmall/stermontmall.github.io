@@ -147,3 +147,4 @@ console.log(`Wrote ${FILE} from ${source}: ${products.length} products, ${catego
 // Version 8 catalogue snapshot refresh after all-category product batch 2026-12-26; no snapshot logic changed.
 // Version 8 all-category product snapshot refresh for batch 2026-12-26-2; logic unchanged.
 // Version 8 snapshot refresh trigger after publishing Vigo Brisk, Blend, Tariq and Kicks N variants on Supabase primary (2026-12-30).
+// Version 8 snapshot refresh trigger after publishing five Buggies kids sneaker families on Supabase primary (2026-12-30 batch C).
