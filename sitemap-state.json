@@ -5372,7 +5372,7 @@
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-axel-kids-sneakers-light-blue-size-28.html": {
-  "hash": "325465df1e65d8188a46439f8db0617733b62ac7",
+  "hash": "e2ee7a45aa280310169c035997a6dd790500121b",
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/vigo-pendo-womens-slip-on-knit-sneakers-navy-grey-size-37.html": {
@@ -5380,7 +5380,7 @@
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-axel-kids-sneakers-light-blue-size-27.html": {
-  "hash": "f06fb82e3551511dda7857bdc931a0c1c376cd86",
+  "hash": "0a8d95f7d096ea75dc137197409c72a7632c5307",
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/vigo-pendo-womens-slip-on-knit-sneakers-navy-grey-size-38.html": {
@@ -5388,15 +5388,15 @@
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-austin-kids-sneakers-grey-white-size-30.html": {
-  "hash": "98fdf6d83883d1a3c936898a4edfd9da4a6d16d9",
+  "hash": "84dc3e6caac8df3107764b461ae2b68f0f6f89fc",
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-austin-kids-sneakers-grey-white-size-35.html": {
-  "hash": "f43d6b6b2e4f394e4011865454ffa89a83d6f0ed",
+  "hash": "2b50622249b31e169af533d6061411b87ae3e1ee",
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-ariel-kids-sneakers-blue-size-34.html": {
-  "hash": "ddb35da2a02e4bd5ddf1f5281e212f45a5f680f7",
+  "hash": "89654703769d5ad3b898c563ac9b0821daacfda9",
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/vigo-pendo-womens-slip-on-knit-sneakers-navy-grey-size-40.html": {
@@ -5408,8 +5408,152 @@
   "lastmod": "2026-12-30T05:52:07.245Z"
  },
  "/p/buggies-axel-kids-sneakers-light-blue-size-26.html": {
-  "hash": "80751f0d13a37972a4341bfae839da9910eaac08",
+  "hash": "93065363901f1e25df3c0a967441f284b3285d8f",
   "lastmod": "2026-12-30T05:52:07.245Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-9.html": {
+  "hash": "e604255e590e2fc1e734a61a01ac1cf695766253",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-10.html": {
+  "hash": "9e7cb79539e1e9855299cd70773311ff9fad8040",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-7.html": {
+  "hash": "46ffd6a37625f3cb5bbfa41f2b30c0331b04bd9d",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-6.html": {
+  "hash": "f45204d19263ab0b358acb1953f7baa48870fb29",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-42.html": {
+  "hash": "d01edf1ffb2f410404ecb71b6164a7b136d54b7e",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-43.html": {
+  "hash": "a6d14c5c902f9073dbb8cbcb2cfd7cf136aa11aa",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-8.html": {
+  "hash": "4476ec1c6364699afbcc12d98fed0076f643f0ef",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-8.html": {
+  "hash": "92f0d8ead82207c01d8ca0f41187fff7fc702182",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-41.html": {
+  "hash": "d15444d11f272704aadeb5ca78deebd29d27ddcf",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-44.html": {
+  "hash": "e77698509d2a911acf3625297cc3772f83a63da9",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-4.html": {
+  "hash": "5b376e9f4c8942945dd450a82375afc46ebcd81d",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-4.html": {
+  "hash": "ae1e3fa1edebc64869802374b9d10256088f5792",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-40.html": {
+  "hash": "b0cca39eb02f5491587c970f479f0425babbd7ea",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-45.html": {
+  "hash": "2423fa211451b48b28d38e00faa1806f2b777b69",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-7.html": {
+  "hash": "50a72fd56bde0081e33526a6c8b52950a956bff3",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-44.html": {
+  "hash": "f5da5c6d05fb355a9b3cf4572d4494fa7c01bfb5",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-10.html": {
+  "hash": "ec684c193a61f507984705d32c2ab778e6e36887",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-5.html": {
+  "hash": "8b0f6545abb8c2f4238cb952ca936af2e47e851d",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-42.html": {
+  "hash": "daba6325833d2e95dfb09c3ecfb715ee01fbe015",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-9.html": {
+  "hash": "da12c200d74c3b0c0848cba9579df6ed605a6f78",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-10.html": {
+  "hash": "0e762e94cb51dec4c1173e382ca421a2313d8812",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-5.html": {
+  "hash": "d19cd3fad74ccfc4020b450f27d57771479a2ef8",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-43.html": {
+  "hash": "ae9cdea1829734c7fc5c26ea322c51dc72d2570b",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-9.html": {
+  "hash": "26bb19bd391410f7ed4504bfcc109bde5d7960c5",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-6.html": {
+  "hash": "543d936c15f0ac550c57405985ac9a8de12d059a",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-11.html": {
+  "hash": "32f6d166f22bc838b4d77039a0efd7d1e33ba1e7",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-11.html": {
+  "hash": "1285d719e4b4aded0eaea7e5ba4c824acffd8756",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-7.html": {
+  "hash": "a2db1cc6ff60bbdad688650f72fc89bcd94b12f6",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-5.html": {
+  "hash": "2f59f51be4430b5154ab620374dd4da4a39d40a5",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-41.html": {
+  "hash": "ca783196e02511829a0d56f958e29467a92fad2e",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-brisk-mens-sneakers-black-size-8.html": {
+  "hash": "79f797fce6520bd1b2e9c7a57ccb335fc317b029",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-6.html": {
+  "hash": "8cbd8bc011a8e204c069f21a0a6fd9017e91af74",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-black-size-11.html": {
+  "hash": "b4a059994a36f4a434e31f7c838f081c8d3dba41",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-kicks-n-all-white-size-4.html": {
+  "hash": "17a3e425841206de9e1691cc72556158ef077221",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-blend-mens-sneakers-black-size-45.html": {
+  "hash": "deb2904a2d0e945117ec0015ae6bc7411ffae55d",
+  "lastmod": "2026-12-30T05:59:56.670Z"
+ },
+ "/p/vigo-tariq-mens-sneakers-navy-size-40.html": {
+  "hash": "eb4cfbb5ac4189370320a2ce79de0bad37bea5f5",
+  "lastmod": "2026-12-30T05:59:56.670Z"
  },
  "/c/televisions.html": {
   "hash": "72839f39b7b0cfc0cbb283cc9125e54e56575dc6",
@@ -5476,7 +5620,7 @@
   "lastmod": "2026-12-25"
  },
  "/c/shoes.html": {
-  "hash": "53b848d65cdcea5b00ba2c44ee8fe7c4db25378c",
+  "hash": "8693d45326f7819912f574b7ecada21fcd0e3c55",
   "lastmod": "2026-12-30"
  },
  "/c/agrovet.html": {
@@ -5584,11 +5728,11 @@
   "lastmod": "2026-12-28"
  },
  "/c/": {
-  "hash": "0dd0879383d0dbe734ef72d773e37d1c3524768e",
+  "hash": "8b8d794875e088eecb9145038f4a747bd4229922",
   "lastmod": "2026-12-30"
  },
  "/products.html": {
-  "hash": "123461bcfc07a9c2e9a043db5306d0f0d3ff7ea3",
+  "hash": "41521a9fa57e47a4efad5d589cb3110ecd2e35f5",
   "lastmod": "2026-12-30"
  }
 }
