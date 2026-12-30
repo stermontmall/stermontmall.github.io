@@ -12,3 +12,8 @@ vigo-gianni-kids-sneakers-black|https://umoja.africa/cdn/shop/files/vigo-gianni-
 vigo-tylow-mens-sneakers-black|https://umoja.africa/cdn/shop/files/vigo-tylow-black-529285.webp?v=1746891507
 vigo-rome-kids-sneakers-navy|https://umoja.africa/cdn/shop/files/vigo-rome-navy-1994911.jpg?v=1771670174
 vigo-grady-mens-sneakers-black|https://umoja.africa/cdn/shop/files/vigo-grady-mens-sneakers-black-7862692.jpg?v=1773741915&width=%7Bwidth%7D
+vigo-pendo-womens-slip-on-knit-sneakers-navy-grey|https://umoja.africa/cdn/shop/files/vigo-pendo-navy-grey-5171360.jpg?v=1769185091
+vigo-maya-womens-sneakers-pink|https://umoja.africa/cdn/shop/files/vigo-maya-pink-5998874.jpg?v=1770427270&width=%7Bwidth%7D
+buggies-axel-kids-sneakers-light-blue|https://umoja.africa/cdn/shop/files/buggies-axel-light-blue-8994825.jpg?v=1771670168
+buggies-austin-kids-sneakers-grey-white|https://umoja.africa/cdn/shop/files/buggies-austin-kids-shoes-greywhite-1150048.webp?v=1752386610
+buggies-ariel-kids-sneakers-blue|https://umoja.africa/cdn/shop/files/buggies-ariel-kids-shoes-blue-590924.webp?v=1743075051
