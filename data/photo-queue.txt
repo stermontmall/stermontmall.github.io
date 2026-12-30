@@ -17,3 +17,8 @@ vigo-maya-womens-sneakers-pink|https://umoja.africa/cdn/shop/files/vigo-maya-pin
 buggies-axel-kids-sneakers-light-blue|https://umoja.africa/cdn/shop/files/buggies-axel-light-blue-8994825.jpg?v=1771670168
 buggies-austin-kids-sneakers-grey-white|https://umoja.africa/cdn/shop/files/buggies-austin-kids-shoes-greywhite-1150048.webp?v=1752386610
 buggies-ariel-kids-sneakers-blue|https://umoja.africa/cdn/shop/files/buggies-ariel-kids-shoes-blue-590924.webp?v=1743075051
+vigo-brisk-mens-sneakers-black|https://umoja.africa/cdn/shop/files/VigoBriskBlack_2.png?v=1794835443&width=1946
+vigo-blend-mens-sneakers-black|https://umoja.africa/cdn/shop/files/vigo-blend-mens-sneakers-black-7256177.jpg?v=1792716615&width=1946
+vigo-tariq-mens-sneakers-navy|https://umoja.africa/cdn/shop/files/vigo-tariq-mens-sneakers-navy-4114247.jpg?v=1773741909&width=1946
+vigo-kicks-n-all-black|https://umoja.africa/cdn/shop/files/vigo-kicks-n-all-black-921846.webp?v=1716879612&width=1946
+vigo-kicks-n-all-white|https://umoja.africa/cdn/shop/files/vigo-kicks-n-all-white-805750_1024x.webp?v=1716879615
