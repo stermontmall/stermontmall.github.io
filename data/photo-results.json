@@ -24350,5 +24350,65 @@
     "image_source": "https://umoja.africa/cdn/shop/files/vigo-kicks-n-all-white-805750_1024x.webp?v=1716879615",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "defender-ca-1-litre-v8-20261230",
+    "source": "https://www.futurecobioscience.com/wp-content/uploads/2021/12/48-Defender-ca-1.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-ca-1-litre-v8-20261230_BOCr7CadB.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-ca-1-litre-v8-20261230_BOCr7CadB.jpg",
+    "width": 700,
+    "height": 776,
+    "bytes": 20474,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.futurecobioscience.com/wp-content/uploads/2021/12/48-Defender-ca-1.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "defender-k-1-litre-v8-20261230",
+    "source": "https://www.futurecobioscience.com/wp-content/uploads/2022/08/56-Defender-k.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-k-1-litre-v8-20261230_di1tSoG8s.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-k-1-litre-v8-20261230_di1tSoG8s.jpg",
+    "width": 700,
+    "height": 776,
+    "bytes": 19905,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.futurecobioscience.com/wp-content/uploads/2022/08/56-Defender-k.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "defender-b-1-litre-v8-20261230",
+    "source": "https://www.futurecobioscience.com/wp-content/uploads/2021/12/47-Defender-b-1.webp",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-b-1-litre-v8-20261230_-m-oYol93.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/defender-b-1-litre-v8-20261230_-m-oYol93.jpg",
+    "width": 700,
+    "height": 776,
+    "bytes": 20268,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/webp",
+    "image_source": "https://www.futurecobioscience.com/wp-content/uploads/2021/12/47-Defender-b-1.webp",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "defender-mg-1-litre-v8-20261230",
+    "source": "https://agroduka.ke/images/thumbnails/582/582/detailed/9/defender-mg.png",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.ke"
+  },
+  {
+    "name": "golden-leaf-1-litre-v8-20261230",
+    "source": "https://agroduka.ke/images/thumbnails/1005/1005/detailed/9/62102995_2439186379446010_8922181120146014208_n.png",
+    "ok": false,
+    "error": "blocked competitor photo source: agroduka.ke"
   }
 ]
