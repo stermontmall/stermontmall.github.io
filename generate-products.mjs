@@ -1,3 +1,4 @@
+// Version 8 publication rebuild requested 2026-12-30 for the verified Kungunil 200SL Supabase content corrections; generator logic unchanged.
 // Version 8 catalogue rebuild requested 2026-12-29 after adding label-first Kungunil 200SL usage guidance to the active Supabase product family; no generator behavior change.
 // Rebuild from the live Supabase catalogue after the 2026-12-28 SEO title audit.
 // Version 8 catalogue rebuild trigger for verified Oraimo Highway 15 charger listings (2026-12-26); generator logic unchanged.
