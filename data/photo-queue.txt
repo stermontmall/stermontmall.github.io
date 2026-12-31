@@ -27,3 +27,6 @@ buggies-cameron-navy-v8-20261230|https://umoja.africa/cdn/shop/files/buggies-cam
 buggies-jerry-white-v8-20261230|https://umoja.africa/cdn/shop/files/buggies-jerry-kids-shoes-white-448778.webp?v=1732626507&width=%7Bwidth%7D
 buggies-ezra-navy-grey-v8-20261230|https://umoja.africa/cdn/shop/files/buggies-ezra-kids-shoes-navy-blue-1655172.webp?v=1752386609&width=%7Bwidth%7D
 buggies-koby-white-v8-20261230|https://umoja.africa/cdn/shop/files/buggies-koby-kids-shoes-white-2633625.webp?v=1758233571&width=%7Bwidth%7D
+tronic-ik-7039-20-v8-20270101|https://www.tronic.co.ke/cdn/shop/files/IK-7039-20.jpg?v=1744588335&width=5760
+tronic-ik-gc30-v8-20270101|https://www.tronic.co.ke/cdn/shop/products/IKGC30.jpg?v=1744591727&width=5760
+tronic-ik-ga80-v8-20270101|https://www.tronic.co.ke/cdn/shop/products/IKGA80.jpg?v=1740669023&width=5760
