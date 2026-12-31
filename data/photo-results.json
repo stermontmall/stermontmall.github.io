@@ -24490,5 +24490,53 @@
     "image_source": "https://umoja.africa/cdn/shop/files/buggies-koby-kids-shoes-white-2633625.webp?v=1758233571&width=%7Bwidth%7D",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "tronic-ik-7039-20-v8-20270101",
+    "source": "https://www.tronic.co.ke/cdn/shop/files/IK-7039-20.jpg?v=1744588335&width=5760",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-7039-20-v8-20270101_jZpPz6pQi.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-7039-20-v8-20270101_jZpPz6pQi.jpg",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 111396,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.tronic.co.ke/cdn/shop/files/IK-7039-20.jpg?v=1744588335&width=5760",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "tronic-ik-gc30-v8-20270101",
+    "source": "https://www.tronic.co.ke/cdn/shop/products/IKGC30.jpg?v=1744591727&width=5760",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-gc30-v8-20270101_8flvSF18J.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-gc30-v8-20270101_8flvSF18J.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 62618,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.tronic.co.ke/cdn/shop/products/IKGC30.jpg?v=1744591727&width=5760",
+    "http_status": 200,
+    "image_found_via": "direct"
+  },
+  {
+    "name": "tronic-ik-ga80-v8-20270101",
+    "source": "https://www.tronic.co.ke/cdn/shop/products/IKGA80.jpg?v=1740669023&width=5760",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-ga80-v8-20270101_O7hH3B1MG.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/tronic-ik-ga80-v8-20270101_O7hH3B1MG.jpg",
+    "width": 800,
+    "height": 800,
+    "bytes": 69922,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://www.tronic.co.ke/cdn/shop/products/IKGA80.jpg?v=1740669023&width=5760",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
