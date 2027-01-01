@@ -8,7 +8,7 @@
 // Safe by design: every page is wrapped in try/catch, a page that already has the marker is skipped. To switch it off, delete the import line in seo-overrides.mjs.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 
-const WA = '254789514060', AIRTEL = '254748888230', PHONE = '+254 789 514 060', AIRTEL_PHONE = '+254 748 888 230';
+const WA = '254789514060', PHONE = '+254 789 514 060';
 const MARK = '<!--stm-rich-->';
 const PCPB = new Set(['pest-control-fumigation', 'bed-bug-killers', 'cockroach-ant-killers', 'mosquito-fly-control', 'rodent-control', 'termite-control', 'fumigation-chemicals',
   'agrochemicals', 'herbicides', 'fungicides', 'crop-insecticides', 'adjuvants-growth-regulators']);
@@ -37,11 +37,10 @@ if (existsSync('p')) for (const f of readdirSync('p').filter(f => f.endsWith('.h
 
     // 2) local delivery + how to order
     const ask = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello Stermont Arcade, I want to order ${name}. My town is: `)}`;
-    const askAirtel = `https://wa.me/${AIRTEL}?text=${encodeURIComponent(`Hello Stermont Arcade, I want to order ${name}. My town is: `)}`;
     const local = `<div class="box how"><h2 style="margin-top:0">Buy ${nm} in Nairobi, Kiambu, Nakuru, Kisumu, Eldoret &amp; Mombasa</h2>` +
       `<p>Stermont Arcade delivers to Nairobi, Kiambu, Nakuru, Kisumu, Eldoret, Mombasa and every other county in Kenya. Nairobi orders usually arrive the same day or the next day, and other counties usually within 1 to 3 days.</p>` +
       `<h3 style="font-size:1.05rem;margin:.6rem 0 .2rem;color:#5b21b6">How to order</h3><ol><li>Add the product to your cart, or message us on WhatsApp.</li><li>Pay by M-Pesa and enter the M-Pesa code from your SMS.</li><li>We confirm the delivery fee for your town before you pay, then dispatch your order.</li></ol>` +
-      `<div class="stm-contact-links" style="display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:16px 0"><a href="${esc(ask)}" rel="noopener" style="display:block;box-sizing:border-box;padding:12px 16px;border:2px solid #0b612c;border-radius:12px;background:#0f7a37;color:#fff;text-align:center;font-weight:700;text-decoration:none">WhatsApp – Safaricom (${PHONE})</a><a href="${esc(askAirtel)}" rel="noopener" style="display:block;box-sizing:border-box;padding:12px 16px;border:2px solid #1d4ed8;border-radius:12px;background:#2563eb;color:#fff;text-align:center;font-weight:700;text-decoration:none">WhatsApp &amp; Call – Airtel (${AIRTEL_PHONE})</a><a href="tel:+${AIRTEL}" style="display:block;box-sizing:border-box;padding:12px 16px;border:1px solid #64748b;border-radius:12px;text-align:center;font-weight:700;text-decoration:none">Call – Airtel (${AIRTEL_PHONE})</a></div></div>`;
+      `<div class="stm-contact-links" style="display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:16px 0"><a href="${esc(ask)}" rel="noopener" style="display:block;box-sizing:border-box;padding:12px 16px;border:2px solid #0b612c;border-radius:12px;background:#0f7a37;color:#fff;text-align:center;font-weight:700;text-decoration:none">WhatsApp – Safaricom (${PHONE})</a></div></div>`;
     // 3) PCPB link out (regulated categories only)
     const bc = (h.match(/<nav class="bc">[\s\S]*?<\/nav>/) || [''])[0];
     const slugs = [...bc.matchAll(/href="\/c\/([^"]+)\.html"/g)].map(x => decodeURIComponent(x[1]));
