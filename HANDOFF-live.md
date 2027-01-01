@@ -1,3 +1,8 @@
+## 2027-01-01 10:00 (Africa/Nairobi) - Google Ads tag
+
+- Done: added a second Google tag, G-S49DVB78TW, to analytics.js (G-51B6TZQ0ZN kept). Branch wip-google-ads-tag.
+- Next: after merge to main, owner checks that Google Ads detects the tag.
+
 ## 2026-12-24 18:00 (Africa/Nairobi) - A4 paper reams: owner set price KSh 980
 
 - Done: owner asked for KSh 980. Updated price, description and meta_description on Supabase for the 5 A4 80gsm reams (A-One, JK Copier, Paperline, Azhar, ProPrint); attributes.price_override=980. Do not reprice from the Version 8 bands.
