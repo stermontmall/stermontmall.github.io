@@ -24624,5 +24624,21 @@
     "image_source": "https://markemstore.com/cdn/shop/products/tijera-cortasetos-22-super-select-ingco-hhs62011-markemstore-271205004-247425_1024x.jpg?v=1746815017",
     "http_status": 200,
     "image_found_via": "direct"
+  },
+  {
+    "name": "redtop-standard-reusable-flycatcher-v8-20270101",
+    "source": "https://www.redtop-flytraps.com/wp-content/uploads/2018/07/cutout-red-top_l-e1541519525986.png",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/redtop-standard-reusable-flycatcher-v8-20270101_w0EvecfAl.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/redtop-standard-reusable-flycatcher-v8-20270101_w0EvecfAl.jpg",
+    "width": 669,
+    "height": 1092,
+    "bytes": 115666,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/png",
+    "image_source": "https://www.redtop-flytraps.com/wp-content/uploads/2018/07/cutout-red-top_l-e1541519525986.png",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
