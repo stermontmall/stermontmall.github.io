@@ -1646,3 +1646,5 @@ console.log(`Built ${products.length} product pages and ${Object.keys(byCat).len
 // Version 8 catalogue rebuild trigger: five verified Vigo sneaker families published 2026-12-30 batch B.
 
 // Version 8 catalogue rebuild trigger: five verified Buggies kids sneaker families published 2026-12-30 batch C.
+
+// Version 8 catalogue rebuild request: new fruit seedling listings published in Supabase on 2027-01-01.
