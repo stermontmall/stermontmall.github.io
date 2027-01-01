@@ -1,3 +1,8 @@
+## 2027-01-01 10:05 (Africa/Nairobi) - Google Ads tag in homepage head
+
+- Done: Google did not detect the tag loaded by analytics.js, so the standard snippet is now in index.html <head>; analytics.js skips the duplicate config. Branch wip-google-ads-tag.
+- Next: owner retries Google's tag test.
+
 ## 2027-01-01 10:00 (Africa/Nairobi) - Google Ads tag
 
 - Done: added a second Google tag, G-S49DVB78TW, to analytics.js (G-51B6TZQ0ZN kept). Branch wip-google-ads-tag.

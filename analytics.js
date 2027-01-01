@@ -28,7 +28,7 @@
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
       window.gtag('config', CONFIG.ga4);
-      window.gtag('config', 'G-S49DVB78TW'); // tag requested by Google Ads
+      if (!window.__STM_ADS_TAG) window.gtag('config', 'G-S49DVB78TW'); // tag requested by Google Ads
       window.STMAnalytics = {
         track: function (eventName, params) {
           if (typeof window.gtag !== 'function') return false;
