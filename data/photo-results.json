@@ -24608,5 +24608,21 @@
     "source": "https://static.insales-cdn.com/images/products/1/8116/718069684/HHS62011-2.jpg",
     "ok": false,
     "error": "fetch failed"
+  },
+  {
+    "name": "ingco-hhs62011-v8-20270101-retry1",
+    "source": "https://markemstore.com/cdn/shop/products/tijera-cortasetos-22-super-select-ingco-hhs62011-markemstore-271205004-247425_1024x.jpg?v=1746815017",
+    "ok": true,
+    "browser_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hhs62011-v8-20270101-retry1_xG7qf6dHt.jpg",
+    "original_url": "https://ik.imagekit.io/w6hxfnwmw/products/ingco-hhs62011-v8-20270101-retry1_xG7qf6dHt.jpg",
+    "width": 507,
+    "height": 507,
+    "bytes": 18949,
+    "content_type": "image/jpeg",
+    "original_format": "jpg",
+    "converted_from": "image/avif",
+    "image_source": "https://markemstore.com/cdn/shop/products/tijera-cortasetos-22-super-select-ingco-hhs62011-markemstore-271205004-247425_1024x.jpg?v=1746815017",
+    "http_status": 200,
+    "image_found_via": "direct"
   }
 ]
