@@ -666,6 +666,18 @@ function finishOrder(orderRef,paid){
  $('track').href='/track.html?ref='+encodeURIComponent(orderRef);
  $('success-message').textContent=custom?(paid?'Safaricom has confirmed your custom payment. Keep the M-PESA confirmation SMS for your records.':'Your custom payment request has been recorded and is pending verification.'):(paid?'Safaricom has confirmed your M-Pesa payment. Your order is now marked as paid.':'Your order has been received. Payment is pending verification by Stermont. Keep your M-Pesa confirmation SMS and use the tracking page to check progress.');
  $('success').classList.remove('hidden');
+ // Count only Safaricom-confirmed cart payments as GA4 purchases. Pending orders
+ // and custom/manual payments are intentionally excluded from ecommerce revenue.
+ if(!custom&&paid){
+  try{
+   const purchaseKey='stm.ga4.purchase:'+String(orderRef);
+   if(localStorage.getItem(purchaseKey)!=='1'&&window.STMAnalytics&&typeof window.STMAnalytics.track==='function'){
+    const items=clean.map(i=>({item_id:String(i.rowId||i.id||''),item_name:String(i.name||i.title||'Product'),item_variant:String(i.size||''),price:Number(i.price)||0,quantity:Number(i.qty)||1}));
+    const sent=window.STMAnalytics.track('purchase',{transaction_id:String(orderRef),currency:'KES',value:Number(pendingOrder?.amount)||total(),items});
+    if(sent)localStorage.setItem(purchaseKey,'1');
+   }
+  }catch(e){}
+ }
  document.querySelectorAll('.step').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
  window.scrollTo({top:0,behavior:'smooth'});
  try{if(window.STMOrderEmails)window.STMOrderEmails.send(pendingOrder.payload,pendingOrder.order)}catch{}
